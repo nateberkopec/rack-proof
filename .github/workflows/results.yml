@@ -33,8 +33,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Ruby and Lean, at the versions pinned in mise.toml.
+      # Toolchains and NGINX sources from mise.toml.
       - uses: jdx/mise-action@v2
+
+      - name: Update tools to latest configured releases
+        run: mise upgrade
 
       # The specification's build, cached as in the CI workflow.
       - uses: actions/cache@v4
@@ -54,22 +57,6 @@ jobs:
         if: contains(fromJSON('["puma","falcon","pitchfork","raptor"]'), matrix.server)
         run: bundle update --conservative ${{ matrix.server }}
 
-      - name: Set up Node.js
-        if: matrix.server == 'node'
-        uses: actions/setup-node@v4
-        with:
-          node-version: current
-
-      - name: Set up Go
-        if: matrix.server == 'go'
-        uses: actions/setup-go@v5
-        with:
-          go-version: stable
-
-      - name: Set up Rust
-        if: matrix.server == 'hyper'
-        uses: dtolnay/rust-toolchain@stable
-
       - name: Cache Cargo dependencies
         if: matrix.server == 'hyper'
         uses: actions/cache@v4
@@ -78,8 +65,16 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             probes/hyper/target
-          key: cargo-${{ runner.os }}-${{ hashFiles('probes/hyper/Cargo.toml', 'probes/hyper/src/main.rs') }}
+          key: cargo-${{ runner.os }}-${{ hashFiles('probes/hyper/Cargo.toml', 'probes/hyper/Cargo.lock', 'probes/hyper/src/main.rs') }}
           restore-keys: cargo-${{ runner.os }}-
+
+      - name: Update Hyper with latest compatible releases
+        if: matrix.server == 'hyper'
+        run: cargo update --manifest-path probes/hyper/Cargo.toml
+
+      - name: Read NGINX version from mise
+        if: matrix.server == 'nginx'
+        run: echo "NGINX_VERSION=$(mise current github:nginx/nginx)" >> "$GITHUB_ENV"
 
       - name: Cache Nginx probe build
         if: matrix.server == 'nginx'
@@ -88,7 +83,7 @@ jobs:
           path: |
             tmp/probes/nginx-build
             tmp/probes/nginx-probe
-          key: nginx-${{ runner.os }}-${{ hashFiles('probes/nginx/ngx_http_rack_proof_module.c', 'probes/nginx/config', 'probes/nginx/build.sh') }}
+          key: nginx-${{ runner.os }}-${{ env.NGINX_VERSION }}-${{ hashFiles('probes/nginx/ngx_http_rack_proof_module.c', 'probes/nginx/config', 'probes/nginx/build.sh') }}
           restore-keys: nginx-${{ runner.os }}-
 
       - name: Run conformance suite against ${{ matrix.server }}

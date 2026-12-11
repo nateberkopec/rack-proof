@@ -44,11 +44,11 @@ class ArchitectureTest < Minitest::Test
     assert_empty spec.runtime_dependencies, "rack-proof.gemspec should have no runtime gem dependencies"
   end
 
-  # "Pin the Lean and Ruby toolchains in mise.toml."
-  def test_mise_pins_ruby_and_lean_toolchains
+  # Follow current Ruby releases while keeping the specification's Lean version fixed.
+  def test_mise_tracks_ruby_releases_and_pins_lean
     mise = File.read(File.join(ROOT, "mise.toml"), encoding: "UTF-8")
 
-    assert_match(/^ruby\s*=\s*"\d+\.\d+\.\d+"/, mise, "mise.toml must pin an exact Ruby version")
+    assert_match(/^ruby\s*=\s*"latest"/, mise)
     assert_match(%r{^\[tools\."github:leanprover/lean4"\]}, mise, "mise.toml must configure Lean 4")
     assert_match(/^version\s*=\s*"\d+\.\d+\.\d+"/, mise, "mise.toml must pin an exact Lean version")
   end

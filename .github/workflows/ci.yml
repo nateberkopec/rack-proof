@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Ruby and Lean, at the versions pinned in mise.toml.
+      # Toolchains and NGINX sources from mise.toml.
       - uses: jdx/mise-action@v2
 
       # The build of the Lean specification from an earlier run; lake rebuilds

@@ -2,28 +2,20 @@
 set -eu
 
 # Build upstream nginx with the Rack Proof custom C content handler module.
-# Uses only cc/make/curl/tar (no PCRE, zlib, or OpenSSL required).
+# Uses mise's source archive and cc/make (no PCRE, zlib, or OpenSSL required).
 
 SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 ROOT_DIR="$(CDPATH= cd -- "$SCRIPT_DIR/../.." && pwd)"
 
-NGINX_VERSION="${NGINX_VERSION:-1.31.10}"
+NGINX_VERSION="$(mise current github:nginx/nginx)"
 OUT_BIN="${1:-$ROOT_DIR/tmp/probes/nginx-probe}"
 BUILD_ROOT="${NGINX_BUILD_ROOT:-$ROOT_DIR/tmp/probes/nginx-build}"
 SRC_DIR="$BUILD_ROOT/nginx-$NGINX_VERSION"
-TARBALL="$BUILD_ROOT/nginx-$NGINX_VERSION.tar.gz"
-URL="https://nginx.org/download/nginx-$NGINX_VERSION.tar.gz"
 
 mkdir -p "$(dirname "$OUT_BIN")" "$BUILD_ROOT"
 
-if [ ! -f "$TARBALL" ]; then
-  tmp_tar="$TARBALL.tmp.$$"
-  curl -fsSL "$URL" -o "$tmp_tar"
-  mv "$tmp_tar" "$TARBALL"
-fi
-
 if [ ! -d "$SRC_DIR" ]; then
-  tar -xzf "$TARBALL" -C "$BUILD_ROOT"
+  cp -R "$(mise where github:nginx/nginx)" "$SRC_DIR"
 fi
 
 cd "$SRC_DIR"

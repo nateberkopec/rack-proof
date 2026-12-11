@@ -1,5 +1,14 @@
 [tools]
-ruby = "4.0.10"
+ruby = "latest"
+node = "latest"
+go = "latest"
+rust = "latest"
+
+# Keep a source archive so the probe can build NGINX with its custom module.
+[tools."github:nginx/nginx"]
+version = "latest"
+version_prefix = "release-"
+asset_pattern = "nginx-*.tar.gz"
 
 [tools."github:leanprover/lean4"]
 version = "4.36.0"

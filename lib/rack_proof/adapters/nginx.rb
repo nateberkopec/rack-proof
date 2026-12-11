@@ -43,14 +43,6 @@ module RackProof
         FileUtils.mkdir_p(File.dirname(BINARY))
         File.open(LOCK, File::RDWR | File::CREAT, 0o600) do |lock|
           lock.flock(File::LOCK_EX)
-          sources = [
-            File.join(PROBE_DIR, "ngx_http_rack_proof_module.c"),
-            File.join(PROBE_DIR, "config"),
-            BUILD_SCRIPT
-          ]
-          newest = sources.map { |p| File.mtime(p) }.max
-          return if File.executable?(BINARY) && File.mtime(BINARY) >= newest
-
           out, status = Open3.capture2e(BUILD_SCRIPT, BINARY)
           raise "failed to build Nginx probe:\n#{out}" unless status.success?
         end

@@ -97,14 +97,14 @@ GEM
       protocol-http (~> 0.58)
       rack (>= 1.0)
     protocol-url (0.19.0)
-    puma (8.1.4)
+    puma (8.2.0)
       nio4r (~> 2.0)
     rack (3.2.9)
     ractor-pool (0.4.2)
       atomic-ruby
       warning
     rake (13.4.2)
-    raptor (0.29.0)
+    raptor (0.29.1)
       atomic-ruby
       concurrent-ruby
       io-event
@@ -199,11 +199,11 @@ CHECKSUMS
   protocol-http2 (0.29.2) sha256=c59ddde2471d48b9515903e858a1e3ac6a8620fc471c6245191a893f30cca8e6
   protocol-rack (0.23.0) sha256=63eec3341b20565b3dd155345fd1426ecbbed322cdc8a6accc993905388c03d7
   protocol-url (0.19.0) sha256=3f6b9f6aa742a259a0b3610fbbd9685dcd9506adf6734f428ff96259faabfb21
-  puma (8.1.4) sha256=71859def3f0e055cd10307b608eb629b58d318b38af2e6fbb3aa6f8846c4b912
+  puma (8.2.0) sha256=236da0618bbdfeca3e386cbe62ec186f712ec6f1227a8569a531392dcd9f8fde
   rack (3.2.9) sha256=8235c1d08f0c461bedcff4413bbeba888173e5b09e1332ae951c98f0ee460dcc
   ractor-pool (0.4.2) sha256=6fd73349dc25d629b25c982578957052f94ac9e427c474fc4d6db09e8f00ee3b
   rake (13.4.2) sha256=cb825b2bd5f1f8e91ca37bddb4b9aaf345551b4731da62949be002fa89283701
-  raptor (0.29.0) sha256=6954dfe7cea0aa376ba6b8a107fee11484d0c27e0f59b70ee8f7006f88f2ac85
+  raptor (0.29.1) sha256=88ba8689ea6f9295db6a53368eee83c841222534f5dfb06335742bd70421715a
   red-black-tree (0.1.10) sha256=5619fde523c75d5676df8d7cd15877b3439144d8eb9bd8f63b6e30e1cfb27491
   samovar (2.5.1) sha256=8a9fc41eb8868084f0321eb41678c485cfbc7d282fb306c0be67c3284b1d2394
   string-format (0.2.0) sha256=bc981c14116b061f12134549f32fa2d61a17b5a35dd6fd36596c21722a789af6

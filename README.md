@@ -8,9 +8,11 @@ In [docs/](docs/README.md), we have word-for-word copies of the Rack spec and an
 
 [You can browse the relevant specs and the links to their formalizations.](https://nateberkopec.github.io/rack-proof/spec.html#RACK-APP-INVOKED-ONCE)
 
-Latest conformance results for Puma, Falcon, Pitchfork, and Raptor are published on every push to `main`.
+Conformance results for Puma, Falcon, Pitchfork, Raptor, Node.js, Go, Hyper, and NGINX are published daily and on every push to `main`, using the latest compatible releases. Development and CI leave dependency lockfiles unchanged.
 - Human-readable report: https://nateberkopec.github.io/rack-proof/
 - Machine-readable JSON: https://nateberkopec.github.io/rack-proof/results.json
+
+Use `mise install` to set up the toolchains and NGINX sources, and `mise upgrade` to refresh their `latest` versions.
 
 ## Design Principles
 

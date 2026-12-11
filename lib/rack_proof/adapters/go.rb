@@ -39,9 +39,6 @@ module RackProof
         FileUtils.mkdir_p(File.dirname(BINARY))
         File.open(LOCK, File::RDWR | File::CREAT, 0o600) do |lock|
           lock.flock(File::LOCK_EX)
-          src = File.join(PROBE_DIR, "main.go")
-          return if File.executable?(BINARY) && File.mtime(BINARY) >= File.mtime(src)
-
           out, status = Open3.capture2e("go", "build", "-o", BINARY, ".", chdir: PROBE_DIR)
           raise "failed to build Go probe:\n#{out}" unless status.success?
         end

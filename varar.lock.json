@@ -6,7 +6,7 @@
       "examples": []
     },
     "docs/how-it-works.md": {
-      "sourceHash": "fnv1a:41b6a969",
+      "sourceHash": "fnv1a:af2160c6",
       "examples": [
         {
           "name": "A client sends this request head:",
@@ -205,7 +205,7 @@
           "line": 252
         },
         {
-          "name": "The server \"puma\" fails, violating \"HTTP-HOST-DUPLICATE\"",
+          "name": "The server \"puma\" passes",
           "line": 254
         },
         {
