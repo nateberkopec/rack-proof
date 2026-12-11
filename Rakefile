@@ -127,6 +127,40 @@ namespace :docs do
     end
   end
 
+  desc "Print specification scope coverage and unmodeled section inventory"
+  task scope: :oracle do
+    $LOAD_PATH.unshift(File.expand_path("lib", __dir__))
+    require "rack_proof"
+
+    oracle = RackProof::Oracle.new
+    begin
+      result = RackProof::ScopeManifest.verify_all(RackProof::ROOT, oracle: oracle)
+      abort "docs:scope failed:\n#{result[:errors].join("\n")}" unless result[:errors].empty?
+
+      puts format("%-24s %9s %9s %12s %10s %10s %12s",
+                  "Specification", "In-scope", "Unmodeled", "Out-of-scope", "In chars", "Unm chars", "Out chars")
+      puts "-" * 94
+      result[:documents].each do |path, s|
+        puts format("%-24s %9d %9d %12d %10d %10d %12d",
+                    path, s[:in_scope_sections], s[:unmodeled_sections], s[:out_of_scope_sections],
+                    s[:in_scope_chars], s[:unmodeled_chars], s[:out_of_scope_chars])
+      end
+      puts "-" * 94
+      puts format("%-24s %9d %9d %12d %10d %10d %12d",
+                  "Total", result[:in_scope_sections], result[:unmodeled_sections], result[:out_of_scope_sections],
+                  result[:in_scope_chars], result[:unmodeled_chars], result[:out_of_scope_chars])
+
+      unless result[:unmodeled_items].empty?
+        puts "\nUnmodeled sections (#{result[:unmodeled_items].size}, #{result[:unmodeled_chars]} chars):"
+        result[:unmodeled_items].each do |item|
+          puts "  - #{item[:doc_path]} [#{item[:section]}] (#{item[:chars]}c): #{item[:rationale]}"
+        end
+      end
+    ensure
+      oracle.close
+    end
+  end
+
   desc "Verify checked-in verbatim specs against docs/sources.json, pinned Rack gem, and upstream rfc-editor.org"
   task "drift:upstream" do
     $LOAD_PATH.unshift(File.expand_path("lib", __dir__))

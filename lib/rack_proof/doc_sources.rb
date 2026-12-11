@@ -63,6 +63,79 @@ module RackProof
         line.match?(/\A\S.*?\s{4,}\S/)
     end
 
+    TOC_LINE_RE = /(?:\.{4,}|\s{4,})\d+\s*\z/
+    NUMBERED_HEADING_RE = /\A((?:Appendix\s+)?[A-Z](?:\.[0-9]+)*\.?|[0-9]+(?:\.[0-9]+)*\.?)\s+([A-Za-z0-9].*?)\s*\z/
+    UNNUMBERED_HEADING_RE = /\A(Abstract|Status of [Tt]his Memo|Copyright Notice|IESG Note:?|Table of Contents|Appendices|Acknowledgements?|Acknowledgments?|Index|Authors?' Addresses?|Author's Address)\s*\z/
+
+    # Convert an entire official rfc-editor.org plaintext RFC deterministically
+    # into a single verbatim Markdown document, preserving every section from
+    # the header block through backmatter.
+    def convert_rfc(raw_rfc, rfc_number:, title: nil)
+      text = strip_rfc_pages(raw_rfc).sub(/\A\uFEFF/, "")
+      lines = text.lines(chomp: true)
+
+      sections = []
+      current_level = 1
+      current_heading = nil
+      current_lines = []
+
+      lines.each_with_index do |line, i|
+        prev_blank = i.zero? || lines[i - 1].strip.empty?
+        heading_match = nil
+
+        if prev_blank && !line.empty? && !line.start_with?(" ") && !line.match?(TOC_LINE_RE)
+          if (m = line.match(UNNUMBERED_HEADING_RE))
+            heading_match = [2, m[1].chomp(":")]
+          elsif (m = line.match(NUMBERED_HEADING_RE))
+            num = m[1].chomp(".")
+            heading_title = m[2].strip
+            clean_num = num.sub(/\AAppendix\s+/, "")
+            depth = clean_num.split(".").length
+            level = [depth + 1, 6].min
+            heading_match = [level, "#{num}. #{heading_title}"]
+          end
+        end
+
+        if heading_match
+          sections << [current_level, current_heading, current_lines]
+          current_level, current_heading = heading_match
+          current_lines = []
+        else
+          current_lines << line.rstrip
+        end
+      end
+      sections << [current_level, current_heading, current_lines]
+
+      doc_title = title || "RFC #{rfc_number}"
+      out = ["# #{doc_title}"]
+
+      sections.each do |level, heading, body_lines|
+        if heading.nil?
+          trimmed = trim_blank_lines(body_lines)
+          out << "```\n#{trimmed.join("\n")}\n```" unless trimmed.empty?
+        else
+          out << "#{"#" * level} #{heading}"
+          if heading == "Table of Contents" || heading == "Index"
+            trimmed = trim_blank_lines(body_lines)
+            out << "```\n#{trimmed.join("\n")}\n```" unless trimmed.empty?
+          else
+            blocks = split_rfc_blocks(body_lines)
+            rendered = blocks.map { |block| render_rfc_block(block) }.reject(&:empty?)
+            out.concat(rendered)
+          end
+        end
+      end
+
+      "#{out.join("\n\n")}\n"
+    end
+
+    def trim_blank_lines(lines)
+      trimmed = lines.dup
+      trimmed.shift while trimmed.first && trimmed.first.strip.empty?
+      trimmed.pop while trimmed.last && trimmed.last.strip.empty?
+      trimmed
+    end
+
     # Extract a single numbered or appendix section verbatim from an official
     # rfc-editor.org plaintext RFC and format it deterministically as Markdown.
     # Returns [title, markdown].
@@ -161,6 +234,8 @@ module RackProof
       return true if block.any? { |l| l.match?(/\A\s*\+[-=+]{3,}\+\s*\z/) }
       return true if block.first.match?(/\A\s*[A-Za-z0-9_-]+\s+=[\s\/]/)
       return true if block.all? { |l| l.include?(" = ") || l.match?(/\A\s+\//) }
+      return true if block.first.lstrip.start_with?("#")
+      return true if min_indent.between?(1, 2) && block.first.match?(/\A {1,2}\S/)
 
       return false if min_indent < 5
 
@@ -357,10 +432,17 @@ module RackProof
           errors << "#{entry["path"]}: upstream #{url} SHA-256 #{upstream_hash} != manifest #{source["upstream_sha256"]}"
         end
 
-        _, expected_md = extract_rfc_section(raw, rfc_number: source.fetch("rfc"), section: source.fetch("section"))
+        expected_md =
+          if source["section"]
+            _, md = extract_rfc_section(raw, rfc_number: source.fetch("rfc"), section: source.fetch("section"))
+            md
+          else
+            convert_rfc(raw, rfc_number: source.fetch("rfc"), title: entry.fetch("title"))
+          end
         actual_md = File.read(File.join(root, entry["path"]), encoding: "UTF-8")
         if actual_md != expected_md
-          errors << "#{entry["path"]}: checked-in Markdown drifted from upstream RFC #{source["rfc"]} §#{source["section"]}"
+          label = source["section"] ? "RFC #{source["rfc"]} §#{source["section"]}" : "RFC #{source["rfc"]}"
+          errors << "#{entry["path"]}: checked-in Markdown drifted from upstream #{label}"
         end
       end
 

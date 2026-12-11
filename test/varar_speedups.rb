@@ -112,6 +112,25 @@ module RackProofTest
     end
   end
 
+  # Matcher: Varar recompiles each step's unanchored Regexp on every sentence
+  # scanned across every document. Caching the compiled Regexp per step_def
+  # gives identical results ~10x faster on full RFC documents.
+  module VararMatcher
+    @cache = {}.compare_by_identity
+
+    module_function
+
+    def unanchored_pattern(step)
+      @cache[step] ||= begin
+        regexp = step.compiled.instance_variable_get(:@tree_regexp).regexp
+        source = regexp.source
+        source = source[1..] if source.start_with?("^")
+        source = source[0...-1] if source.end_with?("$")
+        Regexp.new(source, regexp.options)
+      end
+    end
+  end
+
   if Varar::Core::VERSION == "0.8.1"
     Varar::Core::Offsets.singleton_class.prepend(Module.new do
       def cp_index_for_utf16(source, u16) = VararOffsets.cp_index_for_utf16(source, u16)
@@ -119,6 +138,9 @@ module RackProofTest
     end)
     Varar::Core::Drifts.singleton_class.prepend(Module.new do
       def detect_drift(baseline, doc, plan) = VararDrift.detect_drift(baseline, doc, plan)
+    end)
+    Varar::Core::Matcher.singleton_class.prepend(Module.new do
+      def unanchored_pattern(step) = VararMatcher.unanchored_pattern(step)
     end)
   end
 end

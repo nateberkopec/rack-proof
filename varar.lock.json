@@ -2,7 +2,7 @@
   "version": 2,
   "oaths": {
     "docs/README.md": {
-      "sourceHash": "fnv1a:801c3ee2",
+      "sourceHash": "fnv1a:92728651",
       "examples": []
     },
     "docs/how-it-works.md": {
@@ -219,805 +219,541 @@
       ]
     },
     "docs/http/README.md": {
-      "sourceHash": "fnv1a:a70d8cf6",
+      "sourceHash": "fnv1a:502113de",
       "examples": []
     },
-    "docs/http/rfc1945/section-7.2.md": {
-      "sourceHash": "fnv1a:4d7c8af9",
+    "docs/http/rfc1945.md": {
+      "sourceHash": "fnv1a:0b658607",
       "examples": [
         {
           "name": "For response messages, whether or not an entity body is included with a message is dependent on both the request method and the response code. All responses to the HEAD request method must not include a body, even though the presence of entity header fields may lead one to believe they do. All 1xx (informational), 204 (no content), and 304 (not modified) responses must not include a body. All other responses must include an entity body or a Content-Length header field defined with a value of zero (0)",
-          "line": 11
-        }
-      ]
-    },
-    "docs/http/rfc1945/section-9.3.md": {
-      "sourceHash": "fnv1a:2ddf2cf5",
-      "examples": [
+          "line": 1004
+        },
         {
           "name": "If the client has performed a conditional GET request and access is allowed, but the document has not been modified since the date and time specified in the If-Modified-Since field, the server must respond with this status code and not send an Entity-Body to the client. Header fields contained in the response should only include information which is relevant to cache managers or which may have changed independently of the entity's Last-Modified date. Examples of relevant header fields include: Date, Server, and Expires. A cache should update its cached entity to reflect any new field values given in the 304 response",
-          "line": 33
-        }
-      ]
-    },
-    "docs/http/rfc1945/section-9.4.md": {
-      "sourceHash": "fnv1a:2bd04bb5",
-      "examples": [
+          "line": 1136
+        },
         {
           "name": "Note: If the client is sending data, server implementations on TCP should be careful to ensure that the client acknowledges receipt of the packet(s) containing the response prior to closing the input connection. If the client continues sending data to the server after the close, the server's controller will send a reset packet to the client, which may erase the client's unacknowledged input buffers before they can be read and interpreted by the HTTP application",
-          "line": 5
-        }
-      ]
-    },
-    "docs/http/rfc1945/section-B.md": {
-      "sourceHash": "fnv1a:df691bc5",
-      "examples": [
+          "line": 1142
+        },
+        {
+          "name": "Media types are defined in Section 3.6. An example of the field is",
+          "line": 1262
+        },
+        {
+          "name": "An example of the field is:",
+          "line": 1344
+        },
         {
           "name": "Clients should be tolerant in parsing the Status-Line and servers tolerant when parsing the Request-Line. In particular, they should accept any amount of SP or HT characters between fields, even though only a single SP is required",
-          "line": 5
+          "line": 1727
         }
       ]
     },
-    "docs/http/rfc6265/section-3.md": {
-      "sourceHash": "fnv1a:efcf321b",
+    "docs/http/rfc6265.md": {
+      "sourceHash": "fnv1a:69feefb5",
       "examples": [
         {
           "name": "Origin servers SHOULD NOT fold multiple Set-Cookie header fields into a single header field. The usual mechanism for folding HTTP headers fields (i.e., as defined in [RFC2616]) might change the semantics of the Set-Cookie header field because the %x2C (\",\") character is used by Set-Cookie in a way that conflicts with such folding",
-          "line": 9
+          "line": 166
         }
       ]
     },
-    "docs/http/rfc6455/section-4.2.2.md": {
-      "sourceHash": "fnv1a:5979096b",
+    "docs/http/rfc6455.md": {
+      "sourceHash": "fnv1a:0eb2ebcd",
       "examples": [
         {
           "name": "Either a single value representing the subprotocol the server is ready to use or null. The value chosen MUST be derived from the client's handshake, specifically by selecting one of the values from the |Sec-WebSocket-Protocol| field that the server is willing to use for this connection (if any). If the client's handshake did not contain such a header field or if the server does not agree to any of the client's requested subprotocols, the only acceptable value is null. The absence of such a field is equivalent to the null value (meaning that if the server does not wish to agree to one of the suggested subprotocols, it MUST NOT send back a |Sec-WebSocket-Protocol| header field in its response). The empty string is not the same as the null value for these purposes and is not a legal value for this field. The ABNF for the value of this header field is (token), where the definitions of constructs and rules are as given in [RFC2616]",
-          "line": 31
-        }
-      ]
-    },
-    "docs/http/rfc6455/section-9.md": {
-      "sourceHash": "fnv1a:ba8d4305",
-      "examples": [
+          "line": 613
+        },
         {
           "name": "WebSocket clients MAY request extensions to this specification, and WebSocket servers MAY accept some or all extensions requested by the client. A server MUST NOT respond with any extension not requested by the client. If extension parameters are included in negotiations between the client and the server, those parameters MUST be chosen in accordance with the specification of the extension to which the parameters apply",
-          "line": 3
+          "line": 1332
         }
       ]
     },
-    "docs/http/rfc6585/section-5.md": {
-      "sourceHash": "fnv1a:13128f4b",
+    "docs/http/rfc6585.md": {
+      "sourceHash": "fnv1a:28be3966",
       "examples": [
         {
           "name": "It can be used both when the set of request header fields in total is too large, and when a single header field is at fault. In the latter case, the response representation SHOULD specify which header field was too large",
-          "line": 5
-        }
-      ]
-    },
-    "docs/http/rfc6585/section-6.md": {
-      "sourceHash": "fnv1a:449fc5f5",
-      "examples": [
+          "line": 92
+        },
         {
           "name": "The 511 status SHOULD NOT be generated by origin servers; it is intended for use by intercepting proxies that are interposed as a means of controlling access to the network",
-          "line": 9
+          "line": 110
         }
       ]
     },
-    "docs/http/rfc9110/section-10.1.1.md": {
-      "sourceHash": "fnv1a:99cdb497",
-      "examples": [
-        {
-          "name": "A server that receives an Expect field value containing a member other than 100-continue MAY respond with a 417 (Expectation Failed) status code to indicate that the unexpected expectation cannot be met",
-          "line": 14
-        },
-        {
-          "name": "A server MAY omit sending a 100 (Continue) response if it has already received some or all of the content for the corresponding request, or if the framing indicates that there is no content",
-          "line": 38
-        },
-        {
-          "name": "A server that responds with a final status code before reading the entire request content SHOULD indicate whether it intends to close the connection (e.g., see Section 9.6 of [HTTP/1.1]) or continue reading the request content",
-          "line": 42
-        }
-      ]
-    },
-    "docs/http/rfc9110/section-10.1.4.md": {
-      "sourceHash": "fnv1a:ef6d55c8",
-      "examples": [
-        {
-          "name": "TE is also used within HTTP/1.1 to advise servers about which transfer codings the client is able to accept in a response. As of publication, only HTTP/1.1 uses transfer codings (see Section 7 of [HTTP/1.1])",
-          "line": 7
-        }
-      ]
-    },
-    "docs/http/rfc9110/section-10.2.1.md": {
-      "sourceHash": "fnv1a:5763f93e",
-      "examples": [
-        {
-          "name": "The actual set of allowed methods is defined by the origin server at the time of each request. An origin server MUST generate an Allow header field in a 405 (Method Not Allowed) response and MAY do so in any other response. An empty Allow field value indicates that the resource allows no methods, which might occur in a 405 response if the resource has been temporarily disabled by configuration",
-          "line": 13
-        }
-      ]
-    },
-    "docs/http/rfc9110/section-11.6.1.md": {
-      "sourceHash": "fnv1a:e678c9b7",
-      "examples": [
-        {
-          "name": "A server generating a 401 (Unauthorized) response MUST send a WWW-Authenticate header field containing at least one challenge. A server MAY generate a WWW-Authenticate header field in other response messages to indicate that supplying credentials (or different credentials) might affect the response",
-          "line": 9
-        }
-      ]
-    },
-    "docs/http/rfc9110/section-13.1.1.md": {
-      "sourceHash": "fnv1a:917ebaa5",
-      "examples": [
-        {
-          "name": "When an origin server receives a request that selects a representation and that request includes an If-Match header field, the origin server MUST evaluate the If-Match condition per Section 13.2 prior to performing the method",
-          "line": 17
-        }
-      ]
-    },
-    "docs/http/rfc9110/section-15.2.md": {
-      "sourceHash": "fnv1a:8c5b8cfc",
-      "examples": [
-        {
-          "name": "The 1xx (Informational) class of status code indicates an interim response for communicating connection status or request progress prior to completing the requested action and sending a final response. Since HTTP/1.0 did not define any 1xx status codes, a server MUST NOT send a 1xx response to an HTTP/1.0 client",
-          "line": 3
-        }
-      ]
-    },
-    "docs/http/rfc9110/section-15.3.6.md": {
-      "sourceHash": "fnv1a:8ca6e995",
-      "examples": [
-        {
-          "name": "Since the 205 status code implies that no additional content will be provided, a server MUST NOT generate content in a 205 response",
-          "line": 7
-        }
-      ]
-    },
-    "docs/http/rfc9110/section-15.3.7.1.md": {
-      "sourceHash": "fnv1a:c255301e",
-      "examples": [
-        {
-          "name": "If a single part is being transferred, the server generating the 206 response MUST generate a Content-Range header field, describing what range of the selected representation is enclosed, and a content consisting of the range. For example:",
-          "line": 3
-        }
-      ]
-    },
-    "docs/http/rfc9110/section-15.3.7.md": {
-      "sourceHash": "fnv1a:3136ea97",
-      "examples": [
-        {
-          "name": "A server that generates a 206 response MUST generate the following header fields, in addition to those required in the subsections below, if the field would have been sent in a 200 (OK) response to the same request: Date, Cache-Control, ETag, Expires, Content-Location, and Vary",
-          "line": 9
-        }
-      ]
-    },
-    "docs/http/rfc9110/section-15.4.2.md": {
-      "sourceHash": "fnv1a:305afdab",
-      "examples": [
-        {
-          "name": "The server SHOULD generate a Location header field in the response containing a preferred URI reference for the new permanent URI. The user agent MAY use the Location field value for automatic redirection. The server's response content usually contains a short hypertext note with a hyperlink to the new URI(s)",
-          "line": 5
-        }
-      ]
-    },
-    "docs/http/rfc9110/section-15.4.5.md": {
-      "sourceHash": "fnv1a:b5c5fbfb",
-      "examples": [
-        {
-          "name": "The server generating a 304 response MUST generate any of the following header fields that would have been sent in a 200 (OK) response to the same request:",
-          "line": 5
-        },
-        {
-          "name": "Content-Location, Date, ETag, and Vary",
-          "line": 7
-        },
-        {
-          "name": "Cache-Control and Expires (see [CACHING])",
-          "line": 9
-        },
-        {
-          "name": "Since the goal of a 304 response is to minimize information transfer when the recipient already has one or more cached representations, a sender SHOULD NOT generate representation metadata other than the above listed fields unless said metadata exists for the purpose of guiding cache updates (e.g., Last-Modified might be useful if the response does not have an ETag field)",
-          "line": 11
-        }
-      ]
-    },
-    "docs/http/rfc9110/section-15.5.14.md": {
-      "sourceHash": "fnv1a:5216f3da",
-      "examples": [
-        {
-          "name": "The 413 (Content Too Large) status code indicates that the server is refusing to process a request because the request content is larger than the server is willing or able to process. The server MAY terminate the request, if the protocol version in use allows it; otherwise, the server MAY close the connection",
-          "line": 3
-        }
-      ]
-    },
-    "docs/http/rfc9110/section-15.5.17.md": {
-      "sourceHash": "fnv1a:95b16e55",
-      "examples": [
-        {
-          "name": "A server that generates a 416 response to a byte-range request SHOULD generate a Content-Range header field specifying the current length of the selected representation (Section 14.4)",
-          "line": 7
-        }
-      ]
-    },
-    "docs/http/rfc9110/section-15.5.9.md": {
-      "sourceHash": "fnv1a:e954370c",
-      "examples": [
-        {
-          "name": "The 408 (Request Timeout) status code indicates that the server did not receive a complete request message within the time that it was prepared to wait",
-          "line": 3
-        }
-      ]
-    },
-    "docs/http/rfc9110/section-15.5.md": {
-      "sourceHash": "fnv1a:4cda60e1",
-      "examples": [
-        {
-          "name": "The 4xx (Client Error) class of status code indicates that the client seems to have erred. Except when responding to a HEAD request, the server SHOULD send a representation containing an explanation of the error situation, and whether it is a temporary or permanent condition. These status codes are applicable to any request method. User agents SHOULD display any included representation to the user",
-          "line": 3
-        }
-      ]
-    },
-    "docs/http/rfc9110/section-15.6.6.md": {
-      "sourceHash": "fnv1a:4ef3ae28",
-      "examples": [
-        {
-          "name": "The 505 (HTTP Version Not Supported) status code indicates that the server does not support, or refuses to support, the major version of HTTP that was used in the request message. The server is indicating that it is unable or unwilling to complete the request using the same major version as the client, as described in Section 2.5, other than with this error message. The server SHOULD generate a representation for the 505 response that describes why that version is not supported and what other protocols are supported by that server",
-          "line": 3
-        }
-      ]
-    },
-    "docs/http/rfc9110/section-2.2.md": {
-      "sourceHash": "fnv1a:3aac5a8e",
+    "docs/http/rfc9110.md": {
+      "sourceHash": "fnv1a:3a0486ad",
       "examples": [
         {
           "name": "A sender MUST NOT generate protocol elements that do not match the grammar defined by the corresponding ABNF rules. Within a given message, a sender MUST NOT generate protocol elements or syntax alternatives that are only allowed to be generated by participants in other roles (i.e., a role that the sender does not have for that message)",
-          "line": 11
-        }
-      ]
-    },
-    "docs/http/rfc9110/section-3.3.md": {
-      "sourceHash": "fnv1a:388cc3fa",
-      "examples": [
+          "line": 443
+        },
         {
           "name": "As a result, a server MUST NOT assume that two requests on the same connection are from the same user agent unless the connection is secured and specific to that agent. Some non-standard HTTP extensions (e.g., [RFC4559]) have been known to violate this requirement, resulting in security and interoperability problems",
-          "line": 11
-        }
-      ]
-    },
-    "docs/http/rfc9110/section-4.1.md": {
-      "sourceHash": "fnv1a:ef747068",
-      "examples": [
+          "line": 513
+        },
         {
           "name": "It is RECOMMENDED that all senders and recipients support, at a minimum, URIs with lengths of 8000 octets in protocol elements. Note that this implies some structures and on-wire representations (for example, the request line in HTTP/1.1) will necessarily be larger in some cases",
-          "line": 26
-        }
-      ]
-    },
-    "docs/http/rfc9110/section-4.2.1.md": {
-      "sourceHash": "fnv1a:1322d5aa",
-      "examples": [
+          "line": 644
+        },
         {
           "name": "A sender MUST NOT generate an \"http\" URI with an empty host identifier. A recipient that processes such a URI reference MUST reject it as invalid",
-          "line": 11
-        }
-      ]
-    },
-    "docs/http/rfc9110/section-4.2.3.md": {
-      "sourceHash": "fnv1a:c91b3c92",
-      "examples": [
+          "line": 676
+        },
+        {
+          "name": "A sender MUST NOT generate an \"https\" URI with an empty host identifier. A recipient that processes such a URI reference MUST reject it as invalid",
+          "line": 690
+        },
         {
           "name": "For example, the following three URIs are equivalent:",
-          "line": 17
+          "line": 714
         },
         {
           "name": "Two HTTP URIs that are equivalent after normalization (using any method) can be assumed to identify the same resource, and any HTTP component MAY perform normalization. As a result, distinct resources SHOULD NOT be identified by HTTP URIs that are equivalent after normalization (using any method defined in Section 6.2 of [URI])",
-          "line": 25
-        }
-      ]
-    },
-    "docs/http/rfc9110/section-4.2.4.md": {
-      "sourceHash": "fnv1a:7799a2cc",
-      "examples": [
+          "line": 722
+        },
         {
           "name": "Before making use of an \"http\" or \"https\" URI reference received from an untrusted source, a recipient SHOULD parse for userinfo and treat its presence as an error; it is likely being used to obscure the authority for the sake of phishing attacks",
-          "line": 9
-        }
-      ]
-    },
-    "docs/http/rfc9110/section-5.3.md": {
-      "sourceHash": "fnv1a:404a0f22",
-      "examples": [
+          "line": 732
+        },
         {
           "name": "This means that, aside from the well-known exception noted below, a sender MUST NOT generate multiple field lines with the same name in a message (whether in the headers or trailers) or append a field line when a field line of the same name already exists in the message, unless that field's definition allows multiple field line values to be recombined as a comma-separated list (i.e., at least one alternative of the field's definition allows a comma-separated list, such as an ABNF rule of #(values) defined in Section 5.6.1)",
-          "line": 7
-        }
-      ]
-    },
-    "docs/http/rfc9110/section-5.4.md": {
-      "sourceHash": "fnv1a:f320b801",
-      "examples": [
+          "line": 866
+        },
         {
           "name": "A server that receives a request header field line, field value, or set of fields larger than it wishes to process MUST respond with an appropriate 4xx (Client Error) status code. Ignoring such header fields would increase the server's vulnerability to request smuggling attacks (Section 11.2 of [HTTP/1.1])",
-          "line": 5
-        }
-      ]
-    },
-    "docs/http/rfc9110/section-5.5.md": {
-      "sourceHash": "fnv1a:39261136",
-      "examples": [
+          "line": 878
+        },
         {
           "name": "Field values containing CR, LF, or NUL characters are invalid and dangerous, due to the varying ways that implementations might parse and interpret those characters; a recipient of CR, LF, or NUL within a field value MUST either reject the message or replace each of those characters with SP before further processing or forwarding of that message. Field values containing other CTL characters are also invalid; however, recipients MAY retain such characters for the sake of robustness when they appear within a safe context (e.g., an application-specific quoted string that will not be processed by any downstream HTTP parser)",
-          "line": 17
-        }
-      ]
-    },
-    "docs/http/rfc9110/section-5.6.1.1.md": {
-      "sourceHash": "fnv1a:f1fb3252",
-      "examples": [
+          "line": 898
+        },
         {
           "name": "In any production that uses the list construct, a sender MUST NOT generate empty list elements. In other words, a sender has to generate lists that satisfy the following syntax:",
-          "line": 3
-        }
-      ]
-    },
-    "docs/http/rfc9110/section-5.6.1.2.md": {
-      "sourceHash": "fnv1a:e86aa6cd",
-      "examples": [
+          "line": 926
+        },
         {
           "name": "Empty elements do not contribute to the count of elements present. A recipient MUST parse and ignore a reasonable number of empty list elements: enough to handle common mistakes by senders that merge values, but not so much that they could be used as a denial-of-service mechanism. In other words, a recipient MUST accept lists that satisfy the following syntax:",
-          "line": 3
-        }
-      ]
-    },
-    "docs/http/rfc9110/section-5.6.3.md": {
-      "sourceHash": "fnv1a:789e3d1f",
-      "examples": [
+          "line": 948
+        },
         {
           "name": "The OWS rule is used where zero or more linear whitespace octets might appear. For protocol elements where optional whitespace is preferred to improve readability, a sender SHOULD generate the optional whitespace as a single SP; otherwise, a sender SHOULD NOT generate optional whitespace except as needed to overwrite invalid or unwanted protocol elements during in-place message filtering",
-          "line": 5
+          "line": 1000
         },
         {
           "name": "OWS and RWS have the same semantics as a single SP. Any content known to be defined as OWS or RWS MAY be replaced with a single SP before interpreting it or forwarding the message downstream",
-          "line": 9
-        }
-      ]
-    },
-    "docs/http/rfc9110/section-5.6.7.md": {
-      "sourceHash": "fnv1a:b0958f71",
-      "examples": [
+          "line": 1004
+        },
         {
           "name": "A recipient that parses a timestamp value in an HTTP field MUST accept all three HTTP-date formats. When a sender generates a field that contains one or more timestamps defined as HTTP-date, the sender MUST generate those timestamps in the IMF-fixdate format",
-          "line": 22
-        }
-      ]
-    },
-    "docs/http/rfc9110/section-6.2.md": {
-      "sourceHash": "fnv1a:3cf2353d",
-      "examples": [
+          "line": 1083
+        },
         {
           "name": "A server SHOULD send a response version equal to the highest version to which the server is conformant that has a major version less than or equal to the one received in the request. A server MUST NOT send a version to which it is not conformant. A server can send a 505 (HTTP Version Not Supported) response if it wishes, for any reason, to refuse service of the client's major protocol version",
-          "line": 15
+          "line": 1208
         },
         {
           "name": "A recipient that receives a message with a major version number that it implements and a minor version number higher than what it implements SHOULD process the message as if it were in the highest minor version within that major version to which the recipient is conformant. A recipient can assume that a message with a higher minor version, when sent to a recipient that has not yet indicated support for that higher version, is sufficiently backwards-compatible to be safely processed by any implementation of the same major version",
-          "line": 17
-        }
-      ]
-    },
-    "docs/http/rfc9110/section-6.5.1.md": {
-      "sourceHash": "fnv1a:b77208f2",
-      "examples": [
+          "line": 1210
+        },
         {
           "name": "Many fields cannot be processed outside the header section because their evaluation is necessary prior to receiving the content, such as those that describe message framing, routing, authentication, request modifiers, response controls, or content format. A sender MUST NOT generate a trailer field unless the sender knows the corresponding header field name's definition permits the field to be sent in trailers",
-          "line": 5
+          "line": 1284
         },
         {
           "name": "Trailer fields can be difficult to process by intermediaries that forward messages from one protocol version to another. If the entire message can be buffered in transit, some intermediaries could merge trailer fields into the header section (as appropriate) before it is forwarded. However, in most cases, the trailers are simply discarded. A recipient MUST NOT merge a trailer field into a header section unless the recipient understands the corresponding header field definition and that definition explicitly permits and defines how trailer field values can be safely merged",
-          "line": 7
-        }
-      ]
-    },
-    "docs/http/rfc9110/section-6.6.1.md": {
-      "sourceHash": "fnv1a:4e7696ea",
-      "examples": [
+          "line": 1286
+        },
         {
           "name": "Date: Tue, 15 Nov 1994 08:12:31 GMT",
-          "line": 11
+          "line": 1314
         },
         {
           "name": "A sender that generates a Date header field SHOULD generate its field value as the best available approximation of the date and time of message generation. In theory, the date ought to represent the moment just before generating the message content. In practice, a sender can generate the date value at any time during message origination",
-          "line": 13
+          "line": 1316
         },
         {
           "name": "An origin server with a clock (as defined in Section 5.6.7) MUST generate a Date header field in all 2xx (Successful), 3xx (Redirection), and 4xx (Client Error) responses, and MAY generate a Date header field in 1xx (Informational) and 5xx (Server Error) responses",
-          "line": 15
-        }
-      ]
-    },
-    "docs/http/rfc9110/section-6.6.2.md": {
-      "sourceHash": "fnv1a:239a4715",
-      "examples": [
+          "line": 1318
+        },
         {
           "name": "A sender that intends to generate one or more trailer fields in a message SHOULD generate a Trailer header field in the header section of that message to indicate which fields might be present in the trailers",
-          "line": 11
-        }
-      ]
-    },
-    "docs/http/rfc9110/section-7.6.1.md": {
-      "sourceHash": "fnv1a:98da4896",
-      "examples": [
+          "line": 1338
+        },
         {
           "name": "When a field aside from Connection is used to supply control information for or about the current connection, the sender MUST list the corresponding field name within the Connection header field. Note that some versions of HTTP prohibit the use of fields for such information, and therefore do not allow the Connection field",
-          "line": 12
+          "line": 1447
         },
         {
           "name": "Furthermore, intermediaries SHOULD remove or replace fields that are known to require removal before forwarding, whether or not they appear as a connection-option, after applying those fields' semantics. This includes but is not limited to:",
-          "line": 18
+          "line": 1453
         },
         {
           "name": "Proxy-Connection (Appendix C.2.2 of [HTTP/1.1])",
-          "line": 20
+          "line": 1455
         },
         {
           "name": "Keep-Alive (Section 19.7.1 of [RFC2068])",
-          "line": 22
+          "line": 1457
         },
         {
           "name": "Transfer-Encoding (Section 6.1 of [HTTP/1.1])",
-          "line": 26
+          "line": 1461
         },
         {
           "name": "Upgrade (Section 7.8)",
-          "line": 28
+          "line": 1463
         },
         {
           "name": "A sender MUST NOT send a connection option corresponding to a field that is intended for all recipients of the content. For example, Cache-Control is never appropriate as a connection option (Section 5.2 of [CACHING])",
-          "line": 30
-        }
-      ]
-    },
-    "docs/http/rfc9110/section-7.8.md": {
-      "sourceHash": "fnv1a:30c80277",
-      "examples": [
+          "line": 1465
+        },
         {
           "name": "A server that sends a 101 (Switching Protocols) response MUST send an Upgrade header field to indicate the new protocol(s) to which the connection is being switched; if multiple protocol layers are being switched, the sender MUST list the protocols in layer-ascending order. A server MUST NOT switch to a protocol that was not indicated by the client in the corresponding request's Upgrade header field. A server MAY choose to ignore the order of preference indicated by the client and select the new protocol(s) based on other factors, such as the nature of the request or the current load on the server",
-          "line": 19
+          "line": 1560
         },
         {
           "name": "A server that sends a 426 (Upgrade Required) response MUST send an Upgrade header field to indicate the acceptable protocols, in order of descending preference",
-          "line": 21
+          "line": 1562
         },
         {
           "name": "A sender of Upgrade MUST also send an \"Upgrade\" connection option in the Connection header field (Section 7.6.1) to inform intermediaries not to forward this field. A server that receives an Upgrade header field in an HTTP/1.0 request MUST ignore that Upgrade field",
-          "line": 39
+          "line": 1580
         },
         {
           "name": "A client cannot begin using an upgraded protocol on the connection until it has completely sent the request message (i.e., the client can't change the protocol it is sending in the middle of a message). If a server receives both an Upgrade and an Expect header field with the \"100-continue\" expectation (Section 10.1.1), the server MUST send a 100 (Continue) response before sending a 101 (Switching Protocols) response",
-          "line": 41
-        }
-      ]
-    },
-    "docs/http/rfc9110/section-8.3.md": {
-      "sourceHash": "fnv1a:e17f7e73",
-      "examples": [
+          "line": 1582
+        },
         {
           "name": "Media types are defined in Section 8.3.1. An example of the field is",
-          "line": 9
+          "line": 1612
         },
         {
           "name": "Content-Type: text/html; charset=ISO-8859-4",
-          "line": 11
+          "line": 1614
         },
         {
           "name": "A sender that generates a message containing content SHOULD generate a Content-Type header field in that message unless the intended media type of the enclosed representation is unknown to the sender. If a Content-Type header field is not present, the recipient MAY either assume a media type of \"application/octet-stream\" ([RFC2046], Section 4.5.1) or examine the data to determine its type",
-          "line": 13
-        }
-      ]
-    },
-    "docs/http/rfc9110/section-8.6.md": {
-      "sourceHash": "fnv1a:a0d78d44",
-      "examples": [
+          "line": 1616
+        },
+        {
+          "name": "Unlike Transfer-Encoding (Section 6.1 of [HTTP/1.1]), the codings listed in Content-Encoding are a characteristic of the representation; the representation is defined in terms of the coded form, and all other metadata about the representation is about the coded form unless otherwise noted in the metadata definition. Typically, the representation is only decoded just prior to rendering or analogous usage",
+          "line": 1677
+        },
         {
           "name": "A server MAY send a Content-Length header field in a response to a HEAD request (Section 9.3.2); a server MUST NOT send Content-Length in such a response unless its field value equals the decimal number of octets that would have been sent in the content of a response if the same request had used the GET method",
-          "line": 15
+          "line": 1763
         },
         {
           "name": "A server MAY send a Content-Length header field in a 304 (Not Modified) response to a conditional GET request (Section 15.4.5); a server MUST NOT send Content-Length in such a response unless its field value equals the decimal number of octets that would have been sent in the content of a 200 (OK) response to the same request",
-          "line": 17
+          "line": 1765
         },
         {
           "name": "Aside from the cases defined above, in the absence of Transfer-Encoding, an origin server SHOULD send a Content-Length header field when the content size is known prior to sending the complete header section. This will allow downstream recipients to measure transfer progress, know when a received message is complete, and potentially reuse the connection for additional requests",
-          "line": 21
+          "line": 1769
         },
         {
           "name": "Any Content-Length field value greater than or equal to zero is valid. Since there is no predefined limit to the length of content, a recipient MUST anticipate potentially large decimal numerals and prevent parsing errors due to integer conversion overflows or precision loss due to integer conversion (Section 17.5)",
-          "line": 23
+          "line": 1771
         },
         {
           "name": "Likewise, a sender MUST NOT forward a message with a Content-Length header field value that does not match the ABNF above, with one exception: a recipient of a Content-Length header field value consisting of the same decimal value repeated as a comma-separated list (e.g, \"Content-Length: 42, 42\") MAY either reject the message as invalid or replace that invalid field value with a single instance of the decimal value, since this likely indicates that a duplicate was generated or combined by an upstream message processor",
-          "line": 29
-        }
-      ]
-    },
-    "docs/http/rfc9110/section-9.1.md": {
-      "sourceHash": "fnv1a:4698f94b",
-      "examples": [
+          "line": 1777
+        },
         {
           "name": "The set of methods allowed by a target resource can be listed in an Allow header field (Section 10.2.1). However, the set of allowed methods can change dynamically. An origin server that receives a request method that is unrecognized or not implemented SHOULD respond with the 501 (Not Implemented) status code. An origin server that receives a request method that is recognized and implemented, but not allowed for the target resource, SHOULD respond with the 405 (Method Not Allowed) status code",
-          "line": 56
-        }
-      ]
-    },
-    "docs/http/rfc9110/section-9.3.2.md": {
-      "sourceHash": "fnv1a:3fbc0126",
-      "examples": [
+          "line": 2034
+        },
         {
           "name": "The HEAD method is identical to GET except that the server MUST NOT send content in the response. HEAD is used to obtain metadata about the selected representation without transferring its representation data, often for the sake of testing hypertext links or finding recent modifications",
-          "line": 3
+          "line": 2098
         },
         {
           "name": "The server SHOULD send the same header fields in response to a HEAD request as it would have sent if the request method had been GET. However, a server MAY omit header fields for which a value is determined only while generating the content. For example, some servers buffer a dynamic response to GET until a minimum amount of data is generated so that they can more efficiently delimit small responses or make late decisions with regard to content selection. Such a response to GET might contain Content-Length and Vary fields, for example, that are not generated within a HEAD response. These minor inconsistencies are considered preferable to generating and discarding the content for a HEAD request, since HEAD is usually requested for the sake of efficiency",
-          "line": 5
-        }
-      ]
-    },
-    "docs/http/rfc9110/section-9.3.6.md": {
-      "sourceHash": "fnv1a:0b3a0318",
-      "examples": [
+          "line": 2100
+        },
         {
           "name": "CONNECT server.example.com:80 HTTP/1.1 Host: server.example.com",
-          "line": 7
+          "line": 2184
         },
         {
           "name": "A server MUST reject a CONNECT request that targets an empty or invalid port number, typically by responding with a 400 (Bad Request) status code",
-          "line": 9
+          "line": 2186
         },
         {
           "name": "A server MUST NOT send any Transfer-Encoding or Content-Length header fields in a 2xx (Successful) response to CONNECT. A client MUST ignore any Content-Length or Transfer-Encoding header fields received in a successful response to CONNECT",
-          "line": 25
-        }
-      ]
-    },
-    "docs/http/rfc9110/section-9.3.8.md": {
-      "sourceHash": "fnv1a:7f8d460e",
-      "examples": [
+          "line": 2202
+        },
         {
           "name": "The TRACE method requests a remote, application-level loop-back of the request message. The final recipient of the request SHOULD reflect the message received, excluding some fields described below, back to the client as the content of a 200 (OK) response. The \"message/http\" format (Section 10.1 of [HTTP/1.1]) is one way to do so. The final recipient is either the origin server or the first server to receive a Max-Forwards value of zero (0) in the request (Section 7.6.2)",
-          "line": 3
+          "line": 2226
+        },
+        {
+          "name": "A server that receives an Expect field value containing a member other than 100-continue MAY respond with a 417 (Expectation Failed) status code to indicate that the unexpected expectation cannot be met",
+          "line": 2255
+        },
+        {
+          "name": "A server MAY omit sending a 100 (Continue) response if it has already received some or all of the content for the corresponding request, or if the framing indicates that there is no content",
+          "line": 2279
+        },
+        {
+          "name": "A server that responds with a final status code before reading the entire request content SHOULD indicate whether it intends to close the connection (e.g., see Section 9.6 of [HTTP/1.1]) or continue reading the request content",
+          "line": 2283
+        },
+        {
+          "name": "TE is also used within HTTP/1.1 to advise servers about which transfer codings the client is able to accept in a response. As of publication, only HTTP/1.1 uses transfer codings (see Section 7 of [HTTP/1.1])",
+          "line": 2353
+        },
+        {
+          "name": "The actual set of allowed methods is defined by the origin server at the time of each request. An origin server MUST generate an Allow header field in a 405 (Method Not Allowed) response and MAY do so in any other response. An empty Allow field value indicates that the resource allows no methods, which might occur in a 405 response if the resource has been temporarily disabled by configuration",
+          "line": 2407
+        },
+        {
+          "name": "A server generating a 401 (Unauthorized) response MUST send a WWW-Authenticate header field containing at least one challenge. A server MAY generate a WWW-Authenticate header field in other response messages to indicate that supplying credentials (or different credentials) might affect the response",
+          "line": 2570
+        },
+        {
+          "name": "When an origin server receives a request that selects a representation and that request includes an If-Match header field, the origin server MUST evaluate the If-Match condition per Section 13.2 prior to performing the method",
+          "line": 2958
+        },
+        {
+          "name": "An example of the field is:",
+          "line": 3020
+        },
+        {
+          "name": "An example of the field is:",
+          "line": 3058
+        },
+        {
+          "name": "The 1xx (Informational) class of status code indicates an interim response for communicating connection status or request progress prior to completing the requested action and sending a final response. Since HTTP/1.0 did not define any 1xx status codes, a server MUST NOT send a 1xx response to an HTTP/1.0 client",
+          "line": 3555
+        },
+        {
+          "name": "Since the 205 status code implies that no additional content will be provided, a server MUST NOT generate content in a 205 response",
+          "line": 3657
+        },
+        {
+          "name": "A server that generates a 206 response MUST generate the following header fields, in addition to those required in the subsections below, if the field would have been sent in a 200 (OK) response to the same request: Date, Cache-Control, ETag, Expires, Content-Location, and Vary",
+          "line": 3667
+        },
+        {
+          "name": "If a single part is being transferred, the server generating the 206 response MUST generate a Content-Range header field, describing what range of the selected representation is enclosed, and a content consisting of the range. For example:",
+          "line": 3677
+        },
+        {
+          "name": "The server SHOULD generate a Location header field in the response containing a preferred URI reference for the new permanent URI. The user agent MAY use the Location field value for automatic redirection. The server's response content usually contains a short hypertext note with a hyperlink to the new URI(s)",
+          "line": 3773
+        },
+        {
+          "name": "The server generating a 304 response MUST generate any of the following header fields that would have been sent in a 200 (OK) response to the same request:",
+          "line": 3801
+        },
+        {
+          "name": "Content-Location, Date, ETag, and Vary",
+          "line": 3803
+        },
+        {
+          "name": "Cache-Control and Expires (see [CACHING])",
+          "line": 3805
+        },
+        {
+          "name": "Since the goal of a 304 response is to minimize information transfer when the recipient already has one or more cached representations, a sender SHOULD NOT generate representation metadata other than the above listed fields unless said metadata exists for the purpose of guiding cache updates (e.g., Last-Modified might be useful if the response does not have an ETag field)",
+          "line": 3807
+        },
+        {
+          "name": "The server SHOULD generate a Location header field in the response containing a preferred URI reference for the new permanent URI. The user agent MAY use the Location field value for automatic redirection. The server's response content usually contains a short hypertext note with a hyperlink to the new URI(s)",
+          "line": 3831
+        },
+        {
+          "name": "The 4xx (Client Error) class of status code indicates that the client seems to have erred. Except when responding to a HEAD request, the server SHOULD send a representation containing an explanation of the error situation, and whether it is a temporary or permanent condition. These status codes are applicable to any request method. User agents SHOULD display any included representation to the user",
+          "line": 3839
+        },
+        {
+          "name": "The 408 (Request Timeout) status code indicates that the server did not receive a complete request message within the time that it was prepared to wait",
+          "line": 3887
+        },
+        {
+          "name": "The 413 (Content Too Large) status code indicates that the server is refusing to process a request because the request content is larger than the server is willing or able to process. The server MAY terminate the request, if the protocol version in use allows it; otherwise, the server MAY close the connection",
+          "line": 3915
+        },
+        {
+          "name": "A server that generates a 416 response to a byte-range request SHOULD generate a Content-Range header field specifying the current length of the selected representation (Section 14.4)",
+          "line": 3941
+        },
+        {
+          "name": "The 5xx (Server Error) class of status code indicates that the server is aware that it has erred or is incapable of performing the requested method. Except when responding to a HEAD request, the server SHOULD send a representation containing an explanation of the error situation, and whether it is a temporary or permanent condition. A user agent SHOULD display any included representation to the user. These status codes are applicable to any request method",
+          "line": 3983
+        },
+        {
+          "name": "The 505 (HTTP Version Not Supported) status code indicates that the server does not support, or refuses to support, the major version of HTTP that was used in the request message. The server is indicating that it is unable or unwilling to complete the request using the same major version as the client, as described in Section 2.5, other than with this error message. The server SHOULD generate a representation for the 505 response that describes why that version is not supported and what other protocols are supported by that server",
+          "line": 4011
         }
       ]
     },
-    "docs/http/rfc9112/section-2.2.md": {
-      "sourceHash": "fnv1a:e7f96b5e",
+    "docs/http/rfc9112.md": {
+      "sourceHash": "fnv1a:76cf1cbd",
       "examples": [
         {
           "name": "Although the line terminator for the start-line and fields is the sequence CRLF, a recipient MAY recognize a single LF as a line terminator and ignore any preceding CR",
-          "line": 7
+          "line": 207
         },
         {
           "name": "In the interest of robustness, a server that is expecting to receive and parse a request-line SHOULD ignore at least one empty line (CRLF) received prior to the request-line",
-          "line": 13
+          "line": 213
         },
         {
           "name": "A recipient that receives whitespace between the start-line and the first header field MUST either reject the message as invalid or consume each whitespace-preceded line without further processing of it (i.e., ignore the entire line, along with any subsequent lines preceded by whitespace, until a properly formed header field is received or the header section is terminated). Rejection or removal of invalid whitespace-preceded lines is necessary to prevent their misinterpretation by downstream recipients that might be vulnerable to request smuggling (Section 11.2) or response splitting (Section 11.1) attacks",
-          "line": 17
+          "line": 217
         },
         {
           "name": "When a server listening only for HTTP request messages, or processing what appears from the start-line to be an HTTP request message, receives a sequence of octets that does not match the HTTP-message grammar aside from the robustness exceptions listed above, the server SHOULD respond with a 400 (Bad Request) response and close the connection",
-          "line": 19
-        }
-      ]
-    },
-    "docs/http/rfc9112/section-3.2.2.md": {
-      "sourceHash": "fnv1a:b0092506",
-      "examples": [
-        {
-          "name": "A server MUST accept the absolute-form in requests even though most HTTP/1.1 clients will only send the absolute-form to a proxy",
-          "line": 21
-        }
-      ]
-    },
-    "docs/http/rfc9112/section-3.2.md": {
-      "sourceHash": "fnv1a:2eba769a",
-      "examples": [
-        {
-          "name": "Recipients of an invalid request-line SHOULD respond with either a 400 (Bad Request) error or a 301 (Moved Permanently) redirect with the request-target properly encoded. A recipient SHOULD NOT attempt to autocorrect and then process the request without a redirect, since the invalid request-line might be deliberately crafted to bypass security filters along the request chain",
-          "line": 14
+          "line": 219
         },
         {
-          "name": "A server MUST respond with a 400 (Bad Request) status code to any HTTP/1.1 request message that lacks a Host header field and to any request message that contains more than one Host header field line or a Host header field with an invalid field value",
-          "line": 18
-        }
-      ]
-    },
-    "docs/http/rfc9112/section-3.3.md": {
-      "sourceHash": "fnv1a:08eddfbb",
-      "examples": [
-        {
-          "name": "If the request-target is in authority-form, the target URI's authority component is the request-target. Otherwise, the target URI's authority component is the field value of the Host header field. If there is no Host header field or if its field value is empty or invalid, the target URI's authority component is empty",
-          "line": 9
-        }
-      ]
-    },
-    "docs/http/rfc9112/section-3.md": {
-      "sourceHash": "fnv1a:d2261b78",
-      "examples": [
-        {
           "name": "Although the request-line grammar rule requires that each of the component elements be separated by a single SP octet, recipients MAY instead parse on whitespace-delimited word boundaries and, aside from the CRLF terminator, treat any form of whitespace as the SP separator while ignoring preceding or trailing whitespace; such whitespace includes one or more of the following octets: SP, HTAB, VT (%x0B), FF (%x0C), or bare CR. However, lenient parsing can result in request smuggling security vulnerabilities if there are multiple recipients of the message and each has its own unique interpretation of robustness (see Section 11.2)",
-          "line": 9
+          "line": 246
         },
         {
           "name": "HTTP does not place a predefined limit on the length of a request-line, as described in Section 2.3 of [HTTP]. A server that receives a method longer than any that it implements SHOULD respond with a 501 (Not Implemented) status code. A server that receives a request-target longer than any URI it wishes to parse MUST respond with a 414 (URI Too Long) status code (see Section 15.5.15 of [HTTP])",
-          "line": 11
-        }
-      ]
-    },
-    "docs/http/rfc9112/section-5.1.md": {
-      "sourceHash": "fnv1a:2bfa2907",
-      "examples": [
+          "line": 248
+        },
+        {
+          "name": "Recipients of an invalid request-line SHOULD respond with either a 400 (Bad Request) error or a 301 (Moved Permanently) redirect with the request-target properly encoded. A recipient SHOULD NOT attempt to autocorrect and then process the request without a redirect, since the invalid request-line might be deliberately crafted to bypass security filters along the request chain",
+          "line": 275
+        },
+        {
+          "name": "A server MUST respond with a 400 (Bad Request) status code to any HTTP/1.1 request message that lacks a Host header field and to any request message that contains more than one Host header field line or a Host header field with an invalid field value",
+          "line": 279
+        },
+        {
+          "name": "A server MUST accept the absolute-form in requests even though most HTTP/1.1 clients will only send the absolute-form to a proxy",
+          "line": 323
+        },
+        {
+          "name": "If the request-target is in authority-form, the target URI's authority component is the request-target. Otherwise, the target URI's authority component is the field value of the Host header field. If there is no Host header field or if its field value is empty or invalid, the target URI's authority component is empty",
+          "line": 369
+        },
         {
           "name": "No whitespace is allowed between the field name and colon. In the past, differences in the handling of such whitespace have led to security vulnerabilities in request routing and response handling. A server MUST reject, with a response status code of 400 (Bad Request), any received request message that contains whitespace between a header field name and colon. A proxy MUST remove any such whitespace from a response message before forwarding the message downstream",
-          "line": 5
-        }
-      ]
-    },
-    "docs/http/rfc9112/section-5.2.md": {
-      "sourceHash": "fnv1a:b1acbc4d",
-      "examples": [
+          "line": 441
+        },
         {
           "name": "A server that receives an obs-fold in a request message that is not within a \"message/http\" container MUST either reject the message by sending a 400 (Bad Request), preferably with a representation explaining that obsolete line folding is unacceptable, or replace each received obs-fold with one or more SP octets prior to interpreting the field value or forwarding the message downstream",
-          "line": 12
-        }
-      ]
-    },
-    "docs/http/rfc9112/section-6.1.md": {
-      "sourceHash": "fnv1a:c3e9bd3a",
-      "examples": [
+          "line": 456
+        },
         {
           "name": "A recipient MUST be able to parse the chunked transfer coding (Section 7.1) because it plays a crucial role in framing messages when the content size is not known in advance. A sender MUST NOT apply the chunked transfer coding more than once to a message body (i.e., chunking an already chunked message is not allowed). If any transfer coding other than chunked is applied to a request's content, the sender MUST apply chunked as the final transfer coding to ensure that the message is properly framed. If any transfer coding other than chunked is applied to a response's content, the sender MUST either apply chunked as the final transfer coding or terminate the message by closing the connection",
-          "line": 12
+          "line": 487
         },
         {
           "name": "A server that receives a request message with a transfer coding it does not understand SHOULD respond with 501 (Not Implemented)",
-          "line": 26
+          "line": 501
         },
         {
           "name": "A client MUST NOT send a request containing Transfer-Encoding unless it knows the server will handle HTTP/1.1 requests (or later minor revisions); such knowledge might be in the form of specific user configuration or by remembering the version of a prior received response. A server MUST NOT send a response containing Transfer-Encoding unless the corresponding request indicates HTTP/1.1 (or later minor revisions)",
-          "line": 30
+          "line": 505
         },
         {
           "name": "A server MAY reject a request that contains both Content-Length and Transfer-Encoding or process such a request in accordance with the Transfer-Encoding alone. Regardless, the server MUST close the connection after responding to such a request to avoid the potential attacks",
-          "line": 34
+          "line": 509
         },
         {
           "name": "A server or client that receives an HTTP/1.0 message containing a Transfer-Encoding header field MUST treat the message as if the framing is faulty, even if a Content-Length is present, and close the connection after processing the message. The message sender might have retained a portion of the message, in buffer, that could be misinterpreted by further use of the connection",
-          "line": 36
-        }
-      ]
-    },
-    "docs/http/rfc9112/section-6.2.md": {
-      "sourceHash": "fnv1a:e7a6c487",
-      "examples": [
+          "line": 511
+        },
         {
           "name": "A sender MUST NOT send a Content-Length header field in any message that contains a Transfer-Encoding header field",
-          "line": 5
-        }
-      ]
-    },
-    "docs/http/rfc9112/section-6.3.md": {
-      "sourceHash": "fnv1a:a0078a96",
-      "examples": [
+          "line": 517
+        },
         {
           "name": "Any response to a HEAD request and any response with a 1xx (Informational), 204 (No Content), or 304 (Not Modified) status code is always terminated by the first empty line after the header fields, regardless of the header fields present in the message, and thus cannot contain a message body or trailer section",
-          "line": 5
+          "line": 525
         },
         {
           "name": "If a message is received with both a Transfer-Encoding and a Content-Length header field, the Transfer-Encoding overrides the Content-Length. Such a message might indicate an attempt to perform request smuggling (Section 11.2) or response splitting (Section 11.1) and ought to be handled as an error. An intermediary that chooses to forward the message MUST first remove the received Content-Length field and process the Transfer-Encoding (as described below) prior to forwarding the message downstream",
-          "line": 9
+          "line": 529
         },
         {
           "name": "If a Transfer-Encoding header field is present in a request and the chunked transfer coding is not the final encoding, the message body length cannot be determined reliably; the server MUST respond with the 400 (Bad Request) status code and then close the connection",
-          "line": 15
+          "line": 535
         },
         {
           "name": "If a message is received without Transfer-Encoding and with an invalid Content-Length header field, then the message framing is invalid and the recipient MUST treat it as an unrecoverable error, unless the field value can be successfully parsed as a comma-separated list (Section 5.6.1 of [HTTP]), all values in the list are valid, and all values in the list are the same (in which case, the message is processed with that single value used as the Content-Length field value). If the unrecoverable error is in a request message, the server MUST respond with a 400 (Bad Request) status code and then close the connection. If it is in a response message received by a proxy, the proxy MUST close the connection to the server, discard the received response, and send a 502 (Bad Gateway) response to the client. If it is in a response message received by a user agent, the user agent MUST close the connection to the server and discard the received response",
-          "line": 17
+          "line": 537
         },
         {
           "name": "If a valid Content-Length header field is present without Transfer-Encoding, its decimal value defines the expected message body length in octets. If the sender closes the connection or the recipient times out before the indicated number of octets are received, the recipient MUST consider the message to be incomplete and close the connection",
-          "line": 19
+          "line": 539
         },
         {
           "name": "Since there is no way to distinguish a successfully completed, close-delimited response message from a partially received message interrupted by network failure, a server SHOULD generate encoding or length-delimited messages whenever possible. The close-delimiting feature exists primarily for backwards compatibility with HTTP/1.0",
-          "line": 25
+          "line": 545
         },
         {
           "name": "A server MAY reject a request that contains a message body but not a Content-Length by responding with 411 (Length Required)",
-          "line": 29
-        }
-      ]
-    },
-    "docs/http/rfc9112/section-7.1.1.md": {
-      "sourceHash": "fnv1a:ba7a515f",
-      "examples": [
-        {
-          "name": "A recipient MUST ignore unrecognized chunk extensions. A server ought to limit the total length of chunk extensions received in a request to an amount reasonable for the services provided, in the same way that it applies length limitations and timeouts for other parts of a message, and generate an appropriate 4xx (Client Error) response if that amount is exceeded",
-          "line": 17
-        }
-      ]
-    },
-    "docs/http/rfc9112/section-7.1.md": {
-      "sourceHash": "fnv1a:9bf0700f",
-      "examples": [
+          "line": 549
+        },
         {
           "name": "A recipient MUST be able to parse and decode the chunked transfer coding",
-          "line": 25
+          "line": 587
         },
         {
           "name": "HTTP/1.1 does not define any means to limit the size of a chunked response such that an intermediary can be assured of buffering the entire response. Additionally, very large chunk sizes may cause overflows or loss of precision if their values are not represented accurately in a receiving implementation. Therefore, recipients MUST anticipate potentially large hexadecimal numerals and prevent parsing errors due to integer conversion overflows or precision loss due to integer representation",
-          "line": 27
+          "line": 589
         },
         {
           "name": "The chunked coding does not define any parameters. Their presence SHOULD be treated as an error",
-          "line": 29
-        }
-      ]
-    },
-    "docs/http/rfc9112/section-9.3.2.md": {
-      "sourceHash": "fnv1a:686819d0",
-      "examples": [
+          "line": 591
+        },
         {
-          "name": "A client that supports persistent connections MAY \"pipeline\" its requests (i.e., send multiple requests without waiting for each response). A server MAY process a sequence of pipelined requests in parallel if they all have safe methods (Section 9.2.1 of [HTTP]), but it MUST send the corresponding responses in the same order that the requests were received",
-          "line": 3
-        }
-      ]
-    },
-    "docs/http/rfc9112/section-9.3.md": {
-      "sourceHash": "fnv1a:b5f169d3",
-      "examples": [
+          "name": "A recipient MUST ignore unrecognized chunk extensions. A server ought to limit the total length of chunk extensions received in a request to an amount reasonable for the services provided, in the same way that it applies length limitations and timeouts for other parts of a message, and generate an appropriate 4xx (Client Error) response if that amount is exceeded",
+          "line": 609
+        },
         {
           "name": "HTTP/1.1 defaults to the use of \"persistent connections\", allowing multiple requests and responses to be carried over a single connection. HTTP implementations SHOULD support persistent connections",
-          "line": 3
+          "line": 733
         },
         {
           "name": "A client MAY send additional requests on a persistent connection until it sends or receives a \"close\" connection option or receives an HTTP/1.0 response without a \"keep-alive\" connection option",
-          "line": 19
+          "line": 749
         },
         {
           "name": "In order to remain persistent, all messages on a connection need to have a self-defined message length (i.e., one not defined by closure of the connection), as described in Section 6. A server MUST read the entire request message body or close the connection after sending its response; otherwise, the remaining data on a persistent connection would be misinterpreted as the next request. Likewise, a client MUST read the entire response message body if it intends to reuse the same connection for a subsequent request",
-          "line": 21
-        }
-      ]
-    },
-    "docs/http/rfc9112/section-9.5.md": {
-      "sourceHash": "fnv1a:d7e8dc95",
-      "examples": [
+          "line": 751
+        },
+        {
+          "name": "A client that supports persistent connections MAY \"pipeline\" its requests (i.e., send multiple requests without waiting for each response). A server MAY process a sequence of pipelined requests in parallel if they all have safe methods (Section 9.2.1 of [HTTP]), but it MUST send the corresponding responses in the same order that the requests were received",
+          "line": 763
+        },
         {
           "name": "A client or server that wishes to time out SHOULD issue a graceful close on the connection. Implementations SHOULD constantly monitor open connections for a received closure signal and respond to it as appropriate, since prompt closure of both sides of a connection enables allocated system resources to be reclaimed",
-          "line": 5
-        }
-      ]
-    },
-    "docs/http/rfc9112/section-9.6.md": {
-      "sourceHash": "fnv1a:b580648d",
-      "examples": [
+          "line": 787
+        },
         {
           "name": "A server that receives a \"close\" connection option MUST initiate closure of the connection (see below) after it sends the final response to the request that contained the \"close\" connection option. The server SHOULD send a \"close\" connection option in its final response on that connection. The server MUST NOT process any further requests received on that connection",
-          "line": 13
+          "line": 807
         },
         {
           "name": "A server that sends a \"close\" connection option MUST initiate closure of the connection (see below) after it sends the response containing the \"close\" connection option. The server MUST NOT process any further requests received on that connection",
-          "line": 15
+          "line": 809
         }
       ]
     },
-    "docs/http/rfc9931/section-8.md": {
-      "sourceHash": "fnv1a:8fa883bb",
+    "docs/http/rfc9931.md": {
+      "sourceHash": "fnv1a:25952339",
       "examples": [
         {
+          "name": "A server MUST reject a CONNECT request that targets an empty or invalid port number, typically by responding with a 400 (Bad Request) status code",
+          "line": 91
+        },
+        {
           "name": "At the time of writing, some proxy clients are believed to be vulnerable as described. As a mitigation, proxy servers MUST close the underlying connection when rejecting a CONNECT request without processing any further requests on that connection. This requirement applies whether or not the request includes a \"close\" connection option",
-          "line": 13
+          "line": 256
         }
       ]
     },
@@ -1435,7 +1171,7 @@
       ]
     },
     "docs/rack/README.md": {
-      "sourceHash": "fnv1a:0246ea56",
+      "sourceHash": "fnv1a:99b616ee",
       "examples": []
     },
     "docs/rack/SPEC.md": {
@@ -1651,30 +1387,81 @@
         }
       ]
     },
-    "docs/rack/rfc3875/section-4.1.18.md": {
-      "sourceHash": "fnv1a:bab1cfa9",
-      "examples": [
-        {
-          "name": "Meta-variables with names beginning with \"HTTP_\" contain values read from the client request header fields, if the protocol used is HTTP. The HTTP header field name is converted to upper case, has all occurrences of \"-\" replaced with \"_\" and has \"HTTP_\" prepended to give the meta-variable name. The header data can be presented as sent by the client, or can be rewritten in ways which do not change its semantics. If multiple header fields with the same field-name are received then the server MUST rewrite them as a single value having the same semantics. Similarly, a header field that spans multiple lines MUST be merged onto a single line. The server MUST, if necessary, change the representation of the data (for example, the character set) to be appropriate for a CGI meta-variable",
-          "line": 5
-        }
-      ]
-    },
-    "docs/rack/rfc3875/section-4.1.5.md": {
-      "sourceHash": "fnv1a:98a62339",
+    "docs/rack/rfc3875.md": {
+      "sourceHash": "fnv1a:14f2cdc7",
       "examples": [
         {
           "name": "The value is considered case-sensitive and the server MUST preserve the case of the path as presented in the request URI. The server MAY impose restrictions and limitations on what values it permits for PATH_INFO, and MAY reject the request with an error if it encounters any values considered objectionable. That MAY include any requests that would result in an encoded \"/\" being decoded into PATH_INFO, as this might represent a loss of information to the script. Similarly, treatment of non US-ASCII characters in the path is system-defined",
-          "line": 12
+          "line": 416
+        },
+        {
+          "name": "Meta-variables with names beginning with \"HTTP_\" contain values read from the client request header fields, if the protocol used is HTTP. The HTTP header field name is converted to upper case, has all occurrences of \"-\" replaced with \"_\" and has \"HTTP_\" prepended to give the meta-variable name. The header data can be presented as sent by the client, or can be rewritten in ways which do not change its semantics. If multiple header fields with the same field-name are received then the server MUST rewrite them as a single value having the same semantics. Similarly, a header field that spans multiple lines MUST be merged onto a single line. The server MUST, if necessary, change the representation of the data (for example, the character set) to be appropriate for a CGI meta-variable",
+          "line": 610
+        },
+        {
+          "name": "If an entity body is returned, the script MUST supply a Content-Type field in the response. If it fails to do so, the server SHOULD NOT attempt to determine the correct content type. The value SHOULD be sent unmodified to the client, except for any charset parameter changes",
+          "line": 789
         }
       ]
     },
-    "docs/rack/rfc3875/section-6.3.1.md": {
-      "sourceHash": "fnv1a:4ce86a7e",
+    "docs/scope.md": {
+      "sourceHash": "fnv1a:64fda199",
       "examples": [
         {
-          "name": "If an entity body is returned, the script MUST supply a Content-Type field in the response. If it fails to do so, the server SHOULD NOT attempt to determine the correct content type. The value SHOULD be sent unmodified to the client, except for any charset parameter changes",
-          "line": 9
+          "name": "Every imported specification in docs/sources.json has a scope table in this manifest",
+          "line": 11
+        },
+        {
+          "name": "Every character of every imported specification is classified as in-scope, unmodeled, or out-of-scope",
+          "line": 13
+        },
+        {
+          "name": "Every HTTP and Rack requirement in the Lean specification is mapped in this manifest",
+          "line": 15
+        },
+        {
+          "name": "No section quoted as normative authority in Lean is marked out-of-scope",
+          "line": 17
+        },
+        {
+          "name": "The scope inventory across all imported specifications is:",
+          "line": 21
+        },
+        {
+          "name": "The scope of \"docs/rack/SPEC.md\" is:",
+          "line": 38
+        },
+        {
+          "name": "The scope of \"docs/rack/rfc3875.md\" is:",
+          "line": 89
+        },
+        {
+          "name": "The scope of \"docs/http/rfc9112.md\" is:",
+          "line": 184
+        },
+        {
+          "name": "The scope of \"docs/http/rfc9110.md\" is:",
+          "line": 273
+        },
+        {
+          "name": "The scope of \"docs/http/rfc1945.md\" is:",
+          "line": 590
+        },
+        {
+          "name": "The scope of \"docs/http/rfc6265.md\" is:",
+          "line": 704
+        },
+        {
+          "name": "The scope of \"docs/http/rfc6455.md\" is:",
+          "line": 777
+        },
+        {
+          "name": "The scope of \"docs/http/rfc6585.md\" is:",
+          "line": 878
+        },
+        {
+          "name": "The scope of \"docs/http/rfc9931.md\" is:",
+          "line": 909
         }
       ]
     },

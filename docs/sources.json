@@ -2,875 +2,88 @@
   "schema_version": 1,
   "documents": [
     {
-      "path": "docs/http/rfc1945/section-7.2.md",
-      "title": "RFC 1945 §7.2 — Entity Body",
+      "path": "docs/http/rfc1945.md",
+      "title": "RFC 1945 — Hypertext Transfer Protocol -- HTTP/1.0",
       "category": "http",
       "source": {
         "type": "rfc",
         "rfc": 1945,
-        "section": "7.2",
         "url": "https://www.rfc-editor.org/rfc/rfc1945.txt",
         "upstream_sha256": "a853054a35d956b2885698566b376505406c756c3b318c6bef04dbd900a27fce"
       },
-      "sha256": "84372e690eb02b19644bfa9b633006c7f2a9d44ad8557a0ecf5b04b57ba5427c"
+      "sha256": "f40ced3063ef8f894c206c8c3da34dcc6a36065300a5d3d5ad39005299c62b12"
     },
     {
-      "path": "docs/http/rfc1945/section-9.3.md",
-      "title": "RFC 1945 §9.3 — Redirection 3xx",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 1945,
-        "section": "9.3",
-        "url": "https://www.rfc-editor.org/rfc/rfc1945.txt",
-        "upstream_sha256": "a853054a35d956b2885698566b376505406c756c3b318c6bef04dbd900a27fce"
-      },
-      "sha256": "43036c9e813b9e6db7f6a843a6dc3d17d5d4f622aa616c8599809646d4438b9e"
-    },
-    {
-      "path": "docs/http/rfc1945/section-9.4.md",
-      "title": "RFC 1945 §9.4 — Client Error 4xx",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 1945,
-        "section": "9.4",
-        "url": "https://www.rfc-editor.org/rfc/rfc1945.txt",
-        "upstream_sha256": "a853054a35d956b2885698566b376505406c756c3b318c6bef04dbd900a27fce"
-      },
-      "sha256": "f64f53be230c53c5c9b0f1c7faacd86b3ccb71af0e74c16680c1a99c4dce5e49"
-    },
-    {
-      "path": "docs/http/rfc1945/section-B.md",
-      "title": "RFC 1945 §B — Tolerant Applications",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 1945,
-        "section": "B",
-        "url": "https://www.rfc-editor.org/rfc/rfc1945.txt",
-        "upstream_sha256": "a853054a35d956b2885698566b376505406c756c3b318c6bef04dbd900a27fce"
-      },
-      "sha256": "6e5aa4d0382b91d5545fd7406b54ceefc530d139ea02466b6ddc1f0b344e9cb2"
-    },
-    {
-      "path": "docs/http/rfc6265/section-3.md",
-      "title": "RFC 6265 §3 — Overview",
+      "path": "docs/http/rfc6265.md",
+      "title": "RFC 6265 — HTTP State Management Mechanism",
       "category": "http",
       "source": {
         "type": "rfc",
         "rfc": 6265,
-        "section": "3",
         "url": "https://www.rfc-editor.org/rfc/rfc6265.txt",
         "upstream_sha256": "dc4177094813e85a44a7897b892b76bc09160b3a03aea44f0f511f3a98f91933"
       },
-      "sha256": "440e422adaee2a947d36a154e4f2cd1009749a65f984ddca0af9ebeee0924a15"
+      "sha256": "c8a595167b4420d6225432d2ef7457554a9f047dfb71500f50cb03fe05c014e3"
     },
     {
-      "path": "docs/http/rfc6455/section-4.2.2.md",
-      "title": "RFC 6455 §4.2.2 — Sending the Server's Opening Handshake",
+      "path": "docs/http/rfc6455.md",
+      "title": "RFC 6455 — The WebSocket Protocol",
       "category": "http",
       "source": {
         "type": "rfc",
         "rfc": 6455,
-        "section": "4.2.2",
         "url": "https://www.rfc-editor.org/rfc/rfc6455.txt",
         "upstream_sha256": "765775326aee0ecca9b04bde3fd1f52932d498e33e34e428bd61b8a24da0fa3b"
       },
-      "sha256": "e7210c23bbcea6076e6fed85895cccf9adf3b966e9c1679f12c2df7f9507d42a"
+      "sha256": "c3bf35e6629cc61c12b4a2702f65fdb5137c80071af7981633c5847276a9e36c"
     },
     {
-      "path": "docs/http/rfc6455/section-9.md",
-      "title": "RFC 6455 §9 — Extensions",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 6455,
-        "section": "9",
-        "url": "https://www.rfc-editor.org/rfc/rfc6455.txt",
-        "upstream_sha256": "765775326aee0ecca9b04bde3fd1f52932d498e33e34e428bd61b8a24da0fa3b"
-      },
-      "sha256": "0c7941b10bd3fd24d18ccf276a9661db2d83980086c778cc7ac0db3d27eb72b6"
-    },
-    {
-      "path": "docs/http/rfc6585/section-5.md",
-      "title": "RFC 6585 §5 — 431 Request Header Fields Too Large",
+      "path": "docs/http/rfc6585.md",
+      "title": "RFC 6585 — Additional HTTP Status Codes",
       "category": "http",
       "source": {
         "type": "rfc",
         "rfc": 6585,
-        "section": "5",
         "url": "https://www.rfc-editor.org/rfc/rfc6585.txt",
         "upstream_sha256": "f6d55d1b491cd515c35827cf9181753b23b2a68c4df14e56d83dc445b3876e58"
       },
-      "sha256": "227fc6ced086e1c2267bf3f114233084768a123a290eb2929f07572bfb6f5005"
+      "sha256": "02ec4f067cce52d6cc1652b06707aa16ddce71f5998bdde9d5c3a2fca5935087"
     },
     {
-      "path": "docs/http/rfc6585/section-6.md",
-      "title": "RFC 6585 §6 — 511 Network Authentication Required",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 6585,
-        "section": "6",
-        "url": "https://www.rfc-editor.org/rfc/rfc6585.txt",
-        "upstream_sha256": "f6d55d1b491cd515c35827cf9181753b23b2a68c4df14e56d83dc445b3876e58"
-      },
-      "sha256": "e0dfa7f48934b495860c91e6f4e3453cce513b2547dc424326afe387cb4c50c5"
-    },
-    {
-      "path": "docs/http/rfc9110/section-10.1.1.md",
-      "title": "RFC 9110 §10.1.1 — Expect",
+      "path": "docs/http/rfc9110.md",
+      "title": "RFC 9110 — HTTP Semantics",
       "category": "http",
       "source": {
         "type": "rfc",
         "rfc": 9110,
-        "section": "10.1.1",
         "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
         "upstream_sha256": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a"
       },
-      "sha256": "4717c40a6ecc77752686cdd606704555ceed74563847624c1df174f21aa51eac"
+      "sha256": "f255d764c2419e2cddffaf755c9b2c6f1cb05f3ac21fa615fb68782c427731d9"
     },
     {
-      "path": "docs/http/rfc9110/section-10.1.4.md",
-      "title": "RFC 9110 §10.1.4 — TE",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9110,
-        "section": "10.1.4",
-        "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
-        "upstream_sha256": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a"
-      },
-      "sha256": "25288421f51d39b01d6e85937ba2691ce58dfe306f8d15242f45709351b60c11"
-    },
-    {
-      "path": "docs/http/rfc9110/section-10.2.1.md",
-      "title": "RFC 9110 §10.2.1 — Allow",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9110,
-        "section": "10.2.1",
-        "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
-        "upstream_sha256": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a"
-      },
-      "sha256": "38e81d182152e0ccdfd77e29e437d877bdec65958a01a9fef7569748b83883df"
-    },
-    {
-      "path": "docs/http/rfc9110/section-11.6.1.md",
-      "title": "RFC 9110 §11.6.1 — WWW-Authenticate",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9110,
-        "section": "11.6.1",
-        "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
-        "upstream_sha256": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a"
-      },
-      "sha256": "340740ab303e2b5f007ceacb29339824bb4d57d3d729a75f46adbe26d25727e1"
-    },
-    {
-      "path": "docs/http/rfc9110/section-13.1.1.md",
-      "title": "RFC 9110 §13.1.1 — If-Match",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9110,
-        "section": "13.1.1",
-        "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
-        "upstream_sha256": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a"
-      },
-      "sha256": "7c1c19e202b65bf5146307b9153a065ceb6f8d8a3e2236011625c132234d5781"
-    },
-    {
-      "path": "docs/http/rfc9110/section-15.2.md",
-      "title": "RFC 9110 §15.2 — Informational 1xx",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9110,
-        "section": "15.2",
-        "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
-        "upstream_sha256": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a"
-      },
-      "sha256": "b6f1ceaddae3750c1556b8dbb0a65108c49ab9c2d138bac3f0225e1cd5021a1e"
-    },
-    {
-      "path": "docs/http/rfc9110/section-15.3.6.md",
-      "title": "RFC 9110 §15.3.6 — 205 Reset Content",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9110,
-        "section": "15.3.6",
-        "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
-        "upstream_sha256": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a"
-      },
-      "sha256": "7598e0a7c8ecbfce3586b76d6b39002acc547753ae8aef1fb728e4c9de057a67"
-    },
-    {
-      "path": "docs/http/rfc9110/section-15.3.7.1.md",
-      "title": "RFC 9110 §15.3.7.1 — Single Part",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9110,
-        "section": "15.3.7.1",
-        "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
-        "upstream_sha256": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a"
-      },
-      "sha256": "ff01a6c878f4494eed4d1df643993179edcb7be5877e75995646e5afcc98f26f"
-    },
-    {
-      "path": "docs/http/rfc9110/section-15.3.7.md",
-      "title": "RFC 9110 §15.3.7 — 206 Partial Content",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9110,
-        "section": "15.3.7",
-        "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
-        "upstream_sha256": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a"
-      },
-      "sha256": "aabc9841f4ef8cec45fb58275bd110a24c178abc5ebff44d63889fb33f74902a"
-    },
-    {
-      "path": "docs/http/rfc9110/section-15.4.2.md",
-      "title": "RFC 9110 §15.4.2 — 301 Moved Permanently",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9110,
-        "section": "15.4.2",
-        "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
-        "upstream_sha256": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a"
-      },
-      "sha256": "a324a477e886180db1ededa72de56aa97c2fb033f1953eb7250e3131013c2a97"
-    },
-    {
-      "path": "docs/http/rfc9110/section-15.4.5.md",
-      "title": "RFC 9110 §15.4.5 — 304 Not Modified",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9110,
-        "section": "15.4.5",
-        "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
-        "upstream_sha256": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a"
-      },
-      "sha256": "340f39a32eb87eeb2a7935a157310e1ef73eba3987ad7620d4248d9021015f34"
-    },
-    {
-      "path": "docs/http/rfc9110/section-15.5.14.md",
-      "title": "RFC 9110 §15.5.14 — 413 Content Too Large",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9110,
-        "section": "15.5.14",
-        "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
-        "upstream_sha256": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a"
-      },
-      "sha256": "0516b1650a6701f965058afa610ed7863e4baf31dee0781d2076dadb6624dba5"
-    },
-    {
-      "path": "docs/http/rfc9110/section-15.5.17.md",
-      "title": "RFC 9110 §15.5.17 — 416 Range Not Satisfiable",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9110,
-        "section": "15.5.17",
-        "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
-        "upstream_sha256": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a"
-      },
-      "sha256": "162815bfff852da06237cbdd780d79413e33e8178efda519b75837dc6e67d1a8"
-    },
-    {
-      "path": "docs/http/rfc9110/section-15.5.9.md",
-      "title": "RFC 9110 §15.5.9 — 408 Request Timeout",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9110,
-        "section": "15.5.9",
-        "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
-        "upstream_sha256": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a"
-      },
-      "sha256": "9811dc0ce68eb1cfeea732b159b4e6814f88e57a04db96470ddeb2fdafef5aaa"
-    },
-    {
-      "path": "docs/http/rfc9110/section-15.5.md",
-      "title": "RFC 9110 §15.5 — Client Error 4xx",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9110,
-        "section": "15.5",
-        "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
-        "upstream_sha256": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a"
-      },
-      "sha256": "163212d95298947bf211a64c27ede496965ea56ac936b4f2fa6f2ee2a5e652a9"
-    },
-    {
-      "path": "docs/http/rfc9110/section-15.6.6.md",
-      "title": "RFC 9110 §15.6.6 — 505 HTTP Version Not Supported",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9110,
-        "section": "15.6.6",
-        "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
-        "upstream_sha256": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a"
-      },
-      "sha256": "f5fc5926c9b9c1cb53f2bde3dd3f905fd663f785ae49da308469f05f444294be"
-    },
-    {
-      "path": "docs/http/rfc9110/section-2.2.md",
-      "title": "RFC 9110 §2.2 — Requirements Notation",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9110,
-        "section": "2.2",
-        "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
-        "upstream_sha256": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a"
-      },
-      "sha256": "63af07646f8df482c7a98266a1fab85c1e1b5b6c31516310e402a6bf3ca90dfe"
-    },
-    {
-      "path": "docs/http/rfc9110/section-3.3.md",
-      "title": "RFC 9110 §3.3 — Connections, Clients, and Servers",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9110,
-        "section": "3.3",
-        "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
-        "upstream_sha256": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a"
-      },
-      "sha256": "1a0c623880d571915f87afc23da2692209e8cf2e7dd83d1ef8dd5722808e2993"
-    },
-    {
-      "path": "docs/http/rfc9110/section-4.1.md",
-      "title": "RFC 9110 §4.1 — URI References",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9110,
-        "section": "4.1",
-        "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
-        "upstream_sha256": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a"
-      },
-      "sha256": "479c57c8e039f59a63ca4db910a7671b1532beb1a3db84843f504203a82298e8"
-    },
-    {
-      "path": "docs/http/rfc9110/section-4.2.1.md",
-      "title": "RFC 9110 §4.2.1 — http URI Scheme",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9110,
-        "section": "4.2.1",
-        "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
-        "upstream_sha256": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a"
-      },
-      "sha256": "cc6583b614dae46596bfd7d40abee3f208fd506192f17122dba4aca9041970ed"
-    },
-    {
-      "path": "docs/http/rfc9110/section-4.2.3.md",
-      "title": "RFC 9110 §4.2.3 — http(s) Normalization and Comparison",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9110,
-        "section": "4.2.3",
-        "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
-        "upstream_sha256": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a"
-      },
-      "sha256": "6ba859b7366b1dd7500787b432079b304ad17ee679d98137b2311f8a2fa02009"
-    },
-    {
-      "path": "docs/http/rfc9110/section-4.2.4.md",
-      "title": "RFC 9110 §4.2.4 — Deprecation of userinfo in http(s) URIs",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9110,
-        "section": "4.2.4",
-        "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
-        "upstream_sha256": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a"
-      },
-      "sha256": "f014eca7ba8048d8ad11e7c0ad5679d5b1c8bf13ea8eab83e22526264bd5f1e8"
-    },
-    {
-      "path": "docs/http/rfc9110/section-5.3.md",
-      "title": "RFC 9110 §5.3 — Field Order",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9110,
-        "section": "5.3",
-        "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
-        "upstream_sha256": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a"
-      },
-      "sha256": "01751f384a3ee6f71649e6ff59112887a202545c800e268620b21525a903d0f8"
-    },
-    {
-      "path": "docs/http/rfc9110/section-5.4.md",
-      "title": "RFC 9110 §5.4 — Field Limits",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9110,
-        "section": "5.4",
-        "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
-        "upstream_sha256": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a"
-      },
-      "sha256": "144a1317a702b8207e3d853a21b6ee633f1b7420b9d5d4ec62410da39534ca2a"
-    },
-    {
-      "path": "docs/http/rfc9110/section-5.5.md",
-      "title": "RFC 9110 §5.5 — Field Values",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9110,
-        "section": "5.5",
-        "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
-        "upstream_sha256": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a"
-      },
-      "sha256": "868bdae709c8b1ee1c816d362d629e166d7b87c96938622151e4fc0dfdb40abd"
-    },
-    {
-      "path": "docs/http/rfc9110/section-5.6.1.1.md",
-      "title": "RFC 9110 §5.6.1.1 — Sender Requirements",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9110,
-        "section": "5.6.1.1",
-        "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
-        "upstream_sha256": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a"
-      },
-      "sha256": "c6c61eb10003e2f044e73cac7c9a74ffe93fe2edcb36f76b27ff2c11a8e88db7"
-    },
-    {
-      "path": "docs/http/rfc9110/section-5.6.1.2.md",
-      "title": "RFC 9110 §5.6.1.2 — Recipient Requirements",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9110,
-        "section": "5.6.1.2",
-        "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
-        "upstream_sha256": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a"
-      },
-      "sha256": "e4a1fcaefa56ea6756d41a3b8a8a49e03430e8e5bec80057d3adec92bf33b52d"
-    },
-    {
-      "path": "docs/http/rfc9110/section-5.6.3.md",
-      "title": "RFC 9110 §5.6.3 — Whitespace",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9110,
-        "section": "5.6.3",
-        "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
-        "upstream_sha256": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a"
-      },
-      "sha256": "4d47c1f95eb28015e4b4b45986077321a246176364c1a7ae88915b45d6a75dba"
-    },
-    {
-      "path": "docs/http/rfc9110/section-5.6.7.md",
-      "title": "RFC 9110 §5.6.7 — Date/Time Formats",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9110,
-        "section": "5.6.7",
-        "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
-        "upstream_sha256": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a"
-      },
-      "sha256": "03114eae0748a772c5b7780b542c0fa863c4a46cd38bd02edf3df95cac82674e"
-    },
-    {
-      "path": "docs/http/rfc9110/section-6.2.md",
-      "title": "RFC 9110 §6.2 — Control Data",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9110,
-        "section": "6.2",
-        "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
-        "upstream_sha256": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a"
-      },
-      "sha256": "5d1e14cfc1e35fb47736744fbff3d14972cfadbbe45630759215e4e8659b6b98"
-    },
-    {
-      "path": "docs/http/rfc9110/section-6.5.1.md",
-      "title": "RFC 9110 §6.5.1 — Limitations on Use of Trailers",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9110,
-        "section": "6.5.1",
-        "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
-        "upstream_sha256": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a"
-      },
-      "sha256": "aa5daa14214c251ec129b258604119db0ea5c5aa3684b27cfb03cd7cd06a8399"
-    },
-    {
-      "path": "docs/http/rfc9110/section-6.6.1.md",
-      "title": "RFC 9110 §6.6.1 — Date",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9110,
-        "section": "6.6.1",
-        "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
-        "upstream_sha256": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a"
-      },
-      "sha256": "97615c2e6a1d88f61b513c4828bb184447b65a180b4ffafbaf52ed9228d2a7a2"
-    },
-    {
-      "path": "docs/http/rfc9110/section-6.6.2.md",
-      "title": "RFC 9110 §6.6.2 — Trailer",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9110,
-        "section": "6.6.2",
-        "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
-        "upstream_sha256": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a"
-      },
-      "sha256": "790379c70d5e4504e93d81f446c862c9c516bc66633c1a0eeaf576d419a0f352"
-    },
-    {
-      "path": "docs/http/rfc9110/section-7.6.1.md",
-      "title": "RFC 9110 §7.6.1 — Connection",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9110,
-        "section": "7.6.1",
-        "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
-        "upstream_sha256": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a"
-      },
-      "sha256": "75501c97db6aa18e4ebd93504b4a32cb4b169b1b272a008a1f6dee23a8fc870b"
-    },
-    {
-      "path": "docs/http/rfc9110/section-7.8.md",
-      "title": "RFC 9110 §7.8 — Upgrade",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9110,
-        "section": "7.8",
-        "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
-        "upstream_sha256": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a"
-      },
-      "sha256": "0f1025f0df1523a69e58056c60e8282c55c5627954387ba84a618aa495bcee6f"
-    },
-    {
-      "path": "docs/http/rfc9110/section-8.3.md",
-      "title": "RFC 9110 §8.3 — Content-Type",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9110,
-        "section": "8.3",
-        "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
-        "upstream_sha256": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a"
-      },
-      "sha256": "a0149b083d99e6d9ddebe315a80e787c8825c0166949552dc4c7a62278a0758d"
-    },
-    {
-      "path": "docs/http/rfc9110/section-8.6.md",
-      "title": "RFC 9110 §8.6 — Content-Length",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9110,
-        "section": "8.6",
-        "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
-        "upstream_sha256": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a"
-      },
-      "sha256": "dc95c892c8b3f04b96a9ab1289f2b0a8620309d42e03c566d2a7e8ced2c408a2"
-    },
-    {
-      "path": "docs/http/rfc9110/section-9.1.md",
-      "title": "RFC 9110 §9.1 — Overview",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9110,
-        "section": "9.1",
-        "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
-        "upstream_sha256": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a"
-      },
-      "sha256": "9dde1075f4281b70fe0148bd5952ea447778b419f28f87616408b7b007c5a9e9"
-    },
-    {
-      "path": "docs/http/rfc9110/section-9.3.2.md",
-      "title": "RFC 9110 §9.3.2 — HEAD",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9110,
-        "section": "9.3.2",
-        "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
-        "upstream_sha256": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a"
-      },
-      "sha256": "f1859bf41e2f2aa2f6f1d27686569d4392af9b95d1a08da9b392f087c9a06935"
-    },
-    {
-      "path": "docs/http/rfc9110/section-9.3.6.md",
-      "title": "RFC 9110 §9.3.6 — CONNECT",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9110,
-        "section": "9.3.6",
-        "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
-        "upstream_sha256": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a"
-      },
-      "sha256": "237e382fc8428f9a066d9d6abc7b4f06ebd182b460e4d703447f415d99970dc5"
-    },
-    {
-      "path": "docs/http/rfc9110/section-9.3.8.md",
-      "title": "RFC 9110 §9.3.8 — TRACE",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9110,
-        "section": "9.3.8",
-        "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
-        "upstream_sha256": "21c1cdce6ab0e5509b04d84a28000836c7a087cf786efe6f04877ebfff47232a"
-      },
-      "sha256": "46f2835c2c6844d411b9613f94aa81089f34fedd2643ebdea38941c332f5eccb"
-    },
-    {
-      "path": "docs/http/rfc9112/section-2.2.md",
-      "title": "RFC 9112 §2.2 — Message Parsing",
+      "path": "docs/http/rfc9112.md",
+      "title": "RFC 9112 — HTTP/1.1",
       "category": "http",
       "source": {
         "type": "rfc",
         "rfc": 9112,
-        "section": "2.2",
         "url": "https://www.rfc-editor.org/rfc/rfc9112.txt",
         "upstream_sha256": "e4f426bac6206b67fdf9e0da826154f70588db2133a0a86b15cde4ff725d8937"
       },
-      "sha256": "fdd4ca3556b000efabcb9fcfb29150e2deec4e29d9647f479acc073d39bb3f8b"
+      "sha256": "b52440568733d911b055eb1bb7e9cd448f5d1697ecc01aed0c4fe2d26fda3d93"
     },
     {
-      "path": "docs/http/rfc9112/section-3.2.2.md",
-      "title": "RFC 9112 §3.2.2 — absolute-form",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9112,
-        "section": "3.2.2",
-        "url": "https://www.rfc-editor.org/rfc/rfc9112.txt",
-        "upstream_sha256": "e4f426bac6206b67fdf9e0da826154f70588db2133a0a86b15cde4ff725d8937"
-      },
-      "sha256": "2c40833d44349f875d8017c035d1ee868ded0f48b81fb655047120a7701c8df0"
-    },
-    {
-      "path": "docs/http/rfc9112/section-3.2.md",
-      "title": "RFC 9112 §3.2 — Request Target",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9112,
-        "section": "3.2",
-        "url": "https://www.rfc-editor.org/rfc/rfc9112.txt",
-        "upstream_sha256": "e4f426bac6206b67fdf9e0da826154f70588db2133a0a86b15cde4ff725d8937"
-      },
-      "sha256": "e8f3e18f9c29a1ee05c6ea36d3e331ea120afc50f76c12fb7ef6562aec050e4b"
-    },
-    {
-      "path": "docs/http/rfc9112/section-3.3.md",
-      "title": "RFC 9112 §3.3 — Reconstructing the Target URI",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9112,
-        "section": "3.3",
-        "url": "https://www.rfc-editor.org/rfc/rfc9112.txt",
-        "upstream_sha256": "e4f426bac6206b67fdf9e0da826154f70588db2133a0a86b15cde4ff725d8937"
-      },
-      "sha256": "54fbbfe557a21578205087e9a40c6500ae95ca12121b032b260967964b7c95f6"
-    },
-    {
-      "path": "docs/http/rfc9112/section-3.md",
-      "title": "RFC 9112 §3 — Request Line",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9112,
-        "section": "3",
-        "url": "https://www.rfc-editor.org/rfc/rfc9112.txt",
-        "upstream_sha256": "e4f426bac6206b67fdf9e0da826154f70588db2133a0a86b15cde4ff725d8937"
-      },
-      "sha256": "73445c510f2858e940bc13b3bc292740ce88d96a28c4ef6a82b1abd4a5604c09"
-    },
-    {
-      "path": "docs/http/rfc9112/section-5.1.md",
-      "title": "RFC 9112 §5.1 — Field Line Parsing",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9112,
-        "section": "5.1",
-        "url": "https://www.rfc-editor.org/rfc/rfc9112.txt",
-        "upstream_sha256": "e4f426bac6206b67fdf9e0da826154f70588db2133a0a86b15cde4ff725d8937"
-      },
-      "sha256": "7e236e0258a05e643eeea353a193bed2a535c4834e301aae07ebfa8acdabdb5d"
-    },
-    {
-      "path": "docs/http/rfc9112/section-5.2.md",
-      "title": "RFC 9112 §5.2 — Obsolete Line Folding",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9112,
-        "section": "5.2",
-        "url": "https://www.rfc-editor.org/rfc/rfc9112.txt",
-        "upstream_sha256": "e4f426bac6206b67fdf9e0da826154f70588db2133a0a86b15cde4ff725d8937"
-      },
-      "sha256": "73a9db4f0c4a600a48dacee68f5f158a535b4bfe2405ac2ec931bcf3febde774"
-    },
-    {
-      "path": "docs/http/rfc9112/section-6.1.md",
-      "title": "RFC 9112 §6.1 — Transfer-Encoding",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9112,
-        "section": "6.1",
-        "url": "https://www.rfc-editor.org/rfc/rfc9112.txt",
-        "upstream_sha256": "e4f426bac6206b67fdf9e0da826154f70588db2133a0a86b15cde4ff725d8937"
-      },
-      "sha256": "2e4722e3141b455559554cebbf06e5f9cb76d6272daa7c1155510f68146f517d"
-    },
-    {
-      "path": "docs/http/rfc9112/section-6.2.md",
-      "title": "RFC 9112 §6.2 — Content-Length",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9112,
-        "section": "6.2",
-        "url": "https://www.rfc-editor.org/rfc/rfc9112.txt",
-        "upstream_sha256": "e4f426bac6206b67fdf9e0da826154f70588db2133a0a86b15cde4ff725d8937"
-      },
-      "sha256": "281e2c13817c46b3757af52cf5deb29f5b70a681b3060f282d022b80285848af"
-    },
-    {
-      "path": "docs/http/rfc9112/section-6.3.md",
-      "title": "RFC 9112 §6.3 — Message Body Length",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9112,
-        "section": "6.3",
-        "url": "https://www.rfc-editor.org/rfc/rfc9112.txt",
-        "upstream_sha256": "e4f426bac6206b67fdf9e0da826154f70588db2133a0a86b15cde4ff725d8937"
-      },
-      "sha256": "3aab0d55e69f2690f503df9be10351cb3f8c6a1c0147bbdb299cc182a79ff177"
-    },
-    {
-      "path": "docs/http/rfc9112/section-7.1.1.md",
-      "title": "RFC 9112 §7.1.1 — Chunk Extensions",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9112,
-        "section": "7.1.1",
-        "url": "https://www.rfc-editor.org/rfc/rfc9112.txt",
-        "upstream_sha256": "e4f426bac6206b67fdf9e0da826154f70588db2133a0a86b15cde4ff725d8937"
-      },
-      "sha256": "3e168900ce6a9f9da3f0be35af0603980406629dd26deacafe172e2beb4c5aea"
-    },
-    {
-      "path": "docs/http/rfc9112/section-7.1.md",
-      "title": "RFC 9112 §7.1 — Chunked Transfer Coding",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9112,
-        "section": "7.1",
-        "url": "https://www.rfc-editor.org/rfc/rfc9112.txt",
-        "upstream_sha256": "e4f426bac6206b67fdf9e0da826154f70588db2133a0a86b15cde4ff725d8937"
-      },
-      "sha256": "c334d4d388182c15c64a0d335d28ecdd7c71a3c1697718177cd4d91f6f7163bc"
-    },
-    {
-      "path": "docs/http/rfc9112/section-9.3.2.md",
-      "title": "RFC 9112 §9.3.2 — Pipelining",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9112,
-        "section": "9.3.2",
-        "url": "https://www.rfc-editor.org/rfc/rfc9112.txt",
-        "upstream_sha256": "e4f426bac6206b67fdf9e0da826154f70588db2133a0a86b15cde4ff725d8937"
-      },
-      "sha256": "db189ff5fc6038fee9778d9572095d2b26b41f6c97804c512675558dbaa03aea"
-    },
-    {
-      "path": "docs/http/rfc9112/section-9.3.md",
-      "title": "RFC 9112 §9.3 — Persistence",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9112,
-        "section": "9.3",
-        "url": "https://www.rfc-editor.org/rfc/rfc9112.txt",
-        "upstream_sha256": "e4f426bac6206b67fdf9e0da826154f70588db2133a0a86b15cde4ff725d8937"
-      },
-      "sha256": "e54d33138f194f2774e16a10e2e0786ea08322cd75503da1dac49ede42b15613"
-    },
-    {
-      "path": "docs/http/rfc9112/section-9.5.md",
-      "title": "RFC 9112 §9.5 — Failures and Timeouts",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9112,
-        "section": "9.5",
-        "url": "https://www.rfc-editor.org/rfc/rfc9112.txt",
-        "upstream_sha256": "e4f426bac6206b67fdf9e0da826154f70588db2133a0a86b15cde4ff725d8937"
-      },
-      "sha256": "d02ff9f6163ecc68ec0773f998ed673e142bc80eb946ea958b4a63345a6ef62a"
-    },
-    {
-      "path": "docs/http/rfc9112/section-9.6.md",
-      "title": "RFC 9112 §9.6 — Tear-down",
-      "category": "http",
-      "source": {
-        "type": "rfc",
-        "rfc": 9112,
-        "section": "9.6",
-        "url": "https://www.rfc-editor.org/rfc/rfc9112.txt",
-        "upstream_sha256": "e4f426bac6206b67fdf9e0da826154f70588db2133a0a86b15cde4ff725d8937"
-      },
-      "sha256": "b50af14bc440765186241c980b06724276add3be2d7fca2bb9d2ec11aa2fab7a"
-    },
-    {
-      "path": "docs/http/rfc9931/section-8.md",
-      "title": "RFC 9931 §8 — Requirements for HTTP CONNECT",
+      "path": "docs/http/rfc9931.md",
+      "title": "RFC 9931 — Security Considerations for Optimistic Protocol Transitions in HTTP/1.1",
       "category": "http",
       "source": {
         "type": "rfc",
         "rfc": 9931,
-        "section": "8",
         "url": "https://www.rfc-editor.org/rfc/rfc9931.txt",
         "upstream_sha256": "692ae7b87ee5eba34c96f664595357ae1dd498b75fb2cd49e3ae29567da01fc8"
       },
-      "sha256": "1f5e67b12263b4dad4ea786738efbc3ec9b8e605c7922e05822ce79256a1c21e"
+      "sha256": "62fe35f494c2ab7e9a2e0472df09676ce646b4f07c36fb2fb2763ec7db446c8f"
     },
     {
       "path": "docs/rack/SPEC.md",
@@ -886,43 +99,16 @@
       "sha256": "e1752cd7c027b0aff0773fead6ed39fa75b144053935f8fc035f3bb2b4a0c268"
     },
     {
-      "path": "docs/rack/rfc3875/section-4.1.18.md",
-      "title": "RFC 3875 §4.1.18 — Protocol-Specific Meta-Variables",
+      "path": "docs/rack/rfc3875.md",
+      "title": "RFC 3875 — The Common Gateway Interface (CGI) Version 1.1",
       "category": "rack",
       "source": {
         "type": "rfc",
         "rfc": 3875,
-        "section": "4.1.18",
         "url": "https://www.rfc-editor.org/rfc/rfc3875.txt",
         "upstream_sha256": "66069863b0d495a8287604548610f68a721ec5d04cd7f7c3a8a673da46e0df19"
       },
-      "sha256": "8474407988e40b8917628a9d3479e040d6e8aa37cc882cbe6a20512d2da9f672"
-    },
-    {
-      "path": "docs/rack/rfc3875/section-4.1.5.md",
-      "title": "RFC 3875 §4.1.5 — PATH_INFO",
-      "category": "rack",
-      "source": {
-        "type": "rfc",
-        "rfc": 3875,
-        "section": "4.1.5",
-        "url": "https://www.rfc-editor.org/rfc/rfc3875.txt",
-        "upstream_sha256": "66069863b0d495a8287604548610f68a721ec5d04cd7f7c3a8a673da46e0df19"
-      },
-      "sha256": "c514c260433b897923fe06ddb3e0583f7501fe8358b876e79cbdc1f5a57f27b3"
-    },
-    {
-      "path": "docs/rack/rfc3875/section-6.3.1.md",
-      "title": "RFC 3875 §6.3.1 — Content-Type",
-      "category": "rack",
-      "source": {
-        "type": "rfc",
-        "rfc": 3875,
-        "section": "6.3.1",
-        "url": "https://www.rfc-editor.org/rfc/rfc3875.txt",
-        "upstream_sha256": "66069863b0d495a8287604548610f68a721ec5d04cd7f7c3a8a673da46e0df19"
-      },
-      "sha256": "236dda8cbe5f5a0876f03947b0eb2aab887b3ed0ba8fa1d016b2c7e3ef43c93a"
+      "sha256": "f010191d7906e2f3e6c8d882ef3570fe739d3e52d2c1675bd5341d0b65e4e1e1"
     }
   ]
 }

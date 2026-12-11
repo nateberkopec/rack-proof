@@ -5,11 +5,9 @@ Rack Proof models the Rack 3.2 application-facing contract directly against the 
 | Document | Scope |
 | --- | --- |
 | [Rack 3.2.9 Specification](SPEC.md) | Verbatim copy of `SPEC.rdoc` from `rack 3.2.9` |
-| [RFC 3875 §4.1.5 — `PATH_INFO`](rfc3875/section-4.1.5.md) | Verbatim CGI 1.1 section adopted by Rack (`RACK-RFC3875-PATH-INFO-RESTRICTED`) |
-| [RFC 3875 §4.1.18 — Protocol-Specific Meta-Variables](rfc3875/section-4.1.18.md) | Verbatim CGI 1.1 section adopted by Rack (`RACK-RFC3875-FIELD-REPEATED-SINGLETON`) |
-| [RFC 3875 §6.3.1 — `Content-Type`](rfc3875/section-6.3.1.md) | Verbatim CGI 1.1 section adopted by Rack (`RACK-RFC3875-RESPONSE-CONTENT-TYPE-NOT-ADDED`) |
+| [RFC 3875 — The Common Gateway Interface (CGI) Version 1.1](rfc3875.md) | Verbatim CGI 1.1 specification adopted by Rack |
 
-Rather than pulling quotes out of context, individual sentences in those documents are bound directly to their stable requirement IDs and Lean formalizations in [test/varar/rack_spec.steps.rb](../../test/varar/rack_spec.steps.rb). Every time the test suite runs, Varar executes each bound sentence against the Lean oracle and checks that the listed Lean definitions and theorems exist and are machine-checked.
+Rather than pulling quotes out of context, individual sentences in those documents are bound directly to their stable requirement IDs and Lean formalizations in [test/varar/rack_spec.steps.rb](../../test/varar/rack_spec.steps.rb). Every section of both documents is classified as `in-scope`, `unmodeled`, or `out-of-scope` in the [Specification Scope Manifest](../scope.md). Every time the test suite runs, Varar executes each bound sentence against the Lean oracle, checks that the listed Lean definitions and theorems exist and are machine-checked, and verifies 100% character coverage of the scope manifest.
 
 ## Requirement & Proof Index
 
@@ -43,7 +41,7 @@ Rather than pulling quotes out of context, individual sentences in those documen
 | `RACK-ENV-SESSION` | [`rack.session`](SPEC.md#racksession) | `RackProof.Rack.environmentFacts` |
 | `RACK-ENV-MULTIPART-BUFFER-SIZE` | [`rack.multipart.buffer_size`](SPEC.md#rackmultipartbuffer_size) | `RackProof.Rack.environmentFacts` |
 | `RACK-ENV-MULTIPART-TEMPFILE-FACTORY` | [`rack.multipart.tempfile_factory`](SPEC.md#rackmultiparttempfile_factory) | `RackProof.Rack.environmentFacts` |
-| `RACK-CALLABLES` | [`rack.hijack`](SPEC.md#rackhijack) | `RackProof.Rack.environmentFacts` |
+| `RACK-CALLABLES` | [`rack.hijack`](SPEC.md#rackhijack-2) | `RackProof.Rack.environmentFacts` |
 | `RACK-RESPONSE-FINISHED` | [`rack.response_finished`](SPEC.md#rackresponse_finished) | `RackProof.Rack.bodyFacts` |
 | `RACK-RESPONSE-FINISHED-ORDER` | [`rack.response_finished`](SPEC.md#rackresponse_finished) | `RackProof.Rack.bodyFacts` |
 | `RACK-RESPONSE-FINISHED-ERROR` | [`rack.response_finished`](SPEC.md#rackresponse_finished) | `RackProof.Rack.bodyFacts`, `RackProof.Rack.respond` |
@@ -71,6 +69,6 @@ Rather than pulling quotes out of context, individual sentences in those documen
 | `RACK-STREAMING-BODY-CALL` | [Streaming Body](SPEC.md#streaming-body) | `RackProof.Rack.bodyFacts` |
 | `RACK-STREAMING-BODY-STREAM` | [Streaming Body](SPEC.md#streaming-body) | `RackProof.Rack.bodyFacts` |
 | `RACK-STREAMING-BODY-WRITE` | [Streaming Body](SPEC.md#streaming-body) | `RackProof.Rack.respond` |
-| `RACK-RFC3875-PATH-INFO-RESTRICTED` | [RFC 3875 §4.1.5](rfc3875/section-4.1.5.md) | `RackProof.Rack.objectionablePath`, `RackProof.Rack.decide` |
-| `RACK-RFC3875-FIELD-REPEATED-SINGLETON` | [RFC 3875 §4.1.18](rfc3875/section-4.1.18.md) | `RackProof.Rack.decide`, `RackProof.Rack.singletonFields` |
-| `RACK-RFC3875-RESPONSE-CONTENT-TYPE-NOT-ADDED` | [RFC 3875 §6.3.1](rfc3875/section-6.3.1.md) | `RackProof.Rack.judgeWritten` |
+| `RACK-RFC3875-PATH-INFO-RESTRICTED` | [RFC 3875 §4.1.5](rfc3875.md#415-path_info) | `RackProof.Rack.objectionablePath`, `RackProof.Rack.decide` |
+| `RACK-RFC3875-FIELD-REPEATED-SINGLETON` | [RFC 3875 §4.1.18](rfc3875.md#4118-protocol-specific-meta-variables) | `RackProof.Rack.decide`, `RackProof.Rack.singletonFields` |
+| `RACK-RFC3875-RESPONSE-CONTENT-TYPE-NOT-ADDED` | [RFC 3875 §6.3.1](rfc3875.md#631-content-type) | `RackProof.Rack.judgeWritten` |
