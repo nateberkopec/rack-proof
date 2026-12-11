@@ -13,7 +13,7 @@ include_universal = false
 OptionParser.new do |opts|
   opts.banner = "Usage: script/audit-unanimous [options]"
   opts.on("-r", "--reports-dir DIR", "Directory with per-server JSON reports (default: tmp/reports)") { |v| reports_dir = v }
-  opts.on("--all", "Include ubiquitous Ruby server failures (HTTP-DATE-ORIGIN, RACK-ENV-OWN-KEYS-DOTTED)") { include_universal = true }
+  opts.on("--all", "Include ubiquitous Ruby server failures (HTTP-DATE-ORIGIN)") { include_universal = true }
 end.parse!
 
 paths = Dir.glob(File.join(reports_dir, "*.json")).sort
@@ -31,7 +31,7 @@ paths.each do |path|
 end
 
 servers = reports.keys.sort
-skip = include_universal ? [] : %w[HTTP-DATE-ORIGIN RACK-ENV-OWN-KEYS-DOTTED]
+skip = include_universal ? [] : %w[HTTP-DATE-ORIGIN]
 
 by_pair = Hash.new { |h, k| h[k] = {} }
 reports.each do |server, data|

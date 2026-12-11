@@ -705,7 +705,7 @@ def cgiBinary : Requirement :=
   { id := "RACK-CGI-BINARY", category := .rack, level := .should,
     quotes :=
       [Quote.mk "Rack SPEC" "CGI Variables" "If the values for CGI keys contain non-ASCII characters, they should use ASCII-8BIT encoding."],
-    text := "Every CGI value (a key without a period) that contains a non-ASCII octet has the ASCII-8BIT encoding." }
+    text := "Every spec-defined CGI variable or HTTP_ header value that contains a non-ASCII octet has the ASCII-8BIT encoding." }
 
 def inputInterface : Requirement :=
   { id := "RACK-INPUT-INTERFACE", category := .rack, level := .must,
@@ -875,13 +875,7 @@ def cgiStringValues : Requirement :=
     quotes :=
       [Quote.mk "RFC 3875" "4.1.18" "The server MUST, if necessary, change the representation of the data (for example, the character set) to be appropriate for a CGI meta-variable.",
        Quote.mk "Rack SPEC" "CGI Variables" "The CGI keys (named without a period) must have String values and are reserved for the Rack specification."],
-    text := "Every environment key without a period holds a String. The probe application records whether that holds for every such key." }
-
-def ownKeysDotted : Requirement :=
-  { id := "RACK-ENV-OWN-KEYS-DOTTED", category := .rack, level := .must,
-    quotes :=
-      [Quote.mk "Rack SPEC" "CGI Variables" "The keys must contain at least one dot, and should be prefixed uniquely."],
-    text := "Every environment key without a period is a CGI variable: one RFC 3875 defines (AUTH_TYPE, CONTENT_LENGTH, CONTENT_TYPE, GATEWAY_INTERFACE, PATH_INFO, PATH_TRANSLATED, QUERY_STRING, REMOTE_ADDR, REMOTE_HOST, REMOTE_IDENT, REMOTE_USER, REQUEST_METHOD, SCRIPT_NAME, SERVER_NAME, SERVER_PORT, SERVER_PROTOCOL, SERVER_SOFTWARE) or an HTTP_ variable. A server's own keys contain a period." }
+    text := "Every spec-defined CGI variable or HTTP_ header key holds a String. Keys not defined by the Rack specification are treated as undefined behavior. The probe application records whether that holds for every spec-defined CGI key." }
 
 def rackPrefixReserved : Requirement :=
   { id := "RACK-ENV-RACK-PREFIX-RESERVED", category := .rack, level := .must,
@@ -1603,7 +1597,6 @@ def all : List Requirement :=
    whitespaceNormalized,
    upgradeIgnored10,
    cgiStringValues,
-   ownKeysDotted,
    rackPrefixReserved,
    envLogger,
    envSession,

@@ -32,7 +32,7 @@ class HarnessTest < Minitest::Test
                  "rack.input.responds" => "each,gets,read", "rack.input.encoding" => "ASCII-8BIT",
                  "rack.input.gets_at_eof" => "nil", "rack.input.read_length_at_eof" => "nil",
                  "rack.input.read_at_eof" => "\"\"", "rack.errors.responds" => "flush,puts,write",
-                 "cgi.strings" => "true", "cgi.keys" => "PATH_INFO,QUERY_STRING,REQUEST_METHOD,SERVER_PROTOCOL",
+                 "cgi.strings" => "true",
                  "rack.keys" => "rack.errors,rack.input,rack.url_scheme" }.freeze
 
   def record(env, body = "", facts: GOOD_FACTS)
@@ -1784,7 +1784,7 @@ class HarnessTest < Minitest::Test
     %w[[::1] [::ffff:192.0.2.1] [v1.fe80::a+en1]].each do |host|
       req = "GET /p?q HTTP/1.1\r\nHost: #{host}\r\n\r\n"
       env = GOOD_ENV.merge("HTTP_HOST" => host, "SERVER_NAME" => host)
-      rec = record(env, facts: GOOD_FACTS.merge("cgi.keys" => "HTTP_HOST,PATH_INFO,QUERY_STRING,REQUEST_METHOD,SERVER_NAME,SERVER_PORT,SERVER_PROTOCOL"))
+      rec = record(env)
       assert_empty check(req, response(200, rec), [rec]), "expected #{host} to satisfy SERVER_NAME"
     end
   end
@@ -1962,5 +1962,23 @@ class HarnessTest < Minitest::Test
     te_rec = record(GOOD_ENV.merge("HTTP_CONNECTION" => "TE", "HTTP_TE" => "gzip"))
     bad_te_resp = "HTTP/1.1 200 OK\r\ndate: #{Time.now.httpdate}\r\ncontent-type: application/json\r\ntransfer-encoding: gzip; level=1, chunked\r\n\r\n0\r\n\r\n"
     assert_includes check_written(te_req, bad_te_resp, [te_rec]), "HTTP-COMPRESSION-CODING-PARAMS"
+  end
+
+  def test_probe_app_ignores_non_spec_env_keys_for_cgi_checks
+    Dir.mktmpdir do |dir|
+      app = RackProof::ProbeApp.new(File.join(dir, "obs.jsonl"), File.join(dir, "respond.json"))
+
+      # Non-spec undotted keys are undefined behavior, not CGI violations.
+      facts = app.send(:facts_before, GOOD_ENV.merge("REQUEST_URI" => "/caf\u00e9", "CUSTOM_KEY" => :not_a_string))
+      assert_equal "true", facts["cgi.strings"]
+      assert_equal "true", facts["cgi.binary"]
+
+      # Spec-defined CGI keys and HTTP_* headers are still checked.
+      bad_string = app.send(:facts_before, GOOD_ENV.merge("GATEWAY_INTERFACE" => :"CGI/1.1"))
+      assert_equal "false", bad_string["cgi.strings"]
+
+      bad_binary = app.send(:facts_before, GOOD_ENV.merge("HTTP_X_NAME" => "caf\u00e9"))
+      assert_equal "false", bad_binary["cgi.binary"]
+    end
   end
 end

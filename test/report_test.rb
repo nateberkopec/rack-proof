@@ -147,7 +147,7 @@ class ReportTest < Minitest::Test
       RackProof::Scenario.new(id: "s-#{i}", input: "GET / HTTP/1.1\r\nHost: h\r\n\r\n")
     end
     verdict = RackProof::Oracle::Verdict.from("verdict" => "accept")
-    finding = RackProof::Finding.new(requirement: "RACK-ENV-OWN-KEYS-DOTTED", message: "undotted", expected: "dotted", observed: "X")
+    finding = RackProof::Finding.new(requirement: "RACK-ENV-RACK-PREFIX-RESERVED", message: "reserved", expected: "spec", observed: "rack.foo")
     results = scenarios.map do |s|
       RackProof::Result.new(scenario: s, verdict: verdict, status: :fail, failures: [finding], recommendations: [])
     end

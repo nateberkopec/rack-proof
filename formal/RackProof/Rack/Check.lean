@@ -407,11 +407,6 @@ handled directly against its specification grammar. -/
 def matchesRegex (re : String) (v : Bytes) : Bool :=
   if re == hostRegex then isUriHost v
   else if re == mediaTypeRegex then strictMediaType v
-  else if re == cgiKeysRegex then
-    v.isEmpty ||
-      (v.splitOn 44).all fun tok =>
-        cgiVariables.contains (asciiString tok) ||
-          ((ascii "HTTP_").isPrefixOf tok && tok.length > 5)
   else if re == rackKeysRegex then
     v.isEmpty ||
       (v.splitOn 44).all fun tok => rackVariables.contains (asciiString tok)

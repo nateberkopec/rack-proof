@@ -17,7 +17,6 @@ Rather than pulling quotes out of context, individual sentences in those documen
 | `RACK-ENV-HASH` | [The Request Environment](SPEC.md#the-request-environment) | `RackProof.Rack.environmentFacts` |
 | `RACK-ENV-CGI-STRING-VALUES` | [CGI Variables](SPEC.md#cgi-variables) | `RackProof.Rack.environmentFacts` |
 | `RACK-CGI-BINARY` | [CGI Variables](SPEC.md#cgi-variables) | `RackProof.Rack.environmentFacts` |
-| `RACK-ENV-OWN-KEYS-DOTTED` | [CGI Variables](SPEC.md#cgi-variables) | `RackProof.Rack.cgiVariables`, `RackProof.Rack.environmentFacts` |
 | `RACK-ENV-RACK-PREFIX-RESERVED` | [CGI Variables](SPEC.md#cgi-variables) | `RackProof.Rack.rackVariables`, `RackProof.Rack.environmentFacts` |
 | `RACK-ENV-REQUEST-METHOD` | [`REQUEST_METHOD`](SPEC.md#request_method) | `RackProof.Rack.expectations`, `RackProof.HTTP.parseRequestLine_some` |
 | `RACK-METHOD-FAITHFUL` | [`REQUEST_METHOD`](SPEC.md#request_method) | `RackProof.Rack.decide`, `RackProof.Rack.supportedMethods` |

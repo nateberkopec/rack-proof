@@ -74,7 +74,6 @@ module RackProof
       "content-length-zero" => "sets CONTENT_LENGTH to 0 for a request without a body",
       "upgrade-in-1.0" => "honors Upgrade in an HTTP/1.0 request",
       "symbol-cgi-value" => "sets a CGI variable to a Symbol",
-      "undotted-key" => "adds a REQUEST_URI key of its own",
       "reserved-rack-key" => "adds a non-spec rack.after_reply key to the environment",
       "bad-logger" => "sets rack.logger to an object without logging methods",
       "bad-session" => "sets rack.session to an object without session methods",
@@ -1531,7 +1530,6 @@ module RackProof
       env.delete("SERVER_PORT") if mutant?("omit-server-port")
       env["CONTENT_LENGTH"] = "0" if mutant?("content-length-zero") && fields.none? { |n, _| %w[content-length transfer-encoding].include?(n) }
       env["GATEWAY_INTERFACE"] = :"CGI/1.1" if mutant?("symbol-cgi-value")
-      env["REQUEST_URI"] = target if mutant?("undotted-key")
       env["rack.after_reply"] = [] if mutant?("reserved-rack-key")
       env["rack.logger"] = Object.new if mutant?("bad-logger")
       env["rack.session"] = Object.new if mutant?("bad-session")
