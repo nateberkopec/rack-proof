@@ -1,8 +1,8 @@
 # Rack Proof
 
-A formalization of the Rack specification.
+A formal model of a Rack application server for Ruby in Lean. 
 
-Rack application servers in Ruby turn HTTP into a Rack compatible environment hash. This repository has an executable HTTP-to-Rack spec in Lean 4, which is then used as an oracle to compare against any actual Rack app server.
+Rack application servers in Ruby turn HTTP into a Rack compatible environment hash. This repository has an executable HTTP-to-Rack spec in Lean 4, which is then used as an oracle to compare against any actual Rack app server (and differentially against other popular HTTP parsers)
 
 In [docs/](docs/README.md), we have word-for-word copies of the Rack spec and any relevant HTTP spec. Using the acceptance testing framework [Varar](https://varar.dev/), each relevant line of the spec is linked to it's relevant Lean formalization.
 
