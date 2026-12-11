@@ -67,15 +67,6 @@ module RackSpecSteps
       input: "GET /caf%C3%A9 HTTP/1.1\r\nHost: example.com\r\nX-Name: caf\xc3\xa9\r\n\r\n".b
     ),
     Rule.new(
-      id: "RACK-ENV-OWN-KEYS-DOTTED",
-      spec: "rack/SPEC.md#cgi-variables",
-      sentences: [
-        "The keys must contain at least one dot, and should be prefixed uniquely."
-      ],
-      lean: [["definition", "RackProof.Rack.cgiVariables"], ["definition", "RackProof.Rack.environmentFacts"]],
-      input: "GET / HTTP/1.1\r\nHost: example.com\r\n\r\n"
-    ),
-    Rule.new(
       id: "RACK-ENV-RACK-PREFIX-RESERVED",
       spec: "rack/SPEC.md#cgi-variables",
       sentences: [

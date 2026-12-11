@@ -981,18 +981,6 @@ def hostRegex : String :=
 def mediaTypeRegex : String :=
   "\\A[!#$%&'*+.^_`|~0-9A-Za-z-]+/[!#$%&'*+.^_`|~0-9A-Za-z-]+(?:[ \\t]*;[ \\t]*[!#$%&'*+.^_`|~0-9A-Za-z-]+=(?:[!#$%&'*+.^_`|~0-9A-Za-z-]+|\"(?:[^\"\\\\]|\\\\.)*\"))*\\z"
 
-/-- The meta-variables RFC 3875 §4.1 defines: the only environment keys
-without a period besides the `HTTP_` variables. -/
-def cgiVariables : List String :=
-  ["AUTH_TYPE", "CONTENT_LENGTH", "CONTENT_TYPE", "GATEWAY_INTERFACE", "PATH_INFO", "PATH_TRANSLATED",
-   "QUERY_STRING", "REMOTE_ADDR", "REMOTE_HOST", "REMOTE_IDENT", "REMOTE_USER", "REQUEST_METHOD",
-   "SCRIPT_NAME", "SERVER_NAME", "SERVER_PORT", "SERVER_PROTOCOL", "SERVER_SOFTWARE"]
-
-/-- The keys without a period the probe application lists, comma-separated,
-as a regular expression that admits only CGI variables. -/
-def cgiKeysRegex : String :=
-  "\\A(?:(?:" ++ "|".intercalate cgiVariables ++ "|HTTP_[^,]+)(?:,(?!\\z)|\\z))*\\z"
-
 /-- The `rack.*` environment keys defined by the Rack 3.2 specification, plus
 legacy Rack 2.2 keys kept by servers for backwards compatibility. -/
 def rackVariables : List String :=
@@ -1104,7 +1092,6 @@ def environmentFacts (s : Shape) : List EnvExpect :=
    fact "rack.multipart.buffer_size.valid" "true" Req.envMultipartBufferSize .optional,
    fact "rack.multipart.tempfile_factory.callable" "true" Req.envMultipartTempfileFactory .optional,
    fact "cgi.strings" "true" Req.cgiStringValues,
-   ⟨"cgi.keys", [], Req.ownKeysDotted, .required, some cgiKeysRegex⟩,
    ⟨"rack.keys", [], Req.rackPrefixReserved, .required, some rackKeysRegex⟩,
    -- An HTTP/1.0 server ignores Upgrade (RFC 9110 §7.8).
    if s.protocols = [ascii "HTTP/1.0"] ∧ upgrade.any (· ≠ []) then

@@ -1235,7 +1235,7 @@
       ]
     },
     "docs/rack/README.md": {
-      "sourceHash": "fnv1a:10bdc06b",
+      "sourceHash": "fnv1a:fff40b18",
       "examples": []
     },
     "docs/rack/SPEC.md": {
@@ -1477,7 +1477,7 @@
       ]
     },
     "docs/scope.md": {
-      "sourceHash": "fnv1a:24eacb32",
+      "sourceHash": "fnv1a:13ea76f1",
       "examples": [
         {
           "name": "Every imported specification in docs/sources.json has a scope table in this manifest",
