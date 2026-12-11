@@ -64,6 +64,82 @@ class DocumentationTest < Minitest::Test
     assert_empty errors, "Verbatim spec drift detected:\n#{errors.join("\n")}"
   end
 
+  def test_every_character_of_every_imported_source_is_classified_in_scope_manifest
+    result = RackProof::ScopeManifest.verify_all(RackProof::ROOT, oracle: oracle)
+    assert_empty result[:errors], "Scope manifest errors:\n#{result[:errors].join("\n")}"
+    assert_operator result[:total_chars], :>, 0
+    assert_equal result[:total_chars], result[:covered_chars],
+                 "every single character of every imported source must be classified"
+    assert_equal result[:total_chars],
+                 result[:in_scope_chars] + result[:unmodeled_chars] + result[:out_of_scope_chars]
+  end
+
+  def test_scope_manifest_catches_unclassified_characters_and_invalid_entries
+    # Missing the final section leaves trailing characters unclassified.
+    entries = RackProof::ScopeManifest.parse_manifest(RackProof::ROOT).fetch("docs/rack/SPEC.md")
+    truncated = RackProof::ScopeManifest.verify_document("docs/rack/SPEC.md", entries[0...-1], root: RackProof::ROOT)
+    refute_empty truncated[:errors]
+    assert_operator truncated[:covered_chars], :<, truncated[:total_chars]
+
+    # Marking a section with a wired requirement out-of-scope must fail.
+    bad_entries = entries.map do |e|
+      if e.section == "The Application"
+        RackProof::ScopeManifest::ScopeEntry.new(
+          section: e.section, scope: "out-of-scope", requirements: [], rationale: "bogus", raw_requirements: "—"
+        )
+      else
+        e
+      end
+    end
+    wired = RackProof::ScopeManifest.load_wired_rules(RackProof::ROOT)
+    bad = RackProof::ScopeManifest.verify_document("docs/rack/SPEC.md", bad_entries, root: RackProof::ROOT, wired_rules: wired)
+    assert bad[:errors].any? { |msg| msg.include?("out-of-scope section has wired requirements") },
+           "expected wired-requirement violation, got: #{bad[:errors].inspect}"
+
+    # Marking a section with a wired requirement unmodeled must fail (must promote to in-scope).
+    stale_unmodeled = entries.map do |e|
+      if e.section == "The Application"
+        RackProof::ScopeManifest::ScopeEntry.new(
+          section: e.section, scope: "unmodeled", requirements: [], rationale: "stale gap", raw_requirements: "—"
+        )
+      else
+        e
+      end
+    end
+    stale = RackProof::ScopeManifest.verify_document("docs/rack/SPEC.md", stale_unmodeled, root: RackProof::ROOT, wired_rules: wired)
+    assert stale[:errors].any? { |msg| msg.include?("unmodeled section has wired requirements") },
+           "expected unmodeled promotion error, got: #{stale[:errors].inspect}"
+
+    # Out-of-scope without rationale must fail.
+    no_reason = entries.map do |e|
+      if e.out_of_scope?
+        RackProof::ScopeManifest::ScopeEntry.new(
+          section: e.section, scope: "out-of-scope", requirements: [], rationale: "", raw_requirements: "—"
+        )
+      else
+        e
+      end
+    end
+    missing_rationale = RackProof::ScopeManifest.verify_document("docs/rack/SPEC.md", no_reason, root: RackProof::ROOT)
+    assert missing_rationale[:errors].any? { |msg| msg.include?("must state a rationale") },
+           "expected rationale violation, got: #{missing_rationale[:errors].inspect}"
+
+    # Marking a section quoted in Requirements.lean as out-of-scope must fail.
+    manifest_copy = RackProof::ScopeManifest.parse_manifest(RackProof::ROOT)
+    manifest_copy["docs/http/rfc6585.md"] = manifest_copy["docs/http/rfc6585.md"].map do |e|
+      if e.section == "4. 429 Too Many Requests"
+        RackProof::ScopeManifest::ScopeEntry.new(
+          section: e.section, scope: "out-of-scope", requirements: [], rationale: "test", raw_requirements: "—"
+        )
+      else
+        e
+      end
+    end
+    quote_violations = RackProof::ScopeManifest.verify_lean_quotes_not_out_of_scope(manifest_copy, oracle.requirements)
+    assert quote_violations.any? { |msg| msg.include?("4. 429 Too Many Requests") },
+           "expected Lean quote cross-check failure, got: #{quote_violations.inspect}"
+  end
+
   def test_verify_rack_spec_latest
     manifest = RackProof::DocSources.load_manifest(RackProof::ROOT)
     rack_entry = manifest.fetch("documents").find { |e| e.dig("source", "gem") == "rack" }

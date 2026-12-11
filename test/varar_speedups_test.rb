@@ -8,6 +8,7 @@ require_relative "varar_speedups"
 class VararSpeedupsTest < Minitest::Test
   OFFSETS = Varar::Core::Offsets
   DRIFTS = Varar::Core::Drifts
+  MATCHER = Varar::Core::Matcher
 
   def original(mod, name) = mod.singleton_class.instance_method(name).super_method.bind(mod)
 
@@ -51,5 +52,14 @@ class VararSpeedupsTest < Minitest::Test
       assert_equal original(DRIFTS, :detect_drift).call(baseline, doc, p), DRIFTS.detect_drift(baseline, doc, p)
     end
     assert_empty DRIFTS.detect_drift(nil, doc, plan.new(examples: []))
+  end
+
+  def test_matcher_unanchored_pattern_agrees
+    require "varar/runner"
+    loaded = Varar::Runner.load_steps(["test/varar/rack_proof.steps.rb"], RackProof::ROOT)
+    refute_empty loaded.registry.steps
+    loaded.registry.steps.each do |step|
+      assert_equal original(MATCHER, :unanchored_pattern).call(step), MATCHER.unanchored_pattern(step)
+    end
   end
 end

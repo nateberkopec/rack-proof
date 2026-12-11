@@ -333,7 +333,7 @@ module RackSpecSteps
     # #### `rack.hijack`, `rack.early_hints`, `rack.response_finished`
     Rule.new(
       id: "RACK-CALLABLES",
-      spec: "rack/SPEC.md#rackhijack",
+      spec: "rack/SPEC.md#rackhijack-2",
       sentences: [
         "If present, an object responding to `call` that is used to perform a full hijack.",
         "If present, an object responding to `call` that is used to send early hints.",
@@ -637,7 +637,7 @@ module RackSpecSteps
 
     Rule.new(
       id: "RACK-RFC3875-PATH-INFO-RESTRICTED",
-      spec: "rack/rfc3875/section-4.1.5.md",
+      spec: "rack/rfc3875.md#415-path_info",
       sentences: [
         "The server MAY impose restrictions and limitations on what values it permits for PATH_INFO, and MAY reject the request with an error if it encounters any values considered objectionable.",
         "That MAY include any requests that would result in an encoded \"/\" being decoded into PATH_INFO, as this might represent a loss of information to the script."
@@ -647,7 +647,7 @@ module RackSpecSteps
     ),
     Rule.new(
       id: "RACK-RFC3875-FIELD-REPEATED-SINGLETON",
-      spec: "rack/rfc3875/section-4.1.18.md",
+      spec: "rack/rfc3875.md#4118-protocol-specific-meta-variables",
       sentences: [
         "If multiple header fields with the same field-name are received then the server MUST rewrite them as a single value having the same semantics."
       ],
@@ -656,7 +656,7 @@ module RackSpecSteps
     ),
     Rule.new(
       id: "RACK-RFC3875-RESPONSE-CONTENT-TYPE-NOT-ADDED",
-      spec: "rack/rfc3875/section-6.3.1.md",
+      spec: "rack/rfc3875.md#631-content-type",
       sentences: [
         "If it fails to do so, the server SHOULD NOT attempt to determine the correct content type."
       ],

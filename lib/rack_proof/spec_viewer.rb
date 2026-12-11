@@ -24,7 +24,7 @@ module RackProof
       6585 => "Additional Status Codes",
       9110 => "HTTP Semantics",
       9112 => "HTTP/1.1",
-      9931 => "Incremental HTTP"
+      9931 => "Optimistic Transitions"
     }.freeze
 
     PREFERRED_HTTP_RFC_ORDER = [9112, 9110].freeze
@@ -59,21 +59,26 @@ module RackProof
       lean_decls = extract_lean_declarations(lean_names)
       conformance = load_conformance_reports(scenario_meta)
 
-      # Scope bound sentences to each document so matches are exact per file.
-      sentences_by_doc = Hash.new { |h, k| h[k] = Hash.new { |h2, k2| h2[k2] = [] } }
+      # Scope bound sentences to each document and section so matches are exact
+      # and never highlight inside out-of-scope sections.
+      manifest_docs = File.exist?(File.join(@root, ScopeManifest::MANIFEST_REL)) ? ScopeManifest.parse_manifest(@root) : {}
       rules_by_doc = Hash.new { |h, k| h[k] = [] }
+      rules_by_doc_anchor = Hash.new { |h, k| h[k] = Hash.new { |h2, k2| h2[k2] = [] } }
       rules.each do |id, rule|
-        doc_path = "docs/#{rule.spec.split("#", 2).first}"
+        spec_file, anchor = rule.spec.split("#", 2)
+        doc_path = "docs/#{spec_file}"
         rules_by_doc[doc_path] << id
-        rule.sentences.each { |s| sentences_by_doc[doc_path][s] << id }
+        rules_by_doc_anchor[doc_path][anchor] << rule
       end
 
       matched_sentences = {}
       rendered_docs = documents.map do |doc|
         full_path = File.join(@root, doc[:path])
         md = File.read(full_path, encoding: "UTF-8")
-        doc_sentences = sentences_by_doc[doc[:path]]
-        html, toc, doc_matched = render_markdown_doc(doc[:id], md, doc_sentences, oracle_reqs)
+        scope_map = ScopeManifest.classifications_for(doc[:path], root: @root, manifest_docs: manifest_docs)
+        html, toc, doc_matched, scope_counts = render_markdown_doc(
+          doc[:id], md, rules_by_doc_anchor[doc[:path]], oracle_reqs, scope_map
+        )
         matched_sentences[doc[:path]] = doc_matched
 
         doc_rule_ids = rules_by_doc[doc[:path]]
@@ -86,7 +91,10 @@ module RackProof
           rule_ids: doc_rule_ids,
           rule_count: doc_rule_ids.length,
           must_count: must_n,
-          should_count: should_n
+          should_count: should_n,
+          in_scope_sections: scope_counts[:in_scope],
+          unmodeled_sections: scope_counts[:unmodeled],
+          out_of_scope_sections: scope_counts[:out_of_scope]
         )
       end
 
@@ -646,7 +654,22 @@ module RackProof
             .toc-l2 { font-weight: 600; margin-top: 0.45rem; color: var(--fg); }
             .toc-l3 { padding-left: 0.95rem; margin-top: 0.15rem; }
             .toc-l4 { padding-left: 1.45rem; font-size: 0.74rem; }
+            .toc-l5 { padding-left: 1.9rem; font-size: 0.72rem; }
+            .toc-l6 { padding-left: 2.3rem; font-size: 0.7rem; }
             .toc-link.is-code { font-family: var(--font-mono); font-size: 0.73rem; }
+            .toc-link.is-out-of-scope { opacity: 0.55; font-weight: 400; }
+            .toc-link.is-out-of-scope:hover { opacity: 0.95; }
+            .toc-link.is-unmodeled { color: var(--warn-fg); }
+            .toc-link.is-unmodeled::before {
+              content: "";
+              display: inline-block;
+              width: 6px;
+              height: 6px;
+              border-radius: 50%;
+              background: var(--warn-fg);
+              margin-right: 0.4rem;
+              vertical-align: middle;
+            }
 
             /* Center reading pane */
             .reader {
@@ -708,6 +731,140 @@ module RackProof
               font-weight: 600;
               margin: 1.35rem 0 0.35rem;
               color: var(--fg);
+            }
+
+            .spec-doc h5,
+            .spec-doc h6 {
+              font-size: 0.9rem;
+              font-weight: 600;
+              margin: 1.15rem 0 0.3rem;
+              color: var(--fg);
+            }
+
+            /* Collapsible out-of-scope sections */
+            details.scope-out {
+              margin: 0.65rem 0;
+              border: 1px solid var(--border-subtle);
+              border-radius: 6px;
+              background: var(--surface);
+            }
+
+            details.scope-out-intro {
+              margin: 0.45rem 0 0.9rem;
+            }
+
+            details.scope-out > summary.scope-out-summary {
+              list-style: none;
+              cursor: pointer;
+              display: flex;
+              align-items: baseline;
+              flex-wrap: wrap;
+              gap: 0.35rem 0.55rem;
+              padding: 0.52rem 0.75rem;
+              color: var(--muted);
+              user-select: none;
+              border-radius: 6px;
+            }
+
+            details.scope-out > summary.scope-out-summary::-webkit-details-marker {
+              display: none;
+            }
+
+            details.scope-out > summary.scope-out-summary:hover {
+              color: var(--fg);
+              background: rgba(128, 128, 128, 0.06);
+            }
+
+            details.scope-out[open] > summary.scope-out-summary {
+              border-bottom: 1px solid var(--border-subtle);
+              border-bottom-left-radius: 0;
+              border-bottom-right-radius: 0;
+            }
+
+            .scope-caret {
+              display: inline-block;
+              font-size: 0.72rem;
+              width: 0.85em;
+              flex-shrink: 0;
+              transition: transform 0.12s ease;
+              color: var(--faint);
+            }
+
+            details.scope-out[open] > summary .scope-caret {
+              transform: rotate(90deg);
+            }
+
+            .scope-heading {
+              font-weight: 600;
+              color: var(--fg);
+            }
+
+            .scope-out-summary.scope-l2 .scope-heading { font-size: 1rem; }
+            .scope-out-summary.scope-l3 .scope-heading { font-size: 0.93rem; }
+            .scope-out-summary.scope-l4 .scope-heading,
+            .scope-out-summary.scope-l5 .scope-heading,
+            .scope-out-summary.scope-l6 .scope-heading { font-size: 0.88rem; }
+
+            .scope-badge {
+              font-size: 0.68rem;
+              font-weight: 600;
+              text-transform: uppercase;
+              letter-spacing: 0.03em;
+              padding: 0.1rem 0.42rem;
+              border-radius: 999px;
+              border: 1px solid var(--border);
+              background: var(--bg);
+              color: var(--muted);
+              flex-shrink: 0;
+            }
+
+            .scope-reason {
+              font-size: 0.8rem;
+              color: var(--muted);
+            }
+
+            .scope-out-body {
+              padding: 0.85rem 1.05rem 0.35rem;
+              background: var(--bg);
+              border-bottom-left-radius: 6px;
+              border-bottom-right-radius: 6px;
+              font-size: 0.93rem;
+            }
+
+            .scope-child-reason {
+              font-size: 0.78rem;
+              color: var(--muted);
+              margin: -0.2rem 0 0.6rem;
+            }
+
+            .scope-unmodeled-banner {
+              display: flex;
+              align-items: baseline;
+              flex-wrap: wrap;
+              gap: 0.35rem 0.55rem;
+              font-size: 0.8rem;
+              color: var(--warn-fg);
+              background: var(--warn-bg);
+              border: 1px solid rgba(154, 103, 0, 0.28);
+              padding: 0.36rem 0.65rem;
+              border-radius: 6px;
+              margin: 0.25rem 0 0.85rem;
+            }
+
+            .scope-unmodeled-badge {
+              font-size: 0.68rem;
+              font-weight: 600;
+              text-transform: uppercase;
+              letter-spacing: 0.03em;
+              padding: 0.08rem 0.42rem;
+              border-radius: 999px;
+              border: 1px solid currentColor;
+              flex-shrink: 0;
+            }
+
+            .doc-meta-unmodeled {
+              color: var(--warn-fg);
+              font-weight: 500;
             }
 
             .spec-doc p { margin: 0 0 0.95rem; }
@@ -1704,6 +1861,32 @@ module RackProof
               });
             });
 
+            // Wire TOC clicks so jumping to a heading inside a collapsed
+            // out-of-scope section expands it automatically.
+            function revealSectionTarget(el) {
+              if (!el) return;
+              let cur = el;
+              while (cur) {
+                if (cur.tagName === "DETAILS" && cur.classList.contains("scope-out")) {
+                  cur.open = true;
+                }
+                cur = cur.parentElement;
+              }
+            }
+
+            document.querySelectorAll(".toc-link").forEach((link) => {
+              link.addEventListener("click", (e) => {
+                const href = link.getAttribute("href");
+                if (!href || !href.startsWith("#")) return;
+                const target = document.getElementById(href.slice(1));
+                if (!target) return;
+                e.preventDefault();
+                revealSectionTarget(target);
+                target.scrollIntoView({ behavior: "smooth", block: "start" });
+                closeMobileOutline();
+              });
+            });
+
             // Wire document tree navigation
             document.querySelectorAll(".nav-doc-btn").forEach((btn) => {
               btn.addEventListener("click", () => {
@@ -1837,6 +2020,18 @@ module RackProof
               if (hash && DOCS[hash]) {
                 switchDoc(hash, true);
                 return true;
+              }
+              if (hash) {
+                const target = document.getElementById(hash);
+                if (target) {
+                  const panel = target.closest(".spec-doc");
+                  if (panel && panel.dataset.docPanel && activeDoc !== panel.dataset.docPanel) {
+                    switchDoc(panel.dataset.docPanel, false);
+                  }
+                  revealSectionTarget(target);
+                  if (scrollSpec) target.scrollIntoView({ behavior: "smooth", block: "start" });
+                  return true;
+                }
               }
               return false;
             }
@@ -2032,9 +2227,14 @@ module RackProof
           ["rack-spec", "Rack Specification", "Rack #{source["version"]}", "Rack #{source["version"]} Spec", [0]]
         elsif source["type"] == "rfc"
           rfc = source.fetch("rfc").to_i
-          section = source.fetch("section").to_s
-          short = title.sub(/\ARFC\s+\d+\s+/, "").sub(/\s+—\s+/, " ")
-          ["rfc-#{rfc}", "RFC #{rfc}", RFC_LABELS[rfc] || "", short, section_sort_key(section)]
+          section = source["section"]
+          if section
+            short = title.sub(/\ARFC\s+\d+\s+/, "").sub(/\s+—\s+/, " ")
+            ["rfc-#{rfc}", "RFC #{rfc}", RFC_LABELS[rfc] || "", short, section_sort_key(section.to_s)]
+          else
+            label = RFC_LABELS[rfc] || title.sub(/\ARFC\s+\d+\s+—\s+/, "")
+            ["rfc-#{rfc}", "RFC #{rfc}", label, "RFC #{rfc} — #{label}", [0]]
+          end
         else
           [category, category.capitalize, "", title, [0]]
         end
@@ -2416,13 +2616,210 @@ module RackProof
       buf
     end
 
-    def render_markdown_doc(doc_id, md, sentence_to_rules, oracle_reqs)
-      lines = md.lines(chomp: true)
-      html = +""
+    SectionNode = Struct.new(:level, :title, :anchor, :full_anchor, :body_lines, :scope_entry, :children, keyword_init: true) do
+      def out_of_scope? = scope_entry&.out_of_scope? || false
+      def unmodeled? = scope_entry&.unmodeled? || false
+      def in_scope? = !out_of_scope? && !unmodeled?
+      def rationale = scope_entry&.rationale.to_s
+      def subtree_out_of_scope? = out_of_scope? && children.all?(&:subtree_out_of_scope?)
+    end
+
+    def build_section_tree(doc_id, md, scope_map)
+      spans = ScopeManifest.parse_document_sections(md)
+      nodes = spans.map do |span|
+        slice = md[span.start_char...span.end_char]
+        lines = slice.lines(chomp: true)
+        body_lines = span.level.positive? ? lines.drop(1) : lines
+        SectionNode.new(
+          level: span.level,
+          title: span.title,
+          anchor: span.anchor,
+          full_anchor: "#{doc_id}--#{span.anchor}",
+          body_lines: body_lines,
+          scope_entry: scope_map[span.anchor],
+          children: []
+        )
+      end
+
+      roots = []
+      stack = []
+      nodes.each do |node|
+        stack.pop while !stack.empty? && stack.last.level >= node.level
+        if stack.empty?
+          roots << node
+        else
+          stack.last.children << node
+        end
+        stack << node
+      end
+      [roots, nodes]
+    end
+
+    def render_markdown_doc(doc_id, md, rules_by_anchor, oracle_reqs, scope_map = {})
+      roots, all_nodes = build_section_tree(doc_id, md, scope_map)
       toc = []
       matched_tracker = {}
-      used_anchors = Hash.new(0)
 
+      # Map each section anchor to the sentences of rules targeting that section,
+      # plus any cross-section sentences for in-scope sections only.
+      sentences_by_anchor = Hash.new { |h, k| h[k] = Hash.new { |h2, k2| h2[k2] = [] } }
+      cross_section_sentences = Hash.new { |h, k| h[k] = [] }
+      text_by_anchor = all_nodes.each_with_object({}) { |n, h| h[n.anchor] = n.body_lines.join("\n") }
+
+      (rules_by_anchor || {}).each do |anchor, rules|
+        target_text = text_by_anchor[anchor] || ""
+        rules.each do |rule|
+          rule.sentences.each do |sentence|
+            if target_text.include?(sentence)
+              sentences_by_anchor[anchor][sentence] << rule.id
+            else
+              cross_section_sentences[sentence] << rule.id
+            end
+          end
+        end
+      end
+
+      html = +""
+      roots.each do |root|
+        render_section_node(root, html, toc, sentences_by_anchor, cross_section_sentences, oracle_reqs, matched_tracker,
+                            inside_collapsed: false, parent_reason: nil)
+      end
+
+      scope_counts = {
+        in_scope: all_nodes.count(&:in_scope?),
+        unmodeled: all_nodes.count(&:unmodeled?),
+        out_of_scope: all_nodes.count(&:out_of_scope?)
+      }
+      [html, toc, matched_tracker, scope_counts]
+    end
+
+    def render_section_node(node, html, toc, sentences_by_anchor, cross_section_sentences, oracle_reqs, matched_tracker,
+                            inside_collapsed:, parent_reason:)
+      if node.level.positive?
+        toc << {
+          level: node.level,
+          title: node.title.gsub("`", ""),
+          anchor: node.full_anchor,
+          code: node.title.include?("`"),
+          unmodeled: node.unmodeled?,
+          out_of_scope: node.out_of_scope?,
+          reason: (node.out_of_scope? || node.unmodeled?) ? node.rationale : nil
+        }
+      end
+
+      sentence_map =
+        if node.out_of_scope?
+          {}
+        else
+          combined = Hash.new { |h, k| h[k] = [] }
+          sentences_by_anchor[node.anchor].each { |s, ids| combined[s].concat(ids) }
+          cross_section_sentences.each { |s, ids| combined[s].concat(ids) }
+          combined.transform_values(&:uniq)
+        end
+
+      body_html = render_markdown_lines(node.body_lines, sentence_map, oracle_reqs, matched_tracker)
+
+      # Document title (H1): always render heading visibly, collapsing only its
+      # own out-of-scope header/intro block if non-empty.
+      if node.level == 1
+        html << %(<h1 id="#{node.full_anchor}">#{render_inline_md(node.title)}</h1>\n)
+        if !body_html.empty?
+          if node.out_of_scope?
+            reason_html = render_inline_md(node.rationale)
+            html << %(<details class="scope-out scope-out-intro" data-scope="out-of-scope">\n)
+            html << %(<summary class="scope-out-summary"><span class="scope-caret" aria-hidden="true">&#9656;</span><span class="scope-badge">Out of scope</span><span class="scope-reason">#{reason_html}</span></summary>\n)
+            html << %(<div class="scope-out-body">\n#{body_html}</div>\n</details>\n)
+          else
+            html << body_html
+          end
+        end
+        node.children.each do |child|
+          render_section_node(child, html, toc, sentences_by_anchor, cross_section_sentences, oracle_reqs, matched_tracker,
+                              inside_collapsed: false, parent_reason: nil)
+        end
+        return
+      end
+
+      # Inside an already-collapsed out-of-scope ancestor: render verbatim so
+      # expanding the parent reveals the whole subtree without extra clicks.
+      if inside_collapsed
+        if node.level.positive?
+          html << %(<h#{node.level} id="#{node.full_anchor}">#{render_inline_md(node.title)}</h#{node.level}>\n)
+          if node.out_of_scope? && !node.rationale.empty? && node.rationale != parent_reason
+            html << %(<p class="scope-child-reason">Out of scope: #{render_inline_md(node.rationale)}</p>\n)
+          end
+        end
+        html << body_html
+        node.children.each do |child|
+          render_section_node(child, html, toc, sentences_by_anchor, cross_section_sentences, oracle_reqs, matched_tracker,
+                              inside_collapsed: true, parent_reason: node.rationale.empty? ? parent_reason : node.rationale)
+        end
+        return
+      end
+
+      # Whole subtree is out of scope -> single collapsed <details> with rationale.
+      if node.subtree_out_of_scope?
+        reason_html = render_inline_md(node.rationale)
+        html << %(<details class="scope-out" data-scope="out-of-scope" data-anchor="#{CGI.escapeHTML(node.full_anchor)}">\n)
+        html << %(<summary class="scope-out-summary scope-l#{node.level}" id="#{node.full_anchor}">)
+        html << %(<span class="scope-caret" aria-hidden="true">&#9656;</span>)
+        html << %(<span class="scope-heading">#{render_inline_md(node.title)}</span>)
+        html << %(<span class="scope-badge">Out of scope</span>)
+        html << %(<span class="scope-reason">#{reason_html}</span>) unless reason_html.empty?
+        html << %(</summary>\n<div class="scope-out-body">\n)
+        html << body_html
+        node.children.each do |child|
+          render_section_node(child, html, toc, sentences_by_anchor, cross_section_sentences, oracle_reqs, matched_tracker,
+                              inside_collapsed: true, parent_reason: node.rationale)
+        end
+        html << %(</div>\n</details>\n)
+        return
+      end
+
+      # Parent section itself is out of scope, while one or more children are in scope:
+      # keep the heading for structure, collapse the parent's own intro body if any.
+      if node.out_of_scope?
+        html << %(<h#{node.level} id="#{node.full_anchor}">#{render_inline_md(node.title)}</h#{node.level}>\n) if node.level.positive?
+        unless body_html.empty?
+          reason_html = render_inline_md(node.rationale)
+          html << %(<details class="scope-out scope-out-intro" data-scope="out-of-scope">\n)
+          html << %(<summary class="scope-out-summary"><span class="scope-caret" aria-hidden="true">&#9656;</span><span class="scope-badge">Out of scope</span><span class="scope-reason">#{reason_html}</span></summary>\n)
+          html << %(<div class="scope-out-body">\n#{body_html}</div>\n</details>\n)
+        end
+        node.children.each do |child|
+          render_section_node(child, html, toc, sentences_by_anchor, cross_section_sentences, oracle_reqs, matched_tracker,
+                              inside_collapsed: false, parent_reason: nil)
+        end
+        return
+      end
+
+      # Unmodeled section (in scope, not yet formalized — expanded with amber banner).
+      if node.unmodeled?
+        html << %(<section class="scope-unmodeled" data-scope="unmodeled">\n)
+        html << %(<h#{node.level} id="#{node.full_anchor}">#{render_inline_md(node.title)}</h#{node.level}>\n) if node.level.positive?
+        html << %(<div class="scope-unmodeled-banner"><span class="scope-unmodeled-badge">Unmodeled</span><span>#{render_inline_md(node.rationale)}</span></div>\n)
+        html << body_html
+        node.children.each do |child|
+          render_section_node(child, html, toc, sentences_by_anchor, cross_section_sentences, oracle_reqs, matched_tracker,
+                              inside_collapsed: false, parent_reason: nil)
+        end
+        html << %(</section>\n)
+        return
+      end
+
+      # In-scope section (expanded by default).
+      html << %(<section class="scope-in" data-scope="in-scope">\n)
+      html << %(<h#{node.level} id="#{node.full_anchor}">#{render_inline_md(node.title)}</h#{node.level}>\n) if node.level.positive?
+      html << body_html
+      node.children.each do |child|
+        render_section_node(child, html, toc, sentences_by_anchor, cross_section_sentences, oracle_reqs, matched_tracker,
+                            inside_collapsed: false, parent_reason: nil)
+      end
+      html << %(</section>\n)
+    end
+
+    def render_markdown_lines(lines, sentence_to_rules, oracle_reqs, matched_tracker)
+      html = +""
       in_ul = false
       in_nested_ul = false
       in_ol = false
@@ -2472,18 +2869,6 @@ module RackProof
 
         if line.strip.empty?
           close_blocks.call
-          next
-        end
-
-        if line =~ /\A(\#{1,4})\s+(.*)\z/
-          close_blocks.call
-          level = Regexp.last_match(1).length
-          raw_title = Regexp.last_match(2)
-          base_anchor = "#{doc_id}--#{slugify(raw_title)}"
-          used_anchors[base_anchor] += 1
-          anchor = used_anchors[base_anchor] == 1 ? base_anchor : "#{base_anchor}-#{used_anchors[base_anchor]}"
-          toc << { level: level, title: raw_title.gsub("`", ""), anchor: anchor, code: raw_title.include?("`") }
-          html << %(<h#{level} id="#{anchor}">#{render_inline_md(raw_title)}</h#{level}>\n)
           next
         end
 
@@ -2556,7 +2941,7 @@ module RackProof
       end
 
       close_blocks.call
-      [html, toc, matched_tracker]
+      html
     end
 
     def render_nav_groups(groups, first_doc_id)
@@ -2593,8 +2978,17 @@ module RackProof
       docs.map do |d|
         hidden = d[:id] == first_doc_id ? "" : " hidden"
         items = d[:toc].map do |t|
-          cls = "toc-link toc-l#{t[:level]}#{t[:code] ? " is-code" : ""}"
-          %(<a class="#{cls}" href="##{CGI.escapeHTML(t[:anchor])}">#{CGI.escapeHTML(t[:title])}</a>)
+          scope_cls = t[:out_of_scope] ? " is-out-of-scope" : (t[:unmodeled] ? " is-unmodeled" : "")
+          cls = "toc-link toc-l#{t[:level]}#{t[:code] ? " is-code" : ""}#{scope_cls}"
+          title_attr =
+            if t[:out_of_scope] && t[:reason]
+              %( title="Out of scope: #{CGI.escapeHTML(t[:reason])}")
+            elsif t[:unmodeled] && t[:reason]
+              %( title="Unmodeled: #{CGI.escapeHTML(t[:reason])}")
+            else
+              ""
+            end
+          %(<a class="#{cls}" href="##{CGI.escapeHTML(t[:anchor])}"#{title_attr}>#{CGI.escapeHTML(t[:title])}</a>)
         end.join("\n")
         %(<nav class="toc-panel" data-doc-panel="#{CGI.escapeHTML(d[:id])}"#{hidden}>\n#{items}\n</nav>)
       end.join("\n")
@@ -2612,6 +3006,14 @@ module RackProof
 
         meta_parts = []
         meta_parts << "#{d[:rule_count]} requirement#{"s" unless d[:rule_count] == 1}" if d[:rule_count].positive?
+        if d[:out_of_scope_sections].to_i.positive? || d[:unmodeled_sections].to_i.positive?
+          scope_bits = ["#{d[:in_scope_sections]} in-scope"]
+          if d[:unmodeled_sections].to_i.positive?
+            scope_bits << %(<span class="doc-meta-unmodeled">#{d[:unmodeled_sections]} unmodeled</span>)
+          end
+          scope_bits << "#{d[:out_of_scope_sections]} out-of-scope"
+          meta_parts << "#{scope_bits.join(", ")} sections"
+        end
         meta_parts << source_link unless source_link.empty?
         meta_bar =
           if meta_parts.empty?

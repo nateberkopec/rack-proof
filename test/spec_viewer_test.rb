@@ -279,4 +279,53 @@ class SpecViewerTest < Minitest::Test
       assert_equal false, data[:rules].fetch("HTTP-HOST-INVALID")[:unanimous_fail]
     end
   end
+
+  def test_out_of_scope_sections_are_collapsed_with_rationale_and_contain_no_rule_highlights
+    data = viewer.build_data
+    rfc9110 = data[:documents].find { |d| d[:path] == "docs/http/rfc9110.md" }
+    rfc9112 = data[:documents].find { |d| d[:path] == "docs/http/rfc9112.md" }
+    rack_spec = data[:documents].find { |d| d[:path] == "docs/rack/SPEC.md" }
+
+    refute_nil rfc9110
+    refute_nil rfc9112
+    refute_nil rack_spec
+
+    # Out-of-scope sections must be collapsed by default (no `open` attribute)
+    # and show their rationale from docs/scope.md.
+    refute_match(/<details class="scope-out[^"]*"[^>]*\bopen\b/, rfc9110[:html])
+    refute_match(/<details class="scope-out[^"]*"[^>]*\bopen\b/, rfc9112[:html])
+
+    assert_match(%r{<details class="scope-out" data-scope="out-of-scope" data-anchor="http-rfc9110--121-proactive-negotiation">},
+                 rfc9110[:html])
+    assert_includes rfc9110[:html], "Application-owned content negotiation semantics"
+
+    assert_match(%r{<details class="scope-out" data-scope="out-of-scope" data-anchor="http-rfc9112--97-tls-connection-initiation">},
+                 rfc9112[:html])
+    assert_includes rfc9112[:html], "TLS/HTTPS connection initiation and closure"
+
+    assert_match(%r{<details class="scope-out" data-scope="out-of-scope" data-anchor="rack-spec--thanks">},
+                 rack_spec[:html])
+    assert_includes rack_spec[:html], "Informative acknowledgements"
+
+    # Unmodeled sections (like 7.2 Host and :authority) are expanded with an explicit Unmodeled banner.
+    assert_includes rfc9110[:html], '<section class="scope-unmodeled" data-scope="unmodeled">'
+    assert_includes rfc9110[:html], '<h3 id="http-rfc9110--72-host-and-authority">7.2. Host and :authority</h3>'
+    assert_includes rfc9110[:html], '<span class="scope-unmodeled-badge">Unmodeled</span>'
+    assert_operator rfc9110[:unmodeled_sections], :>, 0
+
+    # No bound requirement sentence button may appear inside an out-of-scope <details>.
+    data[:documents].each do |doc|
+      doc[:html].scan(%r{<details class="scope-out"[^>]*>.*?</details>}m).each do |collapsed|
+        refute_includes collapsed, 'class="spec-sentence',
+                        "#{doc[:path]} must not highlight bound sentences inside collapsed out-of-scope sections"
+      end
+    end
+
+    # TOC marks out-of-scope and unmodeled entries, and HTML includes revealSectionTarget helper.
+    html = viewer.render_html(data)
+    assert_includes html, "toc-link toc-l2 is-out-of-scope"
+    assert_includes html, "toc-link toc-l4 is-unmodeled"
+    assert_includes html, "doc-meta-unmodeled"
+    assert_includes html, "function revealSectionTarget("
+  end
 end

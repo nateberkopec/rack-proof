@@ -87,7 +87,7 @@ class ReportTest < Minitest::Test
       {
         "HTTP-HOST-DUPLICATE" => {
           "category" => "http",
-          "doc_url" => "https://github.com/nateberkopec/rack-proof/blob/abc1234deadbeef/docs/http/rfc9112/section-3.2.md",
+          "doc_url" => "https://github.com/nateberkopec/rack-proof/blob/abc1234deadbeef/docs/http/rfc9112.md#32-request-target",
           "counts" => { "puma" => 5, "falcon" => 0 }
         },
         "RACK-ENV-PATH-INFO" => {
@@ -106,7 +106,7 @@ class ReportTest < Minitest::Test
     assert_equal(
       {
         "HTTP-DATE-ORIGIN" => {
-          "doc_url" => "https://github.com/nateberkopec/rack-proof/blob/abc1234deadbeef/docs/http/rfc9110/section-6.6.1.md",
+          "doc_url" => "https://github.com/nateberkopec/rack-proof/blob/abc1234deadbeef/docs/http/rfc9110.md#661-date",
           "counts" => { "puma" => 2, "falcon" => 0 }
         }
       },
@@ -125,9 +125,9 @@ class ReportTest < Minitest::Test
     assert_includes md, "| Server | Version | Requirements | HTTP | Rack | Security policy | Scenarios | Unsupported |"
     assert_includes md, "| puma | 8.1.4 | 98 / 100 (98%) | **fail** (59/60) | pass (30/30) | **fail** (9/10) | 100 | 2 |"
     assert_includes md, "| falcon | 0.52.0 | 99 / 100 (99%) | pass (60/60) | **fail** (29/30) | pass (10/10) | 100 | 2 |"
-    assert_includes md, "| [`HTTP-HOST-DUPLICATE`](https://github.com/nateberkopec/rack-proof/blob/abc1234/docs/http/rfc9112/section-3.2.md) | HTTP | 5 | 0 |"
+    assert_includes md, "| [`HTTP-HOST-DUPLICATE`](https://github.com/nateberkopec/rack-proof/blob/abc1234/docs/http/rfc9112.md#32-request-target) | HTTP | 5 | 0 |"
     assert_includes md, "| Recommendation | puma | falcon |"
-    assert_includes md, "| [`HTTP-DATE-ORIGIN`](https://github.com/nateberkopec/rack-proof/blob/abc1234/docs/http/rfc9110/section-6.6.1.md) | 2 | 0 |"
+    assert_includes md, "| [`HTTP-DATE-ORIGIN`](https://github.com/nateberkopec/rack-proof/blob/abc1234/docs/http/rfc9110.md#661-date) | 2 | 0 |"
     refute_includes md, "- puma:"
   end
 
@@ -174,7 +174,7 @@ class ReportTest < Minitest::Test
     end
 
     assert_equal(
-      "https://github.com/nateberkopec/rack-proof/blob/deadbeef/docs/http/rfc9112/section-6.1.md",
+      "https://github.com/nateberkopec/rack-proof/blob/deadbeef/docs/http/rfc9112.md#61-transfer-encoding",
       RackProof::Report.requirement_url("HTTP-TRANSFER-ENCODING-IN-1.0", commit: "deadbeef")
     )
   end
