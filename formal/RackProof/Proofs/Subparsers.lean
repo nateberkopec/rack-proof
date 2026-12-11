@@ -2024,4 +2024,83 @@ theorem autocorrect_sound (t : Bytes) :
   intro h35
   exact isPcharByte_target_ne35 (hall 35 h35) rfl
 
+/-! ## HTTP-version, Host port, and authorityPort sub-parsers -/
+
+/-- **Exact equivalence of `isHttpVersion` to RFC 9112 §2.3
+`HTTP-version = %s"HTTP" "/" DIGIT "." DIGIT`:** case-sensitive `"HTTP/"`
+followed by a single major `DIGIT`, `"."`, and a single minor `DIGIT`. -/
+theorem isHttpVersion_iff (v : Bytes) :
+    isHttpVersion v = true ↔
+      ∃ mj mn : Byte, isDigit mj = true ∧ isDigit mn = true ∧
+        v = [72, 84, 84, 80, 47, mj, 46, mn] := by
+  constructor
+  · intro hv
+    unfold isHttpVersion at hv
+    split at hv
+    · rename_i mj mn
+      simp only [Bool.and_eq_true] at hv
+      exact ⟨mj, mn, hv.1, hv.2, rfl⟩
+    · simp at hv
+  · rintro ⟨mj, mn, hmj, hmn, rfl⟩
+    simp [isHttpVersion, hmj, hmn]
+
+/-- **Non-digit Host port rejection (RFC 9110 §7.2, RFC 3986 §3.2.3):**
+any port component in a valid `Host` value consists exclusively of `DIGIT`
+octets (`port = *DIGIT`). -/
+theorem isHostValue_port_digits {v : Bytes} (hv : isHostValue v = true) :
+    (∀ inner port, v = 91 :: inner ++ 93 :: 58 :: port → (93 : Byte) ∉ inner →
+      ∀ b ∈ port, isDigit b = true) ∧
+    (∀ host port, v = host ++ 58 :: port → v.head? ≠ some 91 → (58 : Byte) ∉ host →
+      ∀ b ∈ port, isDigit b = true) := by
+  constructor
+  · intro inner port heq hno93 b hb
+    subst heq
+    unfold isHostValue at hv
+    simp only [List.cons_append] at hv
+    have h93 : ∀ x ∈ inner, (x != 93) = true := fun x hx => by
+      simp only [bne_iff_ne, ne_eq]; intro h; subst h; exact hno93 hx
+    rw [List.dropWhile_append_of_pos h93] at hv
+    simp only [List.dropWhile_cons, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte,
+      Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq, List.head?_cons,
+      List.drop_succ_cons, List.drop_zero, List.all_eq_true] at hv
+    rcases hv.2 with hnil | ⟨_, hdig⟩
+    · cases hnil
+    · exact hdig b hb
+  · intro host port heq hne91 hno58 b hb
+    rw [isHostValue_not_lbracket hne91] at hv
+    rw [heq] at hv
+    have h58 : ∀ x ∈ host, (x != 58) = true := fun x hx => by
+      simp only [bne_iff_ne, ne_eq]; intro h; subst h; exact hno58 hx
+    rw [List.dropWhile_append_of_pos h58] at hv
+    simp only [List.dropWhile_cons, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte,
+      Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq, List.drop_succ_cons,
+      List.drop_zero, List.all_eq_true] at hv
+    rcases hv.2 with hnil | hdig
+    · cases hnil
+    · exact hdig b hb
+
+/-- **`authorityPort` soundness:** whenever `authorityPort` extracts a port
+from an authority, the port is non-empty and consists exclusively of `DIGIT`
+octets. -/
+theorem authorityPort_digits {authority port : Bytes}
+    (h : authorityPort authority = some port) :
+    port ≠ [] ∧ ∀ b ∈ port, isDigit b = true := by
+  unfold authorityPort at h
+  dsimp +zetaHave only at h
+  generalize hrest : (if authority.head? = some 91 then
+      match authority.dropWhile (· != 93) with
+      | 93 :: 58 :: p => p
+      | _ => []
+    else
+      match authority.dropWhile (· != 58) with
+      | 58 :: p => p
+      | _ => []) = rest at h
+  split at h
+  · rename_i hcond
+    injection h with hp
+    subst hp
+    simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at hcond
+    exact hcond
+  · cases h
+
 end RackProof.Rack

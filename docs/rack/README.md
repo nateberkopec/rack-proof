@@ -70,5 +70,6 @@ Rather than pulling quotes out of context, individual sentences in those documen
 | `RACK-STREAMING-BODY-STREAM` | [Streaming Body](SPEC.md#streaming-body) | `RackProof.Rack.bodyFacts` |
 | `RACK-STREAMING-BODY-WRITE` | [Streaming Body](SPEC.md#streaming-body) | `RackProof.Rack.respond` |
 | `RACK-RFC3875-PATH-INFO-RESTRICTED` | [RFC 3875 §4.1.5](rfc3875.md#415-path_info) | `RackProof.Rack.objectionablePath`, `RackProof.Rack.decide` |
+| `RACK-RFC3875-SERVER-PORT` | [RFC 3875 §4.1.15](rfc3875.md#4115-server_port) | `RackProof.Rack.authorityPort`, `RackProof.Rack.expectations`, `RackProof.Rack.environmentFacts`, `RackProof.Rack.authorityPort_digits`, `RackProof.Rack.judge_server_port_required` |
 | `RACK-RFC3875-FIELD-REPEATED-SINGLETON` | [RFC 3875 §4.1.18](rfc3875.md#4118-protocol-specific-meta-variables) | `RackProof.Rack.decide`, `RackProof.Rack.singletonFields` |
 | `RACK-RFC3875-RESPONSE-CONTENT-TYPE-NOT-ADDED` | [RFC 3875 §6.3.1](rfc3875.md#631-content-type) | `RackProof.Rack.judgeWritten` |

@@ -607,7 +607,20 @@ module RackProof
         protocol = env["rack.protocol"]
         facts["rack.protocol"] = protocol.is_a?(Array) && protocol.all?(String) ? protocol.join(",") : "not an Array of String: #{protocol.inspect}"
       end
+      if (expected_port = listening_port) && env.key?("SERVER_PORT")
+        facts["server.port.matches"] = (env["SERVER_PORT"] == expected_port).to_s
+      end
       facts
+    end
+
+    def listening_port
+      return @listening_port if @listening_port
+
+      port = ENV["RACK_PROOF_SERVER_PORT"]
+      if (port.nil? || port.empty?) && (port_file = ENV["RACK_PROOF_PORT_FILE"]) && File.exist?(port_file)
+        port = File.read(port_file).strip
+      end
+      @listening_port = port if port && !port.empty?
     end
 
     # How rack.input behaves once the body has been read in full.

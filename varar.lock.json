@@ -219,7 +219,7 @@
       ]
     },
     "docs/http/README.md": {
-      "sourceHash": "fnv1a:502113de",
+      "sourceHash": "fnv1a:2cf1d22a",
       "examples": []
     },
     "docs/http/rfc1945.md": {
@@ -228,6 +228,14 @@
         {
           "name": "For response messages, whether or not an entity body is included with a message is dependent on both the request method and the response code. All responses to the HEAD request method must not include a body, even though the presence of entity header fields may lead one to believe they do. All 1xx (informational), 204 (no content), and 304 (not modified) responses must not include a body. All other responses must include an entity body or a Content-Length header field defined with a value of zero (0)",
           "line": 1004
+        },
+        {
+          "name": "Closing the connection cannot be used to indicate the end of a request body, since it leaves no possibility for the server to send back a response. Therefore, HTTP/1.0 requests containing an entity body must include a valid Content-Length header field. If a request contains an entity body and Content-Length is not specified, and the server does not recognize or cannot calculate the length from other fields, then the server should send a 400 (bad request) response",
+          "line": 1022
+        },
+        {
+          "name": "A valid Content-Length is required on all HTTP/1.0 POST requests. An HTTP/1.0 server should respond with a 400 (bad request) message if it cannot determine the length of the request message's content",
+          "line": 1060
         },
         {
           "name": "If the client has performed a conditional GET request and access is allowed, but the document has not been modified since the date and time specified in the If-Modified-Since field, the server must respond with this status code and not send an Entity-Body to the client. Header fields contained in the response should only include information which is relevant to cache managers or which may have changed independently of the entity's Last-Modified date. Examples of relevant header fields include: Date, Server, and Expires. A cache should update its cached entity to reflect any new field values given in the 304 response",
@@ -386,6 +394,10 @@
           "line": 1338
         },
         {
+          "name": "Unless the connection is from a trusted gateway, an origin server MUST reject a request if any scheme-specific requirements for the target URI are not met. In particular, a request for an \"https\" resource MUST be rejected unless it has been received over a connection that has been secured via a certificate valid for that target URI's origin, as defined by Section 4.2.2",
+          "line": 1412
+        },
+        {
           "name": "When a field aside from Connection is used to supply control information for or about the current connection, the sender MUST list the corresponding field name within the Connection header field. Note that some versions of HTTP prohibit the use of fields for such information, and therefore do not allow the Connection field",
           "line": 1447
         },
@@ -490,6 +502,10 @@
           "line": 2202
         },
         {
+          "name": "A server generating a successful response to OPTIONS SHOULD send any header that might indicate optional features implemented by the server and applicable to the target resource (e.g., Allow), including potential extensions not defined by this specification. The response content, if any, might also describe the communication options in a machine or human-readable representation. A standard format for such a representation is not defined by this specification, but might be defined by future extensions to HTTP",
+          "line": 2216
+        },
+        {
           "name": "The TRACE method requests a remote, application-level loop-back of the request message. The final recipient of the request SHOULD reflect the message received, excluding some fields described below, back to the client as the content of a 200 (OK) response. The \"message/http\" format (Section 10.1 of [HTTP/1.1]) is one way to do so. The final recipient is either the origin server or the first server to receive a Max-Forwards value of zero (0) in the request (Section 7.6.2)",
           "line": 2226
         },
@@ -544,6 +560,14 @@
         {
           "name": "If a single part is being transferred, the server generating the 206 response MUST generate a Content-Range header field, describing what range of the selected representation is enclosed, and a content consisting of the range. For example:",
           "line": 3677
+        },
+        {
+          "name": "If multiple parts are being transferred, the server generating the 206 response MUST generate \"multipart/byteranges\" content, as defined in Section 14.6, and a Content-Type header field containing the \"multipart/byteranges\" media type and its required boundary parameter. To avoid confusion with single-part responses, a server MUST NOT generate a Content-Range header field in the HTTP header section of a multiple part response (this field will be sent in each part instead)",
+          "line": 3685
+        },
+        {
+          "name": "A server MUST NOT generate a multipart response to a request for a single range, since a client that does not request multiple parts might not support multipart responses. However, a server MAY generate a \"multipart/byteranges\" response with only a single body part if multiple ranges were requested and only one range was found to be satisfiable or only one range remained after coalescing. A client that cannot process a \"multipart/byteranges\" response MUST NOT generate a request that asks for multiple ranges",
+          "line": 3699
         },
         {
           "name": "The server SHOULD generate a Location header field in the response containing a preferred URI reference for the new permanent URI. The user agent MAY use the Location field value for automatic redirection. The server's response content usually contains a short hypertext note with a hyperlink to the new URI(s)",
@@ -613,6 +637,10 @@
         {
           "name": "When a server listening only for HTTP request messages, or processing what appears from the start-line to be an HTTP request message, receives a sequence of octets that does not match the HTTP-message grammar aside from the robustness exceptions listed above, the server SHOULD respond with a 400 (Bad Request) response and close the connection",
           "line": 219
+        },
+        {
+          "name": "The version of an HTTP/1.x message is indicated by an HTTP-version field in the start-line. HTTP-version is case-sensitive",
+          "line": 225
         },
         {
           "name": "Although the request-line grammar rule requires that each of the component elements be separated by a single SP octet, recipients MAY instead parse on whitespace-delimited word boundaries and, aside from the CRLF terminator, treat any form of whitespace as the SP separator while ignoring preceding or trailing whitespace; such whitespace includes one or more of the following octets: SP, HTAB, VT (%x0B), FF (%x0C), or bare CR. However, lenient parsing can result in request smuggling security vulnerabilities if there are multiple recipients of the message and each has its own unique interpretation of robustness (see Section 11.2)",
@@ -715,6 +743,10 @@
           "line": 609
         },
         {
+          "name": "The compression codings do not define any parameters. The presence of parameters with any of these compression codings SHOULD be treated as an error",
+          "line": 661
+        },
+        {
           "name": "HTTP/1.1 defaults to the use of \"persistent connections\", allowing multiple requests and responses to be carried over a single connection. HTTP implementations SHOULD support persistent connections",
           "line": 733
         },
@@ -758,7 +790,7 @@
       ]
     },
     "docs/proofs.md": {
-      "sourceHash": "fnv1a:83dd8ce5",
+      "sourceHash": "fnv1a:b3f8026b",
       "examples": [
         {
           "name": "The Lean theorem \"RackProof.HTTP.scan_sound\" is machine-checked",
@@ -969,209 +1001,241 @@
           "line": 205
         },
         {
-          "name": "The Lean theorem \"RackProof.Rack.removeDotSegments_sound\" is machine-checked",
-          "line": 209
+          "name": "The Lean theorem \"RackProof.Rack.isHostValue_port_digits\" is machine-checked",
+          "line": 207
         },
         {
-          "name": "The Lean theorem \"RackProof.Rack.removeDotSegments_idempotent\" is machine-checked",
+          "name": "The Lean theorem \"RackProof.Rack.isHttpVersion_iff\" is machine-checked",
           "line": 211
         },
         {
-          "name": "The Lean theorem \"RackProof.Rack.autocorrect_sound\" is machine-checked",
-          "line": 215
+          "name": "The Lean theorem \"RackProof.Rack.authorityPort_digits\" is machine-checked",
+          "line": 213
         },
         {
-          "name": "The Lean theorem \"RackProof.Rack.parseStatusLine_strict_sound\" is machine-checked",
+          "name": "The Lean theorem \"RackProof.Rack.removeDotSegments_sound\" is machine-checked",
+          "line": 217
+        },
+        {
+          "name": "The Lean theorem \"RackProof.Rack.removeDotSegments_idempotent\" is machine-checked",
+          "line": 219
+        },
+        {
+          "name": "The Lean theorem \"RackProof.Rack.autocorrect_sound\" is machine-checked",
           "line": 223
         },
         {
-          "name": "The Lean theorem \"RackProof.Rack.parseStatusLine_strict_complete\" is machine-checked",
-          "line": 225
-        },
-        {
-          "name": "The Lean theorem \"RackProof.Rack.parseStatusLine_status_lt\" is machine-checked",
-          "line": 227
-        },
-        {
-          "name": "The Lean theorem \"RackProof.Rack.readHead_within_input\" is machine-checked",
+          "name": "The Lean theorem \"RackProof.Rack.parseStatusLine_strict_sound\" is machine-checked",
           "line": 231
         },
         {
-          "name": "The Lean theorem \"RackProof.Rack.readHead_stable\" is machine-checked",
+          "name": "The Lean theorem \"RackProof.Rack.parseStatusLine_strict_complete\" is machine-checked",
           "line": 233
         },
         {
-          "name": "The Lean theorem \"RackProof.Rack.readHead_complete\" is machine-checked",
+          "name": "The Lean theorem \"RackProof.Rack.parseStatusLine_status_lt\" is machine-checked",
           "line": 235
         },
         {
-          "name": "The Lean theorem \"RackProof.Rack.readChunks_stable\" is machine-checked",
+          "name": "The Lean theorem \"RackProof.Rack.readHead_within_input\" is machine-checked",
           "line": 239
         },
         {
-          "name": "The Lean theorem \"RackProof.Rack.readChunks_complete\" is machine-checked",
+          "name": "The Lean theorem \"RackProof.Rack.readHead_stable\" is machine-checked",
           "line": 241
         },
         {
-          "name": "The Lean theorem \"RackProof.Rack.responseFor_headers_no_removable\" is machine-checked",
+          "name": "The Lean theorem \"RackProof.Rack.readHead_complete\" is machine-checked",
+          "line": 243
+        },
+        {
+          "name": "The Lean theorem \"RackProof.Rack.readChunks_stable\" is machine-checked",
           "line": 247
         },
         {
-          "name": "The Lean theorem \"RackProof.Rack.responseFor_headers_disjoint_forbidden\" is machine-checked",
+          "name": "The Lean theorem \"RackProof.Rack.readChunks_complete\" is machine-checked",
           "line": 249
         },
         {
-          "name": "The Lean theorem \"RackProof.Rack.imfFixdate_sound\" is machine-checked",
+          "name": "The Lean theorem \"RackProof.Rack.responseFor_headers_no_removable\" is machine-checked",
           "line": 255
         },
         {
-          "name": "The Lean theorem \"RackProof.Rack.strictMediaType_sound\" is machine-checked",
+          "name": "The Lean theorem \"RackProof.Rack.responseFor_headers_disjoint_forbidden\" is machine-checked",
           "line": 257
         },
         {
-          "name": "The Lean theorem \"RackProof.Rack.judgeResponse_incomplete_head\" is machine-checked",
-          "line": 261
+          "name": "The Lean theorem \"RackProof.Rack.imfFixdate_sound\" is machine-checked",
+          "line": 263
         },
         {
-          "name": "The Lean theorem \"RackProof.Rack.judgeResponse_requirements_registered\" is machine-checked",
+          "name": "The Lean theorem \"RackProof.Rack.strictMediaType_sound\" is machine-checked",
           "line": 265
         },
         {
-          "name": "The Lean theorem \"RackProof.Rack.responseRules_subset_all\" is machine-checked",
-          "line": 267
+          "name": "The Lean theorem \"RackProof.Rack.judgeResponse_incomplete_head\" is machine-checked",
+          "line": 269
         },
         {
-          "name": "The Lean theorem \"RackProof.Rack.canonical200_conforms\" is machine-checked",
-          "line": 271
-        },
-        {
-          "name": "The Lean theorem \"RackProof.Rack.canonical204_conforms\" is machine-checked",
+          "name": "The Lean theorem \"RackProof.Rack.judgeResponse_requirements_registered\" is machine-checked",
           "line": 273
         },
         {
-          "name": "The Lean theorem \"RackProof.Rack.lenientScan_strict_agree\" is machine-checked",
+          "name": "The Lean theorem \"RackProof.Rack.responseRules_subset_all\" is machine-checked",
+          "line": 275
+        },
+        {
+          "name": "The Lean theorem \"RackProof.Rack.canonical200_conforms\" is machine-checked",
           "line": 279
         },
         {
-          "name": "The Lean theorem \"RackProof.Rack.lenientRequestLine_strict_agree\" is machine-checked",
+          "name": "The Lean theorem \"RackProof.Rack.canonical204_conforms\" is machine-checked",
           "line": 281
         },
         {
-          "name": "The Lean theorem \"RackProof.Rack.lenient_strict_agree\" is machine-checked",
-          "line": 283
-        },
-        {
-          "name": "The Lean theorem \"RackProof.HTTP.decodeChunked_lenient_agree\" is machine-checked",
+          "name": "The Lean theorem \"RackProof.Rack.judgeWritten_206_multipart_boundary\" is machine-checked",
           "line": 285
         },
         {
-          "name": "The Lean theorem \"RackProof.Rack.interpret_conflicting_cl_no_accept\" is machine-checked",
-          "line": 293
+          "name": "The Lean theorem \"RackProof.Rack.judgeWritten_206_multipart_single_range\" is machine-checked",
+          "line": 287
         },
         {
-          "name": "The Lean theorem \"RackProof.Rack.judge_no_conflicting_cl\" is machine-checked",
+          "name": "The Lean theorem \"RackProof.Rack.judgeWritten_own_options_2xx_allow\" is machine-checked",
+          "line": 289
+        },
+        {
+          "name": "The Lean theorem \"RackProof.Rack.lenientScan_strict_agree\" is machine-checked",
           "line": 295
         },
         {
-          "name": "The Lean theorem \"RackProof.Rack.interpret_te_and_cl_chunked_and_close\" is machine-checked",
+          "name": "The Lean theorem \"RackProof.Rack.lenientRequestLine_strict_agree\" is machine-checked",
+          "line": 297
+        },
+        {
+          "name": "The Lean theorem \"RackProof.Rack.lenient_strict_agree\" is machine-checked",
           "line": 299
         },
         {
-          "name": "The Lean theorem \"RackProof.Rack.judge_te_and_cl_closes\" is machine-checked",
+          "name": "The Lean theorem \"RackProof.HTTP.decodeChunked_lenient_agree\" is machine-checked",
           "line": 301
         },
         {
-          "name": "The Lean theorem \"RackProof.Rack.interpret_http11_missing_host_no_accept\" is machine-checked",
-          "line": 305
-        },
-        {
-          "name": "The Lean theorem \"RackProof.Rack.interpret_duplicate_host_no_accept\" is machine-checked",
-          "line": 307
-        },
-        {
-          "name": "The Lean theorem \"RackProof.Rack.judge_host_invariants\" is machine-checked",
+          "name": "The Lean theorem \"RackProof.Rack.interpret_conflicting_cl_no_accept\" is machine-checked",
           "line": 309
         },
         {
-          "name": "The Lean theorem \"RackProof.Rack.judge_env_absent_disjoint\" is machine-checked",
+          "name": "The Lean theorem \"RackProof.Rack.judge_no_conflicting_cl\" is machine-checked",
+          "line": 311
+        },
+        {
+          "name": "The Lean theorem \"RackProof.Rack.interpret_te_and_cl_chunked_and_close\" is machine-checked",
           "line": 315
         },
         {
-          "name": "The Lean theorem \"RackProof.Rack.judge_rack3_core_keys\" is machine-checked",
-          "line": 319
+          "name": "The Lean theorem \"RackProof.Rack.judge_te_and_cl_closes\" is machine-checked",
+          "line": 317
         },
         {
-          "name": "The Lean theorem \"RackProof.Rack.judge_accept_bounds\" is machine-checked",
+          "name": "The Lean theorem \"RackProof.Rack.interpret_http11_missing_host_no_accept\" is machine-checked",
+          "line": 321
+        },
+        {
+          "name": "The Lean theorem \"RackProof.Rack.interpret_duplicate_host_no_accept\" is machine-checked",
+          "line": 323
+        },
+        {
+          "name": "The Lean theorem \"RackProof.Rack.judge_host_invariants\" is machine-checked",
           "line": 325
         },
         {
-          "name": "The Lean theorem \"RackProof.Rack.judge_after_bounds\" is machine-checked",
-          "line": 327
-        },
-        {
-          "name": "The Lean theorem \"RackProof.Rack.respond_connect_no_continuation\" is machine-checked",
+          "name": "The Lean theorem \"RackProof.Rack.judge_env_absent_disjoint\" is machine-checked",
           "line": 331
         },
         {
-          "name": "The Lean theorem \"RackProof.Rack.respond_connect_2xx_tunnel\" is machine-checked",
-          "line": 333
-        },
-        {
-          "name": "The Lean theorem \"RackProof.Rack.judgeConnection_no_continuation_after_terminal\" is machine-checked",
+          "name": "The Lean theorem \"RackProof.Rack.judge_rack3_core_keys\" is machine-checked",
           "line": 335
         },
         {
-          "name": "The Lean theorem \"RackProof.Rack.judgeConnection_strict_progress\" is machine-checked",
-          "line": 337
+          "name": "The Lean theorem \"RackProof.Rack.judge_server_port_required\" is machine-checked",
+          "line": 339
         },
         {
-          "name": "The Lean theorem \"RackProof.Rack.judgeConnection_response_headers_disjoint_forbidden\" is machine-checked",
+          "name": "The Lean theorem \"RackProof.Rack.interpret_compression_coding_params_no_accept\" is machine-checked",
           "line": 341
         },
         {
-          "name": "The Lean theorem \"RackProof.Rack.expectations_trailers_not_merged\" is machine-checked",
+          "name": "The Lean theorem \"RackProof.Rack.judge_accept_bounds\" is machine-checked",
+          "line": 347
+        },
+        {
+          "name": "The Lean theorem \"RackProof.Rack.judge_after_bounds\" is machine-checked",
           "line": 349
         },
         {
-          "name": "The Lean theorem \"RackProof.Rack.expectations_env_values_trailer_independent\" is machine-checked",
+          "name": "The Lean theorem \"RackProof.Rack.respond_connect_no_continuation\" is machine-checked",
           "line": 353
         },
         {
-          "name": "The Lean theorem \"RackProof.Rack.judge_trailers_not_merged\" is machine-checked",
+          "name": "The Lean theorem \"RackProof.Rack.respond_connect_2xx_tunnel\" is machine-checked",
+          "line": 355
+        },
+        {
+          "name": "The Lean theorem \"RackProof.Rack.judgeConnection_no_continuation_after_terminal\" is machine-checked",
           "line": 357
         },
         {
-          "name": "The Lean theorem \"RackProof.Rack.judgeConnection_crossRequest\" is machine-checked",
-          "line": 369
+          "name": "The Lean theorem \"RackProof.Rack.judgeConnection_strict_progress\" is machine-checked",
+          "line": 359
         },
         {
-          "name": "The Lean theorem \"RackProof.Rack.parseResponseAt_bounds\" is machine-checked",
-          "line": 377
+          "name": "The Lean theorem \"RackProof.Rack.judgeConnection_response_headers_disjoint_forbidden\" is machine-checked",
+          "line": 363
         },
         {
-          "name": "The Lean theorem \"RackProof.Rack.parseResponseAt_complete_progress\" is machine-checked",
+          "name": "The Lean theorem \"RackProof.Rack.expectations_trailers_not_merged\" is machine-checked",
+          "line": 371
+        },
+        {
+          "name": "The Lean theorem \"RackProof.Rack.expectations_env_values_trailer_independent\" is machine-checked",
+          "line": 375
+        },
+        {
+          "name": "The Lean theorem \"RackProof.Rack.judge_trailers_not_merged\" is machine-checked",
           "line": 379
         },
         {
+          "name": "The Lean theorem \"RackProof.Rack.judgeConnection_crossRequest\" is machine-checked",
+          "line": 391
+        },
+        {
+          "name": "The Lean theorem \"RackProof.Rack.parseResponseAt_bounds\" is machine-checked",
+          "line": 399
+        },
+        {
+          "name": "The Lean theorem \"RackProof.Rack.parseResponseAt_complete_progress\" is machine-checked",
+          "line": 401
+        },
+        {
           "name": "The Lean theorem \"RackProof.Rack.matchPattern_single_iff\" is machine-checked",
-          "line": 383
+          "line": 405
         },
         {
           "name": "The Lean theorem \"RackProof.Rack.choosePath_mem\" is machine-checked",
-          "line": 387
+          "line": 409
         },
         {
           "name": "The Lean theorem \"RackProof.Rack.choosePath_sound_pass\" is machine-checked",
-          "line": 389
+          "line": 411
         },
         {
           "name": "The Lean theorem \"RackProof.Rack.checkConnection_http_no_rack\" is machine-checked",
-          "line": 393
+          "line": 415
         }
       ]
     },
     "docs/rack/README.md": {
-      "sourceHash": "fnv1a:99b616ee",
+      "sourceHash": "fnv1a:10bdc06b",
       "examples": []
     },
     "docs/rack/SPEC.md": {
@@ -1395,6 +1459,14 @@
           "line": 416
         },
         {
+          "name": "The SERVER_PORT variable MUST be set to the TCP/IP port number on which this request is received from the client. This value is used in the port part of the Script-URI",
+          "line": 570
+        },
+        {
+          "name": "Note that this variable MUST be set, even if the port is the default port for the scheme and could otherwise be omitted from a URI",
+          "line": 577
+        },
+        {
           "name": "Meta-variables with names beginning with \"HTTP_\" contain values read from the client request header fields, if the protocol used is HTTP. The HTTP header field name is converted to upper case, has all occurrences of \"-\" replaced with \"_\" and has \"HTTP_\" prepended to give the meta-variable name. The header data can be presented as sent by the client, or can be rewritten in ways which do not change its semantics. If multiple header fields with the same field-name are received then the server MUST rewrite them as a single value having the same semantics. Similarly, a header field that spans multiple lines MUST be merged onto a single line. The server MUST, if necessary, change the representation of the data (for example, the character set) to be appropriate for a CGI meta-variable",
           "line": 610
         },
@@ -1405,7 +1477,7 @@
       ]
     },
     "docs/scope.md": {
-      "sourceHash": "fnv1a:64fda199",
+      "sourceHash": "fnv1a:24eacb32",
       "examples": [
         {
           "name": "Every imported specification in docs/sources.json has a scope table in this manifest",

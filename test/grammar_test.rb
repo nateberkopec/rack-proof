@@ -42,9 +42,9 @@ class GrammarTest < Minitest::Test
     assert_includes values, "HTTP/1.1.1".b
     assert_includes values, "HTTP/1.1x".b
 
-    # Verify Lean oracle rejects multi-digit minor version just like multi-digit major.
+    # Verify Lean oracle rejects multi-digit minor version under RFC 9112 §2.3 HTTP-VERSION-SYNTAX.
     verdict = oracle.judge("GET / HTTP/1.10\r\nHost: example.com\r\n\r\n")
-    assert_equal "SEC-REQUEST-LINE-SYNTAX", verdict.requirement
+    assert_equal "HTTP-VERSION-SYNTAX", verdict.requirement
   end
 
   def test_host_derives_port_and_ip_literal_negative_cases

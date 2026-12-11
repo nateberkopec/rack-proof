@@ -21,6 +21,8 @@ Rather than pulling quotes out of context, individual sentences in those verbati
 | Requirement ID | Spec section | Lean formalization & proofs |
 | --- | --- | --- |
 | `HTTP-1.0-RESPONSE-EMPTY-CONTENT-LENGTH` | [RFC 1945 §7.2 — Entity Body](rfc1945.md#72-entity-body) | `RackProof.Rack.judgeWritten` |
+| `HTTP-1.0-BODY-CONTENT-LENGTH` | [RFC 1945 §7.2.2 — Length](rfc1945.md#722-length) | `RackProof.Rack.decide` |
+| `HTTP-1.0-POST-CONTENT-LENGTH` | [RFC 1945 §8.3 — POST](rfc1945.md#83-post) | `RackProof.Rack.decide` |
 | `HTTP-RESPONSE-304-NO-ADDED-METADATA` | [RFC 1945 §9.3 — Redirection 3xx](rfc1945.md#93-redirection-3xx) | `RackProof.Rack.judgeWritten` |
 | `HTTP-LINGERING-CLOSE` | [RFC 1945 §9.4 — Client Error 4xx](rfc1945.md#94-client-error-4xx) | `RackProof.Rack.resetRule` |
 | `HTTP-1.0-REQUEST-LINE-TOLERANT` | [RFC 1945 §B — Tolerant Applications](rfc1945.md#b-tolerant-applications) | `RackProof.Rack.lenientOutcome` |
@@ -53,6 +55,7 @@ Rather than pulling quotes out of context, individual sentences in those verbati
 | `HTTP-DATE-ACCURATE` | [RFC 9110 §6.6.1 — Date](rfc9110.md#661-date) | `RackProof.Rack.judgeWritten` |
 | `HTTP-DATE-ORIGIN` | [RFC 9110 §6.6.1 — Date](rfc9110.md#661-date) | `RackProof.Rack.judgeWritten` |
 | `HTTP-RESPONSE-TRAILER-DECLARED` | [RFC 9110 §6.6.2 — Trailer](rfc9110.md#662-trailer) | `RackProof.Rack.judgeWritten` |
+| `HTTP-MISDIRECTED-HTTPS` | [RFC 9110 §7.4 — Rejecting Misdirected Requests](rfc9110.md#74-rejecting-misdirected-requests) | `RackProof.Rack.isHttpsTarget`, `RackProof.Rack.decide` |
 | `HTTP-RESPONSE-CONNECTION-OPTION-HOP-ONLY` | [RFC 9110 §7.6.1 — Connection](rfc9110.md#761-connection) | `RackProof.Rack.judgeWritten` |
 | `HTTP-RESPONSE-HOP-FIELD-LISTED` | [RFC 9110 §7.6.1 — Connection](rfc9110.md#761-connection) | `RackProof.Rack.judgeWritten` |
 | `HTTP-UPGRADE-101-HEADER` | [RFC 9110 §7.8 — Upgrade](rfc9110.md#78-upgrade) | `RackProof.Rack.judgeWritten` |
@@ -71,6 +74,7 @@ Rather than pulling quotes out of context, individual sentences in those verbati
 | `HTTP-HEAD-SAME-FIELDS` | [RFC 9110 §9.3.2 — HEAD](rfc9110.md#932-head) | `RackProof.Rack.sameFields`, `RackProof.Rack.judgeConnectionGo` |
 | `HTTP-CONNECT-PORT` | [RFC 9110 §9.3.6 — CONNECT](rfc9110.md#936-connect) | `RackProof.Rack.decide` |
 | `HTTP-CONNECT-RESPONSE` | [RFC 9110 §9.3.6 — CONNECT](rfc9110.md#936-connect) | `RackProof.Rack.responseFor`, `RackProof.Rack.respond` |
+| `HTTP-RESPONSE-OPTIONS-ALLOW` | [RFC 9110 §9.3.7 — OPTIONS](rfc9110.md#937-options) | `RackProof.Rack.optionsFeatureFields`, `RackProof.Rack.judgeWritten`, `RackProof.Rack.judgeWritten_own_options_2xx_allow` |
 | `HTTP-TRACE-LOOPBACK` | [RFC 9110 §9.3.8 — TRACE](rfc9110.md#938-trace) | `RackProof.Rack.decide`, `RackProof.Rack.judgeWritten` |
 | `HTTP-CLOSE-ANNOUNCED` | [RFC 9110 §10.1.1 — Expect](rfc9110.md#1011-expect) | `RackProof.Rack.afterRules` |
 | `HTTP-EXPECT-CONTINUE` | [RFC 9110 §10.1.1 — Expect](rfc9110.md#1011-expect) | `RackProof.Rack.respond` |
@@ -83,6 +87,7 @@ Rather than pulling quotes out of context, individual sentences in those verbati
 | `HTTP-RESPONSE-205-NO-CONTENT` | [RFC 9110 §15.3.6 — 205 Reset Content](rfc9110.md#1536-205-reset-content) | `RackProof.Rack.responseFor`, `RackProof.Rack.judgeWritten` |
 | `HTTP-RESPONSE-206-FIELDS` | [RFC 9110 §15.3.7 — 206 Partial Content](rfc9110.md#1537-206-partial-content) | `RackProof.Rack.partialContent`, `RackProof.Rack.responseFor` |
 | `HTTP-RESPONSE-206-CONTENT-RANGE` | [RFC 9110 §15.3.7.1 — Single Part](rfc9110.md#15371-single-part) | `RackProof.Rack.judgeWritten` |
+| `HTTP-RESPONSE-206-MULTIPART` | [RFC 9110 §15.3.7.2 — Multiple Parts](rfc9110.md#15372-multiple-parts) | `RackProof.Rack.hasBoundaryParam`, `RackProof.Rack.isSingleRangeRequest`, `RackProof.Rack.judgeWritten`, `RackProof.Rack.judgeWritten_206_multipart_boundary`, `RackProof.Rack.judgeWritten_206_multipart_single_range` |
 | `HTTP-RESPONSE-301-LOCATION` | [RFC 9110 §15.4.2 — 301 Moved Permanently](rfc9110.md#1542-301-moved-permanently) | `RackProof.Rack.judgeWritten` |
 | `HTTP-RESPONSE-304-FIELDS` | [RFC 9110 §15.4.5 — 304 Not Modified](rfc9110.md#1545-304-not-modified) | `RackProof.Rack.responseFor` |
 | `HTTP-ERROR-RESPONSE-EXPLANATION` | [RFC 9110 §15.5 — Client Error 4xx](rfc9110.md#155-client-error-4xx) | `RackProof.Rack.judgeWritten` |
@@ -94,6 +99,7 @@ Rather than pulling quotes out of context, individual sentences in those verbati
 | `HTTP-LINE-TERMINATOR` | [RFC 9112 §2.2 — Message Parsing](rfc9112.md#22-message-parsing) | `RackProof.HTTP.scan`, `RackProof.HTTP.scan_sound`, `RackProof.Rack.lenientScan`, `RackProof.Rack.lenientOutcome` |
 | `HTTP-MALFORMED-CLOSE` | [RFC 9112 §2.2 — Message Parsing](rfc9112.md#22-message-parsing) | `RackProof.Rack.lenientOutcome` |
 | `HTTP-WHITESPACE-BEFORE-FIELDS` | [RFC 9112 §2.2 — Message Parsing](rfc9112.md#22-message-parsing) | `RackProof.Rack.lenientFields` |
+| `HTTP-VERSION-SYNTAX` | [RFC 9112 §2.3 — HTTP Version](rfc9112.md#23-http-version) | `RackProof.Rack.isHttpVersion`, `RackProof.Rack.isBadHttpVersionLine`, `RackProof.Rack.lenient`, `RackProof.Rack.isHttpVersion_iff` |
 | `HTTP-REQUEST-LINE-WHITESPACE` | [RFC 9112 §3 — Request Line](rfc9112.md#3-request-line) | `RackProof.Rack.lenientRequestLine` |
 | `HTTP-TARGET-TOO-LONG` | [RFC 9112 §3 — Request Line](rfc9112.md#3-request-line) | `RackProof.Rack.sizeRefusals` |
 | `HTTP-HOST-DUPLICATE` | [RFC 9112 §3.2 — Request Target](rfc9112.md#32-request-target) | `RackProof.Rack.decide` |
@@ -123,6 +129,7 @@ Rather than pulling quotes out of context, individual sentences in those verbati
 | `HTTP-CHUNKED-MALFORMED` | [RFC 9112 §7.1 — Chunked Transfer Coding](rfc9112.md#71-chunked-transfer-coding) | `RackProof.HTTP.decodeChunked`, `RackProof.HTTP.chunkSizeLine`, `RackProof.HTTP.chunkExt` |
 | `HTTP-CHUNKED-PARAMETERS` | [RFC 9112 §7.1 — Chunked Transfer Coding](rfc9112.md#71-chunked-transfer-coding) | `RackProof.Rack.frame`, `RackProof.Rack.decide` |
 | `HTTP-CHUNK-EXT-IGNORED` | [RFC 9112 §7.1.1 — Chunk Extensions](rfc9112.md#711-chunk-extensions) | `RackProof.HTTP.chunkExt`, `RackProof.Rack.frame` |
+| `HTTP-COMPRESSION-CODING-PARAMS` | [RFC 9112 §7.2 — Transfer Codings for Compression](rfc9112.md#72-transfer-codings-for-compression) | `RackProof.Rack.frame`, `RackProof.Rack.judgeWritten`, `RackProof.Rack.interpret_compression_coding_params_no_accept` |
 | `HTTP-1.0-CLOSE` | [RFC 9112 §9.3 — Persistence](rfc9112.md#93-persistence) | `RackProof.Rack.decide`, `RackProof.Rack.judgeConnection` |
 | `HTTP-PERSISTENT-CONNECTIONS` | [RFC 9112 §9.3 — Persistence](rfc9112.md#93-persistence) | `RackProof.Rack.afterRules`, `RackProof.Rack.judgeConnectionGo` |
 | `HTTP-READ-BODY-OR-CLOSE` | [RFC 9112 §9.3 — Persistence](rfc9112.md#93-persistence) | `RackProof.Rack.judgeConnectionGo`, `RackProof.Rack.relabel` |

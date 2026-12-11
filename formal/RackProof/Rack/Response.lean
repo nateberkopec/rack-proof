@@ -333,6 +333,12 @@ def representationFields : List Bytes :=
 def sensitiveTraceFields : List Bytes :=
   ["authorization", "proxy-authorization", "cookie"].map ascii
 
+/-- Response header fields that indicate optional features or methods
+implemented by the server for OPTIONS (RFC 9110 §9.3.7). -/
+def optionsFeatureFields : List Bytes :=
+  ["allow", "accept-ranges", "accept-patch", "accept-post", "dav", "public",
+   "access-control-allow-methods", "alt-svc"].map ascii
+
 /-- Canonical lowercased transfer coding name (RFC 9110 §8.4.1.1, §8.4.1.3). -/
 def canonicalCoding (c : Bytes) : Bytes :=
   let l := c.map lower
@@ -373,6 +379,45 @@ def teAccepts (req : Option Request) (coding : Bytes) : Bool :=
 /-- Lowercased media type without parameters (e.g. `multipart/byteranges`). -/
 def mediaTypeBase (v : Bytes) : Bytes :=
   (trimOWS (v.takeWhile (· != 59))).map lower
+
+/-- Whether a `Content-Type` header value carries a non-empty `boundary`
+parameter (RFC 9110 §15.3.7.2). -/
+def hasBoundaryParam (ct : Bytes) : Bool :=
+  go (ct.length + 1) (ct.dropWhile (· != 59))
+where
+  go : Nat → Bytes → Bool
+    | 0, _ => false
+    | fuel + 1, bs =>
+      match bs.dropWhile isOWS with
+      | 59 :: r =>
+        let r := r.dropWhile isOWS
+        let pname := r.takeWhile isTchar
+        match (r.dropWhile isTchar).dropWhile isOWS with
+        | 61 :: v =>
+          match v.dropWhile isOWS with
+          | 34 :: q =>
+            match quotedRest q with
+            | some after =>
+              (pname.map lower == ascii "boundary" && q.head? != some 34) || go fuel after
+            | none => false
+          | v' =>
+            let tok := v'.takeWhile isTchar
+            (pname.map lower == ascii "boundary" && !tok.isEmpty) || go fuel (v'.dropWhile isTchar)
+        | _ => false
+      | _ => false
+
+/-- Whether `req` explicitly requests a single range (`Range: unit=spec` with
+exactly one non-empty range-spec, RFC 9110 §14.1.1, §15.3.7.2). -/
+def isSingleRangeRequest (req : Option Request) : Bool :=
+  match req with
+  | some r =>
+    match fieldValues r.fields (ascii "range") with
+    | [v] =>
+      match v.dropWhile (· != 61) with
+      | 61 :: rhs => ((members rhs).filter (· ≠ [])).length = 1
+      | _ => false
+    | _ => false
+  | none => false
 
 /-- Whether `v` is an unsatisfied byte-range `Content-Range` value:
 `bytes */<complete-length>` (RFC 9110 §14.4). -/
@@ -454,6 +499,7 @@ def judgeWritten (ctx : ResponseContext) (interim : List Written) (w : Written) 
   let generated := w.fields.filter ownField
   let isConnect := req.any (·.line.method = ascii "CONNECT")
   let isTrace := req.any (·.line.method = ascii "TRACE")
+  let isOptions := req.any (·.line.method = ascii "OPTIONS")
   let canHaveContent := ¬ (status < 200 ∨ status = 204 ∨ status = 304 ∨ isHead ∨
     (isConnect ∧ 200 ≤ status ∧ status < 300))
   let teMembers := w.listMembers "transfer-encoding"
@@ -565,21 +611,43 @@ def judgeWritten (ctx : ResponseContext) (interim : List Written) (w : Written) 
          some (violation Req.respTeNegotiated
            s!"the response applies transfer coding {showBytes name}, which the request's TE field did not advertise"
            "only chunked or transfer codings accepted in TE" (showBytes name))
-       else none)
+       else none) ++
+    (teMembers.filterMap fun m =>
+       match coding m with
+       | some (name, true) =>
+         if knownCodings.contains name then
+           some (violation Req.compressionCodingParams
+             s!"the response applies parameters to compression transfer coding {showBytes name}"
+             "no parameters on compression transfer codings" (showBytes m))
+         else none
+       | _ => none)
   let partialAndRange : List Violation :=
     (if status = 206 then
        let hasCR := w.has "content-range"
-       let isMultipart := (w.get "content-type").any (fun ct => mediaTypeBase ct = ascii "multipart/byteranges")
-       if ¬ hasCR ∧ ¬ isMultipart then
-         [violation Req.resp206ContentRange
-           "the 206 response carries neither Content-Range nor Content-Type: multipart/byteranges"
-           "Content-Range or Content-Type: multipart/byteranges" "(neither)"]
-       else if hasCR ∧ isMultipart then
-         [violation Req.resp206ContentRange
-           "the multipart/byteranges 206 response also carries Content-Range in its header section"
-           "Content-Range only inside each multipart body part"
-           (showBytes (joinWith (ascii ", ") (w.get "content-range")))]
-       else []
+       let multipartCTs := (w.get "content-type").filter (fun ct => mediaTypeBase ct = ascii "multipart/byteranges")
+       let isMultipart := multipartCTs ≠ []
+       (if ¬ hasCR ∧ ¬ isMultipart then
+          [violation Req.resp206ContentRange
+            "the 206 response carries neither Content-Range nor Content-Type: multipart/byteranges"
+            "Content-Range or Content-Type: multipart/byteranges" "(neither)"]
+        else if hasCR ∧ isMultipart then
+          [violation Req.resp206ContentRange
+            "the multipart/byteranges 206 response also carries Content-Range in its header section"
+            "Content-Range only inside each multipart body part"
+            (showBytes (joinWith (ascii ", ") (w.get "content-range")))]
+        else []) ++
+       (if isMultipart ∧ ¬ multipartCTs.any hasBoundaryParam then
+          [violation Req.resp206Multipart
+            "the multipart/byteranges 206 response carries no non-empty boundary parameter"
+            "Content-Type: multipart/byteranges; boundary=..."
+            (showBytes (joinWith (ascii ", ") multipartCTs))]
+        else []) ++
+       (if isMultipart ∧ isSingleRangeRequest req then
+          [violation Req.resp206Multipart
+            "the server generated a multipart/byteranges 206 response to a single-range request"
+            "a single-part 206 response with Content-Range"
+            (showBytes (joinWith (ascii ", ") multipartCTs))]
+        else [])
      else []) ++
     (let isByteRange := req.any fun r =>
        (fieldValues r.fields (ascii "range")).any fun v => (ascii "bytes=").isPrefixOf ((trimOWS v).map lower)
@@ -638,6 +706,11 @@ def judgeWritten (ctx : ResponseContext) (interim : List Written) (w : Written) 
      else []) ++
     (if status = 405 ∧ ¬ w.has "allow" then
        [violation Req.resp405Allow "the 405 response carries no Allow field" "an Allow field" "(absent)"] else []) ++
+    (if isOptions ∧ 200 ≤ status ∧ status < 300 ∧
+        ¬ optionsFeatureFields.any (fun n => w.fields.any (·.name = n)) then
+       [violation Req.respOptionsAllow
+         "the server's 2xx response to OPTIONS carries no feature-indicating header (such as Allow)"
+         "Allow or another feature-indicating header" "(absent)"] else []) ++
     (if status = 401 ∧ ¬ w.has "www-authenticate" then
        [violation Req.resp401Challenge "the 401 response carries no WWW-Authenticate field" "a challenge" "(absent)"] else []) ++
     (if status = 426 ∧ ¬ w.has "upgrade" then
@@ -802,9 +875,9 @@ def responseRules : List Requirement :=
   [Req.respSyntax, Req.respVersionConformant, Req.dateOrigin, Req.dateFormat, Req.dateAccurate,
    Req.respFieldNotRepeated, Req.respNoClWithTe, Req.respChunkedOnce, Req.respCodingFinal,
    Req.respLengthDelimited, Req.respLengthKnown, Req.http10EmptyCl, Req.resp205NoContent, Req.respTeNegotiated,
-   Req.resp206ContentRange, Req.resp416ContentRange, Req.errorExplanation,
-   Req.respContentType, Req.resp301Location, Req.resp408Close, Req.traceLoopback,
-   Req.resp405Allow, Req.resp401Challenge, Req.upgrade426, Req.resp511,
+   Req.compressionCodingParams, Req.resp206ContentRange, Req.resp206Multipart, Req.resp416ContentRange,
+   Req.errorExplanation, Req.respContentType, Req.resp301Location, Req.resp408Close, Req.traceLoopback,
+   Req.resp405Allow, Req.respOptionsAllow, Req.resp401Challenge, Req.upgrade426, Req.resp511,
    Req.resp431Named, Req.respListNoEmpty, Req.respCommonForm, Req.respHopListed, Req.respHopOnly,
    Req.respRoleElements, Req.upgrade101Header, Req.upgradeIgnored10, Req.upgradeOnlyOffered,
    Req.upgradeExpectContinue, Req.websocketExtensions, Req.rackHeadersHidden, Req.contentTypeNotAdded,

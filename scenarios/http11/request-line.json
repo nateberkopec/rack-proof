@@ -22,6 +22,8 @@
     {"id":"http11/asterisk-form","expect":"choice","input":"OPTIONS * HTTP/1.1\r\nHost: example.com\r\n\r\n"},
     {"id":"http11/lowercase-method","expect":"choice","description":"methods are case-sensitive; a server delivers it unchanged or answers with an error","input":"get / HTTP/1.1\r\nHost: example.com\r\n\r\n"},
     {"id":"http11/version-leading-zeros","expect":"choice","description":"HTTP-version major and minor are single DIGITs; leading zeros are invalid","input":"GET / HTTP/01.1\r\nHost: example.com\r\n\r\n"},
+    {"id":"http11/version-multi-digit-minor","expect":"choice","description":"HTTP-version minor is a single DIGIT (RFC 9112 §2.3); multi-digit minor versions are invalid","input":"GET / HTTP/1.10\r\nHost: example.com\r\n\r\n"},
+    {"id":"http11/version-missing-minor","expect":"choice","description":"HTTP-version requires a dot and minor DIGIT (RFC 9112 §2.3)","input":"GET / HTTP/1\r\nHost: example.com\r\n\r\n"},
     {"id":"http11/h2-preface","expect":"choice","description":"an HTTP/2 connection preface sent to an HTTP/1.1 server must be refused","input":"PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n"}
   ]
 }

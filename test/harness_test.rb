@@ -151,7 +151,7 @@ class HarnessTest < Minitest::Test
   end
 
   GOOD_ENV = { "REQUEST_METHOD" => "GET", "SCRIPT_NAME" => "", "PATH_INFO" => "/p", "QUERY_STRING" => "q",
-               "SERVER_NAME" => "h", "SERVER_PROTOCOL" => "HTTP/1.1", "HTTP_HOST" => "h" }.freeze
+               "SERVER_NAME" => "h", "SERVER_PORT" => "8080", "SERVER_PROTOCOL" => "HTTP/1.1", "HTTP_HOST" => "h" }.freeze
   REQUEST = "GET /p?q HTTP/1.1\nHost: h\n\n"
 
   def test_a_permitted_observation_has_no_findings
@@ -777,6 +777,7 @@ class HarnessTest < Minitest::Test
       "PATH_INFO" => "/",
       "QUERY_STRING" => "",
       "SERVER_NAME" => "example.com",
+      "SERVER_PORT" => "8080",
       "SERVER_PROTOCOL" => "HTTP/1.1",
       "HTTP_HOST" => "example.com",
       "rack.url_scheme" => "http",
@@ -1124,8 +1125,21 @@ class HarnessTest < Minitest::Test
     r206_single = RackProof::Response.new(status: 206, headers: [%w[content-type text/plain], %w[content-range bytes\ 0-4/10]], body: "hello")
     assert_empty check_resp.call(range_req, dated(response(206, "hello", "content-type" => "text/plain", "content-range" => "bytes 0-4/10")), r206_single)
 
+    multi_range_req = "GET /p?q HTTP/1.1\r\nHost: h\r\nRange: bytes=0-1, 3-4\r\n\r\n"
+    multi_rec = record(GOOD_ENV.merge("HTTP_RANGE" => "bytes=0-1, 3-4"))
     r206_multi = RackProof::Response.new(status: 206, headers: [%w[content-type multipart/byteranges;\ boundary=B]], body: "--B--")
-    assert_empty check_resp.call(range_req, dated(response(206, "--B--", "content-type" => "multipart/byteranges; boundary=B")), r206_multi)
+    assert_empty check_resp.call(multi_range_req, dated(response(206, "--B--", "content-type" => "multipart/byteranges; boundary=B")), r206_multi, [multi_rec])
+
+    # RFC 9110 §15.3.7.2: multipart/byteranges must not be sent for a single-range request,
+    # and must include a non-empty boundary parameter.
+    assert_includes check_resp.call(range_req, dated(response(206, "--B--", "content-type" => "multipart/byteranges; boundary=B")), r206_multi),
+                    "HTTP-RESPONSE-206-MULTIPART"
+    r206_no_boundary = RackProof::Response.new(status: 206, headers: [%w[content-type multipart/byteranges]], body: "--B--")
+    assert_includes check_resp.call(multi_range_req, dated(response(206, "--B--", "content-type" => "multipart/byteranges")), r206_no_boundary, [multi_rec]),
+                    "HTTP-RESPONSE-206-MULTIPART"
+    r206_empty_boundary = RackProof::Response.new(status: 206, headers: [%w[content-type multipart/byteranges;\ boundary=]], body: "--B--")
+    assert_includes check_resp.call(multi_range_req, dated(response(206, "--B--", "content-type" => "multipart/byteranges; boundary=")), r206_empty_boundary, [multi_rec]),
+                    "HTTP-RESPONSE-206-MULTIPART"
 
     r206_neither = RackProof::Response.new(status: 206, headers: [%w[content-type text/plain]], body: "hello")
     assert_includes check_resp.call(range_req, dated(response(206, "hello", "content-type" => "text/plain")), r206_neither),
@@ -1393,7 +1407,7 @@ class HarnessTest < Minitest::Test
     respond = RackProof::Response.new(status: 200, headers: [%w[content-type text/plain]], body: "partial",
                                       body_kind: "call_raises")
     good = record({ "REQUEST_METHOD" => "GET", "SCRIPT_NAME" => "", "PATH_INFO" => "/p", "QUERY_STRING" => "q",
-                    "SERVER_NAME" => "h", "SERVER_PROTOCOL" => "HTTP/1.0" }, facts: GOOD_FACTS.merge("body.calls" => "call,close"))
+                    "SERVER_NAME" => "h", "SERVER_PORT" => "8080", "SERVER_PROTOCOL" => "HTTP/1.0" }, facts: GOOD_FACTS.merge("body.calls" => "call,close"))
     request = "GET /p?q HTTP/1.0\n\n"
     head = "HTTP/1.1 200 OK\r\ndate: #{Time.now.httpdate}\r\ncontent-type: text/plain\r\nconnection: close\r\n\r\n"
 
@@ -1770,7 +1784,7 @@ class HarnessTest < Minitest::Test
     %w[[::1] [::ffff:192.0.2.1] [v1.fe80::a+en1]].each do |host|
       req = "GET /p?q HTTP/1.1\r\nHost: #{host}\r\n\r\n"
       env = GOOD_ENV.merge("HTTP_HOST" => host, "SERVER_NAME" => host)
-      rec = record(env, facts: GOOD_FACTS.merge("cgi.keys" => "HTTP_HOST,PATH_INFO,QUERY_STRING,REQUEST_METHOD,SERVER_NAME,SERVER_PROTOCOL"))
+      rec = record(env, facts: GOOD_FACTS.merge("cgi.keys" => "HTTP_HOST,PATH_INFO,QUERY_STRING,REQUEST_METHOD,SERVER_NAME,SERVER_PORT,SERVER_PROTOCOL"))
       assert_empty check(req, response(200, rec), [rec]), "expected #{host} to satisfy SERVER_NAME"
     end
   end
@@ -1801,8 +1815,8 @@ class HarnessTest < Minitest::Test
             finished = []
             env = {
               "REQUEST_METHOD" => "GET", "SCRIPT_NAME" => "", "PATH_INFO" => path,
-              "QUERY_STRING" => "", "SERVER_NAME" => "example.com", "SERVER_PROTOCOL" => "HTTP/1.1",
-              "HTTP_HOST" => "example.com", "rack.url_scheme" => "http",
+              "QUERY_STRING" => "", "SERVER_NAME" => "example.com", "SERVER_PORT" => port.to_s,
+              "SERVER_PROTOCOL" => "HTTP/1.1", "HTTP_HOST" => "example.com", "rack.url_scheme" => "http",
               "rack.input" => StringIO.new("".b), "rack.errors" => StringIO.new,
               "rack.response_finished" => finished
             }
@@ -1921,5 +1935,32 @@ class HarnessTest < Minitest::Test
       assert_includes r2.failures.map(&:requirement), "RACK-RESPONSE-FINISHED"
       assert_operator elapsed, :<, 1.0, "expected bounded settle wait, took #{elapsed.round(2)}s"
     end
+  end
+
+  def test_server_port_presence_and_listening_port_accuracy
+    missing_port = record(GOOD_ENV.except("SERVER_PORT"))
+    assert_includes check(REQUEST, response(200, missing_port), [missing_port]).map(&:requirement),
+                    "RACK-RFC3875-SERVER-PORT"
+
+    wrong_port = record(GOOD_ENV.merge("SERVER_PORT" => "80"), facts: GOOD_FACTS.merge("server.port.matches" => "false"))
+    assert_includes check(REQUEST, response(200, wrong_port), [wrong_port]).map(&:requirement),
+                    "RACK-RFC3875-SERVER-PORT"
+
+    matching_port = record(GOOD_ENV, facts: GOOD_FACTS.merge("server.port.matches" => "true"))
+    assert_empty check(REQUEST, response(200, matching_port), [matching_port])
+  end
+
+  def test_server_generated_options_allow_and_compression_coding_params
+    options_req = "OPTIONS * HTTP/1.1\r\nHost: h\r\n\r\n"
+    own_200_no_allow = "HTTP/1.1 200 OK\r\ndate: #{Time.now.httpdate}\r\ncontent-length: 0\r\nconnection: close\r\n\r\n"
+    assert_includes check_written(options_req, own_200_no_allow, []), "HTTP-RESPONSE-OPTIONS-ALLOW"
+
+    own_200_with_allow = "HTTP/1.1 200 OK\r\ndate: #{Time.now.httpdate}\r\nallow: GET, HEAD, OPTIONS\r\ncontent-length: 0\r\nconnection: close\r\n\r\n"
+    refute_includes check_written(options_req, own_200_with_allow, []), "HTTP-RESPONSE-OPTIONS-ALLOW"
+
+    te_req = "GET /p?q HTTP/1.1\r\nHost: h\r\nConnection: TE\r\nTE: gzip\r\n\r\n"
+    te_rec = record(GOOD_ENV.merge("HTTP_CONNECTION" => "TE", "HTTP_TE" => "gzip"))
+    bad_te_resp = "HTTP/1.1 200 OK\r\ndate: #{Time.now.httpdate}\r\ncontent-type: application/json\r\ntransfer-encoding: gzip; level=1, chunked\r\n\r\n0\r\n\r\n"
+    assert_includes check_written(te_req, bad_te_resp, [te_rec]), "HTTP-COMPRESSION-CODING-PARAMS"
   end
 end

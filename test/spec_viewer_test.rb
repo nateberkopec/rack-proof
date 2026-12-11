@@ -307,11 +307,27 @@ class SpecViewerTest < Minitest::Test
                  rack_spec[:html])
     assert_includes rack_spec[:html], "Informative acknowledgements"
 
-    # Unmodeled sections (like 7.2 Host and :authority) are expanded with an explicit Unmodeled banner.
-    assert_includes rfc9110[:html], '<section class="scope-unmodeled" data-scope="unmodeled">'
-    assert_includes rfc9110[:html], '<h3 id="http-rfc9110--72-host-and-authority">7.2. Host and :authority</h3>'
-    assert_includes rfc9110[:html], '<span class="scope-unmodeled-badge">Unmodeled</span>'
-    assert_operator rfc9110[:unmodeled_sections], :>, 0
+    # All previously unmodeled sections in docs/scope.md are now formalized (0 unmodeled sections).
+    assert_equal 0, data[:documents].sum { |d| d[:unmodeled_sections].to_i }
+
+    # Verify SpecViewer still renders unmodeled banners, badges, and TOC classes when an unmodeled entry is present.
+    synthetic_entry = RackProof::ScopeManifest::ScopeEntry.new(
+      section: "7.2. Host and :authority", scope: "unmodeled", requirements: [],
+      rationale: "Synthetic unmodeled check", raw_requirements: "—"
+    )
+    synthetic_viewer = viewer
+    synthetic_html, synthetic_toc, _matched, synthetic_counts = synthetic_viewer.send(
+      :render_markdown_doc,
+      "http-rfc9110",
+      "### 7.2. Host and :authority\n\nExample text.\n",
+      {},
+      oracle.requirements,
+      { "72-host-and-authority" => synthetic_entry }
+    )
+    assert_includes synthetic_html, '<section class="scope-unmodeled" data-scope="unmodeled">'
+    assert_includes synthetic_html, '<span class="scope-unmodeled-badge">Unmodeled</span>'
+    assert_equal 1, synthetic_counts[:unmodeled]
+    assert synthetic_toc.any? { |t| t[:unmodeled] }
 
     # No bound requirement sentence button may appear inside an out-of-scope <details>.
     data[:documents].each do |doc|
@@ -321,11 +337,9 @@ class SpecViewerTest < Minitest::Test
       end
     end
 
-    # TOC marks out-of-scope and unmodeled entries, and HTML includes revealSectionTarget helper.
+    # TOC marks out-of-scope entries, and HTML includes revealSectionTarget helper.
     html = viewer.render_html(data)
     assert_includes html, "toc-link toc-l2 is-out-of-scope"
-    assert_includes html, "toc-link toc-l4 is-unmodeled"
-    assert_includes html, "doc-meta-unmodeled"
     assert_includes html, "function revealSectionTarget("
   end
 end

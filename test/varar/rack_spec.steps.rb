@@ -646,6 +646,22 @@ module RackSpecSteps
       input: "GET /a/../b HTTP/1.1\r\nHost: example.com\r\n\r\n"
     ),
     Rule.new(
+      id: "RACK-RFC3875-SERVER-PORT",
+      spec: "rack/rfc3875.md#4115-server_port",
+      sentences: [
+        "The SERVER_PORT variable MUST be set to the TCP/IP port number on which this request is received from the client.",
+        "Note that this variable MUST be set, even if the port is the default port for the scheme and could otherwise be omitted from a URI."
+      ],
+      lean: [
+        ["definition", "RackProof.Rack.authorityPort"],
+        ["definition", "RackProof.Rack.expectations"],
+        ["definition", "RackProof.Rack.environmentFacts"],
+        ["theorem", "RackProof.Rack.authorityPort_digits"],
+        ["theorem", "RackProof.Rack.judge_server_port_required"]
+      ],
+      input: "GET / HTTP/1.1\r\nHost: example.com\r\n\r\n"
+    ),
+    Rule.new(
       id: "RACK-RFC3875-FIELD-REPEATED-SINGLETON",
       spec: "rack/rfc3875.md#4118-protocol-specific-meta-variables",
       sentences: [
@@ -675,9 +691,9 @@ end
 
 steps(-> { {} }) do
   by_sentence.each do |sentence, ids|
-    sensor(SpecRules.escape_cucumber(sentence)) do |_state|
+    sensor(SpecRules.escape_cucumber(sentence)) do |_state, *slots|
       ids.each { |id| RackSpecSteps.verify!(id) }
-      nil
+      slots.empty? ? nil : (slots.size == 1 ? slots.first : slots)
     end
   end
 end

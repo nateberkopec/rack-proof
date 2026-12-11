@@ -200,6 +200,11 @@ module RackProof
       "app-101-body" => "sends an application's body on a 101 response without hijacking",
       "app-malformed-content-length" => "sends an application's malformed Content-Length header as given",
       "app-te-with-cl" => "keeps an application's Transfer-Encoding header alongside Content-Length",
+      "omit-server-port" => "omits SERVER_PORT from the Rack environment on a non-standard listening port",
+      "wrong-server-port" => "sets SERVER_PORT to 80 instead of the server's listening port",
+      "accept-multi-digit-version" => "accepts multi-digit HTTP minor versions such as HTTP/1.10",
+      "206-multipart-no-boundary" => "strips the boundary parameter from Content-Type: multipart/byteranges on 206",
+      "own-options-no-allow" => "answers OPTIONS * itself with 200 OK and no Allow or feature header"
     }.freeze
 
     # The stream a Streaming Body writes to.
@@ -621,6 +626,8 @@ module RackProof
         error_response(511, "Network Authentication Required")
       elsif mutant?("431-unnamed") && @long_field
         error_response(431, "Request Header Fields Too Large")
+      elsif mutant?("own-options-no-allow") && env["REQUEST_METHOD"] == "OPTIONS" && env["PATH_INFO"] == "*"
+        "HTTP/1.1 200 OK\r\n#{date_line}content-length: 0\r\nconnection: close\r\n\r\n"
       elsif mutant?("own-trace-bad-type") && env["REQUEST_METHOD"] == "TRACE"
         body = "TRACE #{env["PATH_INFO"]} HTTP/1.1\r\nHost: #{env["HTTP_HOST"]}\r\n\r\n"
         "HTTP/1.1 200 OK\r\n#{date_line}content-type: text/plain\r\ncontent-length: #{body.bytesize}\r\nconnection: close\r\n\r\n#{body}"
@@ -930,6 +937,11 @@ module RackProof
       headers = headers.reject { |name, value| unwritable_field?(name, value) } unless mutant?("raw-response-fields")
       headers = headers.reject { |name, _| name.casecmp?("etag") } if status == 304 && mutant?("304-drops-etag")
       headers = headers.reject { |name, _| name.casecmp?("content-range") } if status == 206 && mutant?("206-drops-content-range")
+      if status == 206 && mutant?("206-multipart-no-boundary")
+        headers = headers.each_with_object({}) do |(name, value), out|
+          out[name] = name.casecmp?("content-type") && value.to_s.downcase.start_with?("multipart/byteranges") ? "multipart/byteranges" : value
+        end
+      end
       headers = headers.reject { |name, _| name.casecmp?("etag") } if status == 206 && mutant?("206-drops-etag")
       headers = headers.reject { |name, _| name.casecmp?("content-range") } if status == 416 && mutant?("416-drops-content-range")
       no_content ||= connect_ok
@@ -1278,7 +1290,15 @@ module RackProof
         return [m[1], m[2], "1"]
       end
 
-      m = line.match(mutant?("accept-version-major") ? %r{\A([#{TCHAR}]+) ([^ ]+) HTTP/\d\.(\d)\z}n : %r{\A([#{TCHAR}]+) ([^ ]+) HTTP/1\.(\d)\z}n)
+      m = line.match(
+        if mutant?("accept-version-major")
+          %r{\A([#{TCHAR}]+) ([^ ]+) HTTP/\d\.(\d)\z}n
+        elsif mutant?("accept-multi-digit-version")
+          %r{\A([#{TCHAR}]+) ([^ ]+) HTTP/1\.(\d+)\z}n
+        else
+          %r{\A([#{TCHAR}]+) ([^ ]+) HTTP/1\.(\d)\z}n
+        end
+      )
       # RFC 1945 Appendix B: be tolerant of whitespace in an HTTP/1.0 request line.
       m ||= line.match(%r{\A[ \t\v\f]*([#{TCHAR}]+)[ \t\v\f]+([^ \t\v\f]+)[ \t\v\f]+HTTP/1\.(0)[ \t\v\f]*\z}n) unless mutant?("strict-http10-line")
       raise BadRequest unless m
@@ -1504,10 +1524,11 @@ module RackProof
         "PATH_INFO" => path,
         "QUERY_STRING" => mutant?("drop-query") ? "" : query.to_s,
         "SERVER_NAME" => "127.0.0.1",
-        "SERVER_PORT" => @port.to_s,
+        "SERVER_PORT" => mutant?("wrong-server-port") ? "80" : @port.to_s,
         "SERVER_PROTOCOL" => mutant?("protocol-always-1.1") ? "HTTP/1.1" : "HTTP/1.#{minor}",
         "rack.url_scheme" => @scheme || "http"
       }
+      env.delete("SERVER_PORT") if mutant?("omit-server-port")
       env["CONTENT_LENGTH"] = "0" if mutant?("content-length-zero") && fields.none? { |n, _| %w[content-length transfer-encoding].include?(n) }
       env["GATEWAY_INTERFACE"] = :"CGI/1.1" if mutant?("symbol-cgi-value")
       env["REQUEST_URI"] = target if mutant?("undotted-key")
