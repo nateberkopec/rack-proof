@@ -27,6 +27,38 @@ module RackProof
   class ProbeApp
     SYNC_PREFIX = "/__rack_proof__/"
 
+    # Body kinds that return a RecordingBody (one responding to close).
+    CLOSABLE_BODY_KINDS = %w[
+      enumerable echo_input each_and_call streaming to_path
+      gated gated_stream each_raises call_raises endless
+    ].freeze
+
+    # Whether an invocation with directive +respond+ and primary +facts+
+    # returned a body that responds to close.
+    def self.expects_body_close?(respond, facts)
+      return false unless respond
+      return false if respond.raise_error
+      return false if facts["hijack"] == "full" || facts["hijack"] == "partial"
+      return true if facts["protocol"] == "offered"
+
+      CLOSABLE_BODY_KINDS.include?(respond.body_kind)
+    end
+
+    # Whether an upgrade body whose call(stream) ran is expected to record
+    # protocol.echo once its echo completes.
+    def self.expects_protocol_echo?(respond, facts)
+      return false unless respond && facts["protocol"] == "offered"
+      return false unless %w[protocol_echo websocket_echo].include?(respond.body_kind)
+
+      facts.fetch("body.calls", "").split(",").include?("call")
+    end
+
+    # Whether the probe registered rack.response_finished callbacks for this
+    # invocation (excluding full hijack, where the app takes over the socket).
+    def self.expects_response_finished?(facts)
+      facts.key?("response_finished.calls") && facts["hijack"] != "full"
+    end
+
     # Bodies the probe application can return instead of an Array, each
     # recording which of its methods the server calls. When the server is
     # done with a body it reports the calls in a late record, which the

@@ -1774,4 +1774,152 @@ class HarnessTest < Minitest::Test
       assert_empty check(req, response(200, rec), [rec]), "expected #{host} to satisfy SERVER_NAME"
     end
   end
+
+  def with_delayed_cleanup_server(delay:, close_body: true, run_finished: true)
+    Dir.mktmpdir do |dir|
+      log_path = File.join(dir, "observations.jsonl")
+      respond_path = File.join(dir, "respond.json")
+      File.write(log_path, "")
+      app = RackProof::ProbeApp.new(log_path, respond_path)
+
+      tcp = TCPServer.new("127.0.0.1", 0)
+      port = tcp.addr[1]
+      running = true
+      workers = []
+      accept_thread = Thread.new do
+        while running
+          client = begin
+            tcp.accept
+          rescue IOError, Errno::EBADF
+            break
+          end
+          workers << Thread.new(client) do |c|
+            req = String.new(encoding: Encoding::BINARY)
+            req << c.readpartial(4096) until req.include?("\r\n\r\n")
+            lines = req.split("\r\n")
+            path = lines.first.split(" ", 3)[1]
+            finished = []
+            env = {
+              "REQUEST_METHOD" => "GET", "SCRIPT_NAME" => "", "PATH_INFO" => path,
+              "QUERY_STRING" => "", "SERVER_NAME" => "example.com", "SERVER_PROTOCOL" => "HTTP/1.1",
+              "HTTP_HOST" => "example.com", "rack.url_scheme" => "http",
+              "rack.input" => StringIO.new("".b), "rack.errors" => StringIO.new,
+              "rack.response_finished" => finished
+            }
+            lines[1..].each do |line|
+              break if line.empty?
+              name, value = line.split(":", 2)
+              next unless value
+              key = "HTTP_#{name.strip.upcase.tr("-", "_")}"
+              env[key] = value.strip unless key == "HTTP_HOST"
+            end
+            status, headers, body = app.call(env)
+            hdrs = headers.flat_map { |k, v| Array(v).map { |val| "#{k}: #{val}\r\n" } }.join
+            c.write("HTTP/1.1 #{status} OK\r\ndate: #{Time.now.httpdate}\r\n#{hdrs}transfer-encoding: chunked\r\n\r\n")
+            body.each { |chunk| c.write("#{chunk.bytesize.to_s(16)}\r\n#{chunk}\r\n") unless chunk.empty? }
+            c.write("0\r\n\r\n")
+            sync_req = path.start_with?(RackProof::ProbeApp::SYNC_PREFIX)
+            sleep delay if !sync_req && delay.positive?
+            body.close if (sync_req || close_body) && body.respond_to?(:close)
+            finished.reverse_each { |cb| cb.call(env, status, headers, nil) } if sync_req || run_finished
+            c.close
+          rescue StandardError
+            c.close rescue nil
+          end
+        end
+      end
+
+      fake_server = Struct.new(:host, :port, :observation_log, :output_log, :adapter)
+                          .new("127.0.0.1", port, log_path, "", Object.new)
+      fake_server.define_singleton_method(:respond_with) do |resp, gate: nil|
+        if resp
+          one = ->(r) { gate ? r.to_h_for_app.merge("gate" => gate) : r.to_h_for_app }
+          directive = resp.is_a?(Array) ? resp.map(&one) : one.call(resp)
+          File.write(respond_path, JSON.generate(directive))
+        else
+          FileUtils.rm_f(respond_path)
+        end
+      end
+      fake_server.define_singleton_method(:output) { "" }
+
+      begin
+        yield fake_server
+      ensure
+        running = false
+        tcp.close rescue nil
+        accept_thread.join(1)
+        workers.each { |t| t.join(1) }
+      end
+    end
+  end
+
+  def test_drain_observations_waits_for_post_response_body_close_and_response_finished
+    with_delayed_cleanup_server(delay: 0.04) do |server|
+      harness = RackProof::Harness.new(oracle: oracle, server: server)
+      input = "GET / HTTP/1.1\r\nHost: example.com\r\n\r\n"
+
+      enumerable = RackProof::Scenario.new(
+        id: "regression/enumerable-late-close",
+        input: input,
+        respond: RackProof::Response.new(status: 200, headers: [%w[content-type text/plain]],
+                                         body: "hello", body_kind: "enumerable")
+      )
+      finished = RackProof::Scenario.new(
+        id: "regression/response-finished-late",
+        input: input,
+        respond: RackProof::Response.new(status: 200, headers: [%w[content-type text/plain]],
+                                         body: "ok", response_finished: true)
+      )
+      both = RackProof::Scenario.new(
+        id: "regression/both-late",
+        input: input,
+        respond: RackProof::Response.new(status: 200, headers: [%w[content-type text/plain]],
+                                         body: "hello", body_kind: "enumerable", response_finished: true)
+      )
+      concurrent = RackProof::Scenario.new(
+        id: "regression/concurrent-enumerable-late",
+        input: "GET /{conn} HTTP/1.1\r\nHost: example.com\r\nX-Rack-Proof-Connection: {conn}\r\n\r\n",
+        connections: 2,
+        respond: RackProof::Response.new(status: 200, headers: [%w[content-type text/plain]],
+                                         body: "hello", body_kind: "enumerable")
+      )
+
+      [enumerable, finished, both, concurrent].each do |scenario|
+        result = harness.run_one(scenario)
+        assert_predicate result, :pass?, describe_failures([result])
+      end
+    end
+  end
+
+  def test_drain_observations_bounds_wait_when_post_response_hooks_never_run
+    with_delayed_cleanup_server(delay: 0.0, close_body: false, run_finished: false) do |server|
+      timeouts = RackProof::Harness::Timeouts.new(accept: 2.0, reject: 1.0, quiet: 0.1, settle: 0.05)
+      harness = RackProof::Harness.new(oracle: oracle, server: server, timeouts: timeouts)
+      input = "GET / HTTP/1.1\r\nHost: example.com\r\n\r\n"
+
+      enumerable = RackProof::Scenario.new(
+        id: "regression/no-close",
+        input: input,
+        respond: RackProof::Response.new(status: 200, headers: [%w[content-type text/plain]],
+                                         body: "hello", body_kind: "enumerable")
+      )
+      finished = RackProof::Scenario.new(
+        id: "regression/no-finished",
+        input: input,
+        respond: RackProof::Response.new(status: 200, headers: [%w[content-type text/plain]],
+                                         body: "ok", response_finished: true)
+      )
+
+      started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+      r1 = harness.run_one(enumerable)
+      r2 = harness.run_one(finished)
+      elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - started
+
+      assert_predicate r1, :fail?
+      assert_includes r1.failures.map(&:requirement), "RACK-BODY-CLOSED"
+      assert_predicate r2, :fail?
+      assert_includes r2.failures.map(&:requirement), "RACK-RESPONSE-FINISHED"
+      assert_operator elapsed, :<, 1.0, "expected bounded settle wait, took #{elapsed.round(2)}s"
+    end
+  end
 end

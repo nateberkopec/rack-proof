@@ -22,8 +22,8 @@ module RackProof
 
   # Runs scenarios against a started server and collects results.
   class Harness
-    Timeouts = Data.define(:accept, :reject, :quiet, :sync) do
-      def initialize(accept: 5.0, reject: 2.0, quiet: 0.25, sync: 5.0) = super
+    Timeouts = Data.define(:accept, :reject, :quiet, :sync, :settle) do
+      def initialize(accept: 5.0, reject: 2.0, quiet: 0.25, sync: 5.0, settle: 1.0) = super
     end
 
     attr_reader :oracle
@@ -85,7 +85,7 @@ module RackProof
                                  on_read: gate && gate_keeper(gate, scenario.respond, verdict),
                                  input_gate: gate)
       await_body_settled(scenario.respond) if exchange.aborted
-      records = drain_observations
+      records = drain_observations(respond: scenario.respond, settle: !exchange.aborted)
       checker = Checker.new(method(:mandatory?), input: scenario.input, respond: scenario.respond,
                             judge_response: @oracle.method(:check_response),
                             mode: @mode, category_of: method(:category_of), oracle: @oracle)
@@ -191,7 +191,7 @@ module RackProof
         end
       end.map(&:value)
       tokens = scenario.tokens
-      shares = Harness.attribute(drain_observations, tokens)
+      shares = Harness.attribute(drain_observations(respond: scenario.respond), tokens)
       findings = []
       unsupported = false
       inputs.each_index do |i|
@@ -335,7 +335,7 @@ module RackProof
     # attributed to this scenario rather than the next. When a multi-threaded
     # server still has non-sync invocations in flight, keep draining until
     # in_flight reaches 0 (or the sync timeout expires).
-    def drain_observations
+    def drain_observations(respond: nil, settle: true)
       deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + @timeouts.sync
       collected = []
       loop do
@@ -364,10 +364,68 @@ module RackProof
           sleep 0.005
         end
         in_flight = JSON.parse(marker_line)["in_flight"].to_i
-        return merge_late(collected) if in_flight.zero? || Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
+        break if in_flight.zero? || Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
 
         sleep 0.005
       end
+      await_late_facts(collected, respond, deadline) if settle && respond
+      merge_late(collected)
+    end
+
+    # Post-response hooks (body.close, rack.response_finished, upgrade echo)
+    # run after ProbeApp#call has returned and often after the server has
+    # flushed the final response octets to the socket. Wait briefly for those
+    # late records to land before closing the observation window, without
+    # hanging indefinitely on a server that omits them.
+    def await_late_facts(collected, respond, sync_deadline)
+      return if late_settled?(collected, respond)
+
+      settle_deadline = [sync_deadline, Process.clock_gettime(Process::CLOCK_MONOTONIC) + @timeouts.settle].min
+      loop do
+        data = File.binread(@server.observation_log).byteslice(@offset..).to_s
+        complete = data.byteslice(0, (data.rindex("\n") || -1) + 1)
+        unless complete.empty?
+          @offset += complete.bytesize
+          collected.concat(complete.lines(chomp: true).reject { |line| sync_record?(line) })
+          return if late_settled?(collected, respond)
+        end
+        return if Process.clock_gettime(Process::CLOCK_MONOTONIC) > settle_deadline
+
+        sleep 0.005
+      end
+    end
+
+    def late_settled?(lines, respond)
+      parsed = lines.map { |line| JSON.parse(line) }
+      records = parsed.reject { |r| r.key?("late") }
+      return true if records.empty?
+
+      facts_by_id = records.to_h do |rec|
+        [rec["id"], rec.fetch("facts", {}).transform_values { |hex| Bytes.unhex(hex) }]
+      end
+      parsed.each do |entry|
+        next unless entry.key?("late")
+
+        target = facts_by_id[entry["late"]] or next
+        entry.fetch("facts", {}).each { |k, hex| target[k] = Bytes.unhex(hex) }
+      end
+
+      directives = respond.is_a?(Array) ? respond : [respond]
+      records.each_with_index.all? do |rec, index|
+        directive = directives.fetch([index, directives.length - 1].min)
+        record_late_settled?(directive, facts_by_id.fetch(rec["id"]))
+      end
+    end
+
+    def record_late_settled?(directive, facts)
+      if ProbeApp.expects_body_close?(directive, facts)
+        calls = facts.fetch("body.calls", "").split(",")
+        return false unless calls.include?("close") || facts["body.exhausted"] == "true"
+      end
+      return false if ProbeApp.expects_protocol_echo?(directive, facts) && !facts.key?("protocol.echo")
+      return false if ProbeApp.expects_response_finished?(facts) && facts["response_finished.calls"].to_i < 2
+
+      true
     end
 
     # Fold the facts of late records (written when the server was done with a
