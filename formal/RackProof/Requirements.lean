@@ -451,6 +451,7 @@ def hostInvalid : Requirement :=
   { id := "HTTP-HOST-INVALID", category := .http, level := .must,
     quotes :=
       [Quote.mk "RFC 9112" "3.2" "A server MUST respond with a 400 (Bad Request) status code to any HTTP/1.1 request message that lacks a Host header field and to any request message that contains more than one Host header field line or a Host header field with an invalid field value.",
+       Quote.mk "RFC 9110" "7.2" "Host = uri-host [ \":\" port ] ; Section 4",
        Quote.mk "RFC 3986" "3.2.2" "Optionally, the least-significant two pieces may instead be represented in IPv4 address textual format.",
        Quote.mk "RFC 3986" "3.2.2" "A sequence of one or more consecutive zero-valued 16-bit pieces within the address may be elided, omitting all their digits and leaving exactly two consecutive colons in their place to mark the elision.",
        Quote.mk "RFC 3986" "3.2.2" "IPv4address = dec-octet \".\" dec-octet \".\" dec-octet \".\" dec-octet dec-octet = DIGIT ; 0-9 / %x31-39 DIGIT ; 10-99 / \"1\" 2DIGIT ; 100-199 / \"2\" %x30-34 DIGIT ; 200-249 / \"25\" %x30-35 ; 250-255 A host identified by a registered name is a sequence of characters usually intended for lookup within a locally defined host or service name registry, though the URI's scheme-specific semantics may require that a specific registry (or fixed name table) be used instead.",
@@ -1452,6 +1453,59 @@ def resp408Close : Requirement :=
        Quote.mk "RFC 9112" "9.6" "A sender SHOULD send a Connection header field (Section 7.6.1 of [HTTP]) containing the \"close\" connection option when it intends to close a connection."],
     text := "A 408 (Request Timeout) response the server writes itself carries the close connection option and closes the connection." }
 
+def rfc3875ServerPort : Requirement :=
+  { id := "RACK-RFC3875-SERVER-PORT", category := .rack, level := .must,
+    quotes :=
+      [Quote.mk "RFC 3875" "4.1.15" "The SERVER_PORT variable MUST be set to the TCP/IP port number on which this request is received from the client. This value is used in the port part of the Script-URI.",
+       Quote.mk "RFC 3875" "4.1.15" "Note that this variable MUST be set, even if the port is the default port for the scheme and could otherwise be omitted from a URI.",
+       Quote.mk "Rack SPEC" "SERVER_PORT" "The port the server is running on, if the server is running on a non-standard port. It must consist of digits only."],
+    text := "On a non-standard listening port, SERVER_PORT is set and matches the server's listening port when the request authority does not specify a port." }
+
+def versionSyntax : Requirement :=
+  { id := "HTTP-VERSION-SYNTAX", category := .http, level := .must,
+    quotes :=
+      [Quote.mk "RFC 9112" "2.3" "The version of an HTTP/1.x message is indicated by an HTTP-version field in the start-line. HTTP-version is case-sensitive.",
+       Quote.mk "RFC 9112" "2.3" "HTTP-version  = HTTP-name \"/\" DIGIT \".\" DIGIT HTTP-name     = %s\"HTTP\""],
+    text := "A request line whose HTTP-version does not match HTTP/DIGIT.DIGIT (case-sensitive, single digits for major and minor) is not delivered to the application; 400 is recommended." }
+
+def compressionCodingParams : Requirement :=
+  { id := "HTTP-COMPRESSION-CODING-PARAMS", category := .http, level := .should,
+    quotes :=
+      [Quote.mk "RFC 9112" "7.2" "The compression codings do not define any parameters. The presence of parameters with any of these compression codings SHOULD be treated as an error."],
+    text := "Parameters on a compression transfer coding (compress, x-compress, deflate, gzip, x-gzip) are treated as an error in a request and never generated in a response." }
+
+def misdirectedHttps : Requirement :=
+  { id := "HTTP-MISDIRECTED-HTTPS", category := .http, level := .must,
+    quotes :=
+      [Quote.mk "RFC 9110" "7.4" "Unless the connection is from a trusted gateway, an origin server MUST reject a request if any scheme-specific requirements for the target URI are not met. In particular, a request for an \"https\" resource MUST be rejected unless it has been received over a connection that has been secured via a certificate valid for that target URI's origin, as defined by Section 4.2.2.",
+       Quote.mk "RFC 9110" "7.4" "The 421 (Misdirected Request) status code in a response indicates that the origin server has rejected the request because it appears to have been misdirected (Section 15.5.20)."],
+    text := "A request with an https target URI over an unsecured TCP connection is rejected as misdirected (4xx, such as 421), or delivered when the server operates behind a trusted gateway." }
+
+def respOptionsAllow : Requirement :=
+  { id := "HTTP-RESPONSE-OPTIONS-ALLOW", category := .http, level := .should,
+    quotes :=
+      [Quote.mk "RFC 9110" "9.3.7" "A server generating a successful response to OPTIONS SHOULD send any header that might indicate optional features implemented by the server and applicable to the target resource (e.g., Allow), including potential extensions not defined by this specification."],
+    text := "A 2xx response to OPTIONS that the server writes itself carries a header indicating implemented features, such as Allow." }
+
+def resp206Multipart : Requirement :=
+  { id := "HTTP-RESPONSE-206-MULTIPART", category := .http, level := .must,
+    quotes :=
+      [Quote.mk "RFC 9110" "15.3.7.2" "If multiple parts are being transferred, the server generating the 206 response MUST generate \"multipart/byteranges\" content, as defined in Section 14.6, and a Content-Type header field containing the \"multipart/byteranges\" media type and its required boundary parameter.",
+       Quote.mk "RFC 9110" "15.3.7.2" "A server MUST NOT generate a multipart response to a request for a single range, since a client that does not request multiple parts might not support multipart responses."],
+    text := "A multipart/byteranges 206 (Partial Content) response carries a non-empty boundary parameter in Content-Type and is not generated in response to a single-range request." }
+
+def http10BodyCl : Requirement :=
+  { id := "HTTP-1.0-BODY-CONTENT-LENGTH", category := .http, level := .should,
+    quotes :=
+      [Quote.mk "RFC 1945" "7.2.2" "If a request contains an entity body and Content-Length is not specified, and the server does not recognize or cannot calculate the length from other fields, then the server should send a 400 (bad request) response."],
+    text := "An HTTP/1.0 request carrying entity-body octets without Content-Length is answered with 400 (or 411) and closed; delivering it with an empty body is permitted but goes against the recommendation." }
+
+def http10PostCl : Requirement :=
+  { id := "HTTP-1.0-POST-CONTENT-LENGTH", category := .http, level := .should,
+    quotes :=
+      [Quote.mk "RFC 1945" "8.3" "A valid Content-Length is required on all HTTP/1.0 POST requests. An HTTP/1.0 server should respond with a 400 (bad request) message if it cannot determine the length of the request message's content."],
+    text := "An HTTP/1.0 POST request without Content-Length is answered with 400 (or 411) and closed; delivering it with an empty body is permitted but goes against the recommendation." }
+
 /-- Every requirement the oracle can cite. -/
 def all : List Requirement :=
   [fieldWsBeforeColon,
@@ -1631,6 +1685,14 @@ def all : List Requirement :=
    resp301Location,
    traceLoopback,
    resp408Close,
+   rfc3875ServerPort,
+   versionSyntax,
+   compressionCodingParams,
+   misdirectedHttps,
+   respOptionsAllow,
+   resp206Multipart,
+   http10BodyCl,
+   http10PostCl,
    secVersionMajor,
    secObsFold,
    secFieldValueControl,

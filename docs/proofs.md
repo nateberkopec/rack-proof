@@ -200,9 +200,17 @@ The Lean theorem "RackProof.Rack.isIPvFuture_iff" is machine-checked.
 
 The Lean theorem "RackProof.Rack.isIPLiteral_iff" is machine-checked.
 
-- **Host header value** (`Host = uri-host [ ":" port ]`, RFC 9110 §7.2): exact equivalence to either a bracketed `IP-literal` or a `reg-name` with an optional `":" *DIGIT` port:
+- **Host header value** (`Host = uri-host [ ":" port ]`, RFC 9110 §7.2): exact equivalence to either a bracketed `IP-literal` or a `reg-name` with an optional `":" *DIGIT` port, and non-digit port rejection (`port = *DIGIT`):
 
 The Lean theorem "RackProof.Rack.isHostValue_iff" is machine-checked.
+
+The Lean theorem "RackProof.Rack.isHostValue_port_digits" is machine-checked.
+
+- **HTTP-version and authority port** (`HTTP-version = %s"HTTP" "/" DIGIT "." DIGIT`, RFC 9112 §2.3; `authorityPort`, RFC 3875 §4.1.15): exact equivalence of `isHttpVersion` to case-sensitive single-digit major/minor syntax, and digits-only soundness of `authorityPort`:
+
+The Lean theorem "RackProof.Rack.isHttpVersion_iff" is machine-checked.
+
+The Lean theorem "RackProof.Rack.authorityPort_digits" is machine-checked.
 
 - **Dot-segment removal** (`remove_dot_segments`, RFC 3986 §5.2.4): output always starts with `/`, contains no `.` or `..` segments, and is idempotent:
 
@@ -272,6 +280,14 @@ The Lean theorem "RackProof.Rack.canonical200_conforms" is machine-checked.
 
 The Lean theorem "RackProof.Rack.canonical204_conforms" is machine-checked.
 
+- **206 `multipart/byteranges` and server-answered `OPTIONS`** (RFC 9110 §15.3.7.2, §9.3.7): `judgeWritten` flags any `206` `multipart/byteranges` response lacking a non-empty `boundary` parameter or sent for a single-range request under `HTTP-RESPONSE-206-MULTIPART`, and flags any server-generated 2xx `OPTIONS` response lacking a feature-indicating header such as `Allow` under `HTTP-RESPONSE-OPTIONS-ALLOW`:
+
+The Lean theorem "RackProof.Rack.judgeWritten_206_multipart_boundary" is machine-checked.
+
+The Lean theorem "RackProof.Rack.judgeWritten_206_multipart_single_range" is machine-checked.
+
+The Lean theorem "RackProof.Rack.judgeWritten_own_options_2xx_allow" is machine-checked.
+
 ## Strict and lenient parser agreement
 
 Every strictly valid HTTP/1.x request head or chunked body is accepted identically by the lenient parsers with zero recorded deviations:
@@ -317,6 +333,12 @@ The Lean theorem "RackProof.Rack.judge_env_absent_disjoint" is machine-checked.
 Every accepted leaf of `judge` includes the core Rack 3 environment keys (`REQUEST_METHOD`, `SCRIPT_NAME`, `PATH_INFO`, `QUERY_STRING`, `SERVER_PROTOCOL`, `rack.url_scheme`), forbids `HTTP_CONTENT_TYPE` and `HTTP_CONTENT_LENGTH` in `absent`, and never places them in `env`:
 
 The Lean theorem "RackProof.Rack.judge_rack3_core_keys" is machine-checked.
+
+Every accepted leaf of `judge` requires `SERVER_PORT` with digits-only syntax (RFC 3875 §4.1.15, Rack SPEC), and parameters on compression transfer codings before `chunked` never yield an accepted leaf (RFC 9112 §7.2):
+
+The Lean theorem "RackProof.Rack.judge_server_port_required" is machine-checked.
+
+The Lean theorem "RackProof.Rack.interpret_compression_coding_params_no_accept" is machine-checked.
 
 ## Input bounds and connection progress
 

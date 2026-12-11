@@ -10,6 +10,10 @@
     {"id":"http11/host-ipv6-with-ipv4","expect":"accept","description":"an IPv6 address ending in an IPv4 address is a valid host","input":"GET / HTTP/1.1\r\nHost: [::ffff:192.0.2.1]:8080\r\n\r\n"},
     {"id":"http11/host-ipv6-two-elisions","expect":"reject","description":"an IPv6 address may elide zeros only once","input":"GET / HTTP/1.1\r\nHost: [1::2::3]\r\n\r\n"},
     {"id":"http11/host-ipv6-nine-pieces","expect":"reject","description":"an IPv6 address has at most eight pieces","input":"GET / HTTP/1.1\r\nHost: [1:2:3:4:5:6:7:8:9]\r\n\r\n"},
-    {"id":"http11/host-ipvfuture","expect":"accept","description":"IPvFuture is a valid host","input":"GET / HTTP/1.1\r\nHost: [v1.fe80::a+en1]\r\n\r\n"}
+    {"id":"http11/host-ipvfuture","expect":"accept","description":"IPvFuture is a valid host","input":"GET / HTTP/1.1\r\nHost: [v1.fe80::a+en1]\r\n\r\n"},
+    {"id":"host/non-digit-port","expect":"reject","description":"Host port must consist of digits only (RFC 9110 §7.2, RFC 3986 §3.2.3)","input":"GET / HTTP/1.1\r\nHost: example.com:abc\r\n\r\n"},
+    {"id":"host/port-trailing-alpha","expect":"reject","description":"Host port must not contain non-digit characters after digits (RFC 9110 §7.2, RFC 3986 §3.2.3)","input":"GET / HTTP/1.1\r\nHost: example.com:80abc\r\n\r\n"},
+    {"id":"host/double-colon-port","expect":"reject","description":"Host may not carry multiple colon-separated port segments","input":"GET / HTTP/1.1\r\nHost: example.com:80:90\r\n\r\n"},
+    {"id":"host/ipv6-non-digit-port","expect":"reject","description":"IPv6 IP-literal Host port must consist of digits only","input":"GET / HTTP/1.1\r\nHost: [::1]:abc\r\n\r\n"}
   ]
 }

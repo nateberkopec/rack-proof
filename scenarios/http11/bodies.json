@@ -35,6 +35,7 @@
     {"id":"http11/transfer-encoding-unknown-no-body","expect":"choice","description":"an unknown coding before chunked is rejected immediately without waiting for a body","input":"POST / HTTP/1.1\r\nHost: example.com\r\nTransfer-Encoding: bogus, chunked\r\n\r\n"},
     {"id":"http11/transfer-encoding-trailing-space","expect":"choice","description":"trailing OWS after chunked is trimmed per RFC 9110 §5.5","input":"POST / HTTP/1.1\r\nHost: example.com\r\nTransfer-Encoding: chunked \r\n\r\n5\r\nhello\r\n0\r\n\r\n"},
     {"id":"http11/transfer-encoding-leading-comma","expect":"choice","description":"a leading empty list element without whitespace before chunked is ignored","input":"POST / HTTP/1.1\r\nHost: example.com\r\nTransfer-Encoding: ,chunked\r\n\r\n5\r\nhello\r\n0\r\n\r\n"},
-    {"id":"http11/transfer-encoding-trailing-comma","expect":"choice","description":"a trailing empty list element after chunked is ignored","input":"POST / HTTP/1.1\r\nHost: example.com\r\nTransfer-Encoding: chunked,\r\n\r\n5\r\nhello\r\n0\r\n\r\n"}
+    {"id":"http11/transfer-encoding-trailing-comma","expect":"choice","description":"a trailing empty list element after chunked is ignored","input":"POST / HTTP/1.1\r\nHost: example.com\r\nTransfer-Encoding: chunked,\r\n\r\n5\r\nhello\r\n0\r\n\r\n"},
+    {"id":"http11/transfer-encoding-gzip-params","expect":"choice","description":"parameters on a compression transfer coding should be treated as an error (RFC 9112 §7.2)","input":"POST / HTTP/1.1\r\nHost: example.com\r\nTransfer-Encoding: gzip; level=1, chunked\r\n\r\n0\r\n\r\n"}
   ]
 }

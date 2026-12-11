@@ -1184,4 +1184,52 @@ class OracleTest < Minitest::Test
     assert_equal ["<<,close,close_read,close_write,closed?,flush,read,write"],
                  partial.alternatives.first.facts.find { |f| f.key == "hijack.stream.responds" }.values
   end
+
+  def test_newly_formalized_scope_inventory_requirements
+    # RFC 3875 §4.1.15: SERVER_PORT required under RACK-RFC3875-SERVER-PORT, digits-only under RACK-SERVER-PORT.
+    get_no_port = oracle.judge(crlf("GET / HTTP/1.1\nHost: example.com\n\n"))
+    sp = get_no_port.env.find { |e| e.key == "SERVER_PORT" }
+    assert_equal :required, sp.presence
+    assert_equal "RACK-RFC3875-SERVER-PORT", sp.presence_requirement
+    assert_equal "RACK-SERVER-PORT", sp.requirement
+    assert_equal ["true"], get_no_port.facts.find { |f| f.key == "server.port.matches" }.values
+
+    get_with_port = oracle.judge(crlf("GET / HTTP/1.1\nHost: example.com:8080\n\n"))
+    assert_nil get_with_port.facts.find { |f| f.key == "server.port.matches" }
+
+    # RFC 9112 §2.3: malformed HTTP-version rejected under HTTP-VERSION-SYNTAX.
+    %w[HTTP/1.10 HTTP/01.1 http/1.1 HTTP/1 HTTP/1.1x].each do |ver|
+      v = oracle.judge(crlf("GET / #{ver}\nHost: example.com\n\n"))
+      assert_equal :choice, v.kind
+      assert_equal "HTTP-VERSION-SYNTAX", v.requirement, ver
+      assert v.leaves.all?(&:reject?), ver
+    end
+
+    # RFC 9112 §7.2: parameters on compression transfer codings refused under HTTP-COMPRESSION-CODING-PARAMS.
+    comp = oracle.judge(crlf("POST / HTTP/1.1\nHost: example.com\nTransfer-Encoding: gzip; level=1, chunked\n\n0\n\n"))
+    assert_equal :choice, comp.kind
+    assert_equal "HTTP-COMPRESSION-CODING-PARAMS", comp.requirement
+    assert comp.leaves.all?(&:reject?)
+
+    # RFC 9110 §7.4: https:// target over plain TCP permits 4xx misdirected rejection or trusted-gateway delivery.
+    https_v = oracle.judge(crlf("GET https://example.org/x HTTP/1.1\nHost: example.com\n\n"))
+    assert_equal :choice, https_v.kind
+    assert_equal "HTTP-MISDIRECTED-HTTPS", https_v.requirement
+    assert https_v.leaves.any? { |l| l.reject? && l.requirement == "HTTP-MISDIRECTED-HTTPS" }
+    assert https_v.leaves.any?(&:accept?)
+
+    # RFC 1945 §8.3: HTTP/1.0 POST without Content-Length recommends 400/411; delivery is discouraged.
+    post10 = oracle.judge(crlf("POST /submit HTTP/1.0\nHost: example.com\n\n"))
+    assert_equal :choice, post10.kind
+    assert_equal "HTTP-1.0-POST-CONTENT-LENGTH", post10.requirement
+    assert post10.leaves.any? { |l| l.reject? && l.requirement == "HTTP-1.0-POST-CONTENT-LENGTH" }
+    assert post10.leaves.any?(&:accept?)
+
+    # RFC 1945 §7.2.2: HTTP/1.0 non-POST with body bytes and no Content-Length recommends 400/411.
+    put10 = oracle.judge(crlf("PUT /item HTTP/1.0\nHost: example.com\n\nhello"))
+    assert_equal :choice, put10.kind
+    assert_equal "HTTP-1.0-BODY-CONTENT-LENGTH", put10.requirement
+    assert put10.leaves.any? { |l| l.reject? && l.requirement == "HTTP-1.0-BODY-CONTENT-LENGTH" }
+    assert put10.leaves.any?(&:accept?)
+  end
 end

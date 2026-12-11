@@ -417,9 +417,13 @@ private theorem frame_refuse_noAccept (req : Request) (rest : Bytes) (r : NonAcc
             · injection hf with h; subst h
               simp only [NonAccept.toOutcome, Outcome.NoAccept, Outcome.AllAccepts]
               exact advising_noAccept _ _ _ _ _ _
-            · injection hf with h; subst h
-              simp only [NonAccept.toOutcome, Outcome.NoAccept, Outcome.AllAccepts]
-              exact advising_noAccept _ _ _ _ _ _
+            · split at hf
+              · injection hf with h; subst h
+                simp only [NonAccept.toOutcome, Outcome.NoAccept, Outcome.AllAccepts]
+                exact advising_noAccept _ _ _ _ _ _
+              · injection hf with h; subst h
+                simp only [NonAccept.toOutcome, Outcome.NoAccept, Outcome.AllAccepts]
+                exact advising_noAccept _ _ _ _ _ _
           · split at hf
             · injection hf with h; subst h; simp [NonAccept.toOutcome]
             · injection hf with h; subst h
@@ -723,7 +727,7 @@ theorem decide_allAccepts_core (req : Request) (rest : Bytes)
                       intro w hw o ho
                       rw [← hrev, List.mem_reverse] at hw
                       simp only [List.mem_append] at hw
-                      rcases hw with (((((((((hw | hw) | hw) | hw) | hw) | hw) | hw) | hw) | hw) | hw)
+                      rcases hw with (((((((((((hw | hw) | hw) | hw) | hw) | hw) | hw) | hw) | hw) | hw) | hw) | hw)
                       · -- underscoreWrappers
                         by_cases hu : (req.fields.filter fun f => f.name.contains 95) = []
                         · rw [ite_eq_left_of_eq_true _ _ (eq_true hu)] at hw; simp at hw
@@ -816,6 +820,19 @@ theorem decide_allAccepts_core (req : Request) (rest : Bytes)
                       · -- optionsAsterisk
                         cases ht : classifyTarget req.line.target <;> rw [ht] at hw <;> simp at hw
                         subst hw; simp only [mayReject, List.mem_singleton] at ho; subst ho; simp
+                      · -- misdirectedHttps
+                        cases ht : classifyTarget req.line.target <;> rw [ht] at hw <;> simp at hw
+                        rcases hw with ⟨_, rfl⟩; simp only [mayReject, List.mem_singleton] at ho; subst ho; simp
+                      · -- http10PostCl / http10BodyCl
+                        split at hw
+                        · split at hw
+                          · simp only [List.mem_singleton] at hw; subst hw
+                            exact (advising_noAccept _ _ _ _ _ _ o ho).toAllAccepts
+                          · split at hw
+                            · simp only [List.mem_singleton] at hw; subst hw
+                              exact (advising_noAccept _ _ _ _ _ _ o ho).toAllAccepts
+                            · simp at hw
+                        · simp at hw
                       · -- traceLoopback
                         split at hw
                         · simp only [List.mem_singleton] at hw; subst hw
@@ -1337,7 +1354,9 @@ theorem interpret_te_and_cl_chunked_and_close (req : Request) (n : Nat) (rest : 
       · split at hfr
         · cases hfr
         · split at hfr
-          · split at hfr <;> cases hfr
+          · split at hfr
+            · cases hfr
+            · split at hfr <;> cases hfr
           · split at hfr
             · cases hfr
             · cases hfr
@@ -1623,7 +1642,7 @@ theorem expectations_env_absent_disjoint (s : Shape)
             by_cases hhm : (hostOnly a).map lower = (hostOnly (trimOWS h)).map lower
             · rw [ite_eq_left_of_eq_true _ _ (eq_true hhm)] at he; simp at he
             · rw [ite_eq_right_of_eq_false _ _ (eq_false hhm)] at he; simp only [List.mem_singleton] at he; subst he; simp [Presence.isRequired] at hreq
-      · simp [Presence.isRequired] at hreq
+      · exact (envKey_ne_rack_meta lname).2.2 (hlname.symm.trans heq)
 
 /-- **Oracle self-consistency:** In every reachable `.accept` leaf of `judge bs`
 (strict or lenient, inside `choice` or `discouraged`), no required environment
@@ -1887,7 +1906,9 @@ theorem frame_body_wire_le {req : Request} {rest content : Bytes} {trailers : Li
       · split at hf
         · cases hf
         · split at hf
-          · split at hf <;> cases hf
+          · split at hf
+            · cases hf
+            · split at hf <;> cases hf
           · split at hf
             · cases hf
             · cases hf
@@ -1941,9 +1962,13 @@ private theorem frame_refuse_allAfter_le {req : Request} {rest : Bytes} {r : Non
             · injection hf with h; subst h
               simp only [NonAccept.toOutcome, Outcome.AllAfter]
               exact advising_allAfter _ _ _ _ _ haf
-            · injection hf with h; subst h
-              simp only [NonAccept.toOutcome, Outcome.AllAfter]
-              exact advising_allAfter _ _ _ _ _ haf
+            · split at hf
+              · injection hf with h; subst h
+                simp only [NonAccept.toOutcome, Outcome.AllAfter]
+                exact advising_allAfter _ _ _ _ _ haf
+              · injection hf with h; subst h
+                simp only [NonAccept.toOutcome, Outcome.AllAfter]
+                exact advising_allAfter _ _ _ _ _ haf
           · split at hf
             · injection hf with h; subst h; simp [NonAccept.toOutcome]
             · injection hf with h; subst h
@@ -2177,7 +2202,7 @@ private theorem decide_allAfter_le (req : Request) (rest : Bytes) :
                       intro w hw' o ho
                       rw [← hrev, List.mem_reverse] at hw'
                       simp only [List.mem_append] at hw'
-                      rcases hw' with (((((((((hw' | hw') | hw') | hw') | hw') | hw') | hw') | hw') | hw') | hw')
+                      rcases hw' with (((((((((((hw' | hw') | hw') | hw') | hw') | hw') | hw') | hw') | hw') | hw') | hw') | hw')
                       · by_cases hu : (req.fields.filter fun f => f.name.contains 95) = []
                         · rw [ite_eq_left_of_eq_true _ _ (eq_true hu)] at hw'; simp at hw'
                         · rw [ite_eq_right_of_eq_false _ _ (eq_false hu)] at hw'
@@ -2245,7 +2270,18 @@ private theorem decide_allAfter_le (req : Request) (rest : Bytes) :
                           simp only [List.mem_singleton] at ho; subst ho; simp only [Outcome.AllAfter]; exact hafterRefB _ _
                         · rw [ite_eq_right_of_eq_false _ _ (eq_false h8000)] at hw'; simp at hw'
                       · cases ht : classifyTarget req.line.target <;> rw [ht] at hw' <;> simp at hw'
-                        subst hw'; simp only [mayReject, List.mem_singleton] at ho; subst ho; simp only [Outcome.AllAfter]; exact hafterRefB _ _
+                        rcases hw' with ⟨_, rfl⟩; simp only [mayReject, List.mem_singleton] at ho; subst ho; simp only [Outcome.AllAfter]; exact hafterRefB _ _
+                      · cases ht : classifyTarget req.line.target <;> rw [ht] at hw' <;> simp at hw'
+                        rcases hw' with ⟨_, rfl⟩; simp only [mayReject, List.mem_singleton] at ho; subst ho; simp only [Outcome.AllAfter]; exact hafterRefB _ _
+                      · split at hw'
+                        · split at hw'
+                          · simp only [List.mem_singleton] at hw'; subst hw'
+                            exact advising_allAfter _ _ _ _ _ (hafterRefB _ Req.http10PostCl) o ho
+                          · split at hw'
+                            · simp only [List.mem_singleton] at hw'; subst hw'
+                              exact advising_allAfter _ _ _ _ _ (hafterRefB _ Req.http10BodyCl) o ho
+                            · simp at hw'
+                        · simp at hw'
                       · split at hw'
                         · simp only [List.mem_singleton] at hw'; subst hw'
                           simp only [mayReject, List.mem_singleton] at ho; subst ho; simp only [Outcome.AllAfter]; exact hafterRefB _ _
@@ -3198,5 +3234,99 @@ response header in `a.response.headers` has a name listed in
 theorem judgeConnection_response_headers_disjoint_forbidden (specs : List ResponseSpec) (bs : Bytes) :
     (judgeConnection specs bs).AllAccepts (fun _ _ a => a.response.HeadersDisjointForbidden) :=
   judgeConnectionGo_headers_disjoint_forbidden specs 0 none false [] [] [] 0 bs
+
+/-! ## SERVER_PORT requirement and compression-coding parameter rejection -/
+
+/-- **`SERVER_PORT` presence & digits invariant (RFC 3875 §4.1.15, Rack SPEC):**
+every reachable `.accept` leaf of `judge bs` requires `SERVER_PORT` (under
+`Req.rfc3875ServerPort`) with a digits-only value pattern (under `Req.serverPort`). -/
+theorem judge_server_port_required (bs : Bytes) :
+    (judge bs).AllAccepts fun _ _ a =>
+      ∃ e ∈ a.env, e.key = "SERVER_PORT" ∧
+        e.requirement.id = Req.serverPort.id ∧
+        e.presence.isRequired = true ∧
+        e.regex = some "\\A[0-9]+\\z" := by
+  have hexp : ∀ s : Shape,
+      ∃ e ∈ (expectations s).env, e.key = "SERVER_PORT" ∧
+        e.requirement.id = Req.serverPort.id ∧
+        e.presence.isRequired = true ∧
+        e.regex = some "\\A[0-9]+\\z" := by
+    intro s
+    refine ⟨⟨"SERVER_PORT", [], Req.serverPort, .requiredBy Req.rfc3875ServerPort, some "\\A[0-9]+\\z"⟩, ?_, rfl, rfl, rfl, rfl⟩
+    unfold expectations
+    simp
+  have hinterp : ∀ req n rest, (interpret req n rest).AllAccepts fun _ _ a =>
+      ∃ e ∈ a.env, e.key = "SERVER_PORT" ∧
+        e.requirement.id = Req.serverPort.id ∧
+        e.presence.isRequired = true ∧
+        e.regex = some "\\A[0-9]+\\z" := by
+    intro req n rest
+    have hdec : ∀ r, (decide r rest).AllAccepts
+        (fun _ _ a => ∃ e ∈ a.env, e.key = "SERVER_PORT" ∧
+          e.requirement.id = Req.serverPort.id ∧
+          e.presence.isRequired = true ∧
+          e.regex = some "\\A[0-9]+\\z") r := by
+      intro r
+      apply decide_allAccepts_core
+      intro _ _ _ _ _ _ _ _ _ _ _ _ _ s _ _ _ _ _ _ _ _
+      exact hexp s
+    apply interpret_allAccepts (fun _ _ _ hp => hp)
+    apply decideCorrecting_allAccepts (hdec req)
+    exact Decision.AllAccepts.mono (hdec { req with line := { req.line with target := autocorrect req.line.target } }) fun _ _ _ h => by
+      rcases h with ⟨e, he, hk, hr, hreq, hrx⟩
+      refine ⟨if e.key = "PATH_INFO" ∨ e.key = "QUERY_STRING" then { e with requirement := Req.pathInfoForm } else e,
+        List.mem_map.mpr ⟨e, he, rfl⟩, ?_⟩
+      have hne : ¬ (e.key = "PATH_INFO" ∨ e.key = "QUERY_STRING") := by rw [hk]; decide
+      simp only [hne, ↓reduceIte]
+      exact ⟨hk, hr, hreq, hrx⟩
+  exact judge_allAccepts (fun h n _ => hinterp _ _ _) (fun _ req n rest _ _ => hinterp _ _ _)
+
+/-- **Compression transfer-coding parameters never accepted (RFC 9112 §7.2):**
+when `Transfer-Encoding` contains a known compression coding with parameters
+before `chunked`, `frame` refuses and `interpret` has no `.accept` leaf. -/
+theorem interpret_compression_coding_params_no_accept (req : Request) (n : Nat) (rest : Bytes)
+    (hte : fieldValues req.fields (ascii "transfer-encoding") ≠ [])
+    (hparam : ∃ c ∈ ((((fieldValues req.fields (ascii "transfer-encoding")).flatMap members).filter (· ≠ [])).map coding |>.filterMap id).dropLast,
+      knownCodings.contains c.1 = true ∧ c.2 = true) :
+    (interpret req n rest).NoAccept := by
+  have hfr : ∀ r : Request,
+      fieldValues r.fields (ascii "transfer-encoding") = fieldValues req.fields (ascii "transfer-encoding") →
+      ∃ ref, frame r rest = .refuse ref := by
+    intro r hfeq
+    unfold frame
+    dsimp +zetaHave only
+    rw [hfeq, ite_eq_left_of_eq_true _ _ (eq_true hte)]
+    split
+    · exact ⟨_, rfl⟩
+    · split
+      · exact ⟨_, rfl⟩
+      · split
+        · exact ⟨_, rfl⟩
+        · split
+          · split
+            · exact ⟨_, rfl⟩
+            · split
+              · exact ⟨_, rfl⟩
+              · exact ⟨_, rfl⟩
+          · exfalso
+            rename_i hne_others
+            have hdrop_nil : ((((fieldValues req.fields (ascii "transfer-encoding")).flatMap members).filter (· ≠ [])).map coding |>.filterMap id).dropLast = [] := by
+              have hmap : ((((((fieldValues req.fields (ascii "transfer-encoding")).flatMap members).filter (· ≠ [])).map coding).filterMap id).map Prod.fst).dropLast = [] := by
+                simpa using hne_others
+              rw [← List.map_dropLast] at hmap
+              exact List.map_eq_nil_iff.mp hmap
+            rcases hparam with ⟨c, hc, _⟩
+            rw [hdrop_nil] at hc
+            cases hc
+  have hdec : ∀ r : Request,
+      fieldValues r.fields (ascii "transfer-encoding") = fieldValues req.fields (ascii "transfer-encoding") →
+      (decide r rest).AllAccepts (fun _ _ _ => False) r := by
+    intro r hfeq
+    apply decide_allAccepts_core
+    intro _ _ _ _ _ _ _ _ _ _ _ _ hbody
+    rcases hfr r hfeq with ⟨ref, href⟩
+    rw [href] at hbody; cases hbody
+  exact interpret_noAccept (decideCorrecting_allAccepts (hdec req rfl)
+    (hdec { req with line := { req.line with target := autocorrect req.line.target } } rfl))
 
 end RackProof.Rack

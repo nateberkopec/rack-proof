@@ -120,7 +120,8 @@ module RackProof
     def start_reserved
       setup_workspace
       @port, @port_lock = reserve_port
-      @pid = Process.spawn(base_env, *@adapter.command(port: @port, rackup: RACKUP),
+      env = base_env.merge("RACK_PROOF_SERVER_PORT" => @port.to_s)
+      @pid = Process.spawn(env, *@adapter.command(port: @port, rackup: RACKUP),
                            out: @output_log, err: @output_log, pgroup: true)
       deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + @startup_timeout
       wait_until_listening(deadline)

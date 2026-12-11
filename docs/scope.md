@@ -23,15 +23,15 @@ The scope inventory across all imported specifications is:
 | Specification | In-scope sections | Unmodeled sections | Out-of-scope sections | In-scope chars | Unmodeled chars | Out-of-scope chars |
 | --- | --- | --- | --- | --- | --- | --- |
 | `docs/rack/SPEC.md` | 41 | 0 | 3 | 16615 | 0 | 985 |
-| `docs/rack/rfc3875.md` | 20 | 1 | 67 | 17814 | 386 | 53289 |
-| `docs/http/rfc9112.md` | 31 | 2 | 49 | 53776 | 2788 | 47214 |
-| `docs/http/rfc9110.md` | 101 | 4 | 205 | 140758 | 8080 | 326157 |
-| `docs/http/rfc1945.md` | 32 | 2 | 73 | 51056 | 3137 | 67481 |
+| `docs/rack/rfc3875.md` | 21 | 0 | 67 | 18200 | 0 | 53289 |
+| `docs/http/rfc9112.md` | 33 | 0 | 49 | 56564 | 0 | 47214 |
+| `docs/http/rfc9110.md` | 105 | 0 | 205 | 148838 | 0 | 326157 |
+| `docs/http/rfc1945.md` | 34 | 0 | 73 | 54193 | 0 | 67481 |
 | `docs/http/rfc6265.md` | 7 | 0 | 59 | 8515 | 0 | 60700 |
 | `docs/http/rfc6455.md` | 9 | 0 | 85 | 14047 | 0 | 126113 |
 | `docs/http/rfc6585.md` | 3 | 0 | 21 | 2605 | 0 | 11907 |
 | `docs/http/rfc9931.md` | 1 | 0 | 22 | 1581 | 0 | 18665 |
-| **Total** | 245 | 9 | 584 | 306767 | 14391 | 712511 |
+| **Total** | 254 | 0 | 584 | 321158 | 0 | 712511 |
 
 ## Rack 3.2.9 Specification
 
@@ -49,7 +49,7 @@ The scope of "docs/rack/SPEC.md" is:
 | `QUERY_STRING` | in-scope | `RACK-ENV-QUERY-STRING` | — |
 | `SERVER_NAME` | in-scope | `RACK-SERVER-NAME` | — |
 | `SERVER_PROTOCOL` | in-scope | `RACK-ENV-SERVER-PROTOCOL` | — |
-| `SERVER_PORT` | in-scope | `RACK-SERVER-PORT` | Partial gap: checks digits-only when present, but not presence/port accuracy on non-standard ports (`must`) |
+| `SERVER_PORT` | in-scope | `RACK-SERVER-PORT` | Presence and listening-port accuracy on non-standard ports enforced by `RACK-RFC3875-SERVER-PORT` |
 | `CONTENT_TYPE` | in-scope | `RACK-ENV-CONTENT-FIELDS` | — |
 | `CONTENT_LENGTH` | in-scope | `RACK-ENV-CONTENT-LENGTH-PRESENCE` | — |
 | `HTTP_HOST` | in-scope | — | Host authority validation covered by `HTTP-HOST-*` and `RACK-ENV-HTTP-FIELDS` |
@@ -126,7 +126,7 @@ The scope of "docs/rack/rfc3875.md" is:
 | 4.1.12. REQUEST_METHOD | in-scope | — | CGI meta-variable adopted by Rack SPEC (modeled under corresponding `RACK-*` rules) |
 | 4.1.13. SCRIPT_NAME | in-scope | — | CGI meta-variable adopted by Rack SPEC (modeled under corresponding `RACK-*` rules) |
 | 4.1.14. SERVER_NAME | in-scope | — | CGI meta-variable adopted by Rack SPEC (modeled under corresponding `RACK-*` rules) |
-| 4.1.15. SERVER_PORT | unmodeled | — | `SERVER_PORT` presence and listening-port value accuracy on non-standard ports (`MUST`); `RACK-SERVER-PORT` currently checks digits-only syntax when present |
+| 4.1.15. SERVER_PORT | in-scope | `RACK-RFC3875-SERVER-PORT` | — |
 | 4.1.16. SERVER_PROTOCOL | in-scope | — | CGI meta-variable adopted by Rack SPEC (modeled under corresponding `RACK-*` rules) |
 | 4.1.17. SERVER_SOFTWARE | out-of-scope | — | CGI meta-variable not required or adopted by Rack 3 SPEC |
 | 4.1.18. Protocol-Specific Meta-Variables | in-scope | `RACK-RFC3875-FIELD-REPEATED-SINGLETON` | — |
@@ -196,7 +196,7 @@ The scope of "docs/http/rfc9112.md" is:
 | 2. Message | in-scope | — | HTTP/1.1 message grammar implemented by `RackProof.HTTP.Head` |
 | 2.1. Message Format | in-scope | — | HTTP/1.1 message grammar implemented by `RackProof.HTTP.Head` |
 | 2.2. Message Parsing | in-scope | `HTTP-LEADING-EMPTY-LINE`, `HTTP-LINE-TERMINATOR`, `HTTP-MALFORMED-CLOSE`, `HTTP-WHITESPACE-BEFORE-FIELDS` | Partial gap: US-ASCII-superset octet-parsing `MUST` not modeled as a standalone `MUST` rule |
-| 2.3. HTTP Version | unmodeled | — | Multi-digit minor version rejection (`DIGIT "." DIGIT`) and `HTTP/1.2` handling tracked in #55 (`MUST`/`SHOULD`) |
+| 2.3. HTTP Version | in-scope | `HTTP-VERSION-SYNTAX` | — |
 | 3. Request Line | in-scope | `HTTP-REQUEST-LINE-WHITESPACE`, `HTTP-TARGET-TOO-LONG` | — |
 | 3.1. Method | in-scope | — | Method token grammar implemented by `RackProof.HTTP.parseRequestLine` |
 | 3.2. Request Target | in-scope | `HTTP-HOST-DUPLICATE`, `HTTP-HOST-INVALID`, `HTTP-HOST-MISSING`, `HTTP-REQUEST-TARGET-INVALID` | — |
@@ -218,7 +218,7 @@ The scope of "docs/http/rfc9112.md" is:
 | 7.1.1. Chunk Extensions | in-scope | `HTTP-CHUNK-EXT-IGNORED` | — |
 | 7.1.2. Chunked Trailer Section | in-scope | — | Chunked trailer section syntax implemented by `RackProof.HTTP.trailerSection` |
 | 7.1.3. Decoding Chunked | in-scope | — | Chunked decoding algorithm implemented by `RackProof.HTTP.decodeChunked` |
-| 7.2. Transfer Codings for Compression | unmodeled | — | Compression transfer coding names quoted by `HTTP-TRANSFER-CODING-UNKNOWN`, but treating parameters on compression codings as an error (`SHOULD`) is not yet modeled (body decompression remains excluded) |
+| 7.2. Transfer Codings for Compression | in-scope | `HTTP-COMPRESSION-CODING-PARAMS` | — |
 | 7.3. Transfer Coding Registry | out-of-scope | — | IANA Transfer Coding Registry procedures |
 | 7.4. Negotiating Transfer Codings | in-scope | — | Transfer coding negotiation covered by `HTTP-RESPONSE-TE-NEGOTIATED` |
 | 8. Handling Incomplete Messages | in-scope | — | Incomplete message handling covered by `HTTP-BODY-INCOMPLETE`, `SEC-BODY-ERROR-NOT-COMPLETED`, and `SEC-RESPONSE-LENGTH-MISMATCH` |
@@ -345,12 +345,12 @@ The scope of "docs/http/rfc9110.md" is:
 | 6.6.2. Trailer | in-scope | `HTTP-RESPONSE-TRAILER-DECLARED` | — |
 | 7. Routing HTTP Messages | in-scope | — | Message routing overview; origin-server Host, Connection, and Upgrade rules in §7.2, §7.6.1, and §7.8 |
 | 7.1. Determining the Target Resource | in-scope | — | Target resource URI reconstruction paired with RFC 9112 §3.3 (`HTTP-EMPTY-AUTHORITY`, `HTTP-TARGET-ABSOLUTE-FORM`) |
-| 7.2. Host and :authority | unmodeled | — | Non-digit `Host` port validation (`port = *DIGIT`, RFC 3986) tracked in #55 (`MUST`) |
+| 7.2. Host and :authority | in-scope | — | `Host = uri-host [ ":" port ]` and non-digit port rejection (`port = *DIGIT`) enforced by `HTTP-HOST-INVALID` (`isHostValue`, `isHostValue_iff`, `isHostValue_port_digits`) |
 | 7.3. Routing Inbound Requests | out-of-scope | — | Client, cache, and proxy request routing |
 | 7.3.1. To a Cache | out-of-scope | — | Client, cache, and proxy request routing |
 | 7.3.2. To a Proxy | out-of-scope | — | Client, cache, and proxy request routing |
 | 7.3.3. To the Origin | out-of-scope | — | Client, cache, and proxy request routing |
-| 7.4. Rejecting Misdirected Requests | unmodeled | — | Origin server `MUST` reject `https://` target URI over plain TCP unless received from a trusted gateway (currently assumes trusted-gateway delivery) |
+| 7.4. Rejecting Misdirected Requests | in-scope | `HTTP-MISDIRECTED-HTTPS` | — |
 | 7.5. Response Correlation | out-of-scope | — | Client-side response correlation |
 | 7.6. Message Forwarding | out-of-scope | — | Proxy/intermediary message forwarding (origin-server `Connection` option rules in §7.6.1) |
 | 7.6.1. Connection | in-scope | `HTTP-RESPONSE-CONNECTION-OPTION-HOP-ONLY`, `HTTP-RESPONSE-HOP-FIELD-LISTED` | — |
@@ -396,7 +396,7 @@ The scope of "docs/http/rfc9110.md" is:
 | 9.3.4. PUT | out-of-scope | — | Application-owned resource mutation semantics for `POST`, `PUT`, and `DELETE` (wire delivery covered by `RACK-METHOD-FAITHFUL`) |
 | 9.3.5. DELETE | out-of-scope | — | Application-owned resource mutation semantics for `POST`, `PUT`, and `DELETE` (wire delivery covered by `RACK-METHOD-FAITHFUL`) |
 | 9.3.6. CONNECT | in-scope | `HTTP-CONNECT-PORT`, `HTTP-CONNECT-RESPONSE` | — |
-| 9.3.7. OPTIONS | unmodeled | — | `OPTIONS *` target syntax is modeled under `RACK-OPTIONS-ASTERISK`, but server-answered `OPTIONS` feature/`Allow` response header (`SHOULD`) is not yet modeled |
+| 9.3.7. OPTIONS | in-scope | `HTTP-RESPONSE-OPTIONS-ALLOW` | — |
 | 9.3.8. TRACE | in-scope | `HTTP-TRACE-LOOPBACK` | — |
 | 10. Message Context | in-scope | — | Message context fields overview; server-enforced headers in §10.1.1, §10.1.4, §10.2.1, and §10.2.4 |
 | 10.1. Request Context Fields | in-scope | — | Message context fields overview; server-enforced headers in §10.1.1, §10.1.4, §10.2.1, and §10.2.4 |
@@ -471,7 +471,7 @@ The scope of "docs/http/rfc9110.md" is:
 | 15.3.6. 205 Reset Content | in-scope | `HTTP-RESPONSE-205-NO-CONTENT` | — |
 | 15.3.7. 206 Partial Content | in-scope | `HTTP-RESPONSE-206-FIELDS` | Partial gap: non-`If-Range` representation headers (`MUST`) and `If-Range` extra-header avoidance (`SHOULD NOT`) not yet modeled |
 | 15.3.7.1. Single Part | in-scope | `HTTP-RESPONSE-206-CONTENT-RANGE` | — |
-| 15.3.7.2. Multiple Parts | unmodeled | — | Header-section mutual exclusion is quoted by `HTTP-RESPONSE-206-CONTENT-RANGE`, but `MUST NOT` send multipart for a single-range request and required `boundary` parameter are not yet modeled |
+| 15.3.7.2. Multiple Parts | in-scope | `HTTP-RESPONSE-206-MULTIPART` | — |
 | 15.3.7.3. Combining Parts | out-of-scope | — | Client-side byte-range part reassembly |
 | 15.4. Redirection 3xx | out-of-scope | — | Client redirection following and application-owned redirect selection (`301` server-redirect `Location` rule is in §15.4.2; `304` in §15.4.5) |
 | 15.4.1. 300 Multiple Choices | out-of-scope | — | Client redirection following and application-owned redirect selection (`301` server-redirect `Location` rule is in §15.4.2; `304` in §15.4.5) |
@@ -633,11 +633,11 @@ The scope of "docs/http/rfc1945.md" is:
 | 7.1. Entity Header Fields | in-scope | — | Unrecognized entity-header handling; quoted by `RACK-ENV-HTTP-CORRESPONDENCE` |
 | 7.2. Entity Body | in-scope | `HTTP-1.0-RESPONSE-EMPTY-CONTENT-LENGTH` | — |
 | 7.2.1. Type | in-scope | — | HTTP/1.0 entity media-type requirement; quoted by `HTTP-RESPONSE-CONTENT-TYPE` |
-| 7.2.2. Length | unmodeled | — | Quoted by `HTTP-TRANSFER-ENCODING-IN-1.0`, but HTTP/1.0 body requests omitting `Content-Length` (`should` send 400) are not yet modeled |
+| 7.2.2. Length | in-scope | `HTTP-1.0-BODY-CONTENT-LENGTH` | — |
 | 8. Method Definitions | out-of-scope | — | HTTP/1.0 method overview and `GET` definition superseded by RFC 9110 §9 |
 | 8.1. GET | out-of-scope | — | HTTP/1.0 method overview and `GET` definition superseded by RFC 9110 §9 |
 | 8.2. HEAD | in-scope | — | HTTP/1.0 `HEAD` no-body and header parity rules; quoted by `HTTP-HEAD-NO-CONTENT` and `HTTP-HEAD-SAME-FIELDS` |
-| 8.3. POST | unmodeled | — | Quoted by `HTTP-TRANSFER-ENCODING-IN-1.0`, but HTTP/1.0 `POST` omitting `Content-Length` (`should` send 400) is not yet modeled |
+| 8.3. POST | in-scope | `HTTP-1.0-POST-CONTENT-LENGTH` | — |
 | 9. Status Code Definitions | out-of-scope | — | HTTP/1.0 1xx/2xx status definitions superseded by RFC 9110 §15 |
 | 9.1. Informational 1xx | out-of-scope | — | HTTP/1.0 1xx/2xx status definitions superseded by RFC 9110 §15 |
 | 9.2. Successful 2xx | out-of-scope | — | HTTP/1.0 1xx/2xx status definitions superseded by RFC 9110 §15 |

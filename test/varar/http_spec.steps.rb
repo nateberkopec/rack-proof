@@ -22,6 +22,29 @@ module HttpSpecSteps
       input: "GET / HTTP/1.1\r\nHost: example.com\r\n\r\n"
     ),
 
+    # RFC 1945 §7.2.2 — docs/http/rfc1945.md#722-length
+    Rule.new(
+      id: "HTTP-1.0-BODY-CONTENT-LENGTH",
+      spec: "http/rfc1945.md#722-length",
+      sentences: [
+        "If a request contains an entity body and Content-Length is not specified, and the server does not recognize or cannot calculate the length from other fields, then the server should send a 400 (bad request) response."
+      ],
+      lean: [["definition", "RackProof.Rack.decide"]],
+      input: "PUT /item HTTP/1.0\r\nHost: example.com\r\n\r\nhello"
+    ),
+
+    # RFC 1945 §8.3 — docs/http/rfc1945.md#83-post
+    Rule.new(
+      id: "HTTP-1.0-POST-CONTENT-LENGTH",
+      spec: "http/rfc1945.md#83-post",
+      sentences: [
+        "A valid Content-Length is required on all HTTP/1.0 POST requests.",
+        "An HTTP/1.0 server should respond with a 400 (bad request) message if it cannot determine the length of the request message's content."
+      ],
+      lean: [["definition", "RackProof.Rack.decide"]],
+      input: "POST /submit HTTP/1.0\r\nHost: example.com\r\n\r\n"
+    ),
+
     # RFC 1945 §9.3 — docs/http/rfc1945.md#93-redirection-3xx
     Rule.new(
       id: "HTTP-RESPONSE-304-NO-ADDED-METADATA",
@@ -362,6 +385,18 @@ module HttpSpecSteps
       input: "GET / HTTP/1.1\r\nHost: example.com\r\n\r\n"
     ),
 
+    # RFC 9110 §7.4 — docs/http/rfc9110.md#74-rejecting-misdirected-requests
+    Rule.new(
+      id: "HTTP-MISDIRECTED-HTTPS",
+      spec: "http/rfc9110.md#74-rejecting-misdirected-requests",
+      sentences: [
+        "Unless the connection is from a trusted gateway, an origin server MUST reject a request if any scheme-specific requirements for the target URI are not met.",
+        "In particular, a request for an \"https\" resource MUST be rejected unless it has been received over a connection that has been secured via a certificate valid for that target URI's origin, as defined by Section 4.2.2."
+      ],
+      lean: [["definition", "RackProof.Rack.isHttpsTarget"], ["definition", "RackProof.Rack.decide"]],
+      input: "GET https://example.org/x HTTP/1.1\r\nHost: example.com\r\n\r\n"
+    ),
+
     # RFC 9110 §7.6.1 — docs/http/rfc9110.md#761-connection
     Rule.new(
       id: "HTTP-RESPONSE-CONNECTION-OPTION-HOP-ONLY",
@@ -547,6 +582,21 @@ module HttpSpecSteps
       input: "CONNECT example.com:443 HTTP/1.1\r\nHost: example.com:443\r\n\r\n"
     ),
 
+    # RFC 9110 §9.3.7 — docs/http/rfc9110.md#937-options
+    Rule.new(
+      id: "HTTP-RESPONSE-OPTIONS-ALLOW",
+      spec: "http/rfc9110.md#937-options",
+      sentences: [
+        "A server generating a successful response to OPTIONS SHOULD send any header that might indicate optional features implemented by the server and applicable to the target resource (e.g., Allow), including potential extensions not defined by this specification."
+      ],
+      lean: [
+        ["definition", "RackProof.Rack.optionsFeatureFields"],
+        ["definition", "RackProof.Rack.judgeWritten"],
+        ["theorem", "RackProof.Rack.judgeWritten_own_options_2xx_allow"]
+      ],
+      input: "OPTIONS * HTTP/1.1\r\nHost: example.com\r\n\r\n"
+    ),
+
     # RFC 9110 §9.3.8 — docs/http/rfc9110.md#938-trace
     Rule.new(
       id: "HTTP-TRACE-LOOPBACK",
@@ -679,6 +729,24 @@ module HttpSpecSteps
       input: "GET / HTTP/1.1\r\nHost: example.com\r\nRange: bytes=0-4\r\n\r\n"
     ),
 
+    # RFC 9110 §15.3.7.2 — docs/http/rfc9110.md#15372-multiple-parts
+    Rule.new(
+      id: "HTTP-RESPONSE-206-MULTIPART",
+      spec: "http/rfc9110.md#15372-multiple-parts",
+      sentences: [
+        "If multiple parts are being transferred, the server generating the 206 response MUST generate \"multipart/byteranges\" content, as defined in Section 14.6, and a Content-Type header field containing the \"multipart/byteranges\" media type and its required boundary parameter.",
+        "A server MUST NOT generate a multipart response to a request for a single range, since a client that does not request multiple parts might not support multipart responses."
+      ],
+      lean: [
+        ["definition", "RackProof.Rack.hasBoundaryParam"],
+        ["definition", "RackProof.Rack.isSingleRangeRequest"],
+        ["definition", "RackProof.Rack.judgeWritten"],
+        ["theorem", "RackProof.Rack.judgeWritten_206_multipart_boundary"],
+        ["theorem", "RackProof.Rack.judgeWritten_206_multipart_single_range"]
+      ],
+      input: "GET /page HTTP/1.1\r\nHost: example.com\r\nRange: bytes=0-1, 3-4\r\n\r\n"
+    ),
+
     # RFC 9110 §15.4.2 — docs/http/rfc9110.md#1542-301-moved-permanently
     Rule.new(
       id: "HTTP-RESPONSE-301-LOCATION",
@@ -796,6 +864,23 @@ module HttpSpecSteps
       ],
       lean: [["definition", "RackProof.Rack.lenientFields"]],
       input: "GET / HTTP/1.1\r\n not a field\r\nHost: example.com\r\n\r\n"
+    ),
+
+    # RFC 9112 §2.3 — docs/http/rfc9112.md#23-http-version
+    Rule.new(
+      id: "HTTP-VERSION-SYNTAX",
+      spec: "http/rfc9112.md#23-http-version",
+      sentences: [
+        "The version of an HTTP/1.x message is indicated by an HTTP-version field in the start-line.",
+        "HTTP-version is case-sensitive."
+      ],
+      lean: [
+        ["definition", "RackProof.Rack.isHttpVersion"],
+        ["definition", "RackProof.Rack.isBadHttpVersionLine"],
+        ["definition", "RackProof.Rack.lenient"],
+        ["theorem", "RackProof.Rack.isHttpVersion_iff"]
+      ],
+      input: "GET / HTTP/1.10\r\nHost: example.com\r\n\r\n"
     ),
 
     # RFC 9112 §3 — docs/http/rfc9112.md#3-request-line
@@ -1080,6 +1165,22 @@ module HttpSpecSteps
       ],
       lean: [["definition", "RackProof.HTTP.chunkExt"], ["definition", "RackProof.Rack.frame"]],
       input: "POST / HTTP/1.1\r\nHost: example.com\r\nTransfer-Encoding: chunked\r\n\r\n5 ; name = value\r\nhello\r\n0\r\n\r\n"
+    ),
+
+    # RFC 9112 §7.2 — docs/http/rfc9112.md#72-transfer-codings-for-compression
+    Rule.new(
+      id: "HTTP-COMPRESSION-CODING-PARAMS",
+      spec: "http/rfc9112.md#72-transfer-codings-for-compression",
+      sentences: [
+        "The compression codings do not define any parameters.",
+        "The presence of parameters with any of these compression codings SHOULD be treated as an error."
+      ],
+      lean: [
+        ["definition", "RackProof.Rack.frame"],
+        ["definition", "RackProof.Rack.judgeWritten"],
+        ["theorem", "RackProof.Rack.interpret_compression_coding_params_no_accept"]
+      ],
+      input: "POST / HTTP/1.1\r\nHost: example.com\r\nTransfer-Encoding: gzip; level=1, chunked\r\n\r\n0\r\n\r\n"
     ),
 
     # RFC 9112 §9.3 — docs/http/rfc9112.md#93-persistence

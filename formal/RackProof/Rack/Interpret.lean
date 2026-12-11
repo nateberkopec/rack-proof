@@ -370,6 +370,10 @@ def stripScheme (t : Bytes) : Option Bytes :=
   else if (ascii "https://").isPrefixOf l then some (t.drop 8)
   else none
 
+/-- Whether a request-target begins with the `https://` scheme (case-insensitively). -/
+def isHttpsTarget (t : Bytes) : Bool :=
+  (ascii "https://").isPrefixOf (t.map lower)
+
 def isUnreserved (b : Byte) : Bool :=
   isAlpha b || isDigit b || b == 45 || b == 46 || b == 95 || b == 126
 
@@ -655,6 +659,20 @@ def hostOnly (authority : Bytes) : Bytes :=
   if authority.head? = some 91 then (authority.takeWhile (· != 93)) ++ [93]
   else authority.takeWhile (· != 58)
 
+/-- The non-empty decimal port of an authority (`host:port` or `[ip]:port`),
+or `none` when no port or an empty port is given. -/
+def authorityPort (authority : Bytes) : Option Bytes :=
+  let rest :=
+    if authority.head? = some 91 then
+      match authority.dropWhile (· != 93) with
+      | 93 :: 58 :: p => p
+      | _ => []
+    else
+      match authority.dropWhile (· != 58) with
+      | 58 :: p => p
+      | _ => []
+  if rest ≠ [] && rest.all isDigit then some rest else none
+
 /-- The CGI-style environment key for a lowercased field name. -/
 def envKey (lname : Bytes) : String :=
   let mapped := asciiString (lname.map fun b => if b = 45 then 95 else upper b)
@@ -808,18 +826,23 @@ def frame (req : Request) (rest : Bytes) : Frame :=
           -- reads the content (RFC 3875 §4.2); one the server cannot remove
           -- leaves it nothing to deliver.
           let minor := req.line.minor
-          let detail := "a transfer coding other than chunked"
           let after : After :=
             if minor = 48 ∨ cl ≠ [] then .close Req.teCloseAfter
             else match decodeChunked false rest with
               | .done _ _ _ wire => .next wire
               | _ => .stop Req.teUnknown
-          if others.all knownCodings.contains then
-            .refuse (.choice Req.teUnknown detail
-              (advising Req.teUnknown .errorOrClose [501] Req.teUnknown detail after))
+          if codings.dropLast.any (fun (n, hasP) => knownCodings.contains n && hasP) then
+            let detail := "parameters on a compression transfer coding"
+            .refuse (.choice Req.compressionCodingParams detail
+              (advising Req.compressionCodingParams .errorOrClose [400, 501] Req.compressionCodingParams detail after))
           else
-            .refuse (.choice Req.inputBody detail
-              (advising Req.inputBody .errorOrClose [501] Req.teUnknown detail after))
+            let detail := "a transfer coding other than chunked"
+            if others.all knownCodings.contains then
+              .refuse (.choice Req.teUnknown detail
+                (advising Req.teUnknown .errorOrClose [501] Req.teUnknown detail after))
+            else
+              .refuse (.choice Req.inputBody detail
+                (advising Req.inputBody .errorOrClose [501] Req.teUnknown detail after))
         else
           -- A body that is not chunked as RFC 9112 §7.1 has it may still decode
           -- under a leniency RFC 9112/9110 grants: a bare LF ending a trailer
@@ -1058,6 +1081,9 @@ values (Rack SPEC, The Request Environment, The Input Stream, The Error
 Stream, Rack-Specific Variables). -/
 def environmentFacts (s : Shape) : List EnvExpect :=
   let upgrade := ((s.fields.filter fun f => f.name.map lower = ascii "upgrade").map (·.value)).flatMap members
+  let effectiveAuthority : Option Bytes :=
+    s.hostOverride.orElse fun _ => (fieldValues s.fields (ascii "host")).head?
+  let hasExplicitPort : Bool := (effectiveAuthority.bind authorityPort).isSome
   [fact "env.hash" "true" Req.envHash,
    fact "env.frozen" "false" Req.envHash,
    fact "env.string_keys" "true" Req.envHash,
@@ -1083,7 +1109,9 @@ def environmentFacts (s : Shape) : List EnvExpect :=
    -- An HTTP/1.0 server ignores Upgrade (RFC 9110 §7.8).
    if s.protocols = [ascii "HTTP/1.0"] ∧ upgrade.any (· ≠ []) then
      ⟨"rack.protocol", [[[]]], Req.upgradeIgnored10, .optional, none⟩
-   else ⟨"rack.protocol", [[asciiJoin (upgrade.filter (· ≠ []))]], Req.protocolKey, .optional, none⟩]
+   else ⟨"rack.protocol", [[asciiJoin (upgrade.filter (· ≠ []))]], Req.protocolKey, .optional, none⟩] ++
+  (if hasExplicitPort then []
+   else [fact "server.port.matches" "true" Req.rfc3875ServerPort .optional])
 
 def expectations (s : Shape) : Accept :=
   let base : List EnvExpect :=
@@ -1148,7 +1176,7 @@ def expectations (s : Shape) : Accept :=
                some ("\\A(?!(?i:" ++ regexEscape (asciiString (hostOnly (trimOWS h))) ++ ")\\z)")⟩]
      | _, _ => []) ++
     [
-     ⟨"SERVER_PORT", [], Req.serverPort, .optional, some "\\A[0-9]+\\z"⟩]
+     ⟨"SERVER_PORT", [], Req.serverPort, .requiredBy Req.rfc3875ServerPort, some "\\A[0-9]+\\z"⟩]
   -- Without a Content-Type field, a server may determine the type of a
   -- body (RFC 3875 §4.1.3); without a body there is none.
   let typeEnv : List EnvExpect :=
@@ -1497,6 +1525,21 @@ def decide (req : Request) (rest : Bytes) : Decision :=
     (if target matches .asterisk then
        [mayReject Req.optionsAsterisk .anyResponse "OPTIONS in asterisk-form" (afterRefusal Req.optionsAsterisk)]
      else []) ++
+    (if (match target with | .absolute _ _ _ _ => isHttpsTarget line.target | _ => false) then
+       [mayReject Req.misdirectedHttps .clientError
+         "an https target URI over an unsecured connection" (afterRefusal Req.misdirectedHttps)]
+     else []) ++
+    (if line.minor = 48 ∧ noBody then
+       if line.method = ascii "POST" then
+         [⟨Req.http10PostCl, "HTTP/1.0 POST without Content-Length",
+           advising Req.http10PostCl .errorOrClose [400, 411] Req.http10PostCl
+             "HTTP/1.0 POST without Content-Length" (afterRefusal Req.http10PostCl), true⟩]
+       else if rest ≠ [] ∧ ¬ options.contains (ascii "keep-alive") then
+         [⟨Req.http10BodyCl, "HTTP/1.0 request with entity body and no Content-Length",
+           advising Req.http10BodyCl .errorOrClose [400, 411] Req.http10BodyCl
+             "HTTP/1.0 request with entity body and no Content-Length" (afterRefusal Req.http10BodyCl), true⟩]
+       else []
+     else []) ++
     (if line.method = ascii "TRACE" ∧ fieldValues fs (ascii "transfer-encoding") = [] ∧ content = [] then
        [mayReject Req.traceLoopback (.exactly [200]) "TRACE handled by the server" (afterRefusal Req.traceLoopback)]
      else []) ++
@@ -1646,6 +1689,18 @@ def words (l : Bytes) : List Bytes :=
   let (ws, cur) := l.foldl step ([], [])
   if cur = [] then ws else ws ++ [cur]
 
+/-- `HTTP-version = %s"HTTP" "/" DIGIT "." DIGIT` (RFC 9112 §2.3). -/
+def isHttpVersion : Bytes → Bool
+  | [72, 84, 84, 80, 47, mj, 46, mn] => isDigit mj && isDigit mn
+  | _ => false
+
+/-- Whether a line that failed `lenientRequestLine` has three whitespace-delimited
+words with a valid method token and an invalid `HTTP-version` (RFC 9112 §2.3). -/
+def isBadHttpVersionLine (l : Bytes) : Bool :=
+  match words l with
+  | [m, _, v] => m ≠ [] && m.all isTchar && !isHttpVersion v
+  | _ => false
+
 /-- A request line, strictly or on whitespace-delimited word boundaries
 (RFC 9112 §3). -/
 def lenientRequestLine (l : Bytes) : Option (RequestLine × List Deviation) :=
@@ -1711,8 +1766,13 @@ def lenient (lfTerminates : Bool) (bs : Bytes) : Lenient :=
   | some ([], _, _) => .incomplete
   | some (first :: ls, rest, d₁) =>
     match lenientRequestLine first with
-    | none => .fail (.choice Req.requestLineSyntax "the first line is not a request line"
-        (advising Req.requestLineSyntax .errorOrClose [400] Req.malformedClose "the first line is not a request line"
+    | none =>
+      let rule := if isBadHttpVersionLine first then Req.versionSyntax else Req.requestLineSyntax
+      let detail :=
+        if isBadHttpVersionLine first then "HTTP-version does not match HTTP/DIGIT.DIGIT"
+        else "the first line is not a request line"
+      .fail (.choice rule detail
+        (advising rule .errorOrClose [400] Req.malformedClose detail
           (.stop Req.malformedClose)))
     | some (rl, d₂) =>
       match lenientFields ls [] [] with

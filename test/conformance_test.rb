@@ -227,7 +227,12 @@ class ConformanceTest < Minitest::Test
     "app-205-content" => "HTTP-RESPONSE-205-NO-CONTENT",
     "app-101-body" => "HTTP-NO-CONTENT-STATUS",
     "app-malformed-content-length" => "HTTP-RESPONSE-SYNTAX",
-    "app-te-with-cl" => "HTTP-RESPONSE-NO-CONTENT-LENGTH-WITH-TE"
+    "app-te-with-cl" => "HTTP-RESPONSE-NO-CONTENT-LENGTH-WITH-TE",
+    "omit-server-port" => "RACK-RFC3875-SERVER-PORT",
+    "wrong-server-port" => "RACK-RFC3875-SERVER-PORT",
+    "accept-multi-digit-version" => "HTTP-VERSION-SYNTAX",
+    "206-multipart-no-boundary" => "HTTP-RESPONSE-206-MULTIPART",
+    "own-options-no-allow" => "HTTP-RESPONSE-OPTIONS-ALLOW"
   }.freeze
 
   def test_every_mutation_has_an_expected_requirement

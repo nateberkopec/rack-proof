@@ -863,11 +863,19 @@ private theorem judgeWritten_registered (ctx : ResponseContext) (interim : List 
     · apply forall_mem_ite_nil; intro _; exact reg _ _ _ _ (by simp [responseRules])
     · intro v hv; simp only [List.mem_filterMap] at hv
       rcases hv with ⟨_, _, hv⟩; split at hv <;> cases hv; simp [violation, responseRules]
+    · intro v hv; simp only [List.mem_filterMap] at hv
+      rcases hv with ⟨_, _, hv⟩
+      split at hv
+      · split at hv <;> cases hv; simp [violation, responseRules]
+      · cases hv
   -- 12: partialAndRange
   · apply forall_mem_append
     · apply forall_mem_ite_nil; intro _
-      split
-      · exact reg _ _ _ _ (by simp [responseRules])
+      repeat apply forall_mem_append
+      · split
+        · exact reg _ _ _ _ (by simp [responseRules])
+        · apply forall_mem_ite_nil; intro _; exact reg _ _ _ _ (by simp [responseRules])
+      · apply forall_mem_ite_nil; intro _; exact reg _ _ _ _ (by simp [responseRules])
       · apply forall_mem_ite_nil; intro _; exact reg _ _ _ _ (by simp [responseRules])
     · apply forall_mem_ite_nil; intro _
       split
@@ -889,6 +897,7 @@ private theorem judgeWritten_registered (ctx : ResponseContext) (interim : List 
         | some r =>
           intro v hv; simp only [List.mem_flatMap, List.mem_filterMap] at hv
           rcases hv with ⟨_, _, _, _, hv⟩; split at hv <;> cases hv; simp [violation, responseRules]
+    · apply forall_mem_ite_nil; intro _; exact reg _ _ _ _ (by simp [responseRules])
     · apply forall_mem_ite_nil; intro _; exact reg _ _ _ _ (by simp [responseRules])
     · apply forall_mem_ite_nil; intro _; exact reg _ _ _ _ (by simp [responseRules])
     · apply forall_mem_ite_nil; intro _; exact reg _ _ _ _ (by simp [responseRules])
@@ -1000,7 +1009,7 @@ theorem responseRules_subset_all {r : Requirement} (hr : r ∈ responseRules) :
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-    rfl | rfl | rfl | rfl | rfl | rfl <;>
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
     (unfold Req.all; repeat (first | exact List.mem_cons_self | apply List.mem_cons_of_mem))
 
 /-! ## Realizability (`canonical200` and `canonical204`) -/
@@ -1672,5 +1681,74 @@ theorem canonical204_conforms (req : Option Request) (date : Bytes) (from_ to_ :
     hw_has_ka, hw_has_upg, hw_has_pc,
     ascii_date, ascii_ct, ascii_cl, ascii_sc, ascii_wse, ascii_wsp, ascii_rack_pfx]
   simp [hdate, htlo, hthi, hd_head, hd_q, date_not_mem_listResponseFields, h_date_not_role']
+
+/-! ## 206 multipart/byteranges and OPTIONS response rules -/
+
+/-- **206 `multipart/byteranges` boundary requirement (RFC 9110 §15.3.7.2):**
+whenever a 206 response carries `Content-Type: multipart/byteranges` without a
+non-empty `boundary` parameter, `judgeWritten` emits a `Req.resp206Multipart`
+violation. -/
+theorem judgeWritten_206_multipart_boundary (ctx : ResponseContext) (interim : List Written)
+    (w : Written) (content : Bytes) (chunked : Option ChunkedContent) (trailing : Bytes)
+    (h206 : w.status = 206)
+    (hmp : ((w.get "content-type").filter fun ct => mediaTypeBase ct = ascii "multipart/byteranges") ≠ [])
+    (hnob : ¬ ((w.get "content-type").filter fun ct => mediaTypeBase ct = ascii "multipart/byteranges").any hasBoundaryParam = true) :
+    ∃ v ∈ judgeWritten ctx interim w content chunked trailing, v.requirement = Req.resp206Multipart := by
+  unfold judgeWritten
+  dsimp +zetaHave only
+  refine ⟨violation Req.resp206Multipart
+    "the multipart/byteranges 206 response carries no non-empty boundary parameter"
+    "Content-Type: multipart/byteranges; boundary=..."
+    (showBytes (joinWith (ascii ", ") ((w.get "content-type").filter fun ct => mediaTypeBase ct = ascii "multipart/byteranges"))), ?_, rfl⟩
+  simp only [List.mem_append]
+  left; left; left; left; left; left; left; left; left; left; left; left; left; right
+  left
+  simp only [h206, ↓reduceIte, List.mem_append]
+  left; right
+  simp [hmp, hnob]
+
+/-- **206 `multipart/byteranges` single-range prohibition (RFC 9110 §15.3.7.2):**
+whenever a server generates a `multipart/byteranges` 206 response to a
+single-range request, `judgeWritten` emits a `Req.resp206Multipart` violation. -/
+theorem judgeWritten_206_multipart_single_range (ctx : ResponseContext) (interim : List Written)
+    (w : Written) (content : Bytes) (chunked : Option ChunkedContent) (trailing : Bytes)
+    (h206 : w.status = 206)
+    (hmp : ((w.get "content-type").filter fun ct => mediaTypeBase ct = ascii "multipart/byteranges") ≠ [])
+    (hsingle : isSingleRangeRequest ctx.request = true) :
+    ∃ v ∈ judgeWritten ctx interim w content chunked trailing, v.requirement = Req.resp206Multipart := by
+  unfold judgeWritten
+  dsimp +zetaHave only
+  refine ⟨violation Req.resp206Multipart
+    "the server generated a multipart/byteranges 206 response to a single-range request"
+    "a single-part 206 response with Content-Range"
+    (showBytes (joinWith (ascii ", ") ((w.get "content-type").filter fun ct => mediaTypeBase ct = ascii "multipart/byteranges"))), ?_, rfl⟩
+  simp only [List.mem_append]
+  left; left; left; left; left; left; left; left; left; left; left; left; left; right
+  left
+  simp only [h206, ↓reduceIte, List.mem_append]
+  right
+  simp [hmp, hsingle]
+
+/-- **Server-answered `OPTIONS` feature header recommendation (RFC 9110 §9.3.7):**
+whenever the server itself writes a 2xx response to `OPTIONS` with no
+feature-indicating header (such as `Allow`), `judgeWritten` emits a
+`Req.respOptionsAllow` violation. -/
+theorem judgeWritten_own_options_2xx_allow (ctx : ResponseContext) (interim : List Written)
+    (w : Written) (content : Bytes) (chunked : Option ChunkedContent) (trailing : Bytes)
+    (hown : ctx.own = true)
+    (hopt : ctx.request.any (·.line.method = ascii "OPTIONS") = true)
+    (hlo : 200 ≤ w.status) (hhi : w.status < 300)
+    (hnof : ¬ optionsFeatureFields.any (fun n => w.fields.any (·.name = n)) = true) :
+    ∃ v ∈ judgeWritten ctx interim w content chunked trailing, v.requirement = Req.respOptionsAllow := by
+  unfold judgeWritten
+  dsimp +zetaHave only
+  refine ⟨violation Req.respOptionsAllow
+    "the server's 2xx response to OPTIONS carries no feature-indicating header (such as Allow)"
+    "Allow or another feature-indicating header" "(absent)", ?_, rfl⟩
+  simp only [List.mem_append]
+  left; left; left; left; left; left; left; left; left; left; left; left; right
+  simp only [hown, not_true_eq_false, ↓reduceIte, List.mem_append]
+  left; left; left; left; right
+  simp [hopt, hlo, hhi, hnof]
 
 end RackProof.Rack
