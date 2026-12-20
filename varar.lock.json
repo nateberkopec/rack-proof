@@ -219,7 +219,7 @@
       ]
     },
     "docs/http/README.md": {
-      "sourceHash": "fnv1a:2cf1d22a",
+      "sourceHash": "fnv1a:8effdaaf",
       "examples": []
     },
     "docs/http/rfc1945.md": {
@@ -622,6 +622,10 @@
     "docs/http/rfc9112.md": {
       "sourceHash": "fnv1a:76cf1cbd",
       "examples": [
+        {
+          "name": "A recipient MUST parse an HTTP message as a sequence of octets in an encoding that is a superset of US-ASCII [USASCII]. Parsing an HTTP message as a stream of Unicode characters, without regard for the specific encoding, creates security vulnerabilities due to the varying ways that string processing libraries handle invalid multibyte character sequences that contain the octet LF (%x0A). String-based parsers can only be safely used within protocol elements after the element has been extracted from the message, such as within a header field line value after message parsing has delineated the individual field lines",
+          "line": 205
+        },
         {
           "name": "Although the line terminator for the start-line and fields is the sequence CRLF, a recipient MAY recognize a single LF as a line terminator and ignore any preceding CR",
           "line": 207
@@ -1346,6 +1350,10 @@
           "line": 117
         },
         {
+          "name": "The factory must return an `IO`-like object that responds to `<<` and optionally `rewind`",
+          "line": 119
+        },
+        {
           "name": "If present, an object responding to `call` that is used to perform a full hijack. See the section below on hijacking for more information",
           "line": 127
         },
@@ -1477,7 +1485,7 @@
       ]
     },
     "docs/scope.md": {
-      "sourceHash": "fnv1a:13ea76f1",
+      "sourceHash": "fnv1a:afea438b",
       "examples": [
         {
           "name": "Every imported specification in docs/sources.json has a scope table in this manifest",

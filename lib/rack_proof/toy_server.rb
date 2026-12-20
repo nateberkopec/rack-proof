@@ -79,6 +79,7 @@ module RackProof
       "bad-session" => "sets rack.session to an object without session methods",
       "bad-multipart-buffer-size" => "sets rack.multipart.buffer_size to a non-positive value",
       "bad-multipart-tempfile-factory" => "sets rack.multipart.tempfile_factory to a non-callable object",
+      "bad-multipart-tempfile-factory-return" => "sets rack.multipart.tempfile_factory to a callable returning an object without <<",
       "loose-ipv6" => "accepts any hexadecimal digits, colons and dots in brackets as a Host",
       "deliver-userinfo" => "delivers an absolute-form target with userinfo",
       "deliver-chunked-params" => "delivers a chunked body whose coding has parameters",
@@ -139,6 +140,7 @@ module RackProof
       "stream-drops-write" => "drops what a Streaming Body writes with <<",
       "hijack-preamble" => "writes a line of its own before handing the connection to a hijacking application",
       "partial-sends-body" => "sends the body as well as what the rack.hijack callable writes",
+      "partial-iterates-body" => "calls each on the response body during partial hijack even though it discards the output",
       "finished-not-called" => "never calls the rack.response_finished callables",
       "finished-fifo" => "calls rack.response_finished callables in registration (FIFO) order instead of reverse (LIFO) order",
       "finished-not-called-on-error" => "does not call rack.response_finished callables when the application raises an exception",
@@ -762,6 +764,8 @@ module RackProof
       client.write("HTTP/1.1 #{status} OK\r\n#{date_line}#{lines}connection: close\r\n\r\n")
       if mutant?("partial-sends-body")
         body.each { |part| client.write(part) }
+      elsif mutant?("partial-iterates-body") && body.respond_to?(:each)
+        body.each { |_part| nil }
       end
       body.close if body.respond_to?(:close)
       callable.call(client)
@@ -1535,6 +1539,7 @@ module RackProof
       env["rack.session"] = Object.new if mutant?("bad-session")
       env["rack.multipart.buffer_size"] = 0 if mutant?("bad-multipart-buffer-size")
       env["rack.multipart.tempfile_factory"] = Object.new if mutant?("bad-multipart-tempfile-factory")
+      env["rack.multipart.tempfile_factory"] = ->(_filename, _content_type) { Object.new } if mutant?("bad-multipart-tempfile-factory-return")
       fields.each do |name, value|
         key = name.upcase.tr("-", "_")
         next if key == "CONTENT_LENGTH" && env.key?("CONTENT_LENGTH") && !mutant?("lenient-content-length")

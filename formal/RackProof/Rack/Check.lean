@@ -417,6 +417,8 @@ def matchesRegex (re : String) (v : Bytes) : Bool :=
   else if re == "\\A(?!.*close.*(?:each|call))" then
     !(hasSublistAfter v (ascii "close") (ascii "each") ||
       hasSublistAfter v (ascii "close") (ascii "call"))
+  else if re == "\\A(?!.*each)" then
+    !containsBytes v (ascii "each")
   else if re == "\\A(?:each,)?close(?:,close)*\\z" then
     match v.splitOn 44 with
     | [c] => c = ascii "close"

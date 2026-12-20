@@ -1232,4 +1232,42 @@ class OracleTest < Minitest::Test
     assert put10.leaves.any? { |l| l.reject? && l.requirement == "HTTP-1.0-BODY-CONTENT-LENGTH" }
     assert put10.leaves.any?(&:accept?)
   end
+
+  def test_octet_parsing_and_rack_hijack_and_tempfile_factory
+    # RFC 9112 §2.2: obs-text / invalid UTF-8 in field values governed by HTTP-OCTET-PARSING (MUST).
+    req = oracle.requirements.fetch("HTTP-OCTET-PARSING")
+    assert_equal :http, req.category
+    assert_equal :must, req.level
+
+    invalid_utf8 = "GET / HTTP/1.1\r\nHost: example.com\r\nX-Bin: \x80\xc0\xaf\xfe\xff\r\n\r\n".b
+    v = oracle.judge(invalid_utf8)
+    assert_predicate v, :accept?
+    assert_equal "HTTP-OCTET-PARSING", v.raw["invoke_requirement"]
+    x_bin = v.env.find { |e| e.key == "HTTP_X_BIN" }
+    assert_equal ["\x80\xc0\xaf\xfe\xff".b], x_bin.values
+    assert_equal "HTTP-OCTET-PARSING", x_bin.requirement
+
+    # Truncated UTF-8 lead bytes before CRLF must still delineate the following header lines.
+    lead_before_crlf = "GET / HTTP/1.1\r\nHost: example.com\r\nX-Lead: \xc2\r\nX-After: \xe0\x80\r\nX-Ok: yes\r\n\r\n".b
+    v2 = oracle.judge(lead_before_crlf)
+    assert_predicate v2, :accept?
+    assert_equal ["\xc2".b], v2.env.find { |e| e.key == "HTTP_X_LEAD" }.values
+    assert_equal "HTTP-OCTET-PARSING", v2.env.find { |e| e.key == "HTTP_X_LEAD" }.requirement
+    assert_equal ["\xe0\x80".b], v2.env.find { |e| e.key == "HTTP_X_AFTER" }.values
+    assert_equal ["yes"], v2.env.find { |e| e.key == "HTTP_X_OK" }.values
+
+    # rack.multipart.tempfile_factory requires both callable and writable (<<) facts.
+    plain = oracle.judge(crlf("GET / HTTP/1.1\nHost: example.com\n\n"))
+    tf_writable = plain.facts.find { |f| f.key == "rack.multipart.tempfile_factory.writable" }
+    assert_equal ["true"], tf_writable.values
+    assert_equal "RACK-ENV-MULTIPART-TEMPFILE-FACTORY", tf_writable.requirement
+
+    # Partial hijack bodyFacts requires body.calls not to include each.
+    partial = oracle.judge(crlf("GET / HTTP/1.1\nHost: example.com\n\n"),
+                           respond: RackProof::Response.new(body: "hi", body_kind: "hijack_partial"))
+    body_calls = partial.alternatives.first.facts.find { |f| f.key == "body.calls" }
+    refute_nil body_calls
+    assert_equal "RACK-PARTIAL-HIJACK", body_calls.requirement
+    assert_equal "\\A(?!.*each)", body_calls.regex
+  end
 end

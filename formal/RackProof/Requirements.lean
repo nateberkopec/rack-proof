@@ -107,6 +107,12 @@ def lineTerminator : Requirement :=
        Quote.mk "RFC 9110" "2.4" "Unless noted otherwise, a recipient MAY attempt to recover a usable protocol element from an invalid construct."],
     text := "A CR without LF is rejected or read as SP. An LF without CR is rejected, read as a line terminator, or read as SP. Neither is ever delivered as part of a value." }
 
+def octetParsing : Requirement :=
+  { id := "HTTP-OCTET-PARSING", category := .http, level := .must,
+    quotes :=
+      [Quote.mk "RFC 9112" "2.2" "A recipient MUST parse an HTTP message as a sequence of octets in an encoding that is a superset of US-ASCII [USASCII]."],
+    text := "An HTTP message containing obs-text octets (0x80-0xFF), including invalid UTF-8 byte sequences, in header field values is parsed as a sequence of octets: it is not rejected for invalid character encoding, and those octets are preserved unchanged without misinterpreting line breaks." }
+
 def leadingEmptyLine : Requirement :=
   { id := "HTTP-LEADING-EMPTY-LINE", category := .http, level := .should,
     quotes :=
@@ -905,8 +911,8 @@ def envMultipartBufferSize : Requirement :=
 def envMultipartTempfileFactory : Requirement :=
   { id := "RACK-ENV-MULTIPART-TEMPFILE-FACTORY", category := .rack, level := .must,
     quotes :=
-      [Quote.mk "Rack SPEC" "rack.multipart.tempfile_factory" "An optional object for constructing temporary files for multipart form data. The factory must implement: call(filename, content_type) to create a temporary file for a multipart form field."],
-    text := "When the environment has rack.multipart.tempfile_factory, it responds to call." }
+      [Quote.mk "Rack SPEC" "rack.multipart.tempfile_factory" "An optional object for constructing temporary files for multipart form data. The factory must implement: call(filename, content_type) to create a temporary file for a multipart form field. The factory must return an IO-like object that responds to << and optionally rewind."],
+    text := "When the environment has rack.multipart.tempfile_factory, it responds to call and returns an object that responds to <<." }
 
 def respSyntax : Requirement :=
   { id := "HTTP-RESPONSE-SYNTAX", category := .http, level := .must,
@@ -1306,7 +1312,7 @@ def partialHijack : Requirement :=
   { id := "RACK-PARTIAL-HIJACK", category := .rack, level := .must,
     quotes :=
       [Quote.mk "Rack SPEC" "Partial Hijack" "After the response status and headers have been sent, this hijack callback will be called with a stream argument which follows the same interface as outlined in \"Streaming Body\". Servers must ignore the body part of the response tuple when the rack.hijack response header is present."],
-    text := "When the environment offers hijacking and the application returns a rack.hijack response header with a body, the server sends the status and headers, then hands a stream responding to read, write, <<, flush, close, close_read, close_write and closed? to the callable and ignores the body: the client receives what the callable writes, not the body." }
+    text := "When the environment offers hijacking and the application returns a rack.hijack response header with a body, the server sends the status and headers, then hands a stream responding to read, write, <<, flush, close, close_read, close_write and closed? to the callable and ignores the body without invoking each on it: the client receives what the callable writes, not the body." }
 
 def responseFinished : Requirement :=
   { id := "RACK-RESPONSE-FINISHED", category := .rack, level := .must,
@@ -1567,6 +1573,7 @@ def all : List Requirement :=
    targetTooLong,
    sizeLimits,
    malformedClose,
+   octetParsing,
    envHash,
    urlScheme,
    urlSchemeLastHop,

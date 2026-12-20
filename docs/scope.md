@@ -60,7 +60,7 @@ The scope of "docs/rack/SPEC.md" is:
 | `rack.session` | in-scope | `RACK-ENV-SESSION` | — |
 | `rack.logger` | in-scope | `RACK-ENV-LOGGER` | — |
 | `rack.multipart.buffer_size` | in-scope | `RACK-ENV-MULTIPART-BUFFER-SIZE` | — |
-| `rack.multipart.tempfile_factory` | in-scope | `RACK-ENV-MULTIPART-TEMPFILE-FACTORY` | Partial gap: checks `respond_to?(:call)`, not return value responding to `<<` (`must`) |
+| `rack.multipart.tempfile_factory` | in-scope | `RACK-ENV-MULTIPART-TEMPFILE-FACTORY` | — |
 | `rack.hijack?` | in-scope | — | Partial-hijack capability flag covered under Partial Hijack |
 | `rack.hijack` | in-scope | `RACK-CALLABLES` | — |
 | `rack.early_hints` | in-scope | — | Early hints callable covered under `RACK-CALLABLES` and Early Hints |
@@ -195,7 +195,7 @@ The scope of "docs/http/rfc9112.md" is:
 | 1.2. Syntax Notation | out-of-scope | — | Informative HTTP/1.1 introduction, requirements notation, and ABNF conventions |
 | 2. Message | in-scope | — | HTTP/1.1 message grammar implemented by `RackProof.HTTP.Head` |
 | 2.1. Message Format | in-scope | — | HTTP/1.1 message grammar implemented by `RackProof.HTTP.Head` |
-| 2.2. Message Parsing | in-scope | `HTTP-LEADING-EMPTY-LINE`, `HTTP-LINE-TERMINATOR`, `HTTP-MALFORMED-CLOSE`, `HTTP-WHITESPACE-BEFORE-FIELDS` | Partial gap: US-ASCII-superset octet-parsing `MUST` not modeled as a standalone `MUST` rule |
+| 2.2. Message Parsing | in-scope | `HTTP-LEADING-EMPTY-LINE`, `HTTP-LINE-TERMINATOR`, `HTTP-MALFORMED-CLOSE`, `HTTP-OCTET-PARSING`, `HTTP-WHITESPACE-BEFORE-FIELDS` | — |
 | 2.3. HTTP Version | in-scope | `HTTP-VERSION-SYNTAX` | — |
 | 3. Request Line | in-scope | `HTTP-REQUEST-LINE-WHITESPACE`, `HTTP-TARGET-TOO-LONG` | — |
 | 3.1. Method | in-scope | — | Method token grammar implemented by `RackProof.HTTP.parseRequestLine` |

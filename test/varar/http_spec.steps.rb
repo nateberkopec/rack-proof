@@ -857,6 +857,19 @@ module HttpSpecSteps
       input: "GET / HTTP/1.1\nHost: example.com\n\n"
     ),
     Rule.new(
+      id: "HTTP-OCTET-PARSING",
+      spec: "http/rfc9112.md#22-message-parsing",
+      sentences: [
+        "A recipient MUST parse an HTTP message as a sequence of octets in an encoding that is a superset of US-ASCII [USASCII]."
+      ],
+      lean: [
+        ["definition", "RackProof.Rack.hasObsText"],
+        ["definition", "RackProof.Rack.expectations"],
+        ["definition", "RackProof.Rack.decide"]
+      ],
+      input: "GET / HTTP/1.1\r\nHost: example.com\r\nX-Bin: \xe9\xff\x80\xa0\r\n\r\n".b
+    ),
+    Rule.new(
       id: "HTTP-WHITESPACE-BEFORE-FIELDS",
       spec: "http/rfc9112.md#22-message-parsing",
       sentences: [
