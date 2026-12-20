@@ -174,8 +174,11 @@ module HttpSpecSteps
       ],
       lean: [
         ["definition", "RackProof.Rack.isRetryAfter"],
+        ["definition", "RackProof.Rack.strictMediaType"],
         ["definition", "RackProof.Rack.judgeWritten"],
-        ["theorem", "RackProof.Rack.judgeWritten_retry_after_invalid"]
+        ["theorem", "RackProof.Rack.judgeWritten_retry_after_invalid"],
+        ["theorem", "RackProof.Rack.strictMediaType_sound"],
+        ["theorem", "RackProof.Rack.strictMediaType_empty_param"]
       ],
       input: "GET / HTTP/1.1\r\nHost: example.com\r\n\r\n"
     ),
@@ -316,7 +319,12 @@ module HttpSpecSteps
       sentences: [
         "For protocol elements where optional whitespace is preferred to improve readability, a sender SHOULD generate the optional whitespace as a single SP; otherwise, a sender SHOULD NOT generate optional whitespace except as needed to overwrite invalid or unwanted protocol elements during in-place message filtering."
       ],
-      lean: [["definition", "RackProof.Rack.judgeWritten"]],
+      lean: [
+        ["definition", "RackProof.Rack.quotedStringResponseFields"],
+        ["definition", "RackProof.Rack.quotedPairsNecessary"],
+        ["definition", "RackProof.Rack.judgeWritten"],
+        ["theorem", "RackProof.Rack.judgeWritten_quotedPairs_scoped"]
+      ],
       input: "GET / HTTP/1.1\r\nHost: example.com\r\n\r\n"
     ),
 
@@ -575,7 +583,12 @@ module HttpSpecSteps
       sentences: [
         "The HEAD method is identical to GET except that the server MUST NOT send content in the response."
       ],
-      lean: [["definition", "RackProof.Rack.responseFor"]],
+      lean: [
+        ["definition", "RackProof.Rack.responseFor"],
+        ["definition", "RackProof.Rack.judgeWritten"],
+        ["definition", "RackProof.Rack.judgeResponse"],
+        ["theorem", "RackProof.Rack.judgeResponse_head_unexpected_body"]
+      ],
       input: "HEAD / HTTP/1.1\r\nHost: example.com\r\n\r\n"
     ),
     Rule.new(
@@ -605,7 +618,12 @@ module HttpSpecSteps
       sentences: [
         "A server MUST NOT send any Transfer-Encoding or Content-Length header fields in a 2xx (Successful) response to CONNECT."
       ],
-      lean: [["definition", "RackProof.Rack.responseFor"], ["definition", "RackProof.Rack.respond"]],
+      lean: [
+        ["definition", "RackProof.Rack.responseFor"],
+        ["definition", "RackProof.Rack.respond"],
+        ["definition", "RackProof.Rack.judgeWritten"],
+        ["theorem", "RackProof.Rack.judgeWritten_connect_2xx_no_framing"]
+      ],
       input: "CONNECT example.com:443 HTTP/1.1\r\nHost: example.com:443\r\n\r\n"
     ),
 
@@ -673,7 +691,14 @@ module HttpSpecSteps
         "TE is also used within HTTP/1.1 to advise servers about which transfer codings the client is able to accept in a response.",
         "As of publication, only HTTP/1.1 uses transfer codings (see Section 7 of [HTTP/1.1])."
       ],
-      lean: [["definition", "RackProof.Rack.teAccepts"], ["definition", "RackProof.Rack.judgeWritten"]],
+      lean: [
+        ["definition", "RackProof.Rack.isZeroQvalue"],
+        ["definition", "RackProof.Rack.teMemberAcceptable"],
+        ["definition", "RackProof.Rack.teAccepts"],
+        ["definition", "RackProof.Rack.judgeWritten"],
+        ["theorem", "RackProof.Rack.isZeroQvalue_max_3_digits"],
+        ["theorem", "RackProof.Rack.teMemberAcceptable_quoted_param"]
+      ],
       input: "GET / HTTP/1.1\r\nHost: example.com\r\nConnection: TE\r\nTE: trailers\r\n\r\n"
     ),
 
@@ -1162,7 +1187,15 @@ module HttpSpecSteps
       sentences: [
         "Any response to a HEAD request and any response with a 1xx (Informational), 204 (No Content), or 304 (Not Modified) status code is always terminated by the first empty line after the header fields, regardless of the header fields present in the message, and thus cannot contain a message body or trailer section."
       ],
-      lean: [["definition", "RackProof.Rack.responseFor"], ["definition", "RackProof.Rack.isNoContentStatus"]],
+      lean: [
+        ["definition", "RackProof.Rack.responseFor"],
+        ["definition", "RackProof.Rack.isNoContentStatus"],
+        ["definition", "RackProof.Rack.judgeWritten"],
+        ["definition", "RackProof.Rack.judgeResponse"],
+        ["theorem", "RackProof.Rack.judgeWritten_204_no_framing"],
+        ["theorem", "RackProof.Rack.judgeWritten_101_no_framing"],
+        ["theorem", "RackProof.Rack.judgeResponse_204_unexpected_body"]
+      ],
       input: "DELETE / HTTP/1.1\r\nHost: example.com\r\n\r\n",
       respond: "The application answers with status 204 and no content."
     ),

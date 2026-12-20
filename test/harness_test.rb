@@ -1062,6 +1062,15 @@ class HarnessTest < Minitest::Test
     assert_includes check_te.call("GET /p?q HTTP/1.1\nHost: h\nConnection: TE\nTE: gzip;q=0\n\n",
                                   chunked.call("gzip, chunked"), "HTTP_CONNECTION" => "TE", "HTTP_TE" => "gzip;q=0"),
                     "HTTP-RESPONSE-TE-NEGOTIATED"
+    assert_includes check_te.call("GET /p?q HTTP/1.1\nHost: h\nConnection: TE\nTE: gzip;q=0.000\n\n",
+                                  chunked.call("gzip, chunked"), "HTTP_CONNECTION" => "TE", "HTTP_TE" => "gzip;q=0.000"),
+                    "HTTP-RESPONSE-TE-NEGOTIATED"
+    refute_includes check_te.call("GET /p?q HTTP/1.1\nHost: h\nConnection: TE\nTE: gzip;q=0.0000\n\n",
+                                  chunked.call("gzip, chunked"), "HTTP_CONNECTION" => "TE", "HTTP_TE" => "gzip;q=0.0000"),
+                    "HTTP-RESPONSE-TE-NEGOTIATED"
+    refute_includes check_te.call("GET /p?q HTTP/1.1\nHost: h\nConnection: TE\nTE: gzip;foo=\"a;q=0\"\n\n",
+                                  chunked.call("gzip, chunked"), "HTTP_CONNECTION" => "TE", "HTTP_TE" => 'gzip;foo="a;q=0"'),
+                    "HTTP-RESPONSE-TE-NEGOTIATED"
     refute_includes check_te.call("GET /p?q HTTP/1.1\nHost: h\nConnection: TE\nTE: gzip;q=0.5\n\n",
                                   chunked.call("gzip, chunked"), "HTTP_CONNECTION" => "TE", "HTTP_TE" => "gzip;q=0.5"),
                     "HTTP-RESPONSE-TE-NEGOTIATED"

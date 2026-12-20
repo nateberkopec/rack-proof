@@ -1435,4 +1435,109 @@ class OracleTest < Minitest::Test
     findings_mp = oracle.method(:check_response).call(request: req_multi, message: msg_mp, own: true, closed: false, from: ts, to: ts)
     refute_includes findings_mp.map(&:requirement), "HTTP-RESPONSE-206-IF-RANGE"
   end
+
+  def test_response_no_content_framing_and_unexpected_body
+    now = Time.now.to_i
+    date = Time.at(now).utc.httpdate
+    get_req = crlf("GET / HTTP/1.1\nHost: example.com\n\n")
+    head_req = crlf("HEAD / HTTP/1.1\nHost: example.com\n\n")
+    connect_req = crlf("CONNECT example.com:443 HTTP/1.1\nHost: example.com:443\n\n")
+    upgrade_req = crlf("GET / HTTP/1.1\nHost: example.com\nConnection: Upgrade\nUpgrade: websocket\n\n")
+
+    # 204 with Content-Length or Transfer-Encoding is forbidden (even when server-generated).
+    r204_cl = "HTTP/1.1 204 No Content\r\nDate: #{date}\r\nContent-Length: 0\r\n\r\n"
+    assert_includes check_response(request: get_req, message: r204_cl, own: true, from: now, to: now).map(&:requirement),
+                    "HTTP-NO-CONTENT-STATUS"
+    r204_te = "HTTP/1.1 204 No Content\r\nDate: #{date}\r\nTransfer-Encoding: chunked\r\n\r\n"
+    assert_includes check_response(request: get_req, message: r204_te, own: true, from: now, to: now).map(&:requirement),
+                    "HTTP-NO-CONTENT-STATUS"
+    r204_ok = "HTTP/1.1 204 No Content\r\nDate: #{date}\r\n\r\n"
+    assert_empty check_response(request: get_req, message: r204_ok, own: true, from: now, to: now)
+
+    # Unexpected body octets after 204, 304, and HEAD are flagged instead of silently dropped.
+    r204_body = "HTTP/1.1 204 No Content\r\nDate: #{date}\r\n\r\nunexpected"
+    assert_includes check_response(request: get_req, message: r204_body, own: true, from: now, to: now).map(&:requirement),
+                    "HTTP-NO-CONTENT-STATUS"
+    r304_body = "HTTP/1.1 304 Not Modified\r\nDate: #{date}\r\n\r\nunexpected"
+    assert_includes check_response(request: get_req, message: r304_body, own: true, from: now, to: now).map(&:requirement),
+                    "HTTP-NO-CONTENT-STATUS"
+    head_body = "HTTP/1.1 200 OK\r\nDate: #{date}\r\nContent-Length: 5\r\n\r\nhello"
+    assert_includes check_response(request: head_req, message: head_body, own: true, from: now, to: now).map(&:requirement),
+                    "HTTP-HEAD-NO-CONTENT"
+
+    # 101 with Content-Length or Transfer-Encoding is forbidden; upgraded protocol data after head is allowed.
+    r101_cl = "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nContent-Length: 0\r\n\r\n"
+    assert_includes check_response(request: upgrade_req, message: r101_cl, own: true, from: now, to: now).map(&:requirement),
+                    "HTTP-NO-CONTENT-STATUS"
+    r101_ok = "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n\r\n\x81\x02hi"
+    refute_includes check_response(request: upgrade_req, message: r101_ok, own: true, from: now, to: now).map(&:requirement),
+                    "HTTP-NO-CONTENT-STATUS"
+
+    # 2xx CONNECT with Content-Length or Transfer-Encoding is forbidden; tunnel data after head is allowed.
+    conn_cl = "HTTP/1.1 200 Connection Established\r\nDate: #{date}\r\nContent-Length: 0\r\n\r\n"
+    assert_includes check_response(request: connect_req, message: conn_cl, own: true, from: now, to: now).map(&:requirement),
+                    "HTTP-CONNECT-RESPONSE"
+    conn_te = "HTTP/1.1 200 Connection Established\r\nDate: #{date}\r\nTransfer-Encoding: chunked\r\n\r\n"
+    assert_includes check_response(request: connect_req, message: conn_te, own: true, from: now, to: now).map(&:requirement),
+                    "HTTP-CONNECT-RESPONSE"
+    conn_ok = "HTTP/1.1 200 Connection Established\r\nDate: #{date}\r\n\r\ntunnel-bytes"
+    refute_includes check_response(request: connect_req, message: conn_ok, own: true, from: now, to: now).map(&:requirement),
+                    "HTTP-CONNECT-RESPONSE"
+  end
+
+  def test_response_strict_media_type_empty_params_and_quoted_pair_scope
+    now = Time.now.to_i
+    date = Time.at(now).utc.httpdate
+    req = crlf("GET / HTTP/1.1\nHost: example.com\n\n")
+
+    # RFC 9110 §5.6.6: parameters = *( OWS ";" OWS [ parameter ] ) allows empty parameters.
+    ["text/plain;", "text/plain; ; charset=utf-8", "text/plain; charset=utf-8;"].each do |ct|
+      msg = "HTTP/1.1 200 OK\r\nDate: #{date}\r\nContent-Type: #{ct}\r\nContent-Length: 2\r\n\r\nok"
+      refute_includes check_response(request: req, message: msg, own: true, from: now, to: now).map(&:requirement),
+                      "HTTP-RESPONSE-SYNTAX", ct
+    end
+
+    bad_ct = "HTTP/1.1 200 OK\r\nDate: #{date}\r\nContent-Type: text/plain; bogus\r\nContent-Length: 2\r\n\r\nok"
+    assert_includes check_response(request: req, message: bad_ct, own: true, from: now, to: now).map(&:requirement),
+                    "HTTP-RESPONSE-SYNTAX"
+
+    # RFC 9110 §5.6.4: quotedPairsNecessary applies only to headers whose grammar uses quoted-string.
+    etag_bs = "HTTP/1.1 200 OK\r\nDate: #{date}\r\nContent-Type: text/plain\r\nETag: \"\\a\"\r\nContent-Length: 2\r\n\r\nok"
+    refute_includes check_response(request: req, message: etag_bs, own: true, from: now, to: now).map(&:requirement),
+                    "HTTP-RESPONSE-COMMON-FORM"
+
+    custom_bs = "HTTP/1.1 200 OK\r\nDate: #{date}\r\nContent-Type: text/plain\r\nX-Custom: \"\\a\"\r\nContent-Length: 2\r\n\r\nok"
+    refute_includes check_response(request: req, message: custom_bs, own: true, from: now, to: now).map(&:requirement),
+                    "HTTP-RESPONSE-COMMON-FORM"
+
+    ct_bs = "HTTP/1.1 200 OK\r\nDate: #{date}\r\nContent-Type: text/plain; charset=\"\\a\"\r\nContent-Length: 2\r\n\r\nok"
+    assert_includes check_response(request: req, message: ct_bs, own: true, from: now, to: now).map(&:requirement),
+                    "HTTP-RESPONSE-COMMON-FORM"
+  end
+
+  def test_response_te_quoted_params_and_zero_qvalue_digits
+    now = Time.now.to_i
+    date = Time.at(now).utc.httpdate
+    resp_msg = "HTTP/1.1 200 OK\r\nDate: #{date}\r\nContent-Type: text/plain\r\n" \
+               "Transfer-Encoding: gzip, chunked\r\n\r\n2\r\nok\r\n0\r\n\r\n"
+
+    # Semicolon inside quoted-string parameter must not be misread as q=0.
+    quoted_req = crlf("GET / HTTP/1.1\nHost: example.com\nConnection: TE\nTE: gzip;foo=\"a;q=0\"\n\n")
+    refute_includes check_response(request: quoted_req, message: resp_msg, from: now, to: now).map(&:requirement),
+                    "HTTP-RESPONSE-TE-NEGOTIATED"
+
+    # Actual q=0 after a quoted-string parameter still rejects gzip.
+    quoted_zero_req = crlf("GET / HTTP/1.1\nHost: example.com\nConnection: TE\nTE: gzip;foo=\"a\\\";q=0\";q=0\n\n")
+    assert_includes check_response(request: quoted_zero_req, message: resp_msg, from: now, to: now).map(&:requirement),
+                    "HTTP-RESPONSE-TE-NEGOTIATED"
+
+    # 3 fractional digits (q=0.000) is a valid zero qvalue; 4 digits (q=0.0000) is not.
+    q3_req = crlf("GET / HTTP/1.1\nHost: example.com\nConnection: TE\nTE: gzip;q=0.000\n\n")
+    assert_includes check_response(request: q3_req, message: resp_msg, from: now, to: now).map(&:requirement),
+                    "HTTP-RESPONSE-TE-NEGOTIATED"
+
+    q4_req = crlf("GET / HTTP/1.1\nHost: example.com\nConnection: TE\nTE: gzip;q=0.0000\n\n")
+    refute_includes check_response(request: q4_req, message: resp_msg, from: now, to: now).map(&:requirement),
+                    "HTTP-RESPONSE-TE-NEGOTIATED"
+  end
 end

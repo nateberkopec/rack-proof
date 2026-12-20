@@ -302,6 +302,28 @@ The Lean theorem "RackProof.Rack.judgeWritten_retry_after_invalid" is machine-ch
 
 The Lean theorem "RackProof.Rack.judgeWritten_206_if_range_extra_rep" is machine-checked.
 
+- **No-content response framing and unexpected body octets** (RFC 9112 §6.1, §6.3; RFC 9110 §8.6, §9.3.2, §9.3.6, §15.2.2, §15.3.5): `judgeWritten` rejects `Content-Length` or `Transfer-Encoding` on `204`, `101`, and `2xx CONNECT` responses, and `judgeResponse` flags unexpected body octets after `204` and `HEAD` response heads instead of silently discarding them:
+
+The Lean theorem "RackProof.Rack.judgeWritten_204_no_framing" is machine-checked.
+
+The Lean theorem "RackProof.Rack.judgeWritten_101_no_framing" is machine-checked.
+
+The Lean theorem "RackProof.Rack.judgeWritten_connect_2xx_no_framing" is machine-checked.
+
+The Lean theorem "RackProof.Rack.judgeResponse_204_unexpected_body" is machine-checked.
+
+The Lean theorem "RackProof.Rack.judgeResponse_head_unexpected_body" is machine-checked.
+
+- **Response media-type parameters, `TE` qvalues and quoted parameters, and `quoted-pair` scoping** (RFC 9110 §5.6.4, §5.6.6, §10.1.4, §12.4.2): `strictMediaType` accepts empty parameters such as `text/plain;`, `isZeroQvalue` rejects qvalues with more than 3 fractional digits, `teMemberAcceptable` respects `quoted-string` boundaries when splitting `TE` parameters, and `quotedPairsNecessary` applies only to response headers whose grammar uses `quoted-string`:
+
+The Lean theorem "RackProof.Rack.strictMediaType_empty_param" is machine-checked.
+
+The Lean theorem "RackProof.Rack.isZeroQvalue_max_3_digits" is machine-checked.
+
+The Lean theorem "RackProof.Rack.teMemberAcceptable_quoted_param" is machine-checked.
+
+The Lean theorem "RackProof.Rack.judgeWritten_quotedPairs_scoped" is machine-checked.
+
 ## Strict and lenient parser agreement
 
 Every strictly valid HTTP/1.x request head or chunked body is accepted identically by the lenient parsers with zero recorded deviations:

@@ -347,16 +347,33 @@ def canonicalCoding (c : Bytes) : Bytes :=
   else if l = ascii "x-compress" then ascii "compress"
   else l
 
-/-- Whether a qvalue (RFC 9110 §12.4.2) denotes zero ("not acceptable"). -/
+/-- Split on `sep` outside RFC 9110 §5.6.4 `quoted-string`s (respecting
+backslash-escaped `quoted-pair`s inside double quotes). -/
+def splitOutsideQuotes (sep : Byte) (v : Bytes) : List Bytes :=
+  let step (acc : List Bytes × Bytes × Bool × Bool) (b : Byte) : List Bytes × Bytes × Bool × Bool :=
+    let (ms, cur, inQuote, escaped) := acc
+    if inQuote then
+      if escaped then (ms, b :: cur, true, false)
+      else if b = 92 then (ms, b :: cur, true, true)
+      else if b = 34 then (ms, b :: cur, false, false)
+      else (ms, b :: cur, true, false)
+    else if b = sep then (cur.reverse :: ms, [], false, false)
+    else if b = 34 then (ms, b :: cur, true, false)
+    else (ms, b :: cur, false, false)
+  let (ms, cur, _, _) := v.foldl step ([], [], false, false)
+  (cur.reverse :: ms).reverse
+
+/-- Whether a qvalue (RFC 9110 §12.4.2) denotes zero ("not acceptable"):
+`"0"` or `"0."` followed by `0*3("0")`. -/
 def isZeroQvalue : Bytes → Bool
   | [48] => true
-  | 48 :: 46 :: rest => rest.all (· == 48)
+  | 48 :: 46 :: rest => rest.length ≤ 3 && rest.all (· == 48)
   | _ => false
 
 /-- The canonical transfer coding advertised by one `TE` list member, if it is
 neither `"trailers"` nor ranked with `q=0` (RFC 9110 §10.1.4, RFC 9112 §7.4). -/
 def teMemberAcceptable (m : Bytes) : Option Bytes :=
-  let parts := splitAt 59 m
+  let parts := splitOutsideQuotes 59 m
   let name := trimOWS (parts.headD [])
   let lname := name.map lower
   if lname = [] ∨ lname = ascii "trailers" then none
@@ -438,9 +455,9 @@ def containsBytes (hay needle : Bytes) : Bool :=
 def violation (r : Requirement) (message expected observed : String) : Violation :=
   ⟨r, message, expected, observed⟩
 
-/-- A `Content-Type` value in strict form: `type "/" subtype *( ";" SP
-parameter )` with no whitespace around `/` or `=`, and each parameter value a
-token or a quoted-string. -/
+/-- A `Content-Type` value in strict form: `type "/" subtype *( OWS ";" OWS
+[ parameter ] )` (RFC 9110 §8.3.1, §5.6.6) with no whitespace around `/` or
+`=`, and each parameter value a token or a quoted-string. -/
 def strictMediaType (v : Bytes) : Bool :=
   let t := v.takeWhile isTchar
   match v.dropWhile isTchar with
@@ -456,13 +473,17 @@ where
       match (bs.dropWhile isOWS) with
       | 59 :: r =>
         let r := r.dropWhile isOWS
-        let n := r.takeWhile isTchar
-        match r.dropWhile isTchar with
-        | 61 :: 34 :: q => n != [] && (match quotedRest q with | some a => params fuel a | none => false)
-        | 61 :: w =>
-          let tok := w.takeWhile isTchar
-          n != [] && tok != [] && params fuel (w.dropWhile isTchar)
-        | _ => false
+        match r with
+        | [] => true
+        | 59 :: _ => params fuel r
+        | _ =>
+          let n := r.takeWhile isTchar
+          match r.dropWhile isTchar with
+          | 61 :: 34 :: q => n != [] && (match quotedRest q with | some a => params fuel a | none => false)
+          | 61 :: w =>
+            let tok := w.takeWhile isTchar
+            n != [] && tok != [] && params fuel (w.dropWhile isTchar)
+          | _ => false
       | _ => false
 
 /-- A `Retry-After` value in sender form (RFC 9110 §10.2.3, §5.6.7):
@@ -587,6 +608,15 @@ def isUriReference (v : Bytes) : Bool :=
           schemeOk && hierOk
         else isPathSegs main
     mainOk && queryOk && fragOk
+
+/-- Response header fields whose grammar uses `quoted-string` (RFC 9110 §5.6.4,
+§5.6.6, §8.3.1, §10.1.4, §11.2, RFC 9111 §5.2, RFC 6266, RFC 6455, RFC 8288). -/
+def quotedStringResponseFields : List Bytes :=
+  ["content-type", "content-disposition", "transfer-encoding",
+   "www-authenticate", "proxy-authenticate", "authentication-info",
+   "proxy-authentication-info", "cache-control", "link",
+   "sec-websocket-extensions", "alt-svc", "strict-transport-security",
+   "accept-patch", "accept-post", "warning"].map ascii
 
 /-- In a quoted-string of `v`, a backslash precedes only DQUOTE or backslash
 (RFC 9110 §5.6.4 advises against other quoted-pairs). -/
@@ -733,6 +763,25 @@ def judgeWritten (ctx : ResponseContext) (interim : List Written) (w : Written) 
     (if status = 205 ∧ content ≠ [] then
        [violation Req.resp205NoContent "the 205 (Reset Content) response carries content"
          "no content (zero-length body)" (showBytes (content.take 60))] else []) ++
+    (if (100 ≤ status ∧ status < 200) ∨ status = 204 then
+       (["content-length", "transfer-encoding"].filterMap fun n =>
+         if w.has n then some (violation Req.noContentStatus s!"a {status} response carries {n}" s!"no {n}" "present")
+         else none)
+     else []) ++
+    (if isConnect ∧ 200 ≤ status ∧ status < 300 then
+       (["content-length", "transfer-encoding"].filterMap fun n =>
+         if w.has n then some (violation Req.connectResponse s!"a {status} response to CONNECT carries {n}" s!"no {n}" "present")
+         else none)
+     else []) ++
+    (if (status = 204 ∨ status = 304 ∨ isHead) ∧ (content ≠ [] ∨ trailing ≠ []) then
+       let extra := content ++ trailing
+       if isHead then
+         [violation Req.headNoContent "the response to a HEAD request carries content"
+           "no content" (showBytes (extra.take 60))]
+       else
+         [violation Req.noContentStatus s!"a {status} response carries content"
+           "no content" (showBytes (extra.take 60))]
+     else []) ++
     (teMembers.filterMap fun m =>
        let name := trimOWS (m.takeWhile (· != 59))
        if name ≠ [] ∧ name ≠ ascii "chunked" ∧ ¬ teAccepts req name then
@@ -893,7 +942,8 @@ def judgeWritten (ctx : ResponseContext) (interim : List Written) (w : Written) 
       if f.afterColon = 32 :: f.value ∧ f.value.head?.all (!isOWS ·) then none
       else some (violation Req.respCommonForm s!"the {showBytes f.name} field line is not in common form"
         s!"{showBytes f.name}: value" (showBytes (f.name ++ [58] ++ f.afterColon)))) ++
-    ((generated.filter fun f => ¬ quotedPairsNecessary f.value).map fun f =>
+    ((generated.filter fun f =>
+        quotedStringResponseFields.contains f.name ∧ ¬ quotedPairsNecessary f.value).map fun f =>
       violation Req.respCommonForm s!"the {showBytes f.name} field the server generated quotes an octet that needs no quoting"
         "a quoted-pair only before DQUOTE or backslash" (showBytes f.value))
   let hop : List Violation :=
@@ -1041,7 +1091,8 @@ def responseRules : List Requirement :=
    Req.respRoleElements, Req.upgrade101Header, Req.upgradeIgnored10, Req.upgradeOnlyOffered,
    Req.upgradeExpectContinue, Req.websocketExtensions, Req.rackHeadersHidden, Req.contentTypeNotAdded,
    Req.respTrailerFields, Req.respTrailerDeclared, Req.resp304NoAddedMetadata, Req.setCookieNotFolded,
-   Req.websocketSubprotocol, Req.noContentStatus, Req.noInterimTo10, Req.secResponseFieldInjection]
+   Req.websocketSubprotocol, Req.noContentStatus, Req.connectResponse, Req.headNoContent,
+   Req.noInterimTo10, Req.secResponseFieldInjection]
 
 private theorem findIdx?_some_lt {α : Type} {p : α → Bool} {xs : List α} {i : Nat}
     (h : xs.findIdx? p = some i) : i < xs.length :=
@@ -1106,10 +1157,11 @@ where
         let isHead := ctx.headMethod ∨ ctx.request.any (·.line.method = ascii "HEAD")
         let isConnect := ctx.request.any (·.line.method = ascii "CONNECT")
         let te := w.listMembers "transfer-encoding"
-        let none_ := w.status < 200 ∨ w.status = 204 ∨ w.status = 304 ∨ isHead ∨
-          (isConnect ∧ 200 ≤ w.status ∧ w.status < 300)
+        let isTunnel := w.status = 101 ∨ (isConnect ∧ 200 ≤ w.status ∧ w.status < 300)
+        let isNoBody := w.status = 204 ∨ w.status = 304 ∨ isHead
         let (content, chunked, trailing) :=
-          if none_ then ([], none, [])
+          if isTunnel ∨ w.status < 100 then ([], none, [])
+          else if isNoBody then ([], none, rest)
           else if te.getLast? = some (ascii "chunked") then
             let c := readChunks (rest.length + 1) [] rest true
             let extra := match readChunksRest (rest.length + 1) rest with
