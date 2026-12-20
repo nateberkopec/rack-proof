@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "json"
+require "net/http"
 require "tmpdir"
 require_relative "test_helper"
 
@@ -341,5 +342,95 @@ class SpecViewerTest < Minitest::Test
     html = viewer.render_html(data)
     assert_includes html, "toc-link toc-l2 is-out-of-scope"
     assert_includes html, "function revealSectionTarget("
+  end
+
+  def test_embeds_oracle_presets_structured_verdicts_and_verbatim_quotes
+    data = viewer.build_data
+    presets = data[:oracle_presets]
+    refute_empty presets
+
+    kinds = presets.map { |p| p[:verdict_kind] }.uniq
+    assert_includes kinds, "accept"
+    assert_includes kinds, "reject"
+    assert_includes kinds, "choice"
+    assert_includes kinds, "incomplete"
+
+    presets.each do |preset|
+      refute_empty preset[:input_hex]
+      assert_kind_of Hash, preset[:verdict_raw]
+      assert_equal preset[:verdict_kind], preset[:verdict_raw]["verdict"]
+    end
+
+    dup_host = data[:rules].fetch("HTTP-HOST-DUPLICATE")
+    refute_empty dup_host[:input_hex]
+    refute_empty dup_host[:quotes]
+    assert_equal "reject", dup_host.dig(:verdict_raw, "verdict")
+
+    html = viewer.render_html(data)
+    assert_includes html, "const ORACLE_PRESETS ="
+    assert_includes html, 'id="panel-oracle"'
+    assert_includes html, 'id="oracle-wire"'
+    assert_includes html, "function initOracleExplorer("
+    assert_includes html, "function renderVerdict("
+    assert_includes html, "Try in Oracle"
+  end
+
+  def test_oracle_server_serves_spec_and_live_lean_verdicts
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, "spec.html"), "<!DOCTYPE html><title>Test Spec</title>")
+      server = RackProof::OracleServer.new(site_dir: dir, host: "127.0.0.1", port: 0, oracle: oracle)
+      server.start_background
+      begin
+        health_res = Net::HTTP.get_response(URI("http://127.0.0.1:#{server.port}/api/oracle/health"))
+        assert_equal "200", health_res.code
+        health = JSON.parse(health_res.body)
+        assert_equal "ok", health["status"]
+        assert_equal "rackproof-oracle", health["engine"]
+
+        spec_res = Net::HTTP.get_response(URI("http://127.0.0.1:#{server.port}/"))
+        assert_equal "200", spec_res.code
+        assert_includes spec_res.body, "<title>Test Spec</title>"
+
+        judge_uri = URI("http://127.0.0.1:#{server.port}/api/oracle/judge")
+        req = Net::HTTP::Post.new(judge_uri, "Content-Type" => "application/json")
+        req.body = JSON.generate(
+          input_hex: RackProof::Bytes.hex("GET /hello?a=1 HTTP/1.1\r\nHost: example.com\r\n\r\n")
+        )
+        res = Net::HTTP.start(judge_uri.host, judge_uri.port) { |http| http.request(req) }
+        assert_equal "200", res.code
+        verdict = JSON.parse(res.body)
+        assert_equal "accept", verdict["verdict"]
+        assert_equal 46, verdict["head_length"]
+        assert verdict["env"].any? { |e| e["key"] == "PATH_INFO" }
+
+        # Reject case with duplicate Host
+        req.body = JSON.generate(
+          input_hex: RackProof::Bytes.hex("GET / HTTP/1.1\r\nHost: a\r\nHost: b\r\n\r\n")
+        )
+        res = Net::HTTP.start(judge_uri.host, judge_uri.port) { |http| http.request(req) }
+        assert_equal "200", res.code
+        verdict = JSON.parse(res.body)
+        assert_equal "reject", verdict["verdict"]
+        assert_equal "HTTP-HOST-DUPLICATE", verdict["requirement"]
+
+        # Choice case with obs-fold
+        req.body = JSON.generate(
+          input_hex: RackProof::Bytes.hex("GET / HTTP/1.1\r\nHost: example.com\r\nX-A: 1\r\n 2\r\n\r\n")
+        )
+        res = Net::HTTP.start(judge_uri.host, judge_uri.port) { |http| http.request(req) }
+        assert_equal "200", res.code
+        verdict = JSON.parse(res.body)
+        assert_equal "choice", verdict["verdict"]
+        assert_equal "HTTP-OBS-FOLD", verdict["requirement"]
+
+        # Invalid hex returns 400
+        req.body = JSON.generate(input_hex: "not-hex!")
+        res = Net::HTTP.start(judge_uri.host, judge_uri.port) { |http| http.request(req) }
+        assert_equal "400", res.code
+        assert JSON.parse(res.body)["error"]
+      ensure
+        server.stop
+      end
+    end
   end
 end
