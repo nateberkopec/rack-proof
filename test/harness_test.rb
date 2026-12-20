@@ -2102,4 +2102,25 @@ class HarnessTest < Minitest::Test
     findings = check(req, ok_raw, [no_err_rec], respond: spec, closed: true)
     assert_includes findings.map(&:requirement), "RACK-RESPONSE-FINISHED-ERROR"
   end
+
+  def test_transfer_encoding_gzip_and_deflate_chunked_decoding_vs_501
+    gz_raw = ["1f8b0800000000000003010500faff68656c6c6f86a6103605000000"].pack("H*")
+    gz_req = "POST / HTTP/1.1\r\nHost: example.com\r\nTransfer-Encoding: gzip, chunked\r\n\r\n1c\r\n#{gz_raw}\r\n0\r\n\r\n".b
+    assert_empty check(gz_req, response(501), [], closed: true)
+
+    decoded_rec = record(GOOD_ENV.merge("REQUEST_METHOD" => "POST", "PATH_INFO" => "/", "QUERY_STRING" => "",
+                                        "HTTP_HOST" => "example.com", "CONTENT_LENGTH" => "5"), "hello")
+    assert_empty check(gz_req, response(200, decoded_rec), [decoded_rec])
+
+    # Silently stripping chunked and delivering compressed bytes violates RACK-INPUT-BODY.
+    raw_rec = record(GOOD_ENV.merge("REQUEST_METHOD" => "POST", "PATH_INFO" => "/", "QUERY_STRING" => "",
+                                    "HTTP_HOST" => "example.com", "CONTENT_LENGTH" => gz_raw.bytesize.to_s), gz_raw)
+    findings = check(gz_req, response(200, raw_rec), [raw_rec])
+    assert_includes findings.map(&:requirement), "RACK-INPUT-BODY"
+
+    df_raw = ["7801010500faff68656c6c6f062c0215"].pack("H*")
+    df_req = "POST / HTTP/1.1\r\nHost: example.com\r\nTransfer-Encoding: deflate, chunked\r\n\r\n10\r\n#{df_raw}\r\n0\r\n\r\n".b
+    assert_empty check(df_req, response(501), [], closed: true)
+    assert_empty check(df_req, response(200, decoded_rec), [decoded_rec])
+  end
 end

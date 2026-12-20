@@ -868,9 +868,100 @@ def coding (member : Bytes) : Option (Bytes × Bool) :=
   else none
 
 /-- Transfer codings a server may understand and remove (RFC 9112 §7.2,
-§7.3): it may deliver content coded with them decoded, which the oracle does
-not model. -/
+§7.3): the oracle models stored-block `gzip`/`x-gzip` (RFC 1952) and `deflate`
+(RFC 1950/1951) decoding and marks unmodeled compressed payloads unsupported. -/
 def knownCodings : List Bytes := ["gzip", "x-gzip", "deflate", "compress", "x-compress"].map ascii
+
+private def inflateStoredGo (fuel : Nat) (bs : Bytes) (acc : Bytes) : Option (Bytes × Bytes) :=
+  match fuel, bs with
+  | 0, _ => none
+  | fuel + 1, b :: lenLo :: lenHi :: nlenLo :: nlenHi :: rest =>
+    -- RFC 1951 §3.2.4: stored block (BTYPE = 00 in bits 1..2, BFINAL in bit 0).
+    if (b.toNat &&& 0x06) ≠ 0 then none
+    else
+      let len := lenLo.toNat ||| (lenHi.toNat <<< 8)
+      let nlen := nlenLo.toNat ||| (nlenHi.toNat <<< 8)
+      if len + nlen ≠ 0xffff ∨ rest.length < len then none
+      else
+        let acc' := acc ++ rest.take len
+        let tail := rest.drop len
+        if (b.toNat &&& 0x01) = 1 then some (acc', tail)
+        else inflateStoredGo fuel tail acc'
+  | _, _ => none
+
+private def inflateStored (bs : Bytes) : Option (Bytes × Bytes) :=
+  inflateStoredGo (bs.length + 1) bs []
+
+private def decodeGzip (bs : Bytes) : Option Bytes :=
+  match bs with
+  | id1 :: id2 :: cm :: flg :: _ :: _ :: _ :: _ :: _ :: _ :: rest =>
+    -- RFC 1952 §2.3.1: ID1=0x1f, ID2=0x8b, CM=8 (DEFLATE), FLG=0.
+    if id1 ≠ 0x1f ∨ id2 ≠ 0x8b ∨ cm ≠ 8 ∨ flg ≠ 0 then none
+    else
+      match inflateStored rest with
+      | some (out, [_, _, _, _, s0, s1, s2, s3]) =>
+        let isize := s0.toNat ||| (s1.toNat <<< 8) ||| (s2.toNat <<< 16) ||| (s3.toNat <<< 24)
+        if isize = out.length % (1 <<< 32) then some out else none
+      | _ => none
+  | _ => none
+
+private def decodeZlib (bs : Bytes) : Option Bytes :=
+  match bs with
+  | cmf :: flg :: rest =>
+    -- RFC 1950 §2.2: CM=8 (DEFLATE), FDICT=0, (CMF*256 + FLG) % 31 = 0.
+    if cmf.toNat % 16 ≠ 8 ∨ (flg.toNat / 32) % 2 ≠ 0 ∨ ((cmf.toNat <<< 8) + flg.toNat) % 31 ≠ 0 then none
+    else
+      match inflateStored rest with
+      | some (out, [_, _, _, _]) => some out
+      | _ => none
+  | _ => none
+
+private def decodeTransferCoding (c : Bytes) (bs : Bytes) : Option Bytes :=
+  if c = ascii "gzip" ∨ c = ascii "x-gzip" then decodeGzip bs
+  else if c = ascii "deflate" then decodeZlib bs
+  else none
+
+/-- Remove a sequence of non-chunked transfer codings (applied left-to-right,
+so decoded right-to-left per RFC 9112 §6.1) when supported by the oracle. -/
+def decodeTransferCodings (codings : List Bytes) (bs : Bytes) : Option Bytes :=
+  codings.reverse.foldlM (fun acc c => decodeTransferCoding c acc) bs
+
+/-- Decode a known compression coding payload when `raw` is empty (always
+empty) or when no conflicting `Content-Length` is present and the oracle
+models the coding. -/
+def decodeKnownCoding (codings : List Bytes) (cl : List Bytes) (raw : Bytes) : Option Bytes :=
+  if raw = [] then some []
+  else if cl = [] then decodeTransferCodings codings raw
+  else none
+
+/-- Frame a chunked request body that also carries one or more known
+compression transfer codings before `chunked` (RFC 9112 §6.3, §7.2). -/
+def frameKnownCodings (minor : UInt8) (rest : Bytes) (cl : List Bytes)
+    (codings : List (Bytes × Bool)) (others : List Bytes)
+    (after : After) (close : Option Requirement) : Frame :=
+  let detail := "a transfer coding other than chunked"
+  match decodeChunked false rest with
+  | .done raw trailers ext wire =>
+    match decodeKnownCoding others cl raw with
+    | some content =>
+      .body content trailers wire (some [decimalText content.length]) .optional
+        ((if cl = [] then
+            [(Req.lengthRequired, .exactly [Status.lengthRequired], "a chunked body without Content-Length")] else []) ++
+         (if codings.any (·.2) then
+            [(Req.chunkedParams, .errorOrClose, "parameters on the chunked transfer coding")] else []) ++
+         (if minor = Standards.Protocol.httpMinor0 then
+            [(Req.teHttp10, .errorOrClose, "Transfer-Encoding in an HTTP/1.0 request")] else []) ++
+         (if cl ≠ [] then
+            [(Req.teAndCl, .errorOrClose, "both Transfer-Encoding and Content-Length")] else []) ++
+         (if ext > limitChunkExt then
+            [(Req.sizeLimits, .clientError, "chunk extensions longer than 4096 octets")] else []) ++
+         [(Req.teUnknown, .errorOrClose, detail)])
+        (if minor = Standards.Protocol.httpMinor0 ∨ cl ≠ [] then close else none) none
+    | none =>
+      .refuse (.unsupported "a known compression transfer coding with non-empty content")
+  | _ =>
+    .refuse (.choice Req.teUnknown detail
+      (advising Req.teUnknown .errorOrClose [Status.notImplemented] Req.teUnknown detail after))
 
 /-- Frame the body of a request (RFC 9112 §6.3). -/
 def frame (req : Request) (rest : Bytes) : Frame :=
@@ -914,26 +1005,7 @@ def frame (req : Request) (rest : Bytes) : Frame :=
           else
             let detail := "a transfer coding other than chunked"
             if others.all knownCodings.contains then
-              match decodeChunked false rest with
-              | .done [] trailers ext wire =>
-                .body [] trailers wire (some [decimalText 0]) .optional
-                  ((if cl = [] then
-                      [(Req.lengthRequired, .exactly [Status.lengthRequired], "a chunked body without Content-Length")] else []) ++
-                   (if codings.any (·.2) then
-                      [(Req.chunkedParams, .errorOrClose, "parameters on the chunked transfer coding")] else []) ++
-                   (if minor = Standards.Protocol.httpMinor0 then
-                      [(Req.teHttp10, .errorOrClose, "Transfer-Encoding in an HTTP/1.0 request")] else []) ++
-                   (if cl ≠ [] then
-                      [(Req.teAndCl, .errorOrClose, "both Transfer-Encoding and Content-Length")] else []) ++
-                   (if ext > limitChunkExt then
-                      [(Req.sizeLimits, .clientError, "chunk extensions longer than 4096 octets")] else []) ++
-                   [(Req.teUnknown, .errorOrClose, detail)])
-                  (if minor = Standards.Protocol.httpMinor0 ∨ cl ≠ [] then close else none) none
-              | .done _ _ _ _ =>
-                .refuse (.unsupported "a known compression transfer coding with non-empty content")
-              | _ =>
-                .refuse (.choice Req.teUnknown detail
-                  (advising Req.teUnknown .errorOrClose [Status.notImplemented] Req.teUnknown detail after))
+              frameKnownCodings minor rest cl codings others after close
             else
               .refuse (.choice Req.inputBody detail
                 (advising Req.inputBody .errorOrClose [Status.notImplemented] Req.teUnknown detail after))
