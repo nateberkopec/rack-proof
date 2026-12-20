@@ -466,6 +466,14 @@ def hostInvalid : Requirement :=
        Quote.mk "RFC 3986" "3.2.3" "The port subcomponent of authority is designated by an optional port number in decimal following the host and delimited from it by a single colon (\":\") character. port = *DIGIT A scheme may define a default port."],
     text := "A request whose Host value is not uri-host with an optional port (RFC 9110 section 7.2, RFC 3986 section 3.2.2) is not delivered to the application, and the response status is 400. An empty Host value is valid." }
 
+def hostIpv6ZoneId : Requirement :=
+  { id := "HTTP-HOST-IPV6-ZONE-ID", category := .http, level := .should,
+    quotes :=
+      [Quote.mk "RFC 6874" "2" "To provide support for a zone identifier, the existing syntax of IPv6address is retained, and a zone identifier may be added optionally to any literal address. This syntax allows flexibility for unknown future uses. The rule quoted above from the previous URI syntax specification [RFC3986] is replaced by three rules:",
+       Quote.mk "RFC 6874" "2" "IP-literal = \"[\" ( IPv6address / IPv6addrz / IPvFuture  ) \"]\" ZoneID = 1*( unreserved / pct-encoded ) IPv6addrz = IPv6address \"%25\" ZoneID",
+       Quote.mk "RFC 3986" "3.2.2" "IP-literal = \"[\" ( IPv6address / IPvFuture  ) \"]\""],
+    text := "A request whose Host value is an IPv6 address literal carrying a percent-encoded zone identifier ([IPv6address%25ZoneID], RFC 6874 section 2) may be accepted and delivered to the application or rejected with 400 (Bad Request) under the stricter RFC 3986 IP-literal grammar." }
+
 def connectionClose : Requirement :=
   { id := "HTTP-CONNECTION-CLOSE", category := .http, level := .must,
     quotes :=
@@ -1563,6 +1571,7 @@ def all : List Requirement :=
    trailerNotMerged,
    contentLengthOverflow,
    hostInvalid,
+   hostIpv6ZoneId,
    connectionClose,
    connectionCloseAnnounced,
    http10Close,

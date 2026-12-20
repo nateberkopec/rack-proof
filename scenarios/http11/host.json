@@ -14,6 +14,10 @@
     {"id":"host/non-digit-port","expect":"reject","description":"Host port must consist of digits only (RFC 9110 §7.2, RFC 3986 §3.2.3)","input":"GET / HTTP/1.1\r\nHost: example.com:abc\r\n\r\n"},
     {"id":"host/port-trailing-alpha","expect":"reject","description":"Host port must not contain non-digit characters after digits (RFC 9110 §7.2, RFC 3986 §3.2.3)","input":"GET / HTTP/1.1\r\nHost: example.com:80abc\r\n\r\n"},
     {"id":"host/double-colon-port","expect":"reject","description":"Host may not carry multiple colon-separated port segments","input":"GET / HTTP/1.1\r\nHost: example.com:80:90\r\n\r\n"},
-    {"id":"host/ipv6-non-digit-port","expect":"reject","description":"IPv6 IP-literal Host port must consist of digits only","input":"GET / HTTP/1.1\r\nHost: [::1]:abc\r\n\r\n"}
+    {"id":"host/ipv6-non-digit-port","expect":"reject","description":"IPv6 IP-literal Host port must consist of digits only","input":"GET / HTTP/1.1\r\nHost: [::1]:abc\r\n\r\n"},
+    {"id":"host/ipv6-zone-id","expect":"choice","description":"an IPv6 address literal with an RFC 6874 %25-encoded zone identifier may be accepted (RFC 6874) or rejected with 400 (RFC 3986)","input":"GET / HTTP/1.1\r\nHost: [fe80::1%25eth0]\r\n\r\n"},
+    {"id":"host/ipv6-zone-id-port","expect":"choice","description":"an IPv6 address literal with an RFC 6874 zone identifier and numeric port may be accepted or rejected with 400","input":"GET / HTTP/1.1\r\nHost: [fe80::1%25eth0]:8080\r\n\r\n"},
+    {"id":"host/ipv6-zone-id-bare-percent","expect":"reject","description":"a bare percent sign in an IPv6 address literal is invalid under both RFC 3986 and RFC 6874","input":"GET / HTTP/1.1\r\nHost: [fe80::1%eth0]\r\n\r\n"},
+    {"id":"host/ipv6-zone-id-empty","expect":"reject","description":"ZoneID in RFC 6874 IPv6addrz must be non-empty (1*(unreserved / pct-encoded))","input":"GET / HTTP/1.1\r\nHost: [fe80::1%25]\r\n\r\n"}
   ]
 }

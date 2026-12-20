@@ -449,8 +449,32 @@ def isIPvFuture : Bytes → Bool
        | _ => false)
   | [] => false
 
-/-- `IP-literal = "[" ( IPv6address / IPvFuture ) "]"`, without the brackets. -/
-def isIPLiteral (inner : Bytes) : Bool := isIPv6 inner || isIPvFuture inner
+/-- `ZoneID = 1*( unreserved / pct-encoded )` (RFC 6874 §2). -/
+def isZoneId (bs : Bytes) : Bool :=
+  bs ≠ [] && bs.all (fun b => isUnreserved b || b == 37) && validPct bs
+
+/-- `IPv6addrz = IPv6address "%25" ZoneID` (RFC 6874 §2). -/
+def isIPv6addrz (bs : Bytes) : Bool :=
+  let addr := bs.takeWhile (· != 37)
+  match bs.dropWhile (· != 37) with
+  | 37 :: 50 :: 53 :: zone => isIPv6 addr && isZoneId zone
+  | _ => false
+
+/-- `IP-literal = "[" ( IPv6address / IPv6addrz / IPvFuture ) "]"`, without
+the brackets (RFC 3986 §3.2.2, updated by RFC 6874 §2). -/
+def isIPLiteral (inner : Bytes) : Bool :=
+  isIPv6 inner || isIPv6addrz inner || isIPvFuture inner
+
+/-- True when `v` is a `Host` value whose `IP-literal` carries an RFC 6874
+`IPv6addrz` zone identifier (`[IPv6address%25ZoneID]` with optional `:port`). -/
+def isHostWithZoneId (v : Bytes) : Bool :=
+  match v with
+  | 91 :: rest =>
+    let inner := rest.takeWhile (· != 93)
+    match rest.dropWhile (· != 93) with
+    | 93 :: after => isIPv6addrz inner && (after = [] || (after.head? = some 58 && (after.drop 1).all isDigit))
+    | _ => false
+  | _ => false
 
 /-- `Host = uri-host [ ":" port ]` (RFC 9110 §7.2), `port = *DIGIT`. -/
 def isHostValue (v : Bytes) : Bool :=
@@ -1353,6 +1377,9 @@ def decide (req : Request) (rest : Bytes) : Decision :=
      -- the target URI's authority is then empty too (RFC 9112 §3.3).
      else if hosts.isEmpty && line.minor == 48 && (match target with | .origin _ _ | .asterisk => true | _ => false) then
        [simply Req.emptyAuthority .clientError "no Host, so the target URI's authority is empty"] else []) ++
+    (if hosts.any isHostWithZoneId ||
+        (match target with | .absolute auth _ _ _ => isHostWithZoneId auth | _ => false) then
+       [simply Req.hostIpv6ZoneId .status400 "an IPv6 address literal with an RFC 6874 zone identifier"] else []) ++
     (if objectionablePath line.target then
        [simply Req.pathInfoRestricted .errorOrClose "a path the server may find objectionable"] else []) ++
     (sizeRefusals req).map (fun (r, resp, d) => simply r resp d)

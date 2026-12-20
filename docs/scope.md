@@ -31,7 +31,15 @@ The scope inventory across all imported specifications is:
 | `docs/http/rfc6455.md` | 9 | 0 | 85 | 14047 | 0 | 126113 |
 | `docs/http/rfc6585.md` | 3 | 0 | 21 | 2605 | 0 | 11907 |
 | `docs/http/rfc9931.md` | 1 | 0 | 22 | 1581 | 0 | 18665 |
-| **Total** | 254 | 0 | 584 | 321158 | 0 | 712511 |
+| `docs/http/rfc3986.md` | 22 | 0 | 60 | 42665 | 0 | 82965 |
+| `docs/http/rfc5234.md` | 3 | 0 | 28 | 3576 | 0 | 19020 |
+| `docs/http/rfc5789.md` | 1 | 0 | 19 | 5218 | 0 | 13922 |
+| `docs/http/rfc6874.md` | 1 | 0 | 14 | 3137 | 0 | 13702 |
+| `docs/http/rfc7239.md` | 0 | 0 | 35 | 0 | 0 | 30885 |
+| `docs/http/rfc7405.md` | 2 | 0 | 10 | 1799 | 0 | 4047 |
+| `docs/http/rfc8297.md` | 1 | 0 | 14 | 4055 | 0 | 7573 |
+| `docs/http/rfc9111.md` | 0 | 0 | 75 | 0 | 0 | 80028 |
+| **Total** | 284 | 0 | 839 | 381608 | 0 | 964653 |
 
 ## Rack 3.2.9 Specification
 
@@ -933,3 +941,344 @@ The scope of "docs/http/rfc9931.md" is:
 | 11.2. Informative References | out-of-scope | — | Normative and informative references |
 | Acknowledgments | out-of-scope | — | Informative acknowledgements |
 | Author's Address | out-of-scope | — | Author contact information |
+
+## RFC 3986 — Uniform Resource Identifier (URI): Generic Syntax
+
+The scope of "docs/http/rfc3986.md" is:
+
+| Section | Scope | Requirements | Rationale / Notes |
+| --- | --- | --- | --- |
+| RFC 3986 — Uniform Resource Identifier (URI): Generic Syntax | out-of-scope | — | RFC header block and document metadata |
+| Status of This Memo | out-of-scope | — | IETF document status boilerplate |
+| Copyright Notice | out-of-scope | — | IETF copyright boilerplate |
+| Abstract | out-of-scope | — | Informative document abstract |
+| Table of Contents | out-of-scope | — | Document table of contents |
+| 1. Introduction | out-of-scope | — | Informative URI introduction, overview, design considerations, and notation |
+| 1.1. Overview of URIs | out-of-scope | — | Informative URI introduction, overview, design considerations, and notation |
+| 1.1.1. Generic Syntax | out-of-scope | — | Informative URI introduction, overview, design considerations, and notation |
+| 1.1.2. Examples | out-of-scope | — | Informative URI introduction, overview, design considerations, and notation |
+| 1.1.3. URI, URL, and URN | out-of-scope | — | Informative URI introduction, overview, design considerations, and notation |
+| 1.2. Design Considerations | out-of-scope | — | Informative URI introduction, overview, design considerations, and notation |
+| 1.2.1. Transcription | out-of-scope | — | Informative URI introduction, overview, design considerations, and notation |
+| 1.2.2. Separating Identification from Interaction | out-of-scope | — | Informative URI introduction, overview, design considerations, and notation |
+| 1.2.3. Hierarchical Identifiers | out-of-scope | — | Informative URI introduction, overview, design considerations, and notation |
+| 1.3. Syntax Notation | out-of-scope | — | Informative URI introduction, overview, design considerations, and notation |
+| 2. Characters | in-scope | — | URI character classes and encoding rules referenced by HTTP/1.1 grammar |
+| 2.1. Percent-Encoding | in-scope | — | Percent-encoding grammar formalized by `RackProof.Rack.validPct` and `validPct_iff` |
+| 2.2. Reserved Characters | in-scope | — | `sub-delims` and `gen-delims` formalized by `RackProof.isSubDelim` and `isSubDelim_abnf` |
+| 2.3. Unreserved Characters | in-scope | — | `unreserved` formalized by `RackProof.isUnreserved` and `isUnreserved_abnf` |
+| 2.4. When to Encode or Decode | out-of-scope | — | Informative URI encoding and data identification guidance |
+| 2.5. Identifying Data | out-of-scope | — | Informative URI encoding and data identification guidance |
+| 3. Syntax Components | in-scope | — | URI syntax components; quoted by `HTTP-REQUEST-TARGET-INVALID` and `HTTP-TARGET-ABSOLUTE-FORM` |
+| 3.1. Scheme | in-scope | — | URI scheme syntax; quoted by `HTTP-TARGET-USERINFO` and `RACK-URL-SCHEME` |
+| 3.2. Authority | in-scope | — | URI authority syntax; quoted by `HTTP-REQUEST-TARGET-INVALID` and `HTTP-TARGET-ABSOLUTE-FORM` |
+| 3.2.1. User Information | in-scope | — | `userinfo` syntax and deprecation; quoted by `HTTP-TARGET-USERINFO` |
+| 3.2.2. Host | in-scope | — | `IP-literal`, `IPv6address`, `IPvFuture`, `IPv4address`, `reg-name` formalized by `RackProof.Rack.isHostValue` and `Subparsers.lean`; quoted by `HTTP-HOST-INVALID`, `HTTP-HOST-IPV6-ZONE-ID`, `HTTP-REQUEST-TARGET-INVALID`, and `HTTP-URI-NORMALIZATION` |
+| 3.2.3. Port | in-scope | — | `port = *DIGIT` formalized by `isHostValue_port_digits` and `authorityPort_digits`; quoted by `HTTP-HOST-INVALID`, `HTTP-REQUEST-TARGET-INVALID`, and `HTTP-URI-NORMALIZATION` |
+| 3.3. Path | in-scope | — | `pchar` and path segment grammar formalized by `isPcharByte_abnf` and `originParts` |
+| 3.4. Query | in-scope | — | `query = *( pchar / "/" / "?" )`; quoted by `RACK-ENV-QUERY-STRING` and `RACK-PATH-INFO-FORM` |
+| 3.5. Fragment | in-scope | — | Fragment components are not transmitted in HTTP request-targets; enforced by `HTTP-REQUEST-TARGET-INVALID` and `autocorrect` |
+| 4. Usage | out-of-scope | — | General URI reference forms (relative, same-document, suffix); HTTP request-target forms are governed by RFC 9112 §3.2 |
+| 4.1. URI Reference | out-of-scope | — | General URI reference forms (relative, same-document, suffix); HTTP request-target forms are governed by RFC 9112 §3.2 |
+| 4.2. Relative Reference | out-of-scope | — | General URI reference forms (relative, same-document, suffix); HTTP request-target forms are governed by RFC 9112 §3.2 |
+| 4.3. Absolute URI | out-of-scope | — | General URI reference forms (relative, same-document, suffix); HTTP request-target forms are governed by RFC 9112 §3.2 |
+| 4.4. Same-Document Reference | out-of-scope | — | General URI reference forms (relative, same-document, suffix); HTTP request-target forms are governed by RFC 9112 §3.2 |
+| 4.5. Suffix Reference | out-of-scope | — | General URI reference forms (relative, same-document, suffix); HTTP request-target forms are governed by RFC 9112 §3.2 |
+| 5. Reference Resolution | out-of-scope | — | Client-side base URI establishment, relative reference resolution, recomposition, and examples |
+| 5.1. Establishing a Base URI | out-of-scope | — | Client-side base URI establishment, relative reference resolution, recomposition, and examples |
+| 5.1.1. Base URI Embedded in Content | out-of-scope | — | Client-side base URI establishment, relative reference resolution, recomposition, and examples |
+| 5.1.2. Base URI from the Encapsulating Entity | out-of-scope | — | Client-side base URI establishment, relative reference resolution, recomposition, and examples |
+| 5.1.3. Base URI from the Retrieval URI | out-of-scope | — | Client-side base URI establishment, relative reference resolution, recomposition, and examples |
+| 5.1.4. Default Base URI | out-of-scope | — | Client-side base URI establishment, relative reference resolution, recomposition, and examples |
+| 5.2. Relative Resolution | out-of-scope | — | Client-side base URI establishment, relative reference resolution, recomposition, and examples |
+| 5.2.1. Pre-parse the Base URI | out-of-scope | — | Client-side base URI establishment, relative reference resolution, recomposition, and examples |
+| 5.2.2. Transform References | out-of-scope | — | Client-side base URI establishment, relative reference resolution, recomposition, and examples |
+| 5.2.3. Merge Paths | out-of-scope | — | Client-side base URI establishment, relative reference resolution, recomposition, and examples |
+| 5.2.4. Remove Dot Segments | in-scope | — | `remove_dot_segments` algorithm formalized by `RackProof.Rack.removeDotSegments`, `removeDotSegments_sound`, and `removeDotSegments_idempotent` |
+| 5.3. Component Recomposition | out-of-scope | — | Client-side base URI establishment, relative reference resolution, recomposition, and examples |
+| 5.4. Reference Resolution Examples | out-of-scope | — | Client-side base URI establishment, relative reference resolution, recomposition, and examples |
+| 5.4.1. Normal Examples | out-of-scope | — | Client-side base URI establishment, relative reference resolution, recomposition, and examples |
+| 5.4.2. Abnormal Examples | out-of-scope | — | Client-side base URI establishment, relative reference resolution, recomposition, and examples |
+| 6. Normalization and Comparison | out-of-scope | — | General URI equivalence discussion and comparison ladder |
+| 6.1. Equivalence | out-of-scope | — | General URI equivalence discussion and comparison ladder |
+| 6.2. Comparison Ladder | out-of-scope | — | General URI equivalence discussion and comparison ladder |
+| 6.2.1. Simple String Comparison | out-of-scope | — | General URI equivalence discussion and comparison ladder |
+| 6.2.2. Syntax-Based Normalization | in-scope | — | Syntax-based URI normalization; quoted by `HTTP-URI-NORMALIZATION` |
+| 6.2.2.1. Case Normalization | in-scope | — | Percent-encoding and host case normalization; quoted by `HTTP-URI-NORMALIZATION` |
+| 6.2.2.2. Percent-Encoding Normalization | in-scope | — | Unreserved octet percent-encoding normalization; quoted by `HTTP-URI-NORMALIZATION` |
+| 6.2.2.3. Path Segment Normalization | in-scope | — | Dot-segment normalization; quoted by `HTTP-URI-NORMALIZATION` |
+| 6.2.3. Scheme-Based Normalization | in-scope | — | Empty and default port elision; quoted by `HTTP-URI-NORMALIZATION` |
+| 6.2.4. Protocol-Based Normalization | out-of-scope | — | General URI equivalence discussion and comparison ladder |
+| 7. Security Considerations | out-of-scope | — | Informative URI security considerations |
+| 7.1. Reliability and Consistency | out-of-scope | — | Informative URI security considerations |
+| 7.2. Malicious Construction | out-of-scope | — | Informative URI security considerations |
+| 7.3. Back-End Transcoding | in-scope | — | `%00` (NUL) percent-encoding rejection; quoted by `RACK-RFC3875-PATH-INFO-RESTRICTED` |
+| 7.4. Rare IP Address Formats | out-of-scope | — | Informative URI security considerations |
+| 7.5. Sensitive Information | in-scope | — | Deprecated userinfo password handling; quoted by `HTTP-TARGET-USERINFO` |
+| 7.6. Semantic Attacks | out-of-scope | — | Informative URI security considerations |
+| 8. IANA Considerations | out-of-scope | — | IANA registry considerations |
+| 9. Acknowledgements | out-of-scope | — | Informative acknowledgements |
+| 10. References | out-of-scope | — | Normative and informative references |
+| 10.1. Normative References | out-of-scope | — | Normative and informative references |
+| 10.2. Informative References | out-of-scope | — | Normative and informative references |
+| Appendix A. Collected ABNF for URI | in-scope | — | Collected URI ABNF grammar reference implemented across `RackProof.Rack.Interpret` and `Subparsers.lean` |
+| Appendix B. Parsing a URI Reference with a Regular Expression | out-of-scope | — | Informative regex appendix, URI delimiting in text, and RFC 2396 changelog |
+| Appendix C. Delimiting a URI in Context | out-of-scope | — | Informative regex appendix, URI delimiting in text, and RFC 2396 changelog |
+| Appendix D. Changes from RFC 2396 | out-of-scope | — | Informative regex appendix, URI delimiting in text, and RFC 2396 changelog |
+| D.1. Additions | out-of-scope | — | Informative regex appendix, URI delimiting in text, and RFC 2396 changelog |
+| D.2. Modifications | out-of-scope | — | Informative regex appendix, URI delimiting in text, and RFC 2396 changelog |
+| Index | out-of-scope | — | Document index |
+| Authors' Addresses | out-of-scope | — | Author contact information |
+| Acknowledgement | out-of-scope | — | Informative acknowledgements |
+
+## RFC 5234 — Augmented BNF for Syntax Specifications: ABNF
+
+The scope of "docs/http/rfc5234.md" is:
+
+| Section | Scope | Requirements | Rationale / Notes |
+| --- | --- | --- | --- |
+| RFC 5234 — Augmented BNF for Syntax Specifications: ABNF | out-of-scope | — | RFC header block and document metadata |
+| Status of This Memo | out-of-scope | — | IETF document status boilerplate |
+| Abstract | out-of-scope | — | Informative document abstract |
+| Table of Contents | out-of-scope | — | Document table of contents |
+| 1. Introduction | out-of-scope | — | Informative ABNF introduction |
+| 2. Rule Definition | out-of-scope | — | ABNF meta-syntax notation and self-definition |
+| 2.1. Rule Naming | out-of-scope | — | ABNF meta-syntax notation and self-definition |
+| 2.2. Rule Form | out-of-scope | — | ABNF meta-syntax notation and self-definition |
+| 2.3. Terminal Values | in-scope | — | Case-insensitive ASCII literal string semantics formalized across `RackProof.Proofs.Grammar` and `Subparsers.lean` |
+| 2.4. External Encodings | out-of-scope | — | ABNF meta-syntax notation and self-definition |
+| 3. Operators | out-of-scope | — | ABNF meta-syntax notation and self-definition |
+| 3.1. Concatenation:  Rule1 Rule2 | out-of-scope | — | ABNF meta-syntax notation and self-definition |
+| 3.2. Alternatives:  Rule1 / Rule2 | out-of-scope | — | ABNF meta-syntax notation and self-definition |
+| 3.3. Incremental Alternatives: Rule1 =/ Rule2 | out-of-scope | — | ABNF meta-syntax notation and self-definition |
+| 3.4. Value Range Alternatives:  %c##-## | out-of-scope | — | ABNF meta-syntax notation and self-definition |
+| 3.5. Sequence Group:  (Rule1 Rule2) | out-of-scope | — | ABNF meta-syntax notation and self-definition |
+| 3.6. Variable Repetition:  *Rule | out-of-scope | — | ABNF meta-syntax notation and self-definition |
+| 3.7. Specific Repetition:  nRule | out-of-scope | — | ABNF meta-syntax notation and self-definition |
+| 3.8. Optional Sequence:  [RULE] | out-of-scope | — | ABNF meta-syntax notation and self-definition |
+| 3.9. Comment:  ; Comment | out-of-scope | — | ABNF meta-syntax notation and self-definition |
+| 3.10. Operator Precedence | out-of-scope | — | ABNF meta-syntax notation and self-definition |
+| 4. ABNF Definition of ABNF | out-of-scope | — | ABNF meta-syntax notation and self-definition |
+| 5. Security Considerations | out-of-scope | — | Informative ABNF security considerations |
+| 6. References | out-of-scope | — | Normative and informative references |
+| 6.1. Normative References | out-of-scope | — | Normative and informative references |
+| 6.2. Informative References | out-of-scope | — | Normative and informative references |
+| Appendix A. Acknowledgements | out-of-scope | — | Informative acknowledgements |
+| Appendix B. Core ABNF of ABNF | in-scope | — | Core ABNF rule definitions imported by HTTP/1.1 and URI grammars |
+| B.1. Core Rules | in-scope | — | `ALPHA`, `DIGIT`, `HEXDIG`, `CR`, `LF`, `CRLF`, `SP`, `HTAB`, `VCHAR`, `CTL`, `OCTET` formalized and proved in `RackProof.Proofs.Grammar` |
+| B.2. Common Encoding | out-of-scope | — | Informative note on US-ASCII encoding |
+| Authors' Addresses | out-of-scope | — | Author contact information |
+
+## RFC 5789 — PATCH Method for HTTP
+
+The scope of "docs/http/rfc5789.md" is:
+
+| Section | Scope | Requirements | Rationale / Notes |
+| --- | --- | --- | --- |
+| RFC 5789 — PATCH Method for HTTP | out-of-scope | — | RFC header block and document metadata |
+| Abstract | out-of-scope | — | Informative document abstract |
+| Status of This Memo | out-of-scope | — | IETF document status boilerplate |
+| Copyright Notice | out-of-scope | — | IETF copyright boilerplate |
+| Table of Contents | out-of-scope | — | Document table of contents |
+| 1. Introduction | out-of-scope | — | Informative PATCH method introduction |
+| 2. The PATCH Method | in-scope | — | `PATCH` is a standard HTTP method delivered faithfully to Rack applications (`RACK-METHOD-FAITHFUL`, `HTTP-METHOD-NOT-IMPLEMENTED`); patch application and resource semantics belong to the Rack application |
+| 2.1. A Simple PATCH Example | out-of-scope | — | Informative PATCH example |
+| 2.2. Error Handling | out-of-scope | — | Application-owned patch document validation, conflict detection, and error status selection |
+| 3. Advertising Support in OPTIONS | out-of-scope | — | Application-owned `Accept-Patch` response header advertisement |
+| 3.1. The Accept-Patch Header | out-of-scope | — | Application-owned `Accept-Patch` response header advertisement |
+| 3.2. Example OPTIONS Request and Response | out-of-scope | — | Application-owned `Accept-Patch` response header advertisement |
+| 4. IANA Considerations | out-of-scope | — | IANA registry considerations |
+| 4.1. The Accept-Patch Response Header | out-of-scope | — | IANA registry considerations |
+| 5. Security Considerations | out-of-scope | — | Informative PATCH security considerations |
+| 6. References | out-of-scope | — | Normative and informative references |
+| 6.1. Normative References | out-of-scope | — | Normative and informative references |
+| 6.2. Informative References | out-of-scope | — | Normative and informative references |
+| Appendix A. Acknowledgements | out-of-scope | — | Informative acknowledgements |
+| Authors' Addresses | out-of-scope | — | Author contact information |
+
+## RFC 6874 — Representing IPv6 Zone Identifiers in Address Literals and Uniform Resource Identifiers
+
+The scope of "docs/http/rfc6874.md" is:
+
+| Section | Scope | Requirements | Rationale / Notes |
+| --- | --- | --- | --- |
+| RFC 6874 — Representing IPv6 Zone Identifiers in Address Literals and Uniform Resource Identifiers | out-of-scope | — | RFC header block and document metadata |
+| Abstract | out-of-scope | — | Informative document abstract |
+| Status of This Memo | out-of-scope | — | IETF document status boilerplate |
+| Copyright Notice | out-of-scope | — | IETF copyright boilerplate |
+| Table of Contents | out-of-scope | — | Document table of contents |
+| 1. Introduction | out-of-scope | — | Informative IPv6 zone identifier introduction |
+| 2. Specification | in-scope | `HTTP-HOST-IPV6-ZONE-ID` | — |
+| 3. Web Browsers | out-of-scope | — | Client and browser UI handling of IPv6 zone identifiers |
+| 4. Security Considerations | out-of-scope | — | Client and intermediary outgoing ZoneID stripping and link-local usage |
+| 5. Acknowledgements | out-of-scope | — | Informative acknowledgements |
+| 6. References | out-of-scope | — | Normative and informative references |
+| 6.1. Normative References | out-of-scope | — | Normative and informative references |
+| 6.2. Informative References | out-of-scope | — | Normative and informative references |
+| Appendix A. Options Considered | out-of-scope | — | Informative design alternatives considered during standardization |
+| Authors' Addresses | out-of-scope | — | Author contact information |
+
+## RFC 7239 — Forwarded HTTP Extension
+
+The scope of "docs/http/rfc7239.md" is:
+
+| Section | Scope | Requirements | Rationale / Notes |
+| --- | --- | --- | --- |
+| RFC 7239 — Forwarded HTTP Extension | out-of-scope | — | RFC header block and document metadata |
+| Abstract | out-of-scope | — | Informative document abstract |
+| Status of This Memo | out-of-scope | — | IETF document status boilerplate |
+| Copyright Notice | out-of-scope | — | IETF copyright boilerplate |
+| Table of Contents | out-of-scope | — | Document table of contents |
+| 1. Introduction | out-of-scope | — | Informative `Forwarded` extension introduction and notation |
+| 2. Notational Conventions | out-of-scope | — | Informative `Forwarded` extension introduction and notation |
+| 3. Syntax Notations | out-of-scope | — | Informative `Forwarded` extension introduction and notation |
+| 4. Forwarded HTTP Header Field | out-of-scope | — | Proxy and intermediary `Forwarded` header generation and forwarding rules (proxies are outside origin-server scope; incoming `Forwarded` fields are delivered via `HTTP_FORWARDED` under `RACK-ENV-HTTP-FIELDS`) |
+| 5. Parameters | out-of-scope | — | Proxy and intermediary `Forwarded` header generation and forwarding rules (proxies are outside origin-server scope; incoming `Forwarded` fields are delivered via `HTTP_FORWARDED` under `RACK-ENV-HTTP-FIELDS`) |
+| 5.1. Forwarded By | out-of-scope | — | Proxy and intermediary `Forwarded` header generation and forwarding rules (proxies are outside origin-server scope; incoming `Forwarded` fields are delivered via `HTTP_FORWARDED` under `RACK-ENV-HTTP-FIELDS`) |
+| 5.2. Forwarded For | out-of-scope | — | Proxy and intermediary `Forwarded` header generation and forwarding rules (proxies are outside origin-server scope; incoming `Forwarded` fields are delivered via `HTTP_FORWARDED` under `RACK-ENV-HTTP-FIELDS`) |
+| 5.3. Forwarded Host | out-of-scope | — | Proxy and intermediary `Forwarded` header generation and forwarding rules (proxies are outside origin-server scope; incoming `Forwarded` fields are delivered via `HTTP_FORWARDED` under `RACK-ENV-HTTP-FIELDS`) |
+| 5.4. Forwarded Proto | out-of-scope | — | Proxy and intermediary `Forwarded` header generation and forwarding rules (proxies are outside origin-server scope; incoming `Forwarded` fields are delivered via `HTTP_FORWARDED` under `RACK-ENV-HTTP-FIELDS`) |
+| 5.5. Extensions | out-of-scope | — | Proxy and intermediary `Forwarded` header generation and forwarding rules (proxies are outside origin-server scope; incoming `Forwarded` fields are delivered via `HTTP_FORWARDED` under `RACK-ENV-HTTP-FIELDS`) |
+| 6. Node Identifiers | out-of-scope | — | Proxy and intermediary `Forwarded` header generation and forwarding rules (proxies are outside origin-server scope; incoming `Forwarded` fields are delivered via `HTTP_FORWARDED` under `RACK-ENV-HTTP-FIELDS`) |
+| 6.1. IPv4 and IPv6 Identifiers | out-of-scope | — | Proxy and intermediary `Forwarded` header generation and forwarding rules (proxies are outside origin-server scope; incoming `Forwarded` fields are delivered via `HTTP_FORWARDED` under `RACK-ENV-HTTP-FIELDS`) |
+| 6.2. The "unknown" Identifier | out-of-scope | — | Proxy and intermediary `Forwarded` header generation and forwarding rules (proxies are outside origin-server scope; incoming `Forwarded` fields are delivered via `HTTP_FORWARDED` under `RACK-ENV-HTTP-FIELDS`) |
+| 6.3. Obfuscated Identifier | out-of-scope | — | Proxy and intermediary `Forwarded` header generation and forwarding rules (proxies are outside origin-server scope; incoming `Forwarded` fields are delivered via `HTTP_FORWARDED` under `RACK-ENV-HTTP-FIELDS`) |
+| 7. Implementation Considerations | out-of-scope | — | Proxy and intermediary `Forwarded` header generation and forwarding rules (proxies are outside origin-server scope; incoming `Forwarded` fields are delivered via `HTTP_FORWARDED` under `RACK-ENV-HTTP-FIELDS`) |
+| 7.1. HTTP Lists | out-of-scope | — | Proxy and intermediary `Forwarded` header generation and forwarding rules (proxies are outside origin-server scope; incoming `Forwarded` fields are delivered via `HTTP_FORWARDED` under `RACK-ENV-HTTP-FIELDS`) |
+| 7.2. Header Field Preservation | out-of-scope | — | Proxy and intermediary `Forwarded` header generation and forwarding rules (proxies are outside origin-server scope; incoming `Forwarded` fields are delivered via `HTTP_FORWARDED` under `RACK-ENV-HTTP-FIELDS`) |
+| 7.3. Relation to Via | out-of-scope | — | Proxy and intermediary `Forwarded` header generation and forwarding rules (proxies are outside origin-server scope; incoming `Forwarded` fields are delivered via `HTTP_FORWARDED` under `RACK-ENV-HTTP-FIELDS`) |
+| 7.4. Transition | out-of-scope | — | Proxy and intermediary `Forwarded` header generation and forwarding rules (proxies are outside origin-server scope; incoming `Forwarded` fields are delivered via `HTTP_FORWARDED` under `RACK-ENV-HTTP-FIELDS`) |
+| 7.5. Example Usage | out-of-scope | — | Proxy and intermediary `Forwarded` header generation and forwarding rules (proxies are outside origin-server scope; incoming `Forwarded` fields are delivered via `HTTP_FORWARDED` under `RACK-ENV-HTTP-FIELDS`) |
+| 8. Security Considerations | out-of-scope | — | Informative `Forwarded` security and privacy considerations |
+| 8.1. Header Validity and Integrity | out-of-scope | — | Informative `Forwarded` security and privacy considerations |
+| 8.2. Information Leak | out-of-scope | — | Informative `Forwarded` security and privacy considerations |
+| 8.3. Privacy Considerations | out-of-scope | — | Informative `Forwarded` security and privacy considerations |
+| 9. IANA Considerations | out-of-scope | — | IANA registry considerations |
+| 10. References | out-of-scope | — | Normative and informative references |
+| 10.1. Normative References | out-of-scope | — | Normative and informative references |
+| 10.2. Informative References | out-of-scope | — | Normative and informative references |
+| Appendix A. Acknowledgments | out-of-scope | — | Informative acknowledgements |
+| Authors' Addresses | out-of-scope | — | Author contact information |
+
+## RFC 7405 — Case-Sensitive String Support in ABNF
+
+The scope of "docs/http/rfc7405.md" is:
+
+| Section | Scope | Requirements | Rationale / Notes |
+| --- | --- | --- | --- |
+| RFC 7405 — Case-Sensitive String Support in ABNF | out-of-scope | — | RFC header block and document metadata |
+| Abstract | out-of-scope | — | Informative document abstract |
+| Status of This Memo | out-of-scope | — | IETF document status boilerplate |
+| Copyright Notice | out-of-scope | — | IETF copyright boilerplate |
+| Table of Contents | out-of-scope | — | Document table of contents |
+| 1. Introduction | out-of-scope | — | Informative introduction to case-sensitive ABNF strings |
+| 2. Updates to RFC 5234 | in-scope | — | Case-sensitive `%s"..."` literal syntax used by RFC 9110 and RFC 9112 ABNF |
+| 2.1. Terminal Values - Literal Text Strings | in-scope | — | `%s` and `%i` terminal string semantics referenced by RFC 9110 and RFC 9112 ABNF |
+| 2.2. ABNF Definition of ABNF - char-val | out-of-scope | — | ABNF self-grammar for `char-val` |
+| 3. Security Considerations | out-of-scope | — | Informative security considerations |
+| 4. Normative References | out-of-scope | — | Normative and informative references |
+| Author's Address | out-of-scope | — | Author contact information |
+
+## RFC 8297 — An HTTP Status Code for Indicating Hints
+
+The scope of "docs/http/rfc8297.md" is:
+
+| Section | Scope | Requirements | Rationale / Notes |
+| --- | --- | --- | --- |
+| RFC 8297 — An HTTP Status Code for Indicating Hints | out-of-scope | — | RFC header block and document metadata |
+| Abstract | out-of-scope | — | Informative document abstract |
+| Status of This Memo | out-of-scope | — | IETF document status boilerplate |
+| Copyright Notice | out-of-scope | — | IETF copyright boilerplate |
+| Table of Contents | out-of-scope | — | Document table of contents |
+| 1. Introduction | out-of-scope | — | Informative `103 Early Hints` introduction and notational conventions |
+| 1.1. Notational Conventions | out-of-scope | — | Informative `103 Early Hints` introduction and notational conventions |
+| 2. HTTP Status Code 103: Early Hints | in-scope | — | `103 Early Hints` interim response syntax and payload delivery; quoted by `RACK-EARLY-HINTS-PAYLOAD` and checked by `HTTP-NO-1XX-TO-1.0` and `HTTP-RESPONSE-SYNTAX` |
+| 3. Security Considerations | out-of-scope | — | Client and intermediary speculative preload security considerations |
+| 4. IANA Considerations | out-of-scope | — | IANA registry considerations |
+| 5. References | out-of-scope | — | Normative and informative references |
+| 5.1. Normative References | out-of-scope | — | Normative and informative references |
+| 5.2. Informative References | out-of-scope | — | Normative and informative references |
+| Acknowledgements | out-of-scope | — | Informative acknowledgements |
+| Author's Address | out-of-scope | — | Author contact information |
+
+## RFC 9111 — HTTP Caching
+
+The scope of "docs/http/rfc9111.md" is:
+
+| Section | Scope | Requirements | Rationale / Notes |
+| --- | --- | --- | --- |
+| RFC 9111 — HTTP Caching | out-of-scope | — | RFC header block and document metadata |
+| Abstract | out-of-scope | — | Informative document abstract |
+| Status of This Memo | out-of-scope | — | IETF document status boilerplate |
+| Copyright Notice | out-of-scope | — | IETF copyright boilerplate |
+| Table of Contents | out-of-scope | — | Document table of contents |
+| 1. Introduction | out-of-scope | — | Informative HTTP caching introduction and notation (HTTP caching is outside origin-server scope) |
+| 1.1. Requirements Notation | out-of-scope | — | Informative HTTP caching introduction and notation (HTTP caching is outside origin-server scope) |
+| 1.2. Syntax Notation | out-of-scope | — | Informative HTTP caching introduction and notation (HTTP caching is outside origin-server scope) |
+| 1.2.1. Imported Rules | out-of-scope | — | Informative HTTP caching introduction and notation (HTTP caching is outside origin-server scope) |
+| 1.2.2. Delta Seconds | out-of-scope | — | Informative HTTP caching introduction and notation (HTTP caching is outside origin-server scope) |
+| 2. Overview of Cache Operation | out-of-scope | — | HTTP cache storage, freshness, validation, and invalidation (outside plain-TCP origin-server scope) |
+| 3. Storing Responses in Caches | out-of-scope | — | HTTP cache storage, freshness, validation, and invalidation (outside plain-TCP origin-server scope) |
+| 3.1. Storing Header and Trailer Fields | out-of-scope | — | HTTP cache storage, freshness, validation, and invalidation (outside plain-TCP origin-server scope) |
+| 3.2. Updating Stored Header Fields | out-of-scope | — | HTTP cache storage, freshness, validation, and invalidation (outside plain-TCP origin-server scope) |
+| 3.3. Storing Incomplete Responses | out-of-scope | — | HTTP cache storage, freshness, validation, and invalidation (outside plain-TCP origin-server scope) |
+| 3.4. Combining Partial Content | out-of-scope | — | HTTP cache storage, freshness, validation, and invalidation (outside plain-TCP origin-server scope) |
+| 3.5. Storing Responses to Authenticated Requests | out-of-scope | — | HTTP cache storage, freshness, validation, and invalidation (outside plain-TCP origin-server scope) |
+| 4. Constructing Responses from Caches | out-of-scope | — | HTTP cache storage, freshness, validation, and invalidation (outside plain-TCP origin-server scope) |
+| 4.1. Calculating Cache Keys with the Vary Header Field | out-of-scope | — | HTTP cache storage, freshness, validation, and invalidation (outside plain-TCP origin-server scope) |
+| 4.2. Freshness | out-of-scope | — | HTTP cache storage, freshness, validation, and invalidation (outside plain-TCP origin-server scope) |
+| 4.2.1. Calculating Freshness Lifetime | out-of-scope | — | HTTP cache storage, freshness, validation, and invalidation (outside plain-TCP origin-server scope) |
+| 4.2.2. Calculating Heuristic Freshness | out-of-scope | — | HTTP cache storage, freshness, validation, and invalidation (outside plain-TCP origin-server scope) |
+| 4.2.3. Calculating Age | out-of-scope | — | HTTP cache storage, freshness, validation, and invalidation (outside plain-TCP origin-server scope) |
+| 4.2.4. Serving Stale Responses | out-of-scope | — | HTTP cache storage, freshness, validation, and invalidation (outside plain-TCP origin-server scope) |
+| 4.3. Validation | out-of-scope | — | HTTP cache storage, freshness, validation, and invalidation (outside plain-TCP origin-server scope) |
+| 4.3.1. Sending a Validation Request | out-of-scope | — | HTTP cache storage, freshness, validation, and invalidation (outside plain-TCP origin-server scope) |
+| 4.3.2. Handling a Received Validation Request | out-of-scope | — | HTTP cache storage, freshness, validation, and invalidation (outside plain-TCP origin-server scope) |
+| 4.3.3. Handling a Validation Response | out-of-scope | — | HTTP cache storage, freshness, validation, and invalidation (outside plain-TCP origin-server scope) |
+| 4.3.4. Freshening Stored Responses upon Validation | out-of-scope | — | HTTP cache storage, freshness, validation, and invalidation (outside plain-TCP origin-server scope) |
+| 4.3.5. Freshening Responses with HEAD | out-of-scope | — | HTTP cache storage, freshness, validation, and invalidation (outside plain-TCP origin-server scope) |
+| 4.4. Invalidating Stored Responses | out-of-scope | — | HTTP cache storage, freshness, validation, and invalidation (outside plain-TCP origin-server scope) |
+| 5. Field Definitions | out-of-scope | — | HTTP caching header fields (`Age`, `Cache-Control`, `Expires`, `Pragma`, `Warning`); cache behavior is outside origin-server scope and application-emitted headers are passed through verbatim |
+| 5.1. Age | out-of-scope | — | HTTP caching header fields (`Age`, `Cache-Control`, `Expires`, `Pragma`, `Warning`); cache behavior is outside origin-server scope and application-emitted headers are passed through verbatim |
+| 5.2. Cache-Control | out-of-scope | — | HTTP caching header fields (`Age`, `Cache-Control`, `Expires`, `Pragma`, `Warning`); cache behavior is outside origin-server scope and application-emitted headers are passed through verbatim |
+| 5.2.1. Request Directives | out-of-scope | — | HTTP caching header fields (`Age`, `Cache-Control`, `Expires`, `Pragma`, `Warning`); cache behavior is outside origin-server scope and application-emitted headers are passed through verbatim |
+| 5.2.1.1. max-age | out-of-scope | — | HTTP caching header fields (`Age`, `Cache-Control`, `Expires`, `Pragma`, `Warning`); cache behavior is outside origin-server scope and application-emitted headers are passed through verbatim |
+| 5.2.1.2. max-stale | out-of-scope | — | HTTP caching header fields (`Age`, `Cache-Control`, `Expires`, `Pragma`, `Warning`); cache behavior is outside origin-server scope and application-emitted headers are passed through verbatim |
+| 5.2.1.3. min-fresh | out-of-scope | — | HTTP caching header fields (`Age`, `Cache-Control`, `Expires`, `Pragma`, `Warning`); cache behavior is outside origin-server scope and application-emitted headers are passed through verbatim |
+| 5.2.1.4. no-cache | out-of-scope | — | HTTP caching header fields (`Age`, `Cache-Control`, `Expires`, `Pragma`, `Warning`); cache behavior is outside origin-server scope and application-emitted headers are passed through verbatim |
+| 5.2.1.5. no-store | out-of-scope | — | HTTP caching header fields (`Age`, `Cache-Control`, `Expires`, `Pragma`, `Warning`); cache behavior is outside origin-server scope and application-emitted headers are passed through verbatim |
+| 5.2.1.6. no-transform | out-of-scope | — | HTTP caching header fields (`Age`, `Cache-Control`, `Expires`, `Pragma`, `Warning`); cache behavior is outside origin-server scope and application-emitted headers are passed through verbatim |
+| 5.2.1.7. only-if-cached | out-of-scope | — | HTTP caching header fields (`Age`, `Cache-Control`, `Expires`, `Pragma`, `Warning`); cache behavior is outside origin-server scope and application-emitted headers are passed through verbatim |
+| 5.2.2. Response Directives | out-of-scope | — | HTTP caching header fields (`Age`, `Cache-Control`, `Expires`, `Pragma`, `Warning`); cache behavior is outside origin-server scope and application-emitted headers are passed through verbatim |
+| 5.2.2.1. max-age | out-of-scope | — | HTTP caching header fields (`Age`, `Cache-Control`, `Expires`, `Pragma`, `Warning`); cache behavior is outside origin-server scope and application-emitted headers are passed through verbatim |
+| 5.2.2.2. must-revalidate | out-of-scope | — | HTTP caching header fields (`Age`, `Cache-Control`, `Expires`, `Pragma`, `Warning`); cache behavior is outside origin-server scope and application-emitted headers are passed through verbatim |
+| 5.2.2.3. must-understand | out-of-scope | — | HTTP caching header fields (`Age`, `Cache-Control`, `Expires`, `Pragma`, `Warning`); cache behavior is outside origin-server scope and application-emitted headers are passed through verbatim |
+| 5.2.2.4. no-cache | out-of-scope | — | HTTP caching header fields (`Age`, `Cache-Control`, `Expires`, `Pragma`, `Warning`); cache behavior is outside origin-server scope and application-emitted headers are passed through verbatim |
+| 5.2.2.5. no-store | out-of-scope | — | HTTP caching header fields (`Age`, `Cache-Control`, `Expires`, `Pragma`, `Warning`); cache behavior is outside origin-server scope and application-emitted headers are passed through verbatim |
+| 5.2.2.6. no-transform | out-of-scope | — | HTTP caching header fields (`Age`, `Cache-Control`, `Expires`, `Pragma`, `Warning`); cache behavior is outside origin-server scope and application-emitted headers are passed through verbatim |
+| 5.2.2.7. private | out-of-scope | — | HTTP caching header fields (`Age`, `Cache-Control`, `Expires`, `Pragma`, `Warning`); cache behavior is outside origin-server scope and application-emitted headers are passed through verbatim |
+| 5.2.2.8. proxy-revalidate | out-of-scope | — | HTTP caching header fields (`Age`, `Cache-Control`, `Expires`, `Pragma`, `Warning`); cache behavior is outside origin-server scope and application-emitted headers are passed through verbatim |
+| 5.2.2.9. public | out-of-scope | — | HTTP caching header fields (`Age`, `Cache-Control`, `Expires`, `Pragma`, `Warning`); cache behavior is outside origin-server scope and application-emitted headers are passed through verbatim |
+| 5.2.2.10. s-maxage | out-of-scope | — | HTTP caching header fields (`Age`, `Cache-Control`, `Expires`, `Pragma`, `Warning`); cache behavior is outside origin-server scope and application-emitted headers are passed through verbatim |
+| 5.2.3. Extension Directives | out-of-scope | — | HTTP caching header fields (`Age`, `Cache-Control`, `Expires`, `Pragma`, `Warning`); cache behavior is outside origin-server scope and application-emitted headers are passed through verbatim |
+| 5.2.4. Cache Directive Registry | out-of-scope | — | HTTP caching header fields (`Age`, `Cache-Control`, `Expires`, `Pragma`, `Warning`); cache behavior is outside origin-server scope and application-emitted headers are passed through verbatim |
+| 5.3. Expires | out-of-scope | — | HTTP caching header fields (`Age`, `Cache-Control`, `Expires`, `Pragma`, `Warning`); cache behavior is outside origin-server scope and application-emitted headers are passed through verbatim |
+| 5.4. Pragma | out-of-scope | — | HTTP caching header fields (`Age`, `Cache-Control`, `Expires`, `Pragma`, `Warning`); cache behavior is outside origin-server scope and application-emitted headers are passed through verbatim |
+| 5.5. Warning | out-of-scope | — | HTTP caching header fields (`Age`, `Cache-Control`, `Expires`, `Pragma`, `Warning`); cache behavior is outside origin-server scope and application-emitted headers are passed through verbatim |
+| 6. Relationship to Applications and Other Caches | out-of-scope | — | Informative cache-to-application relationship guidance |
+| 7. Security Considerations | out-of-scope | — | Informative HTTP caching security considerations |
+| 7.1. Cache Poisoning | out-of-scope | — | Informative HTTP caching security considerations |
+| 7.2. Timing Attacks | out-of-scope | — | Informative HTTP caching security considerations |
+| 7.3. Caching of Sensitive Information | out-of-scope | — | Informative HTTP caching security considerations |
+| 8. IANA Considerations | out-of-scope | — | IANA registry considerations |
+| 8.1. Field Name Registration | out-of-scope | — | IANA registry considerations |
+| 8.2. Cache Directive Registration | out-of-scope | — | IANA registry considerations |
+| 8.3. Warn Code Registry | out-of-scope | — | IANA registry considerations |
+| 9. References | out-of-scope | — | Normative and informative references |
+| 9.1. Normative References | out-of-scope | — | Normative and informative references |
+| 9.2. Informative References | out-of-scope | — | Normative and informative references |
+| Appendix A. Collected ABNF | out-of-scope | — | HTTP caching ABNF appendix and RFC 7234 changelog (outside origin-server scope) |
+| Appendix B. Changes from RFC 7234 | out-of-scope | — | HTTP caching ABNF appendix and RFC 7234 changelog (outside origin-server scope) |
+| Acknowledgements | out-of-scope | — | Informative acknowledgements |
+| Index | out-of-scope | — | Document index |
+| Authors' Addresses | out-of-scope | — | Author contact information |

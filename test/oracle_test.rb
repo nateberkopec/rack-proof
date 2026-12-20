@@ -633,6 +633,41 @@ class OracleTest < Minitest::Test
     assert_predicate ipv6_abs, :accept?
   end
 
+  def test_rfc6874_ipv6_zone_id_host_is_permitted_choice
+    [
+      "[fe80::1%25eth0]",
+      "[fe80::1%25eth0]:8080",
+      "[fe80::a%25en%201]",
+      "[::1%25lo0]"
+    ].each do |host|
+      verdict = oracle.judge(crlf("GET / HTTP/1.1\nHost: #{host}\n\n"))
+      assert_predicate verdict, :choice?, "expected choice for Host: #{host}"
+      assert_equal "HTTP-HOST-IPV6-ZONE-ID", verdict.requirement, host
+      assert verdict.leaves.any?(&:accept?), "expected accept alternative for Host: #{host}"
+      reject_leaf = verdict.leaves.find(&:reject?)
+      refute_nil reject_leaf, "expected reject alternative for Host: #{host}"
+      assert_equal "HTTP-HOST-IPV6-ZONE-ID", reject_leaf.requirement, host
+      assert_equal "status-400", reject_leaf.response, host
+    end
+
+    abs_zone = oracle.judge(crlf("GET http://[fe80::1%25eth0]/x HTTP/1.1\nHost: [fe80::1%25eth0]\n\n"))
+    assert_predicate abs_zone, :choice?
+    assert_equal "HTTP-HOST-IPV6-ZONE-ID", abs_zone.requirement
+
+    [
+      "[fe80::1%eth0]",
+      "[fe80::1%25]",
+      "[fe80::1%25eth%ZZ]",
+      "[fe80::1%25eth/0]",
+      "[1::2::3%25eth0]",
+      "[fe80::1%25eth0]:abc"
+    ].each do |bad_host|
+      verdict = oracle.judge(crlf("GET / HTTP/1.1\nHost: #{bad_host}\n\n"))
+      assert_predicate verdict, :reject?, "expected reject for Host: #{bad_host}"
+      assert_equal "HTTP-HOST-INVALID", verdict.requirement, bad_host
+    end
+  end
+
   def test_response_interim_syntax_checks
     req = crlf("GET / HTTP/1.1\nHost: example.com\n\n")
     now = Time.now.to_i

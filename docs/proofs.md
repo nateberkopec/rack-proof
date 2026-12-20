@@ -194,9 +194,11 @@ The Lean theorem "RackProof.Rack.isIPv6_rejects_double_elision" is machine-check
 
 The Lean theorem "RackProof.Rack.isIPv6_rejects_gt8_pieces" is machine-checked.
 
-- **IPvFuture and IP-literal** (`IPvFuture = "v" 1*HEXDIG "." 1*( unreserved / sub-delims / ":" )`, `IP-literal = "[" ( IPv6address / IPvFuture ) "]"`, RFC 3986 §3.2.2):
+- **IPvFuture, IPv6addrz, and IP-literal** (`IPvFuture = "v" 1*HEXDIG "." 1*( unreserved / sub-delims / ":" )`, `IPv6addrz = IPv6address "%25" ZoneID`, `IP-literal = "[" ( IPv6address / IPv6addrz / IPvFuture ) "]"`, RFC 3986 §3.2.2 and RFC 6874 §2):
 
 The Lean theorem "RackProof.Rack.isIPvFuture_iff" is machine-checked.
+
+The Lean theorem "RackProof.Rack.isIPv6addrz_iff" is machine-checked.
 
 The Lean theorem "RackProof.Rack.isIPLiteral_iff" is machine-checked.
 

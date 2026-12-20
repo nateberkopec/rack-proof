@@ -304,6 +304,10 @@ private theorem declines_noAccept (req : Request) (af : After) :
               (match classifyTarget req.line.target with | .origin _ _ | .asterisk => true | _ => false) then
             [(Req.emptyAuthority, "no Host, so the target URI's authority is empty",
               fun after => [Outcome.reject Req.emptyAuthority .clientError "no Host, so the target URI's authority is empty" after])] else []) ++
+         (if (fieldValues req.fields (ascii "host")).any isHostWithZoneId ||
+              (match classifyTarget req.line.target with | .absolute auth _ _ _ => isHostWithZoneId auth | _ => false) then
+            [(Req.hostIpv6ZoneId, "an IPv6 address literal with an RFC 6874 zone identifier",
+              fun after => [Outcome.reject Req.hostIpv6ZoneId .status400 "an IPv6 address literal with an RFC 6874 zone identifier" after])] else []) ++
          (if objectionablePath req.line.target then
             [(Req.pathInfoRestricted, "a path the server may find objectionable",
               fun after => [Outcome.reject Req.pathInfoRestricted .errorOrClose "a path the server may find objectionable" after])] else []) ++
@@ -311,7 +315,7 @@ private theorem declines_noAccept (req : Request) (af : After) :
       ∀ o ∈ alts af, o.NoAccept := by
   intro r d alts hmem o ho
   simp only [List.mem_append, List.mem_map] at hmem
-  rcases hmem with (((((((h | h) | h) | h) | h) | h) | h) | h)
+  rcases hmem with ((((((((h | h) | h) | h) | h) | h) | h) | h) | h)
   · split at h <;> simp at h
     rcases h with ⟨rfl, rfl, rfl⟩; simp at ho; subst ho; simp
   · split at h <;> simp at h
@@ -330,6 +334,11 @@ private theorem declines_noAccept (req : Request) (af : After) :
       · rw [hcond] at h; simp at h
       · rw [hcond] at h; simp only [↓reduceIte, List.mem_singleton, Prod.mk.injEq] at h
         rcases h with ⟨rfl, rfl, rfl⟩; simp at ho; subst ho; simp
+  · cases hcond : ((fieldValues req.fields (ascii "host")).any isHostWithZoneId ||
+        (match classifyTarget req.line.target with | .absolute auth _ _ _ => isHostWithZoneId auth | _ => false))
+    · rw [hcond] at h; simp at h
+    · rw [hcond] at h; simp only [↓reduceIte, List.mem_singleton, Prod.mk.injEq] at h
+      rcases h with ⟨rfl, rfl, rfl⟩; simp at ho; subst ho; simp
   · split at h <;> simp at h
     rcases h with ⟨rfl, rfl, rfl⟩; simp at ho; subst ho; simp
   · rcases h with ⟨⟨r', resp', d'⟩, _, heq⟩
@@ -367,6 +376,10 @@ private theorem declines_allAfter {P : After → Prop} (req : Request) {af : Aft
               (match classifyTarget req.line.target with | .origin _ _ | .asterisk => true | _ => false) then
             [(Req.emptyAuthority, "no Host, so the target URI's authority is empty",
               fun after => [Outcome.reject Req.emptyAuthority .clientError "no Host, so the target URI's authority is empty" after])] else []) ++
+         (if (fieldValues req.fields (ascii "host")).any isHostWithZoneId ||
+              (match classifyTarget req.line.target with | .absolute auth _ _ _ => isHostWithZoneId auth | _ => false) then
+            [(Req.hostIpv6ZoneId, "an IPv6 address literal with an RFC 6874 zone identifier",
+              fun after => [Outcome.reject Req.hostIpv6ZoneId .status400 "an IPv6 address literal with an RFC 6874 zone identifier" after])] else []) ++
          (if objectionablePath req.line.target then
             [(Req.pathInfoRestricted, "a path the server may find objectionable",
               fun after => [Outcome.reject Req.pathInfoRestricted .errorOrClose "a path the server may find objectionable" after])] else []) ++
@@ -374,7 +387,7 @@ private theorem declines_allAfter {P : After → Prop} (req : Request) {af : Aft
       ∀ o ∈ alts af, o.AllAfter P := by
   intro r d alts hmem o ho
   simp only [List.mem_append, List.mem_map] at hmem
-  rcases hmem with (((((((h | h) | h) | h) | h) | h) | h) | h)
+  rcases hmem with ((((((((h | h) | h) | h) | h) | h) | h) | h) | h)
   · split at h <;> simp at h
     rcases h with ⟨rfl, rfl, rfl⟩; simp at ho; subst ho; simpa using haf
   · split at h <;> simp at h
@@ -393,6 +406,11 @@ private theorem declines_allAfter {P : After → Prop} (req : Request) {af : Aft
       · rw [hcond] at h; simp at h
       · rw [hcond] at h; simp only [↓reduceIte, List.mem_singleton, Prod.mk.injEq] at h
         rcases h with ⟨rfl, rfl, rfl⟩; simp at ho; subst ho; simpa using haf
+  · cases hcond : ((fieldValues req.fields (ascii "host")).any isHostWithZoneId ||
+        (match classifyTarget req.line.target with | .absolute auth _ _ _ => isHostWithZoneId auth | _ => false))
+    · rw [hcond] at h; simp at h
+    · rw [hcond] at h; simp only [↓reduceIte, List.mem_singleton, Prod.mk.injEq] at h
+      rcases h with ⟨rfl, rfl, rfl⟩; simp at ho; subst ho; simpa using haf
   · split at h <;> simp at h
     rcases h with ⟨rfl, rfl, rfl⟩; simp at ho; subst ho; simpa using haf
   · rcases h with ⟨⟨r', resp', d'⟩, _, heq⟩
@@ -499,6 +517,10 @@ theorem decide_allAccepts_core (req : Request) (rest : Bytes)
             (match classifyTarget req.line.target with | .origin _ _ | .asterisk => true | _ => false) then
           [(Req.emptyAuthority, "no Host, so the target URI's authority is empty",
             fun after => [Outcome.reject Req.emptyAuthority .clientError "no Host, so the target URI's authority is empty" after])] else []) ++
+       (if (fieldValues req.fields (ascii "host")).any isHostWithZoneId ||
+            (match classifyTarget req.line.target with | .absolute auth _ _ _ => isHostWithZoneId auth | _ => false) then
+          [(Req.hostIpv6ZoneId, "an IPv6 address literal with an RFC 6874 zone identifier",
+            fun after => [Outcome.reject Req.hostIpv6ZoneId .status400 "an IPv6 address literal with an RFC 6874 zone identifier" after])] else []) ++
        (if objectionablePath req.line.target then
           [(Req.pathInfoRestricted, "a path the server may find objectionable",
             fun after => [Outcome.reject Req.pathInfoRestricted .errorOrClose "a path the server may find objectionable" after])] else []) ++
@@ -2057,6 +2079,10 @@ private theorem decide_allAfter_le (req : Request) (rest : Bytes) :
             (match classifyTarget req.line.target with | .origin _ _ | .asterisk => true | _ => false) then
           [(Req.emptyAuthority, "no Host, so the target URI's authority is empty",
             fun after => [Outcome.reject Req.emptyAuthority .clientError "no Host, so the target URI's authority is empty" after])] else []) ++
+       (if (fieldValues req.fields (ascii "host")).any isHostWithZoneId ||
+            (match classifyTarget req.line.target with | .absolute auth _ _ _ => isHostWithZoneId auth | _ => false) then
+          [(Req.hostIpv6ZoneId, "an IPv6 address literal with an RFC 6874 zone identifier",
+            fun after => [Outcome.reject Req.hostIpv6ZoneId .status400 "an IPv6 address literal with an RFC 6874 zone identifier" after])] else []) ++
        (if objectionablePath req.line.target then
           [(Req.pathInfoRestricted, "a path the server may find objectionable",
             fun after => [Outcome.reject Req.pathInfoRestricted .errorOrClose "a path the server may find objectionable" after])] else []) ++

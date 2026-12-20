@@ -1534,56 +1534,157 @@ theorem isIPvFuture_iff (bs : Bytes) :
       · exact Or.inl (Or.inr h2)
       · exact Or.inr h3
 
-/-- **RFC 3986 §3.2.2 `IP-literal` (inner content):** `isIPLiteral inner = true`
-iff `inner` is an `IPv6address` or an `IPvFuture`. -/
+private theorem isIPv6_no_byte {addr : Bytes} (hv6 : isIPv6 addr = true) {c : Byte}
+    (hc_hex : isHexDigit c = false) (hc_colon : c ≠ 58) (hc_dot : c ≠ 46) :
+    c ∉ addr := by
+  have h16 : ∀ g, isH16 g = true → c ∉ g := by
+    intro g hg hmem
+    rw [isH16_iff] at hg
+    have := hg.2.2 c hmem
+    rw [hc_hex] at this
+    exact Bool.noConfusion this
+  have hv4 : ∀ g, isIPv4 g = true → c ∉ g := by
+    intro g hg hmem
+    rw [isIPv4_iff] at hg
+    obtain ⟨a, b, d, e, ha, hb, hd, he, rfl⟩ := hg
+    have hdec : ∀ x, isDecOctet x = true → c ∉ x := by
+      intro x hx hm
+      rw [isDecOctet_iff] at hx
+      obtain ⟨n, hdn, _⟩ := hx
+      rw [decimal_iff] at hdn
+      have hdig := hdn.2.1 c hm
+      have hhex : isHexDigit c = true :=
+        (by decide : ∀ b : Byte, isDigit b = true → isHexDigit b = true) c hdig
+      rw [hc_hex] at hhex
+      exact Bool.noConfusion hhex
+    simp only [List.mem_append, List.mem_singleton] at hmem
+    rcases hmem with (((((h1 | h2) | h3) | h4) | h5) | h6) | h7
+    · exact hdec a ha h1
+    · exact hc_dot h2
+    · exact hdec b hb h3
+    · exact hc_dot h4
+    · exact hdec d hd h5
+    · exact hc_dot h6
+    · exact hdec e he h7
+  have hjoin : ∀ gs : List Bytes, (∀ g ∈ gs, c ∉ g) → c ∉ joinWith [58] gs := by
+    intro gs hgs
+    induction gs with
+    | nil => simp [joinWith]
+    | cons g rest ih =>
+      cases rest with
+      | nil => exact hgs g (by simp)
+      | cons g2 rest' =>
+        simp only [joinWith, List.mem_append, List.mem_singleton, not_or]
+        exact ⟨⟨hgs g (by simp), hc_colon⟩, ih (fun x hx => hgs x (by simp [hx]))⟩
+  rw [isIPv6_iff] at hv6
+  intro hmem
+  rcases hv6 with ⟨hs, hhs, ⟨_, rfl⟩ | ⟨_, v4, hv4', rfl⟩⟩ |
+                  ⟨ls, rs, hls, hrs, ⟨_, rfl⟩ | ⟨_, v4, hv4', rfl⟩⟩
+  · exact hjoin hs (fun g hg => h16 g (hhs g hg)) hmem
+  · apply hjoin (hs ++ [v4]) _ hmem
+    intro g hg
+    simp only [List.mem_append, List.mem_singleton] at hg
+    rcases hg with hg | rfl
+    · exact h16 g (hhs g hg)
+    · exact hv4 g hv4'
+  · simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hmem
+    rcases hmem with (h1 | h2 | h3) | h4
+    · exact hjoin ls (fun g hg => h16 g (hls g hg)) h1
+    · exact hc_colon h2
+    · exact hc_colon h3
+    · exact hjoin rs (fun g hg => h16 g (hrs g hg)) h4
+  · simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hmem
+    rcases hmem with (h1 | h2 | h3) | h4
+    · exact hjoin ls (fun g hg => h16 g (hls g hg)) h1
+    · exact hc_colon h2
+    · exact hc_colon h3
+    · apply hjoin (rs ++ [v4]) _ h4
+      intro g hg
+      simp only [List.mem_append, List.mem_singleton] at hg
+      rcases hg with hg | rfl
+      · exact h16 g (hrs g hg)
+      · exact hv4 g hv4'
+
+/-- **RFC 6874 §2 `ZoneID`:** `ZoneID = 1*( unreserved / pct-encoded )`. -/
+theorem isZoneId_iff (bs : Bytes) :
+    isZoneId bs = true ↔
+      bs ≠ [] ∧
+      (∀ b ∈ bs, isUnreserved b = true ∨ b = 37) ∧
+      validPct bs = true := by
+  simp [isZoneId, List.all_eq_true, Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq, and_assoc]
+
+/-- **RFC 6874 §2 `IPv6addrz`:** `IPv6addrz = IPv6address "%25" ZoneID`. -/
+theorem isIPv6addrz_iff (bs : Bytes) :
+    isIPv6addrz bs = true ↔
+      ∃ addr zone : Bytes,
+        isIPv6 addr = true ∧ isZoneId zone = true ∧
+        bs = addr ++ [37, 50, 53] ++ zone := by
+  unfold isIPv6addrz
+  constructor
+  · intro h
+    have hsplit := take_append_drop_while (p := (· != 37)) bs
+    cases hd : bs.dropWhile (· != 37) with
+    | nil => rw [hd] at h; simp at h
+    | cons a r1 =>
+      rw [hd] at h hsplit
+      cases r1 with
+      | nil =>
+        split at h <;> first | (rename_i heq; cases heq) | cases h
+      | cons b r2 =>
+        cases r2 with
+        | nil =>
+          split at h <;> first | (rename_i heq; cases heq) | cases h
+        | cons c zone =>
+          split at h
+          · rename_i z heq
+            injection heq with ha h1
+            injection h1 with hb h2
+            injection h2 with hc hz
+            subst ha hb hc hz
+            simp only [Bool.and_eq_true] at h
+            refine ⟨bs.takeWhile (· != 37), zone, h.1, h.2, ?_⟩
+            simpa [List.append_assoc] using hsplit.symm
+          · cases h
+  · rintro ⟨addr, zone, hv6, hz, rfl⟩
+    have hno37 : (37 : Byte) ∉ addr := isIPv6_no_byte hv6 (by decide) (by decide) (by decide)
+    have hrew : addr ++ [37, 50, 53] ++ zone = addr ++ 37 :: 50 :: 53 :: zone := by
+      simp [List.append_assoc]
+    rw [hrew]
+    have hne37 : ∀ b ∈ addr, (b != 37) = true := fun b hb => by
+      simp only [bne_iff_ne, ne_eq]
+      intro h; exact hno37 (h ▸ hb)
+    have htw : (addr ++ 37 :: 50 :: 53 :: zone).takeWhile (· != 37) = addr :=
+      takeWhile_append_stop hne37 (by decide)
+    have hdw : (addr ++ 37 :: 50 :: 53 :: zone).dropWhile (· != 37) = 37 :: 50 :: 53 :: zone :=
+      dropWhile_append_stop hne37 (by decide)
+    simp [htw, hdw, hv6, hz]
+
+/-- **RFC 3986 §3.2.2 + RFC 6874 §2 `IP-literal` (inner content):** `isIPLiteral inner = true`
+iff `inner` is an `IPv6address`, an `IPv6addrz` (RFC 6874 §2), or an `IPvFuture`. -/
 theorem isIPLiteral_iff (inner : Bytes) :
-    isIPLiteral inner = true ↔ isIPv6 inner = true ∨ isIPvFuture inner = true := by
-  simp [isIPLiteral]
+    isIPLiteral inner = true ↔ isIPv6 inner = true ∨ isIPv6addrz inner = true ∨ isIPvFuture inner = true := by
+  simp [isIPLiteral, Bool.or_eq_true, or_assoc]
 
 /-! ## `isHostValue` (RFC 9110 §7.2) -/
 
 private theorem isIPLiteral_no_rbracket {inner : Bytes} (h : isIPLiteral inner = true) :
     (93 : Byte) ∉ inner := by
   rw [isIPLiteral_iff] at h
-  rcases h with hv6 | hvf
-  · rw [isIPv6_iff] at hv6
+  rcases h with hv6 | hv6z | hvf
+  · exact isIPv6_no_byte hv6 (by decide) (by decide) (by decide)
+  · rw [isIPv6addrz_iff] at hv6z
+    obtain ⟨addr, zone, hv6, hz, rfl⟩ := hv6z
+    rw [isZoneId_iff] at hz
     intro hmem
-    have hjoin_no93 : ∀ gs : List Bytes, (∀ g ∈ gs, (93 : Byte) ∉ g) → (93 : Byte) ∉ joinWith [58] gs := by
-      intro gs hgs
-      induction gs with
-      | nil => simp [joinWith]
-      | cons g rest ih =>
-        cases rest with
-        | nil => exact hgs g (by simp)
-        | cons g2 rest' =>
-          simp only [joinWith, List.mem_append, List.mem_singleton, not_or]
-          exact ⟨⟨hgs g (by simp), by decide⟩, ih (fun x hx => hgs x (by simp [hx]))⟩
-    rcases hv6 with ⟨hs, hhs, ⟨_, rfl⟩ | ⟨_, v4, hv4, rfl⟩⟩ |
-                    ⟨ls, rs, hls, hrs, ⟨_, rfl⟩ | ⟨_, v4, hv4, rfl⟩⟩
-    · exact hjoin_no93 hs (fun g hg => isH16_no_rbracket (hhs g hg)) hmem
-    · apply hjoin_no93 (hs ++ [v4]) _ hmem
-      intro g hg
-      simp only [List.mem_append, List.mem_singleton] at hg
-      rcases hg with hg | rfl
-      · exact isH16_no_rbracket (hhs g hg)
-      · exact isIPv4_no_rbracket hv4
-    · simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hmem
-      rcases hmem with (h1 | h2 | h3) | h4
-      · exact hjoin_no93 ls (fun g hg => isH16_no_rbracket (hls g hg)) h1
-      · exact absurd h2 (by decide)
-      · exact absurd h3 (by decide)
-      · exact hjoin_no93 rs (fun g hg => isH16_no_rbracket (hrs g hg)) h4
-    · simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hmem
-      rcases hmem with (h1 | h2 | h3) | h4
-      · exact hjoin_no93 ls (fun g hg => isH16_no_rbracket (hls g hg)) h1
-      · exact absurd h2 (by decide)
-      · exact absurd h3 (by decide)
-      · apply hjoin_no93 (rs ++ [v4]) _ h4
-        intro g hg
-        simp only [List.mem_append, List.mem_singleton] at hg
-        rcases hg with hg | rfl
-        · exact isH16_no_rbracket (hrs g hg)
-        · exact isIPv4_no_rbracket hv4
+    simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hmem
+    rcases hmem with (h1 | (h2 | h3 | h4)) | h5
+    · exact isIPv6_no_byte hv6 (by decide) (by decide) (by decide) h1
+    · exact absurd h2 (by decide)
+    · exact absurd h3 (by decide)
+    · exact absurd h4 (by decide)
+    · rcases hz.2.1 93 h5 with hu | hp
+      · exact absurd hu (by decide)
+      · exact absurd hp (by decide)
   · rw [isIPvFuture_iff] at hvf
     obtain ⟨v, ver, body, hv, _, hver, _, hbody, rfl⟩ := hvf
     intro hmem
