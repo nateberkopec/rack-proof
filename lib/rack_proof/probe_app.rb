@@ -27,10 +27,15 @@ module RackProof
   class ProbeApp
     SYNC_PREFIX = "/__rack_proof__/"
 
-    # Body kinds that return a RecordingBody (one responding to close).
+    # Body kinds whose returned body object responds to #close.
     CLOSABLE_BODY_KINDS = %w[
       enumerable echo_input each_and_call streaming to_path to_path_raises
       gated gated_stream each_raises call_raises close_raises endless
+    ].freeze
+
+    # Body kinds whose returned body object intentionally does not respond to #close.
+    NON_CLOSABLE_BODY_KINDS = %w[
+      enumerable_no_close
     ].freeze
 
     # Whether an invocation with directive +respond+ and primary +facts+
@@ -59,19 +64,15 @@ module RackProof
       facts.key?("response_finished.calls") && facts["hijack"] != "full"
     end
 
-    # Bodies the probe application can return instead of an Array, each
-    # recording which of its methods the server calls. When the server is
-    # done with a body it reports the calls in a late record, which the
-    # harness merges into the invocation's facts.
+    # Base instrumentation for probe response bodies. Intentionally does NOT
+    # define #close so non-closable bodies (e.g. Enumerator / Proc) are never
+    # masked by inheriting #close from test instrumentation. Bodies that should
+    # respond to #close include ClosableBody explicitly.
     class RecordingBody
       def initialize(content, late)
         @content = content
         @late = late
         @calls = []
-      end
-
-      def close
-        record("close")
       end
 
       private
@@ -84,8 +85,17 @@ module RackProof
       end
     end
 
+    # Mixin for RecordingBody subclasses that respond to #close.
+    module ClosableBody
+      def close
+        record("close")
+      end
+    end
+
     # An Enumerable Body (each and close, no to_ary).
     class EnumerableBody < RecordingBody
+      include ClosableBody
+
       def each
         record("each")
         yield @content unless @content.empty?
@@ -93,16 +103,9 @@ module RackProof
     end
 
     # An Enumerable Body that responds to each, without defining close.
-    class EnumerableNoCloseBody
-      def initialize(content, late)
-        @content = content
-        @late = late
-        @calls = []
-      end
-
+    class EnumerableNoCloseBody < RecordingBody
       def each
-        @calls << "each"
-        @late.call("body.calls" => @calls.join(","))
+        record("each")
         yield @content unless @content.empty?
       end
     end
@@ -110,6 +113,8 @@ module RackProof
     # An Enumerable Body that lazily reads rack.input during each, after
     # app.call has returned.
     class EchoInputBody < RecordingBody
+      include ClosableBody
+
       def initialize(input, late)
         super("".b, late)
         @input = input
@@ -126,6 +131,8 @@ module RackProof
     # reports whether each ran to that end (body.exhausted "true") or was cut
     # short, as a server does that notices the client is gone ("false").
     class EndlessBody < RecordingBody
+      include ClosableBody
+
       CAP = 1.5
       PART = "#{"x" * 1023}\n".b.freeze
       PAUSE = 0.005
@@ -155,6 +162,8 @@ module RackProof
 
     # A Streaming Body: call(stream) and close, no each.
     class StreamingBody < RecordingBody
+      include ClosableBody
+
       def call(*args)
         record("call")
         stream = args.first
@@ -172,6 +181,8 @@ module RackProof
     # octets ("ping") from the bidirectional stream, replies "pong", and
     # reports whether it received what the client sent after 101.
     class ProtocolEchoBody < RecordingBody
+      include ClosableBody
+
       def call(*args)
         record("call")
         stream = args.first
@@ -200,6 +211,8 @@ module RackProof
     # server text frame with the same payload, and reports whether it received
     # the expected text message.
     class WebSocketEchoBody < RecordingBody
+      include ClosableBody
+
       GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 
       def self.accept_key(key)
@@ -284,6 +297,8 @@ module RackProof
     # An Enumerable Body that yields the first half of its content, waits at
     # the gate, and yields the rest.
     class GatedBody < RecordingBody
+      include ClosableBody
+
       def initialize(content, late, gate)
         super(content, late)
         @gate = gate
@@ -305,6 +320,8 @@ module RackProof
     # behave like an IO, and what is written to an IO may sit in a buffer
     # until it is flushed: flushing is the application's part.
     class GatedStreamBody < RecordingBody
+      include ClosableBody
+
       def initialize(content, late, gate)
         super(content, late)
         @gate = gate
@@ -329,6 +346,8 @@ module RackProof
     # An Enumerable Body whose each yields its content and then raises, as a
     # body does whose source fails part of the way through.
     class EachRaisesBody < RecordingBody
+      include ClosableBody
+
       def each
         record("each")
         yield @content unless @content.empty?
@@ -338,6 +357,8 @@ module RackProof
 
     # A Streaming Body whose call writes its content and then raises.
     class CallRaisesBody < RecordingBody
+      include ClosableBody
+
       def call(*args)
         record("call")
         stream = args.first
@@ -351,6 +372,8 @@ module RackProof
 
     # An Enumerable Body that yields its complete content and raises in close.
     class CloseRaisesBody < RecordingBody
+      include ClosableBody
+
       def each
         record("each")
         yield @content unless @content.empty?
@@ -401,6 +424,8 @@ module RackProof
     # A Streaming Body for an upgraded protocol (rack.protocol) whose call
     # writes its content (if any) and then raises after 101 Switching Protocols.
     class ProtocolRaisesBody < RecordingBody
+      include ClosableBody
+
       def call(*args)
         record("call")
         stream = args.first
