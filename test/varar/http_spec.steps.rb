@@ -133,6 +133,24 @@ module HttpSpecSteps
       input: "GET / HTTP/1.1\r\nHost: example.com\r\n\r\n"
     ),
 
+    # RFC 6874 §2 — docs/http/rfc6874.md#2-specification
+    Rule.new(
+      id: "HTTP-HOST-IPV6-ZONE-ID",
+      spec: "http/rfc6874.md#2-specification",
+      sentences: [
+        "To provide support for a zone identifier, the existing syntax of IPv6address is retained, and a zone identifier may be added optionally to any literal address."
+      ],
+      lean: [
+        ["definition", "RackProof.Rack.isIPv6addrz"],
+        ["definition", "RackProof.Rack.isIPLiteral"],
+        ["definition", "RackProof.Rack.isHostWithZoneId"],
+        ["definition", "RackProof.Rack.decide"],
+        ["theorem", "RackProof.Rack.isIPv6addrz_iff"],
+        ["theorem", "RackProof.Rack.isIPLiteral_iff"]
+      ],
+      input: "GET / HTTP/1.1\r\nHost: [fe80::1%25eth0]\r\n\r\n"
+    ),
+
     # RFC 9110 §2.2 — docs/http/rfc9110.md#22-requirements-notation
     Rule.new(
       id: "HTTP-RESPONSE-ROLE-ELEMENTS",

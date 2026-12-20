@@ -9,10 +9,18 @@ Rather than pulling quotes out of context, individual sentences in those verbati
 | RFC | Title | Document |
 | --- | --- | --- |
 | RFC 1945 | Hypertext Transfer Protocol -- HTTP/1.0 | [rfc1945.md](rfc1945.md) |
+| RFC 3986 | Uniform Resource Identifier (URI): Generic Syntax | [rfc3986.md](rfc3986.md) |
+| RFC 5234 | Augmented BNF for Syntax Specifications: ABNF | [rfc5234.md](rfc5234.md) |
+| RFC 5789 | PATCH Method for HTTP | [rfc5789.md](rfc5789.md) |
 | RFC 6265 | HTTP State Management Mechanism | [rfc6265.md](rfc6265.md) |
 | RFC 6455 | The WebSocket Protocol | [rfc6455.md](rfc6455.md) |
 | RFC 6585 | Additional HTTP Status Codes | [rfc6585.md](rfc6585.md) |
+| RFC 6874 | Representing IPv6 Zone Identifiers in Address Literals and Uniform Resource Identifiers | [rfc6874.md](rfc6874.md) |
+| RFC 7239 | Forwarded HTTP Extension | [rfc7239.md](rfc7239.md) |
+| RFC 7405 | Case-Sensitive String Support in ABNF | [rfc7405.md](rfc7405.md) |
+| RFC 8297 | An HTTP Status Code for Indicating Hints | [rfc8297.md](rfc8297.md) |
 | RFC 9110 | HTTP Semantics | [rfc9110.md](rfc9110.md) |
+| RFC 9111 | HTTP Caching | [rfc9111.md](rfc9111.md) |
 | RFC 9112 | HTTP/1.1 | [rfc9112.md](rfc9112.md) |
 | RFC 9931 | Security Considerations for Optimistic Protocol Transitions in HTTP/1.1 | [rfc9931.md](rfc9931.md) |
 
@@ -31,6 +39,7 @@ Rather than pulling quotes out of context, individual sentences in those verbati
 | `HTTP-WEBSOCKET-EXTENSIONS-REQUESTED` | [RFC 6455 §9 — Extensions](rfc6455.md#9-extensions) | `RackProof.Rack.judgeWritten` |
 | `HTTP-RESPONSE-431-FIELD-NAMED` | [RFC 6585 §5 — 431 Request Header Fields Too Large](rfc6585.md#5-431-request-header-fields-too-large) | `RackProof.Rack.judgeWritten` |
 | `HTTP-RESPONSE-511-NOT-GENERATED` | [RFC 6585 §6 — 511 Network Authentication Required](rfc6585.md#6-511-network-authentication-required) | `RackProof.Rack.judgeWritten` |
+| `HTTP-HOST-IPV6-ZONE-ID` | [RFC 6874 §2 — Specification](rfc6874.md#2-specification) | `RackProof.Rack.isIPv6addrz`, `RackProof.Rack.isIPLiteral`, `RackProof.Rack.isHostWithZoneId`, `RackProof.Rack.decide`, `RackProof.Rack.isIPv6addrz_iff`, `RackProof.Rack.isIPLiteral_iff` |
 | `HTTP-RESPONSE-ROLE-ELEMENTS` | [RFC 9110 §2.2 — Requirements Notation](rfc9110.md#22-requirements-notation) | `RackProof.Rack.otherRoleFields`, `RackProof.Rack.otherRoleStatuses`, `RackProof.Rack.judgeWritten`, `RackProof.Rack.judgeWritten_own_other_role_status` |
 | `HTTP-RESPONSE-SYNTAX` | [RFC 9110 §2.2 — Requirements Notation](rfc9110.md#22-requirements-notation) | `RackProof.Rack.isRetryAfter`, `RackProof.Rack.judgeWritten`, `RackProof.Rack.judgeWritten_retry_after_invalid` |
 | `HTTP-CONNECTION-NO-CARRYOVER` | [RFC 9110 §3.3 — Connections, Clients, and Servers](rfc9110.md#33-connections-clients-and-servers) | `RackProof.Rack.noCarryover`, `RackProof.Rack.judgeConnectionGo` |

@@ -70,6 +70,7 @@ def headlineTheorems : List Name := [
   ``RackProof.Rack.isIPv6_rejects_double_elision,
   ``RackProof.Rack.isIPv6_rejects_gt8_pieces,
   ``RackProof.Rack.isIPvFuture_iff,
+  ``RackProof.Rack.isIPv6addrz_iff,
   ``RackProof.Rack.isIPLiteral_iff,
   ``RackProof.Rack.isHostValue_iff,
   ``RackProof.Rack.isHostValue_port_digits,
