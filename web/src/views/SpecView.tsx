@@ -158,15 +158,7 @@ export function SpecView({ route, manifest, rules, onNavigate, onOpenPalette }: 
     let firstMatchedSentence: HTMLElement | null = null;
     let derivedGroup: string[] = [];
     const sentenceEls = container.querySelectorAll<HTMLElement>(".spec-sentence");
-    const overlayClasses = [
-      "overlay-fail",
-      "overlay-warn",
-      "overlay-pass",
-      "overlay-na",
-      "overlay-diff-a",
-      "overlay-diff-b",
-      "overlay-diff-same",
-    ];
+    const overlayClasses = ["overlay-fail", "overlay-warn", "overlay-pass", "overlay-na"];
     sentenceEls.forEach((el) => {
       const ids = (el.dataset.rules || "").split(",").filter(Boolean);
       const isSelected = Boolean(activeRule && ids.includes(activeRule.id));
@@ -179,35 +171,11 @@ export function SpecView({ route, manifest, rules, onNavigate, onOpenPalette }: 
       el.classList.remove(...overlayClasses);
       if (route.server) {
         const boundRules = ids.map((id) => rules[id]).filter(Boolean);
-        if (route.server === "all-fail") {
-          if (boundRules.some((r) => r.unanimous_fail)) el.classList.add("overlay-fail");
-          else el.classList.add("overlay-diff-same");
-        } else if (route.compare && route.compare !== route.server) {
-          const statusOf = (srv: string) => {
-            const statuses = boundRules.map((r) => r.conformance?.[srv]?.status).filter(Boolean);
-            if (statuses.includes("fail")) return "fail";
-            if (statuses.includes("warn")) return "warn";
-            if (statuses.includes("pass")) return "pass";
-            return "na";
-          };
-          const sA = statusOf(route.server);
-          const sB = statusOf(route.compare);
-          if (sA === sB) {
-            el.classList.add("overlay-diff-same");
-          } else if (sA === "fail" || (sA === "warn" && sB === "pass")) {
-            el.classList.add("overlay-diff-a");
-          } else if (sB === "fail" || (sB === "warn" && sA === "pass")) {
-            el.classList.add("overlay-diff-b");
-          } else {
-            el.classList.add("overlay-diff-same");
-          }
-        } else {
-          const statuses = boundRules.map((r) => r.conformance?.[route.server!]?.status).filter(Boolean);
-          if (statuses.includes("fail")) el.classList.add("overlay-fail");
-          else if (statuses.includes("warn")) el.classList.add("overlay-warn");
-          else if (statuses.includes("pass")) el.classList.add("overlay-pass");
-          else if (statuses.includes("na")) el.classList.add("overlay-na");
-        }
+        const statuses = boundRules.map((r) => r.conformance?.[route.server!]?.status).filter(Boolean);
+        if (statuses.includes("fail")) el.classList.add("overlay-fail");
+        else if (statuses.includes("warn")) el.classList.add("overlay-warn");
+        else if (statuses.includes("pass")) el.classList.add("overlay-pass");
+        else if (statuses.includes("na")) el.classList.add("overlay-na");
       }
     });
     setRuleGroupIds(derivedGroup.length > 1 ? derivedGroup : activeRule ? [activeRule.id] : []);
@@ -235,7 +203,7 @@ export function SpecView({ route, manifest, rules, onNavigate, onOpenPalette }: 
     } else if (firstMatchedSentence) {
       (firstMatchedSentence as HTMLElement).scrollIntoView({ behavior: "smooth", block: "center" });
     }
-  }, [docContent, activeDocId, activeRule?.id, route.section, route.open?.join(","), route.server, route.compare, rules]);
+  }, [docContent, activeDocId, activeRule?.id, route.section, route.open?.join(","), route.server, rules]);
 
   // Event delegation on rendered spec HTML (.spec-sentence, .heading-anchor, details.scope-out)
   useEffect(() => {
@@ -626,7 +594,6 @@ export function SpecView({ route, manifest, rules, onNavigate, onOpenPalette }: 
                   doc: d.id,
                   rule: activeRule ? activeRule.id : undefined,
                   server: route.server,
-                  compare: route.compare,
                 };
                 return (
                   <a
@@ -821,7 +788,7 @@ export function SpecView({ route, manifest, rules, onNavigate, onOpenPalette }: 
               {manifest.servers.length > 0 && (
                 <div class="overlay-bar">
                   <label class="overlay-label" for="spec-overlay-server">
-                    Conformance overlay
+                    Show conformance as
                   </label>
                   <select
                     id="spec-overlay-server"
@@ -834,73 +801,20 @@ export function SpecView({ route, manifest, rules, onNavigate, onOpenPalette }: 
                         view: "spec",
                         doc: activeDocId,
                         server: val,
-                        compare: val && val !== "all-fail" && route.compare !== val ? route.compare : undefined,
                       });
                     }}
                   >
-                    <option value="">Off</option>
-                    <option value="all-fail">All servers fail</option>
+                    <option value="">None</option>
                     {manifest.servers.map((s) => (
                       <option key={s} value={s}>
                         {s}
                       </option>
                     ))}
                   </select>
-                  {route.server && route.server !== "all-fail" && manifest.servers.length > 1 && (
-                    <>
-                      <span class="overlay-vs">vs</span>
-                      <select
-                        class="filter-select"
-                        aria-label="Compare against server"
-                        value={route.compare || ""}
-                        onChange={(e) => {
-                          const val = (e.currentTarget as HTMLSelectElement).value || undefined;
-                          onNavigate({
-                            ...route,
-                            view: "spec",
-                            doc: activeDocId,
-                            compare: val,
-                          });
-                        }}
-                      >
-                        <option value="">None (single server)</option>
-                        {manifest.servers
-                          .filter((s) => s !== route.server)
-                          .map((s) => (
-                            <option key={s} value={s}>
-                              {s}
-                            </option>
-                          ))}
-                      </select>
-                    </>
-                  )}
                   {route.server && (() => {
                     const docRules = manifest.rule_order
                       .map((id) => rules[id])
                       .filter((r) => r && r.doc_id === activeDocId);
-                    if (route.server === "all-fail") {
-                      const count = docRules.filter((r) => r.unanimous_fail).length;
-                      return <span class="overlay-stat">{count} unanimous in this doc</span>;
-                    }
-                    if (route.compare) {
-                      const diffA = docRules.filter(
-                        (r) =>
-                          r.conformance?.[route.server!]?.status === "fail" &&
-                          r.conformance?.[route.compare!]?.status !== "fail",
-                      ).length;
-                      const diffB = docRules.filter(
-                        (r) =>
-                          r.conformance?.[route.compare!]?.status === "fail" &&
-                          r.conformance?.[route.server!]?.status !== "fail",
-                      ).length;
-                      return (
-                        <span class="overlay-stat">
-                          <span class="overlay-dot-a">{route.server} only: {diffA}</span>
-                          {" · "}
-                          <span class="overlay-dot-b">{route.compare} only: {diffB}</span>
-                        </span>
-                      );
-                    }
                     const fails = docRules.filter((r) => r.conformance?.[route.server!]?.status === "fail").length;
                     const warns = docRules.filter((r) => r.conformance?.[route.server!]?.status === "warn").length;
                     return (
