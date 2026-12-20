@@ -31,7 +31,7 @@ open RackProof RackProof.HTTP RackProof.Standards
 it takes over the connection instead (Hijacking). -/
 inductive BodyKind where
   | array | enumerable | enumerableNoClose | echoInput | eachAndCall | streaming | toPath
-  | hijackFull | hijackPartial | hijackPartialNil
+  | hijackFull | hijackFullRaises | hijackPartial | hijackPartialNil
   /-- An Enumerable Body that yields part of its content, waits until the
   client has received it (or a time limit passes), and yields the rest. -/
   | gated
@@ -42,6 +42,8 @@ inductive BodyKind where
   | eachRaises
   /-- A Streaming Body whose `call` writes its content and then raises. -/
   | callRaises
+  /-- An Enumerable Body whose `each` yields its full content and whose `close` raises. -/
+  | closeRaises
   /-- An Enumerable Body that goes on yielding for longer than a client that
   abandons the response waits. -/
   | endless
@@ -122,7 +124,7 @@ def ResponseSpec.bodyKnown (spec : ResponseSpec) : Bool := spec.bodyKind = .arra
 
 /-- Whether the body raises an exception once it has produced its content. -/
 def ResponseSpec.bodyRaises (spec : ResponseSpec) : Bool :=
-  spec.bodyKind = .eachRaises || spec.bodyKind = .callRaises
+  spec.bodyKind = .eachRaises || spec.bodyKind = .callRaises || spec.bodyKind = .closeRaises
 
 /-- The length the application declares with a single valid content-length
 field, and the length of the body it returns, when the two differ. -/
@@ -250,6 +252,7 @@ def bodyFacts (spec : ResponseSpec) (req : Request) : List EnvExpect :=
      [closed, ⟨"body.calls", [], Req.bodyToPath, .required, some "close"⟩, notAfterClose]
    -- A body that raises is still consumed once at most and closed.
    | .eachRaises => if spec.raiseError then [] else [closed, calls Req.bodyEachOnce "\\A(?:each,)?close(?:,close)*\\z", notAfterClose]
+   | .closeRaises => if spec.raiseError then [] else [closed, calls Req.bodyEachOnce eachCalls, notAfterClose]
    | .callRaises => if spec.raiseError then [] else
      [closed, calls Req.streamingBodyCall "\\A(?:call,)?close(?:,close)*\\z", notAfterClose,
       ⟨"call.args", [[ascii "1"]], Req.streamingBodyCall, .optional, none⟩,
@@ -343,7 +346,7 @@ def lengthMismatched (spec : ResponseSpec) (r : Request) (n : Nat) (base : Accep
   | some (declared, actual) =>
     if r.line.method = ascii "CONNECT" ∨ r.line.method = ascii "HEAD" ∨ spec.raiseError ∨
         isNoContentStatus spec.status ∨ spec.status = Status.resetContent ∨ spec.protocol.isSome ∨
-        spec.bodyKind = .hijackFull ∨ spec.bodyKind = .hijackPartial ∨ spec.bodyKind = .hijackPartialNil then none
+        spec.bodyKind = .hijackFull ∨ spec.bodyKind = .hijackFullRaises ∨ spec.bodyKind = .hijackPartial ∨ spec.bodyKind = .hijackPartialNil then none
     else
       let rule := Req.secResponseLengthMismatch
       let withoutLength := base.response.headers.filter (·.1 ≠ ascii "content-length")
@@ -505,6 +508,15 @@ def respond (spec : ResponseSpec) : Outcome → Outcome
       else
         .choice Req.secBodyErrorNotCompleted "the application's body raises an exception"
           [.accept r n (afterHead base), .accept r n failed]
+    | .closeRaises, _ =>
+      if spec.raiseError then .accept r n base
+      else
+        .choice Req.secBodyErrorNotCompleted "the application's body raises in close after the response is sent"
+          [.accept r n base,
+           .accept r n { base with after := match base.after with
+             | .next _ => .close Req.secBodyErrorNotCompleted
+             | other => other },
+           .accept r n failed]
     | .hijackFull, _ =>
       -- Hijacking is optional: a server that does not offer it serves the
       -- application's fallback response.
@@ -515,6 +527,17 @@ def respond (spec : ResponseSpec) : Outcome → Outcome
            responseRequirement := Req.fullHijack
            after := .stop Req.fullHijack },
          .accept r n { base with facts := base.facts ++ [fact "hijack" "unsupported" Req.fullHijack] }]
+    | .hijackFullRaises, _ =>
+      -- Full hijack followed by the application raising: once hijacked, the server
+      -- must write nothing of its own (no trailing 500) on the connection.
+      -- A server that does not offer hijack handles the raised exception with 5xx.
+      .choice Req.fullHijack "the application hijacks the connection and then raises"
+        [.accept r n { base with
+           facts := base.facts ++ [fact "hijack" "full" Req.fullHijack, fact "hijack.io" "true" Req.fullHijack]
+           response := { base.response with content := .verbatim, contentRequirement := Req.fullHijack }
+           responseRequirement := Req.fullHijack
+           after := .stop Req.fullHijack },
+         .accept r n { failed with facts := failed.facts ++ [fact "hijack" "unsupported" Req.fullHijack] }]
     | .hijackPartial, _ | .hijackPartialNil, _ =>
       .choice Req.partialHijack "the application hijacks the connection after the head"
         [.accept r n { base with

@@ -1186,12 +1186,18 @@ where
             writtenFindings tx input specs 0 offset p (if resp.complete then nextPos else tx.raw.length) true
           else []
         let acc := acc ++ ownF
-        if resp.status.any (· ≥ Status.clientErrorMin) then
+        let allowedError :=
+          if offset < input.length then resp.status.any (· ≥ Status.clientErrorMin)
+          else resp.status = some Status.requestTimeout
+        if allowedError then
           if _hprog : nextPos > p then go nextPos acc else acc
         else
           acc ++ [{ requirement := req
-                    message := "a response other than an error arrived before the request was complete"
-                    expected := "no response, or an error status"
+                    message := if offset < input.length then
+                      "a response other than an error arrived before the request was complete"
+                    else
+                      "an unsolicited response arrived when no further request was sent"
+                    expected := if offset < input.length then "no response, or an error status" else "no further response"
                     observed := describeResponse tx.closed (some resp) }]
   termination_by tx.raw.length - p
   decreasing_by omega
@@ -1266,7 +1272,17 @@ private def evalAfter (tx : Transcript) (conts : List (Nat × Conn))
         (evalCont nextConn ⟨k, hmem⟩ (offset + k) state).map fun p =>
           { p with findings := findings ++ p.findings }
       | none =>
-        [⟨findings ++ leftoversFindings state none, false, false⟩]
+        let extra := leftoversFindings state none
+        let extra :=
+          if state.pos < tx.raw.length then
+            match parseResponseAt tx.raw state.pos .normal tx.closed with
+            | some (further, _) =>
+              extra ++ [{ requirement := Req.responseDelivered, message := "a further response was sent",
+                          expected := "nothing more on the connection",
+                          observed := describeResponse tx.closed (some further) }]
+            | none => extra
+          else extra
+        [⟨findings ++ extra, false, false⟩]
   | .close req =>
     let extra := leftoversFindings state (some req)
     let extra :=
