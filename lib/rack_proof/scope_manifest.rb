@@ -21,6 +21,7 @@ module RackProof
     # Maps Lean Quote.document labels to their imported verbatim source path.
     QUOTE_DOC_PATHS = {
       "RFC 1945" => "docs/http/rfc1945.md",
+      "RFC 2119" => "docs/http/rfc2119.md",
       "RFC 3875" => "docs/rack/rfc3875.md",
       "RFC 3986" => "docs/http/rfc3986.md",
       "RFC 5234" => "docs/http/rfc5234.md",
@@ -244,15 +245,41 @@ module RackProof
       end
 
       rules_by_anchor = Hash.new { |h, k| h[k] = [] }
+      extra_bindings_by_anchor = Hash.new { |h, k| h[k] = [] }
       if wired_rules
         wired_rules.each_value do |rule|
           spec_file, anchor = rule.spec.split("#", 2)
-          next unless "docs/#{spec_file}" == doc_path
+          if "docs/#{spec_file}" == doc_path
+            if anchor.nil? || anchor.empty?
+              errors << "#{doc_path}: rule #{rule.id} spec #{rule.spec.inspect} is missing a #section anchor"
+            else
+              rules_by_anchor[anchor] << rule
+            end
+          end
 
-          if anchor.nil? || anchor.empty?
-            errors << "#{doc_path}: rule #{rule.id} spec #{rule.spec.inspect} is missing a #section anchor"
-          else
-            rules_by_anchor[anchor] << rule
+          rule.extra_specs.each do |sp, sents|
+            ef, ea = sp.split("#", 2)
+            next unless "docs/#{ef}" == doc_path
+
+            if ea.nil? || ea.empty?
+              errors << "#{doc_path}: rule #{rule.id} extra_specs #{sp.inspect} is missing a #section anchor"
+            else
+              sents.each { |s| extra_bindings_by_anchor[ea] << [rule.id, s] }
+            end
+          end
+
+          rule.code_blocks.each do |sp, cb_entries|
+            cf, ca = sp.split("#", 2)
+            next unless "docs/#{cf}" == doc_path
+
+            if ca.nil? || ca.empty?
+              errors << "#{doc_path}: rule #{rule.id} code_blocks #{sp.inspect} is missing a #section anchor"
+            else
+              cb_entries.each do |cb|
+                code = cb.is_a?(Hash) ? cb.fetch(:code) : cb
+                extra_bindings_by_anchor[ca] << [rule.id, code]
+              end
+            end
           end
         end
       end
@@ -262,6 +289,11 @@ module RackProof
         next if valid_anchors.key?(anchor)
 
         errors << "#{doc_path}: wired rule(s) #{rules.map(&:id).join(", ")} target unknown anchor ##{anchor}"
+      end
+      extra_bindings_by_anchor.each do |anchor, pairs|
+        next if valid_anchors.key?(anchor)
+
+        errors << "#{doc_path}: secondary binding(s) for #{pairs.map(&:first).uniq.join(", ")} target unknown anchor ##{anchor}"
       end
 
       covered_cursor = 0
@@ -424,6 +456,15 @@ module RackProof
                   errors << "#{doc_path} [#{section.title}]: bound sentence for #{rule.id} not found in any in-scope section: #{sentence[0, 80].inspect}"
                 end
               end
+            end
+          end
+
+          extra_bindings_by_anchor[section.anchor].each do |rid, snippet|
+            unless entry.modeled?
+              errors << "#{doc_path} [#{section.title}]: #{entry.scope} section has secondary binding for #{rid}"
+            end
+            unless section_text.include?(snippet)
+              errors << "#{doc_path} [#{section.title}]: secondary binding for #{rid} not found in section: #{snippet[0, 80].inspect}"
             end
           end
         end

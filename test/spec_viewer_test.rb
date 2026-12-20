@@ -41,6 +41,8 @@ class SpecViewerTest < Minitest::Test
     assert_operator stats[:bound_sentence_count], :>, 0
     assert_empty stats[:unmatched_sentences],
                  "every bound sentence must match and highlight in place: #{stats[:unmatched_sentences].inspect}"
+    assert_empty stats[:anchor_mismatches],
+                 "every bound sentence/ABNF must match inside its declared #anchor: #{stats[:anchor_mismatches].inspect}"
 
     # Verify every single rule ID appears in at least one rendered spec-sentence button.
     highlighted_ids = {}

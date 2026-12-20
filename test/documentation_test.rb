@@ -250,6 +250,82 @@ class DocumentationTest < Minitest::Test
     assert_match(/Rack 99\.0\.0 has an updated SPEC\.rdoc/, updated.first)
   end
 
+  # Every Quote.mk in formal/RackProof/Requirements.lean must be 100% covered
+  # by its own requirement's Varar / SpecViewer bindings at the exact
+  # doc#anchor it cites (covering prose sentences and fenced ABNF/code blocks).
+  def test_every_lean_quote_is_bound_in_varar_for_its_requirement
+    rules = RackProof::SpecViewer.new(oracle: oracle).send(:load_rules)
+    doc_paths = RackProof::ScopeManifest::QUOTE_DOC_PATHS
+
+    normalize = lambda do |s|
+      s.gsub(/\[([^\]]+)\]\([^)]+\)/, "\\1")
+       .gsub(/`([^`]*)`/, "\\1")
+       .gsub(/(?<=\A|\s)\*([^*]+)\*(?=\s|[.,;:)]|\z)/, "\\1")
+       .gsub(/\+([A-Za-z_][A-Za-z0-9_?!:.\-\/]*|""|<<)\+/, "\\1")
+       .gsub(/^\|\s?/, "")
+       .gsub(/\s*\|\s*/, " ")
+       .gsub(/external-\s+body/, "external-body")
+       .gsub(/\s+/, " ")
+       .strip
+    end
+
+    sections_by_doc = {}
+    doc_paths.each do |doc_name, doc_path|
+      md = File.read(File.join(RackProof::ROOT, doc_path), encoding: "UTF-8")
+      sections_by_doc[doc_name] = RackProof::ScopeManifest.parse_document_sections(md)
+    end
+
+    find_section = lambda do |doc_name, sec_label|
+      secs = sections_by_doc[doc_name] || []
+      secs.find { |s| s.title.gsub("`", "") == sec_label } ||
+        secs.find { |s| s.title =~ /\A(?:Appendix\s+)?#{Regexp.escape(sec_label)}\.(?:\s|\z)/ } ||
+        secs.find { |s| s.title.gsub("`", "").start_with?(sec_label) }
+    end
+
+    missing = []
+    oracle.requirements.keys.sort.each do |id|
+      req = oracle.requirements.fetch(id)
+      rule = rules.fetch(id)
+      bindings = rule.all_bindings
+
+      req.quotes.each do |q|
+        doc_path = doc_paths[q.document]
+        unless doc_path
+          missing << "#{id}: unimported document #{q.document.inspect} (§#{q.section})"
+          next
+        end
+
+        sec = find_section.call(q.document, q.section)
+        unless sec
+          missing << "#{id}: unknown section #{q.document} §#{q.section}"
+          next
+        end
+
+        sp = "#{doc_path.delete_prefix("docs/")}##{sec.anchor}"
+        bound_norms = (bindings[sp] || []).map { |b| normalize.call(b) }.reject(&:empty?)
+        qn = normalize.call(q.text)
+
+        rem = qn.dup
+        unless bound_norms.any? { |b| b.include?(qn) }
+          bound_norms.sort_by { |b| -b.length }.each do |b|
+            rem = rem.sub(b, " ")
+          end
+        else
+          rem = ""
+        end
+
+        leftover = rem.gsub(/[\s.,;:()\[\]"'*-]+/, "")
+        unless leftover.empty?
+          missing << "#{id} (#{sp}): unbound quote text -> #{rem.gsub(/\s+/, " ").strip[0, 140].inspect}"
+        end
+      end
+    end
+
+    assert_empty missing,
+                 "Every Quote.mk in formal/RackProof/Requirements.lean must be bound in its rule's " \
+                 "sentences/extra_specs/code_blocks at its exact doc#anchor:\n#{missing.join("\n")}"
+  end
+
   # Every relative Markdown link in README.md and docs/ must resolve to an
   # existing file or directory so prose cannot drift into dead references.
   def test_markdown_links_resolve

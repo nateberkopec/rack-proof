@@ -17,9 +17,55 @@ require_relative "../witnesses"
 #   - input:     raw HTTP wire bytes checked against the Lean oracle
 #   - respond:   optional application response behavior
 module SpecRules
-  Rule = Data.define(:id, :spec, :sentences, :lean, :input, :respond) do
-    def initialize(id:, spec:, sentences:, lean:, input:, respond: nil)
+  Rule = Data.define(:id, :spec, :sentences, :extra_specs, :code_blocks, :lean, :input, :respond) do
+    def initialize(id:, spec:, sentences:, extra_specs: {}, code_blocks: {}, lean:, input:, respond: nil)
       super
+    end
+
+    # All prose sentence bindings keyed by "doc/path.md#anchor".
+    def all_spec_sentences
+      map = Hash.new { |h, k| h[k] = [] }
+      map[spec].concat(sentences)
+      extra_specs.each { |sp, sents| map[sp].concat(sents) }
+      map
+    end
+
+    # All bindings (prose sentences + ABNF/code snippets) keyed by "doc/path.md#anchor".
+    def all_bindings
+      map = all_spec_sentences
+      code_blocks.each do |sp, entries|
+        entries.each do |entry|
+          code = entry.is_a?(Hash) ? entry.fetch(:code) : entry
+          map[sp] << code
+        end
+      end
+      map
+    end
+
+    # All prose sentences to register as Varar sensors, including intro sentences
+    # whose immediately following fenced ABNF/code block is verified via doc_string.
+    def all_varar_sentences
+      list = sentences.dup
+      extra_specs.each_value { |sents| list.concat(sents) }
+      code_blocks.each_value do |entries|
+        entries.each do |entry|
+          list << entry[:intro] if entry.is_a?(Hash) && entry[:intro]
+        end
+      end
+      list.uniq
+    end
+
+    # Map of intro sentence => [expected code snippets] verified against Varar doc_strings.
+    def varar_code_expectations
+      map = Hash.new { |h, k| h[k] = [] }
+      code_blocks.each_value do |entries|
+        entries.each do |entry|
+          next unless entry.is_a?(Hash) && entry[:intro]
+
+          map[entry[:intro]] << entry.fetch(:code)
+        end
+      end
+      map
     end
   end
 
