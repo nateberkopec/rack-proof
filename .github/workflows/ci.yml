@@ -43,5 +43,8 @@ jobs:
       - name: Check
         run: bundle exec rake ci
 
+      - name: Check web SPA
+        run: npm --prefix web install --no-audit --no-fund && npm --prefix web run typecheck && npm --prefix web test
+
       - name: Check Rack spec is up to date
         run: bundle exec rake docs:rack_spec_latest

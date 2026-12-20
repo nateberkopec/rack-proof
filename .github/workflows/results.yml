@@ -123,7 +123,12 @@ jobs:
           path: tmp/reports
           merge-multiple: true
 
+      - name: Install web dependencies
+        run: npm --prefix web install --no-audit --no-fund
+
       - name: Build results site
+        env:
+          VITE_BASE: /rack-proof/
         run: bundle exec rake results
 
       - name: Write step summary

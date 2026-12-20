@@ -6,24 +6,35 @@ $LOAD_PATH.unshift(File.expand_path("../lib", __dir__))
 require "optparse"
 require "rack_proof"
 
-out_path = File.join(RackProof::ROOT, RackProof::SpecViewer::DEFAULT_OUT_REL)
+site_dir = File.join(RackProof::ROOT, RackProof::SpecViewer::DEFAULT_SITE_DIR_REL)
 reports_dir = nil
 ref = "main"
+base = ENV["VITE_BASE"]
+data_only = false
 
 OptionParser.new do |opts|
   opts.banner = "Usage: script/build-spec-viewer [options]"
-  opts.on("-o", "--output PATH", "Output HTML file (default: #{RackProof::SpecViewer::DEFAULT_OUT_REL})") { |v| out_path = v }
+  opts.on("-d", "--site-dir DIR", "Output site directory (default: #{RackProof::SpecViewer::DEFAULT_SITE_DIR_REL})") { |v| site_dir = v }
   opts.on("-r", "--reports-dir DIR", "Directory containing conformance report JSON files (default: tmp/reports)") { |v| reports_dir = v }
   opts.on("--ref REF", "Git ref for GitHub source links (default: main)") { |v| ref = v }
+  opts.on("--base PATH", "Public base URL path for Vite build (e.g. /rack-proof/)") { |v| base = v }
+  opts.on("--data-only", "Only export data/*.json without running the Vite frontend build") { data_only = true }
 end.parse!
 
 viewer = RackProof::SpecViewer.new(reports_dir: reports_dir, ref: ref)
-data = viewer.write(out_path)
-oracle_path = File.join(File.dirname(out_path), "oracle.html")
-RackProof::OracleViewer.new(reports_dir: reports_dir, ref: ref).write(oracle_path, data: data)
+data = viewer.write_data(site_dir)
 stats = data[:stats]
 
-puts "Wrote #{out_path} and #{oracle_path} (#{stats[:rule_count]} requirements, #{stats[:document_count]} documents, " \
+unless data_only
+  web_dir = File.join(RackProof::ROOT, "web")
+  env = {}
+  env["VITE_BASE"] = base if base && !base.empty?
+  unless system(env, "npm", "--prefix", web_dir, "run", "build")
+    abort "Failed to build frontend SPA in #{web_dir}"
+  end
+end
+
+puts "Built #{site_dir} (#{stats[:rule_count]} requirements, #{stats[:document_count]} documents, " \
      "#{stats[:bound_sentence_count] - stats[:unmatched_sentences].size}/#{stats[:bound_sentence_count]} sentences, " \
      "#{stats[:lean_symbol_count] - stats[:missing_lean_symbols].size}/#{stats[:lean_symbol_count]} Lean symbols" \
      "#{", #{stats[:server_count]} servers" if stats[:server_count].positive?})"

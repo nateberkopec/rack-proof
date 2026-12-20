@@ -219,38 +219,33 @@ namespace :audit do
 end
 
 namespace :site do
-  desc "Build tmp/site/spec.html and tmp/site/oracle.html"
-  task spec: :oracle do
+  desc "Export tmp/site/data/*.json for the web workbench SPA"
+  task data: :oracle do
     $LOAD_PATH.unshift(File.expand_path("lib", __dir__))
     require "rack_proof"
 
     ref = ENV["GITHUB_SHA"]
     ref = "main" if ref.nil? || ref.empty?
-    spec_path = File.join(RackProof::ROOT, RackProof::SpecViewer::DEFAULT_OUT_REL)
-    oracle_path = File.join(RackProof::ROOT, RackProof::OracleViewer::DEFAULT_OUT_REL)
-    data = RackProof::SpecViewer.new(ref: ref).write(spec_path)
-    RackProof::OracleViewer.new(ref: ref).write(oracle_path, data: data)
+    site_dir = File.join(RackProof::ROOT, RackProof::SpecViewer::DEFAULT_SITE_DIR_REL)
+    data = RackProof::SpecViewer.new(ref: ref).write_data(site_dir, commit: ENV["GITHUB_SHA"])
     stats = data[:stats]
-    puts "site:spec wrote #{spec_path} and #{oracle_path} (#{stats[:rule_count]} requirements, #{stats[:document_count]} documents, " \
+    puts "site:data wrote #{site_dir}/data (#{stats[:rule_count]} requirements, #{stats[:document_count]} documents, " \
          "#{stats[:lean_symbol_count] - stats[:missing_lean_symbols].size}/#{stats[:lean_symbol_count]} Lean symbols" \
          "#{", #{stats[:server_count]} servers" if stats[:server_count].positive?})"
   end
 
-  desc "Build tmp/site/oracle.html (standalone Lean 4 oracle explorer)"
-  task oracle: :oracle do
-    $LOAD_PATH.unshift(File.expand_path("lib", __dir__))
-    require "rack_proof"
-
-    ref = ENV["GITHUB_SHA"]
-    ref = "main" if ref.nil? || ref.empty?
-    oracle_path = File.join(RackProof::ROOT, RackProof::OracleViewer::DEFAULT_OUT_REL)
-    data = RackProof::OracleViewer.new(ref: ref).write(oracle_path)
-    stats = data[:stats]
-    puts "site:oracle wrote #{oracle_path} (#{stats[:rule_count]} requirements, #{data[:oracle_presets].size} presets)"
+  desc "Build the Preact SPA into tmp/site/"
+  task :web do
+    sh "npm", "--prefix", "web", "run", "build"
   end
+
+  desc "Build the complete web workbench (data/*.json + Preact SPA) into tmp/site/"
+  task build: %i[data web]
+
+  task spec: :build
 end
 
-desc "Build tmp/site/ (RESULTS.md, results.json, index.html, spec.html, oracle.html, reports/) from tmp/reports/"
+desc "Build tmp/site/ (RESULTS.md, results.json, SPA, data/, reports/) from tmp/reports/"
 task :results do
   reports = SERVERS.map { |server| "tmp/reports/#{server}.json" }
   missing = reports.reject { |report| File.exist?(report) }
@@ -283,11 +278,7 @@ task :results do
   abort "rack-proof compare --format json failed" unless $?.success?
   File.write("tmp/site/results.json", json_out)
 
-  html_out = IO.popen([*base_cmd, "--format", "html"], &:read)
-  abort "rack-proof compare --format html failed" unless $?.success?
-  File.write("tmp/site/index.html", html_out)
-
-  Rake::Task["site:spec"].invoke
+  Rake::Task["site:build"].invoke
 end
 
 task default: :check
