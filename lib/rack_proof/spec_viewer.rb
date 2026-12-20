@@ -986,6 +986,49 @@ module RackProof
               color: var(--muted);
             }
 
+            .spec-doc dl {
+              margin: 0 0 1.1rem;
+            }
+
+            .spec-doc dt {
+              font-weight: 600;
+              color: var(--fg);
+              margin-top: 0.8rem;
+              margin-bottom: 0.25rem;
+              font-family: var(--font-mono);
+              font-size: 0.9em;
+            }
+
+            .spec-doc dt:first-child { margin-top: 0; }
+
+            .spec-doc dd {
+              margin: 0 0 0.7rem 1.25rem;
+              padding-left: 0.85rem;
+              border-left: 2px solid var(--border-subtle);
+            }
+
+            .spec-doc dd > p:last-child { margin-bottom: 0; }
+
+            .spec-doc table {
+              width: 100%;
+              border-collapse: collapse;
+              margin: 0 0 1rem;
+              font-size: 0.9em;
+            }
+
+            .spec-doc th,
+            .spec-doc td {
+              text-align: left;
+              padding: 0.4rem 0.65rem;
+              border: 1px solid var(--border-subtle);
+              vertical-align: top;
+            }
+
+            .spec-doc th {
+              background: var(--surface);
+              font-weight: 600;
+            }
+
             .spec-doc code {
               font-family: var(--font-mono);
               font-size: 0.86em;
@@ -3214,8 +3257,35 @@ module RackProof
       in_code = false
       code_buf = []
       code_lang = ""
+      table_rows = []
+
+      flush_table = lambda do
+        next if table_rows.empty?
+
+        rows = table_rows.dup
+        table_rows.clear
+        header = rows.first
+        body = rows.drop(1)
+        if body.first && body.first.all? { |c| c.match?(/\A:?-{3,}:?\z/) }
+          body = body.drop(1)
+        end
+        html << "<table>\n<thead><tr>"
+        header.each do |cell|
+          html << "<th>#{annotate_paragraph(cell, sentence_to_rules, oracle_reqs, matched_tracker, anchor)}</th>"
+        end
+        html << "</tr></thead>\n<tbody>\n"
+        body.each do |row|
+          html << "<tr>"
+          row.each do |cell|
+            html << "<td>#{annotate_paragraph(cell, sentence_to_rules, oracle_reqs, matched_tracker, anchor)}</td>"
+          end
+          html << "</tr>\n"
+        end
+        html << "</tbody>\n</table>\n"
+      end
 
       close_blocks = lambda do
+        flush_table.call
         if in_nested_ul
           html << "</ul></li>\n"
           in_nested_ul = false
@@ -3259,6 +3329,31 @@ module RackProof
           close_blocks.call
           next
         end
+
+        stripped = line.strip
+        if stripped == "<dl>" || stripped == "</dl>" || stripped == "<dd>" || stripped == "</dd>"
+          close_blocks.call
+          html << "#{stripped}\n"
+          next
+        end
+
+        if (m = stripped.match(/\A<dt>(.*)<\/dt>\z/))
+          close_blocks.call
+          term_raw = CGI.unescapeHTML(m[1])
+          html << "<dt>#{annotate_paragraph(term_raw, sentence_to_rules, oracle_reqs, matched_tracker, anchor)}</dt>\n"
+          next
+        end
+
+        if stripped.start_with?("|") && stripped.end_with?("|") && stripped.length > 1
+          if in_ul || in_ol || in_blockquote
+            close_blocks.call
+          end
+          cells = ScopeManifest.split_table_row(stripped)
+          table_rows << cells
+          next
+        end
+
+        flush_table.call unless table_rows.empty?
 
         if line =~ /\A  [*-]\s+(.*)\z/
           item_text = Regexp.last_match(1)

@@ -311,11 +311,13 @@ class DocumentationTest < Minitest::Test
     normalize = lambda do |s|
       s.gsub(/\[([^\]]+)\]\([^)]+\)/, "\\1")
        .gsub(/`([^`]*)`/, "\\1")
+       .gsub(/\*\*([^*]+)\*\*/, "\\1")
        .gsub(/(?<=\A|\s)\*([^*]+)\*(?=\s|[.,;:)]|\z)/, "\\1")
        .gsub(/\+([A-Za-z_][A-Za-z0-9_?!:.\-\/]*|""|<<)\+/, "\\1")
        .gsub(/^\|\s?/, "")
        .gsub(/\s*\|\s*/, " ")
        .gsub(/external-\s+body/, "external-body")
+       .gsub(/store\/\s+forward/, "store/forward")
        .gsub(/\s+/, " ")
        .strip
     end

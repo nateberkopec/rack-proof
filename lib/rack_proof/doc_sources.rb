@@ -1,8 +1,10 @@
 # frozen_string_literal: true
 
+require "cgi"
 require "digest"
 require "json"
 require "net/http"
+require "set"
 require "uri"
 
 module RackProof
@@ -54,7 +56,30 @@ module RackProof
         end
         lines.join
       end
-      cleaned.join("\n")
+      result = +""
+      cleaned.each_with_index do |page, idx|
+        next if page.empty?
+
+        if result.empty?
+          result << page
+        else
+          prev_line = result.lines.reverse.find { |l| !l.strip.empty? }
+          next_line = page.lines.find { |l| !l.strip.empty? }
+          same_indent = prev_line && next_line &&
+                        prev_line[/\A */].length == next_line[/\A */].length &&
+                        prev_line[/\A */].length >= 3
+          mid_sentence = prev_line && next_line &&
+                         !prev_line.strip.match?(/[.?!:]\z/) &&
+                         !next_line.strip.match?(/\A(?:[*o\-]|\d+[.)])\s/) &&
+                         next_line.lstrip.match?(/\A[a-z("']/)
+          if same_indent && mid_sentence
+            result << page
+          else
+            result << "\n" << page
+          end
+        end
+      end
+      result
     end
 
     def running_header?(line)
@@ -120,7 +145,7 @@ module RackProof
             out << "```\n#{trimmed.join("\n")}\n```" unless trimmed.empty?
           else
             blocks = split_rfc_blocks(body_lines)
-            rendered = blocks.map { |block| render_rfc_block(block) }.reject(&:empty?)
+            rendered = render_rfc_blocks(blocks)
             out.concat(rendered)
           end
         end
@@ -177,8 +202,68 @@ module RackProof
 
     def format_rfc_body(rfc_number, section, title, body_lines)
       blocks = split_rfc_blocks(body_lines)
-      rendered = blocks.map { |block| render_rfc_block(block) }.reject(&:empty?)
+      rendered = render_rfc_blocks(blocks)
       "# RFC #{rfc_number} §#{section} — #{title}\n\n#{rendered.join("\n\n")}\n"
+    end
+
+    # Render a sequence of plaintext RFC blocks, grouping consecutive
+    # term + deeper-indented body pairs into semantic <dl><dt><dd> blocks.
+    def render_rfc_blocks(blocks)
+      out = []
+      i = 0
+      while i < blocks.length
+        if definition_pair?(blocks, i)
+          dl_parts = ["<dl>"]
+          while i < blocks.length && definition_pair?(blocks, i)
+            term_indent = blocks[i].first[/\A */].length
+            term = blocks[i].first.strip
+            dl_parts << "<dt>#{CGI.escapeHTML(term)}</dt>"
+            i += 1
+            dd_blocks = []
+            while i < blocks.length && !definition_pair?(blocks, i)
+              b_indent = blocks[i].map { |l| l[/\A */].length }.min
+              break unless b_indent >= term_indent + 2
+
+              rendered = render_rfc_block(blocks[i])
+              dd_blocks << rendered unless rendered.empty?
+              i += 1
+            end
+            dl_parts << "<dd>\n\n#{dd_blocks.join("\n\n")}\n\n</dd>"
+          end
+          dl_parts << "</dl>"
+          out << dl_parts.join("\n")
+        else
+          rendered = render_rfc_block(blocks[i])
+          out << rendered unless rendered.empty?
+          i += 1
+        end
+      end
+      out
+    end
+
+    def definition_pair?(blocks, idx)
+      return false unless idx + 1 < blocks.length
+
+      term_block = blocks[idx]
+      body_block = blocks[idx + 1]
+      return false unless term_block.length == 1
+
+      term_line = term_block.first
+      term_indent = term_line[/\A */].length
+      return false unless term_indent.between?(2, 6)
+
+      term = term_line.strip
+      return false if term.empty? || term.length > 60
+      return false if term.match?(/[.?!:]\z/)
+      return false if term.include?(" = ") || term.match?(/\A(?:[*o\-]|\d+[.)])\s+/)
+      return false if term.match?(/\A(?:GET|POST|PUT|DELETE|HEAD|OPTIONS|CONNECT|TRACE|HTTP\/\d\.\d)\b/)
+
+      body_indent = body_block.map { |l| l[/\A */].length }.min
+      return false unless body_indent >= term_indent + 2
+      return false if body_block.first.match?(/\A {2,10}(?:[*o\-]|\d+[.)])\s+/)
+
+      # Body must look like prose (not an ABNF block or ASCII table).
+      !code_block?(body_block, body_indent)
     end
 
     # Group non-blank lines into logical blocks.
@@ -237,11 +322,19 @@ module RackProof
       return true if block.first.lstrip.start_with?("#")
       return true if min_indent.between?(1, 2) && block.first.match?(/\A {1,2}\S/)
 
+      stripped = block.map(&:strip)
+      # HTTP wire examples (request-line, status-line, or header-field examples)
+      # stay fenced even at indent 3-4 so they don't unwrap into a single prose line.
+      if stripped.first.match?(/\A(?:GET|POST|PUT|DELETE|HEAD|OPTIONS|CONNECT|TRACE)\s+\S+\s+HTTP\/\d\.\d\z/) ||
+         stripped.first.match?(/\AHTTP\/\d\.\d\s+\d{3}\b/) ||
+         (stripped.length >= 2 && stripped.all? { |l| l.match?(/\A[A-Za-z0-9-]+:\s/) })
+        return true
+      end
+
       return false if min_indent < 5
 
       # Indented blocks (>= 5 spaces): treat as prose if they look like wrapped
       # English sentences rather than wire examples / ABNF / diagrams.
-      stripped = block.map(&:strip)
       return false if stripped.first.start_with?("Note:")
       return true if stripped.first.match?(/\A(?:GET|POST|PUT|DELETE|HEAD|OPTIONS|CONNECT|TRACE|HTTP\/\d\.\d|[A-Za-z0-9-]+:\s)/)
       return true if block.any? { |l| l.include?("   ") && !l.match?(/\A\s+/) }
@@ -286,6 +379,364 @@ module RackProof
         end
       end
       out
+    end
+
+    # Convert an official rfc-editor.org RFCXML v3 document deterministically
+    # into a verbatim Markdown document preserving semantic structure (<dl>,
+    # GFM tables, fenced <sourcecode>/<artwork>, <aside> blockquotes, lists).
+    def convert_rfc_xml(raw_xml, rfc_number:, title: nil)
+      require "rexml/document"
+      doc = REXML::Document.new(raw_xml)
+      rfc = doc.root
+      raise ArgumentError, "invalid RFCXML for RFC #{rfc_number}" unless rfc && rfc.name == "rfc"
+
+      ref_anchors = Set.new
+      rfc.get_elements("//reference | //referencegroup").each do |ref|
+        a = ref.attributes["anchor"]
+        ref_anchors << a if a
+      end
+      rfc.get_elements("//displayreference").each do |dr|
+        ref_anchors << dr.attributes["target"] if dr.attributes["target"]
+        ref_anchors << dr.attributes["to"] if dr.attributes["to"]
+      end
+
+      doc_title = title || "RFC #{rfc_number}"
+      out = ["# #{doc_title}"]
+
+      front = rfc.elements["front"]
+      if front
+        meta_lines = xml_front_meta(rfc, front, rfc_number)
+        out << "```\n#{meta_lines.join("\n")}\n```" unless meta_lines.empty?
+
+        abstract = front.elements["abstract"]
+        if abstract
+          out << "## Abstract"
+          out.concat(xml_render_children(abstract, ref_anchors))
+        end
+
+        boilerplate = front.elements["boilerplate"]
+        if boilerplate
+          boilerplate.elements.each("section") do |sec|
+            xml_append_section(sec, out, ref_anchors)
+          end
+        end
+
+        toc = front.elements["toc"]
+        if toc
+          toc_sec = toc.elements["section"]
+          if toc_sec
+            out << "## Table of Contents"
+            toc_lines = xml_toc_lines(toc_sec)
+            out << "```\n#{toc_lines.join("\n")}\n```" unless toc_lines.empty?
+          end
+        end
+      end
+
+      middle = rfc.elements["middle"]
+      if middle
+        middle.elements.each("section") do |sec|
+          xml_append_section(sec, out, ref_anchors)
+        end
+      end
+
+      back = rfc.elements["back"]
+      if back
+        back.elements.each do |child|
+          case child.name
+          when "references"
+            xml_append_references(child, out, ref_anchors)
+          when "section"
+            xml_append_section(child, out, ref_anchors)
+          end
+        end
+      end
+
+      "#{out.reject(&:empty?).join("\n\n")}\n"
+    end
+
+    def xml_front_meta(rfc, front, rfc_number)
+      lines = []
+      series = front.get_elements("seriesInfo").map { |s| "#{s.attributes["name"]} #{s.attributes["value"]}".strip }
+      lines << series.join(" | ") unless series.empty?
+      lines << "RFC #{rfc_number}" if lines.empty?
+      cat = rfc.attributes["category"]
+      lines << "Category: #{cat}" if cat && !cat.empty?
+      date = front.elements["date"]
+      if date
+        date_str = [date.attributes["month"], date.attributes["year"]].compact.join(" ")
+        lines << "Date: #{date_str}" unless date_str.empty?
+      end
+      authors = front.get_elements("author").map do |a|
+        name = a.attributes["fullname"] || a.attributes["initials"]
+        org = a.elements["organization"]&.text&.strip
+        org && !org.empty? ? "#{name} (#{org})" : name
+      end.compact
+      lines << "Authors: #{authors.join(", ")}" unless authors.empty?
+      lines
+    end
+
+    def xml_toc_lines(toc_sec)
+      lines = []
+      toc_sec.get_elements(".//li").each do |li|
+        text = li.elements.to_a("t").map { |t| xml_inline_text(t, Set.new) }.join(" ").strip
+        lines << text unless text.empty?
+      end
+      lines
+    end
+
+    def xml_heading_for(el)
+      pn = el.attributes["pn"].to_s
+      numbered = el.attributes["numbered"] != "false"
+      name_el = el.elements["name"]
+      name = name_el ? xml_inline_text(name_el, Set.new) : ""
+
+      if numbered && pn =~ /\Asection-appendix\.([a-z])((?:\.\d+)*)\z/i
+        letter = Regexp.last_match(1).upcase
+        rest = Regexp.last_match(2)
+        if rest.empty?
+          [2, "Appendix #{letter}. #{name}"]
+        else
+          depth = 1 + rest.split(".").reject(&:empty?).length
+          [[depth + 1, 6].min, "#{letter}#{rest}. #{name}"]
+        end
+      elsif numbered && pn =~ /\Asection-(\d+(?:\.\d+)*)\z/
+        num = Regexp.last_match(1)
+        depth = num.split(".").length
+        [[depth + 1, 6].min, "#{num}. #{name}"]
+      else
+        [2, name]
+      end
+    end
+
+    def xml_append_section(sec, out, ref_anchors)
+      level, heading = xml_heading_for(sec)
+      out << "#{"#" * level} #{heading}" unless heading.empty?
+
+      sec.elements.each do |child|
+        case child.name
+        when "name"
+          next
+        when "section"
+          xml_append_section(child, out, ref_anchors)
+        else
+          rendered = xml_render_block(child, ref_anchors)
+          out << rendered unless rendered.empty?
+        end
+      end
+    end
+
+    def xml_append_references(refs_el, out, ref_anchors)
+      level, heading = xml_heading_for(refs_el)
+      out << "#{"#" * level} #{heading}" unless heading.empty?
+
+      sub_refs = refs_el.elements.to_a("references")
+      unless sub_refs.empty?
+        sub_refs.each { |sub| xml_append_references(sub, out, ref_anchors) }
+        return
+      end
+
+      items = []
+      refs_el.elements.each do |child|
+        next unless %w[reference referencegroup].include?(child.name)
+
+        anchor = child.attributes["anchor"]
+        rtitle = child.elements["front/title"]&.text&.strip || child.elements["reference/front/title"]&.text&.strip || ""
+        items << "- [#{anchor}] #{rtitle.gsub(/\s+/, " ")}"
+      end
+      out << items.join("\n") unless items.empty?
+    end
+
+    def xml_render_children(parent, ref_anchors)
+      blocks = []
+      parent.elements.each do |child|
+        next if child.name == "name"
+
+        rendered = xml_render_block(child, ref_anchors)
+        blocks << rendered unless rendered.empty?
+      end
+      blocks
+    end
+
+    def xml_render_block(el, ref_anchors)
+      case el.name
+      when "t"
+        xml_inline_text(el, ref_anchors)
+      when "sourcecode", "artwork"
+        lang = el.attributes["type"].to_s.strip
+        raw = el.texts.map(&:value).join
+        lines = raw.gsub("\r\n", "\n").lines(chomp: true)
+        lines.shift while lines.first && lines.first.strip.empty?
+        lines.pop while lines.last && lines.last.strip.empty?
+        return "" if lines.empty?
+
+        non_empty = lines.reject { |l| l.strip.empty? }
+        min_indent = non_empty.map { |l| l[/\A */].length }.min || 0
+        dedented = lines.map { |l| l.length >= min_indent ? l[min_indent..] : l.lstrip }
+        "```#{lang}\n#{dedented.join("\n")}\n```"
+      when "figure"
+        parts = []
+        el.elements.each do |child|
+          next if child.name == "name"
+
+          r = xml_render_block(child, ref_anchors)
+          parts << r unless r.empty?
+        end
+        parts.join("\n\n")
+      when "dl"
+        parts = ["<dl>"]
+        el.elements.each do |child|
+          case child.name
+          when "dt"
+            term = xml_inline_text(child, ref_anchors)
+            parts << "<dt>#{CGI.escapeHTML(term)}</dt>"
+          when "dd"
+            dd_blocks = xml_render_container_blocks(child, ref_anchors)
+            parts << "<dd>\n\n#{dd_blocks.join("\n\n")}\n\n</dd>"
+          end
+        end
+        parts << "</dl>"
+        parts.join("\n")
+      when "ul"
+        el.elements.to_a("li").map do |li|
+          body = xml_render_list_item(li, ref_anchors)
+          "* #{body}"
+        end.join("\n\n")
+      when "ol"
+        start = (el.attributes["start"] || "1").to_i
+        el.elements.to_a("li").each_with_index.map do |li, idx|
+          body = xml_render_list_item(li, ref_anchors)
+          "#{start + idx}. #{body}"
+        end.join("\n\n")
+      when "aside", "blockquote"
+        inner = xml_render_children(el, ref_anchors)
+        inner.map { |b| b.lines(chomp: true).map { |l| "> #{l}" }.join("\n") }.join("\n>\n")
+      when "table"
+        xml_render_table(el, ref_anchors)
+      else
+        ""
+      end
+    end
+
+    def xml_render_container_blocks(el, ref_anchors)
+      has_block_children = el.elements.any? { |c| %w[t dl ul ol sourcecode artwork figure aside blockquote table].include?(c.name) }
+      if has_block_children
+        xml_render_children(el, ref_anchors)
+      else
+        txt = xml_inline_text(el, ref_anchors)
+        txt.empty? ? [] : [txt]
+      end
+    end
+
+    def xml_render_list_item(li, ref_anchors)
+      blocks = xml_render_container_blocks(li, ref_anchors)
+      blocks.join("\n\n")
+    end
+
+    def xml_render_table(table, ref_anchors)
+      rows = []
+      header_count = 0
+      thead = table.elements["thead"]
+      if thead
+        thead.elements.each("tr") do |tr|
+          rows << tr.elements.map { |cell| xml_inline_text(cell, ref_anchors).gsub("|", "\\|") }
+          header_count += 1
+        end
+      end
+      tbody = table.elements["tbody"] || table
+      tbody.elements.each("tr") do |tr|
+        next if thead && tr.parent == thead
+
+        rows << tr.elements.map { |cell| xml_inline_text(cell, ref_anchors).gsub("|", "\\|") }
+      end
+      return "" if rows.empty?
+
+      cols = rows.map(&:length).max
+      padded = rows.map { |r| r + Array.new(cols - r.length, "") }
+      if header_count.zero?
+        header = padded.first
+        body = padded.drop(1)
+      else
+        header = padded.first
+        body = padded.drop(header_count)
+      end
+      lines = [
+        "| #{header.join(" | ")} |",
+        "| #{Array.new(cols, "---").join(" | ")} |"
+      ]
+      body.each { |r| lines << "| #{r.join(" | ")} |" }
+      lines.join("\n")
+    end
+
+    def xml_inline_text(el, ref_anchors)
+      buf = +""
+      el.children.each do |node|
+        case node
+        when REXML::Text
+          buf << node.value
+        when REXML::Element
+          case node.name
+          when "iref"
+            next
+          when "bcp14"
+            buf << xml_inline_text(node, ref_anchors)
+          when "em"
+            inner = xml_inline_text(node, ref_anchors)
+            buf << (inner.empty? ? "" : "*#{inner}*")
+          when "strong"
+            inner = xml_inline_text(node, ref_anchors)
+            buf << (inner.empty? ? "" : "**#{inner}**")
+          when "tt"
+            inner = xml_inline_text(node, ref_anchors)
+            buf << (inner.empty? ? "" : "`#{inner}`")
+          when "sup"
+            buf << "^#{xml_inline_text(node, ref_anchors)}"
+          when "eref"
+            inner = xml_inline_text(node, ref_anchors)
+            target = node.attributes["target"].to_s
+            buf << (inner.empty? ? target : inner)
+          when "xref"
+            buf << xml_render_xref(node, ref_anchors)
+          else
+            buf << xml_inline_text(node, ref_anchors)
+          end
+        end
+      end
+      buf.gsub(/\s+/, " ").strip
+    end
+
+    def xml_render_xref(node, ref_anchors)
+      target = node.attributes["target"].to_s
+      derived = node.attributes["derivedContent"].to_s
+      section = node.attributes["section"].to_s
+      sfmt = node.attributes["sectionFormat"].to_s
+      fmt = node.attributes["format"].to_s
+      inner = xml_inline_text(node, ref_anchors)
+
+      is_ref = ref_anchors.include?(target)
+      if is_ref
+        ref_str = "[#{derived.empty? ? target : derived}]"
+        if !section.empty?
+          sec_label = section.match?(/\A[A-Z]/) ? "Appendix #{section}" : "Section #{section}"
+          case sfmt
+          when "comma"
+            "#{ref_str}, #{sec_label}"
+          when "parens"
+            "#{ref_str} (#{sec_label})"
+          when "bare"
+            section
+          else
+            "#{sec_label} of #{ref_str}"
+          end
+        elsif !inner.empty?
+          fmt == "none" ? inner : "#{inner} #{ref_str}"
+        else
+          ref_str
+        end
+      else
+        return inner unless inner.empty?
+
+        derived
+      end
     end
 
     def load_manifest(root = RackProof::ROOT)
@@ -436,6 +887,8 @@ module RackProof
           if source["section"]
             _, md = extract_rfc_section(raw, rfc_number: source.fetch("rfc"), section: source.fetch("section"))
             md
+          elsif url.end_with?(".xml")
+            convert_rfc_xml(raw, rfc_number: source.fetch("rfc"), title: entry.fetch("title"))
           else
             convert_rfc(raw, rfc_number: source.fetch("rfc"), title: entry.fetch("title"))
           end
