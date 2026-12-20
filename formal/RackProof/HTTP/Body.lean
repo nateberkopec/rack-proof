@@ -1,3 +1,4 @@
+import RackProof.Constants
 import RackProof.HTTP.Head
 
 /-!
@@ -195,7 +196,7 @@ def decodeChunks (lf : Bool) (crSP fold : Bool) (total : Nat) (fuel : Nat) (acc 
         | some (some (trailers, after)) => .done acc trailers (ext + e) (total - after.length)
       | some (n, e) =>
         if rest.length < n + 2 then
-          if rest.length ≤ n then .incomplete (n ≥ 2147483648)
+          if rest.length ≤ n then .incomplete (n ≥ Policy.int32OverflowThreshold)
           else if rest.drop n = [13] then .incomplete false
           else .malformed "chunk data is not followed by CRLF"
         else if (rest.drop n).take 2 = [13, 10] then

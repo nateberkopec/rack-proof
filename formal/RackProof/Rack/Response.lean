@@ -21,7 +21,7 @@ realizability) live in `RackProof.Proofs.Response`.
 
 namespace RackProof.Rack
 
-open RackProof RackProof.HTTP
+open RackProof RackProof.HTTP RackProof.Standards
 
 /-- One way a response breaks a rule. -/
 structure Violation where
@@ -654,8 +654,8 @@ def judgeWritten (ctx : ResponseContext) (interim : List Written) (w : Written) 
   let isConnect := req.any (·.line.method = ascii "CONNECT")
   let isTrace := req.any (·.line.method = ascii "TRACE")
   let isOptions := req.any (·.line.method = ascii "OPTIONS")
-  let canHaveContent := ¬ (status < 200 ∨ status = 204 ∨ status = 304 ∨ isHead ∨
-    (isConnect ∧ 200 ≤ status ∧ status < 300))
+  let canHaveContent := ¬ (status < Status.successMin ∨ status = Status.noContent ∨ status = Status.notModified ∨ isHead ∨
+    (isConnect ∧ Status.successMin ≤ status ∧ status < Status.redirectMin))
   let teMembers := w.listMembers "transfer-encoding"
   let connection := w.listMembers "connection"
   let requestValues (n : String) : List Bytes :=
@@ -724,7 +724,7 @@ def judgeWritten (ctx : ResponseContext) (interim : List Written) (w : Written) 
         "HTTP/1.1 or HTTP/1.0" (showBytes l.version)]
     | none => []
   let dates : List Violation :=
-    (if 200 ≤ status ∧ status < 500 ∧ ¬ w.has "date" then
+    (if Status.successMin ≤ status ∧ status < Status.serverErrorMin ∧ ¬ w.has "date" then
        [violation Req.dateOrigin "the response carries no Date field" "a Date field" "(absent)"] else []) ++
     ((generated.filter (·.name = ascii "date")).flatMap fun f =>
       match imfFixdate f.value with
@@ -760,7 +760,7 @@ def judgeWritten (ctx : ResponseContext) (interim : List Written) (w : Written) 
     (if minor = some 48 ∧ canHaveContent ∧ content = [] ∧ w.get "content-length" ≠ [ascii "0"] then
        [violation Req.http10EmptyCl "an HTTP/1.0 response without content does not carry Content-Length: 0"
          "Content-Length: 0" ((w.get "content-length").map showBytes |>.toString)] else []) ++
-    (if status = 205 ∧ content ≠ [] then
+    (if status = Status.resetContent ∧ content ≠ [] then
        [violation Req.resp205NoContent "the 205 (Reset Content) response carries content"
          "no content (zero-length body)" (showBytes (content.take 60))] else []) ++
     (if (100 ≤ status ∧ status < 200) ∨ status = 204 then
@@ -799,7 +799,7 @@ def judgeWritten (ctx : ResponseContext) (interim : List Written) (w : Written) 
          else none
        | _ => none)
   let partialAndRange : List Violation :=
-    (if status = 206 then
+    (if status = Status.partialContent then
        let hasCR := w.has "content-range"
        let multipartCTs := (w.get "content-type").filter (fun ct => mediaTypeBase ct = ascii "multipart/byteranges")
        let isMultipart := multipartCTs ≠ []
@@ -838,7 +838,7 @@ def judgeWritten (ctx : ResponseContext) (interim : List Written) (w : Written) 
      else []) ++
     (let isByteRange := req.any fun r =>
        (fieldValues r.fields (ascii "range")).any fun v => (ascii "bytes=").isPrefixOf ((trimOWS v).map lower)
-     if status = 416 ∧ isByteRange then
+     if status = Status.rangeNotSatisfiable ∧ isByteRange then
        if ¬ w.has "content-range" then
          [violation Req.resp416ContentRange
            "the 416 response to a byte-range request carries no Content-Range field"
@@ -852,12 +852,12 @@ def judgeWritten (ctx : ResponseContext) (interim : List Written) (w : Written) 
      else [])
   let own : List Violation :=
     if ¬ ctx.own then [] else
-    (if 400 ≤ status ∧ status < 600 ∧ ¬ isHead ∧ content = [] then
+    (if Status.clientErrorMin ≤ status ∧ status < 600 ∧ ¬ isHead ∧ content = [] then
        [violation Req.errorExplanation "the error response the server wrote carries no explanation"
          "content explaining the error" "no content"] else []) ++
     (if content ≠ [] ∧ ¬ w.has "content-type" then
        [violation Req.respContentType "the content the server wrote has no Content-Type" "a Content-Type field" "(absent)"] else []) ++
-    (if status = 301 then
+    (if status = Status.movedPermanently then
        let locs := w.get "location"
        if locs = [] then
          [violation Req.resp301Location "the 301 response carries no Location field"
@@ -867,7 +867,7 @@ def judgeWritten (ctx : ResponseContext) (interim : List Written) (w : Written) 
            "URI-reference (RFC 9110 §10.2.2)" (showBytes (joinWith (ascii ", ") locs))]
        else []
      else []) ++
-    (if status = 408 ∧ (¬ connection.contains (ascii "close") ∨ ¬ ctx.closed) then
+    (if status = Status.requestTimeout ∧ (¬ connection.contains (ascii "close") ∨ ¬ ctx.closed) then
        [violation Req.resp408Close
          (if ¬ connection.contains (ascii "close") ∧ ¬ ctx.closed then
             "the 408 response neither carries Connection: close nor closes the connection"
@@ -878,7 +878,7 @@ def judgeWritten (ctx : ResponseContext) (interim : List Written) (w : Written) 
          (if ¬ connection.contains (ascii "close") then
             (if w.has "connection" then showBytes (joinWith (ascii ", ") (w.get "connection")) else "(absent)")
           else "connection stayed open")] else []) ++
-    (if isTrace ∧ status = 200 then
+    (if isTrace ∧ status = Status.ok then
        (if ¬ (w.get "content-type").any (fun ct => mediaTypeBase ct = ascii "message/http") then
           [violation Req.traceLoopback "the server's 200 response to TRACE does not use Content-Type: message/http"
             "Content-Type: message/http"
@@ -899,14 +899,14 @@ def judgeWritten (ctx : ResponseContext) (interim : List Written) (w : Written) 
               else none
         | none => [])
      else []) ++
-    (if status = 405 ∧ ¬ w.has "allow" then
+    (if status = Status.methodNotAllowed ∧ ¬ w.has "allow" then
        [violation Req.resp405Allow "the 405 response carries no Allow field" "an Allow field" "(absent)"] else []) ++
-    (if isOptions ∧ 200 ≤ status ∧ status < 300 ∧
+    (if isOptions ∧ Status.successMin ≤ status ∧ status < Status.redirectMin ∧
         ¬ optionsFeatureFields.any (fun n => w.fields.any (·.name = n)) then
        [violation Req.respOptionsAllow
          "the server's 2xx response to OPTIONS carries no feature-indicating header (such as Allow)"
          "Allow or another feature-indicating header" "(absent)"] else []) ++
-    (if status = 401 then
+    (if status = Status.unauthorized then
        let auths := w.get "www-authenticate"
        if auths = [] then
          [violation Req.resp401Challenge "the 401 response carries no WWW-Authenticate field"
@@ -917,9 +917,9 @@ def judgeWritten (ctx : ResponseContext) (interim : List Written) (w : Written) 
            (showBytes (joinWith (ascii ", ") auths))]
        else []
      else []) ++
-    (if status = 426 ∧ ¬ w.has "upgrade" then
+    (if status = Status.upgradeRequired ∧ ¬ w.has "upgrade" then
        [violation Req.upgrade426 "the 426 response carries no Upgrade field" "an Upgrade field" "(absent)"] else []) ++
-    (if status = 511 then
+    (if status = Status.networkAuthenticationRequired then
        [violation Req.resp511 "the server generated a 511 response" "no 511 from an origin server" "511"] else []) ++
     (if status = 501 ∧ req.any (fun r => mandatoryMethods.contains r.line.method ∧
         fieldValues r.fields (ascii "transfer-encoding") = []) then
@@ -928,10 +928,10 @@ def judgeWritten (ctx : ResponseContext) (interim : List Written) (w : Written) 
          "support for GET and HEAD" "501"] else []) ++
     (match req with
      | some r =>
-       let long := r.fields.filter fun f => f.name.length + 2 + f.value.length > limitFieldLine
+       let long := r.fields.filter fun f => f.name.length + 2 + f.value.length > Policy.limitFieldLine
        match long with
        | [f] =>
-         if status = 431 ∧ ¬ containsBytes (content.map lower) (f.name.map lower) then
+         if status = Status.requestHeaderFieldsTooLarge ∧ ¬ containsBytes (content.map lower) (f.name.map lower) then
            [violation Req.resp431Named "the 431 response does not name the field that is too large"
              (showBytes f.name) "content without it"] else []
        | _ => []
@@ -970,7 +970,7 @@ def judgeWritten (ctx : ResponseContext) (interim : List Written) (w : Written) 
          "no proxy or gateway status code (203, 407, 502, 504)" (toString status)]
      else [])
   let upgrade : List Violation :=
-    if status ≠ 101 then [] else
+    if status ≠ Status.switchingProtocols then [] else
     let offered :=
       match req with
       | some r => (upgradeProtocols r.fields).map (·.map lower)
@@ -978,12 +978,12 @@ def judgeWritten (ctx : ResponseContext) (interim : List Written) (w : Written) 
     let named := (w.listMembers "upgrade").map fun p => p.takeWhile (· ≠ 47)
     (if ¬ w.has "upgrade" then
        [violation Req.upgrade101Header "the 101 response carries no Upgrade field" "an Upgrade field" "(absent)"] else []) ++
-    (if minor = some 48 then
+    (if minor = some Standards.Protocol.httpMinor0 then
        [violation Req.upgradeIgnored10 "the server switched protocols for an HTTP/1.0 request" "no 101" "101"]
      else if named.any (fun p => ¬ offered.any fun o => o.takeWhile (· ≠ 47) = p) ∨ offered = [] then
        [violation Req.upgradeOnlyOffered "the server switched to a protocol the request did not offer"
          (showBytes (joinWith (ascii ", ") offered)) (showBytes (joinWith (ascii ", ") named))] else []) ++
-    (if (requestValues "expect").contains (ascii "100-continue") ∧ ¬ interim.any (·.status = 100) then
+    (if (requestValues "expect").contains (ascii "100-continue") ∧ ¬ interim.any (·.status = Status.continue_) then
        [violation Req.upgradeExpectContinue "the 101 response was not preceded by 100 (Continue)"
          "100 then 101" "101 alone"] else [])
   let websocket : List Violation :=
@@ -1020,7 +1020,7 @@ def judgeWritten (ctx : ResponseContext) (interim : List Written) (w : Written) 
         violation Req.respTrailerDeclared s!"the trailer field {showBytes f.name} is not announced in a Trailer field"
           s!"Trailer: {showBytes f.name}" ((w.get "trailer").map showBytes |>.toString))
   let notModified : List Violation :=
-    if status ≠ 304 ∨ ctx.own then [] else
+    if status ≠ Status.notModified ∨ ctx.own then [] else
     (generated.filter (representationFields.contains ·.name)).map fun f =>
       violation Req.resp304NoAddedMetadata s!"the server added {showBytes f.name} to a 304 response" "no added metadata" (showBytes f.name)
   let interims : List Violation :=
@@ -1159,14 +1159,14 @@ where
         [violation Req.respSyntax "the response head is incomplete" "a complete head" (showBytes (bs.take 60))]
     | some w =>
       let rest := bs.drop w.headLength
-      if 100 ≤ w.status ∧ w.status < 200 ∧ w.status ≠ 101 then
+      if Status.infoMin ≤ w.status ∧ w.status < Status.successMin ∧ w.status ≠ Status.switchingProtocols then
         go (interim ++ [w]) rest
       else
         let isHead := ctx.headMethod ∨ ctx.request.any (·.line.method = ascii "HEAD")
         let isConnect := ctx.request.any (·.line.method = ascii "CONNECT")
         let te := w.listMembers "transfer-encoding"
-        let isTunnel := w.status = 101 ∨ (isConnect ∧ 200 ≤ w.status ∧ w.status < 300)
-        let isNoBody := w.status = 204 ∨ w.status = 304 ∨ isHead
+        let isTunnel := w.status = Status.switchingProtocols ∨ (isConnect ∧ Status.successMin ≤ w.status ∧ w.status < Status.redirectMin)
+        let isNoBody := w.status = Status.noContent ∨ w.status = Status.notModified ∨ isHead
         let (content, chunked, trailing) :=
           if isTunnel ∨ w.status < 100 then ([], none, [])
           else if isNoBody then ([], none, rest)

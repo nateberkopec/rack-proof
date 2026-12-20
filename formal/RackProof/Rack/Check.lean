@@ -13,7 +13,7 @@ Machine-checked properties of this module live in `RackProof.Proofs.Check`.
 
 namespace RackProof.Rack
 
-open RackProof RackProof.HTTP
+open RackProof RackProof.HTTP RackProof.Standards
 
 /-! ## Modes, observations, and transcripts -/
 
@@ -248,9 +248,9 @@ def frameResponse (raw : Bytes) (bodyStart : Nat) (version : Bytes) (status : Na
     ({ interim := interim, complete := false, malformed := some what }, raw.length)
   let teValues := (headers.filter fun (n, _) => n.map lower = ascii "transfer-encoding").map (·.2)
   let lengths := (headers.filter fun (n, _) => n.map lower = ascii "content-length").map (·.2)
-  if (hk = .connect ∧ 200 ≤ status ∧ status ≤ 299) ∨ status = 101 then
+  if (hk = .connect ∧ Status.successMin ≤ status ∧ status ≤ Status.successMax) ∨ status = Status.switchingProtocols then
     mkResp [] true raw.length
-  else if hk = .head ∨ status = 204 ∨ status = 304 then
+  else if hk = .head ∨ status = Status.noContent ∨ status = Status.notModified then
     mkResp [] true bodyStart
   else if !teValues.isEmpty then
     let teMembers := (teValues.flatMap members).map (·.map lower)
@@ -322,7 +322,7 @@ where
                    malformed := some s!"field line \"{showOctets badLine}\"" }, raw.length)
               | .ok headers =>
                 let bodyStart := headEnd + 4
-                if 100 ≤ status ∧ status < 200 ∧ status ≠ 101 then
+                if Status.infoMin ≤ status ∧ status < Status.successMin ∧ status ≠ Status.switchingProtocols then
                   let inter : ParsedInterim := { version := ver, status := status, headers := headers }
                   if bodyStart ≥ raw.length then
                     ({ interim := interim ++ [inter], complete := false, malformed := none }, raw.length)
@@ -729,8 +729,8 @@ private def checkExpectContinue (tx : Transcript) (req : Request) (a : Accept)
       let parsed := (parseResponseAt received 0 (headKindOf req.line.method) tx.closed).map (·.1)
       match parsed with
       | some p =>
-        if p.interim.any (·.status = 100) then []
-        else if p.complete && p.status.any (· ≥ 200) then
+        if p.interim.any (·.status = Status.continue_) then []
+        else if p.complete && p.status.any (· ≥ Status.successMin) then
           let hasNext :=
             match a.after with
             | .next k =>
@@ -769,7 +769,7 @@ private def checkEarlyResponse (tx : Transcript) (req : Request) (expect : Respo
   | none => []
   | some erReq =>
     let parsed := (parseResponseAt received 0 (headKindOf req.line.method) tx.closed).map (·.1)
-    if parsed.any (fun p => p.complete && p.status.any (· ≥ 200)) then []
+    if parsed.any (fun p => p.complete && p.status.any (· ≥ Status.successMin)) then []
     else
       [{ requirement := erReq
          message := "the server waited for the rest of the request body before sending the application's early final response"
@@ -847,7 +847,7 @@ private def checkResponseFindings (tx : Transcript) (req : Request) (headLen : N
     if !completeOk then
       let useEc :=
         match expect.expectContinue, resp? with
-        | some ecReq, some r => if r.interim.any (·.status = 100) && !tx.closed then some ecReq else none
+        | some ecReq, some r => if r.interim.any (·.status = Status.continue_) && !tx.closed then some ecReq else none
         | _, _ => none
       [{ requirement := useEc.getD requirement
          message := if resp?.any (·.malformed.isSome) then "the response is malformed" else "no complete response arrived"
@@ -860,7 +860,7 @@ private def checkResponseFindings (tx : Transcript) (req : Request) (headLen : N
         let st := resp.status.getD 0
         let statusF :=
           if contentEq expect.content .serverError then
-            if 500 ≤ st ∧ st ≤ 599 then []
+            if Status.serverErrorMin ≤ st ∧ st ≤ Status.serverErrorMax then []
             else [{ requirement := requirement, message := "the response status is not a 5xx server error",
                     expected := "5xx", observed := toString st }]
           else if st ≠ expect.status then
@@ -924,7 +924,7 @@ private def checkResponseFindings (tx : Transcript) (req : Request) (headLen : N
             | none => []
           let noneContentF :=
             if contentEq expect.content .none then
-              if st = 101 then
+              if st = Status.switchingProtocols then
                 let extra :=
                   match findSublistFrom tx.raw [13, 10, 13, 10] respStart with
                   | some he => tx.raw.drop (he + 4)
@@ -964,7 +964,7 @@ private def checkResponseFindings (tx : Transcript) (req : Request) (headLen : N
             | some ehReq =>
               if expect.earlyHints.isEmpty then []
               else
-                let early := resp.interim.filter (·.status = 103)
+                let early := resp.interim.filter (·.status = Status.earlyHints)
                 if early.isEmpty then []
                 else
                   let globalF := (expect.earlyHints.flatten).filterMap fun (name, val) =>
@@ -1096,11 +1096,11 @@ private def permittedRejection (closed : Bool) (rr : RejectResponse) (resp? : Op
     Bool × String :=
   let st := resp?.bind (·.status)
   match rr with
-  | .status400 => (st = some 400, "a 400 response")
+  | .status400 => (st = some Status.badRequest, "a 400 response")
   | .errorOrClose =>
-    ((st.any (· ≥ 400)) || (st.isNone && closed), "a 4xx or 5xx response, or the connection closed")
+    ((st.any (· ≥ Status.clientErrorMin)) || (st.isNone && closed), "a 4xx or 5xx response, or the connection closed")
   | .clientError =>
-    ((st.any fun s => 400 ≤ s ∧ s ≤ 499) || (st.isNone && closed), "a 4xx response, or the connection closed")
+    ((st.any fun s => Status.clientErrorMin ≤ s ∧ s ≤ Status.clientErrorMax) || (st.isNone && closed), "a 4xx response, or the connection closed")
   | .anyResponse => (st.isSome, "a response")
   | .exactly codes =>
     (st.any codes.contains, "a response with status " ++ " or ".intercalate (codes.map toString))
@@ -1186,7 +1186,7 @@ where
             writtenFindings tx input specs 0 offset p (if resp.complete then nextPos else tx.raw.length) true
           else []
         let acc := acc ++ ownF
-        if resp.status.any (· ≥ 400) then
+        if resp.status.any (· ≥ Status.clientErrorMin) then
           if _hprog : nextPos > p then go nextPos acc else acc
         else
           acc ++ [{ requirement := req

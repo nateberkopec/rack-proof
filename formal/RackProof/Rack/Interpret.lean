@@ -1,3 +1,4 @@
+import RackProof.Constants
 import RackProof.HTTP.Head
 import RackProof.HTTP.Body
 import RackProof.Requirements
@@ -32,7 +33,7 @@ are executable definitions tied to cited requirements.
 
 namespace RackProof.Rack
 
-open RackProof RackProof.HTTP
+open RackProof RackProof.HTTP RackProof.Standards
 
 /-! ## Octet helpers -/
 
@@ -414,7 +415,7 @@ def isH16 (g : Bytes) : Bool := 1 ≤ g.length && g.length ≤ 4 && g.all isHex
 /-- `dec-octet`: a decimal number from 0 to 255 without a leading zero. -/
 def isDecOctet (g : Bytes) : Bool :=
   1 ≤ g.length && g.length ≤ 3 && g.all isDigit && (g.length = 1 || g.head? ≠ some 48) &&
-    (decimal? g).any (· ≤ 255)
+    (decimal? g).any (· ≤ Standards.Limits.ipv4OctetMax)
 
 /-- `IPv4address = dec-octet "." dec-octet "." dec-octet "." dec-octet`. -/
 def isIPv4 (bs : Bytes) : Bool :=
@@ -785,15 +786,16 @@ def upgradeProtocols (fs : List PField) : List Bytes :=
     ((fieldValues fs (ascii "upgrade")).flatMap members).filter (· ≠ [])
   else []
 
-/-! ## Size limits (Rack Proof Security Policy §6) -/
+/-! ## Size limits (Rack Proof Security Policy §6; canonical definitions in `RackProof.Policy`) -/
 
-def limitRequestLine : Nat := 8000
-def limitFieldName : Nat := 256
-def limitFieldLine : Nat := 8000
-def limitFieldCount : Nat := 100
-def limitFieldSection : Nat := 16000
-def limitChunkExt : Nat := 4096
-def limitMethod : Nat := 64
+abbrev limitRequestLine : Nat := Policy.limitRequestLine
+abbrev limitRequestLineMin : Nat := Policy.limitRequestLineMin
+abbrev limitFieldName : Nat := Policy.limitFieldName
+abbrev limitFieldLine : Nat := Policy.limitFieldLine
+abbrev limitFieldCount : Nat := Policy.limitFieldCount
+abbrev limitFieldSection : Nat := Policy.limitFieldSection
+abbrev limitChunkExt : Nat := Policy.limitChunkExt
+abbrev limitMethod : Nat := Policy.limitMethod
 
 /-- Reasons a server may refuse a request for its size: the requirement, the
 permitted responses, and a description. -/
@@ -804,7 +806,7 @@ def sizeRefusals (req : Request) : List (Requirement × RejectResponse × String
   let total := (req.fields.map fun f => fieldLine f + 2).foldl (· + ·) 0
   (if lineLength > limitRequestLine then
      if line.target.length ≥ line.method.length then
-       [(Req.targetTooLong, .exactly [414], "a request line longer than 8000 octets")]
+       [(Req.targetTooLong, .exactly [Status.uriTooLong], "a request line longer than 8000 octets")]
      else [(Req.sizeLimits, .errorOrClose, "a request line longer than 8000 octets")]
    else []) ++
   (if line.method.length > limitMethod then
@@ -887,7 +889,7 @@ def frame (req : Request) (rest : Bytes) : Frame :=
         -- §6.3 requires 400; §6.1's recommendation of 501 for a coding not
         -- understood cannot weaken that.
         .refuse (.reject Req.teNotChunked
-          (.exactly (if names.all (fun n => n = ascii "chunked" ∨ knownCodings.contains n) then [400] else [400, 501]))
+          (.exactly (if names.all (fun n => n = ascii "chunked" ∨ knownCodings.contains n) then [Status.badRequest] else [Status.badRequest, Status.notImplemented]))
           "chunked is not the final transfer coding" (.close Req.framingErrorClose))
       else
         let others := names.dropLast
@@ -908,7 +910,7 @@ def frame (req : Request) (rest : Bytes) : Frame :=
           if codings.dropLast.any (fun (n, hasP) => knownCodings.contains n && hasP) then
             let detail := "parameters on a compression transfer coding"
             .refuse (.choice Req.compressionCodingParams detail
-              (advising Req.compressionCodingParams .errorOrClose [400, 501] Req.compressionCodingParams detail after))
+              (advising Req.compressionCodingParams .errorOrClose [Status.badRequest, Status.notImplemented] Req.compressionCodingParams detail after))
           else
             let detail := "a transfer coding other than chunked"
             if others.all knownCodings.contains then
@@ -916,25 +918,25 @@ def frame (req : Request) (rest : Bytes) : Frame :=
               | .done [] trailers ext wire =>
                 .body [] trailers wire (some [decimalText 0]) .optional
                   ((if cl = [] then
-                      [(Req.lengthRequired, .exactly [411], "a chunked body without Content-Length")] else []) ++
+                      [(Req.lengthRequired, .exactly [Status.lengthRequired], "a chunked body without Content-Length")] else []) ++
                    (if codings.any (·.2) then
                       [(Req.chunkedParams, .errorOrClose, "parameters on the chunked transfer coding")] else []) ++
-                   (if minor = 48 then
+                   (if minor = Standards.Protocol.httpMinor0 then
                       [(Req.teHttp10, .errorOrClose, "Transfer-Encoding in an HTTP/1.0 request")] else []) ++
                    (if cl ≠ [] then
                       [(Req.teAndCl, .errorOrClose, "both Transfer-Encoding and Content-Length")] else []) ++
                    (if ext > limitChunkExt then
                       [(Req.sizeLimits, .clientError, "chunk extensions longer than 4096 octets")] else []) ++
                    [(Req.teUnknown, .errorOrClose, detail)])
-                  (if minor = 48 ∨ cl ≠ [] then close else none) none
+                  (if minor = Standards.Protocol.httpMinor0 ∨ cl ≠ [] then close else none) none
               | .done _ _ _ _ =>
                 .refuse (.unsupported "a known compression transfer coding with non-empty content")
               | _ =>
                 .refuse (.choice Req.teUnknown detail
-                  (advising Req.teUnknown .errorOrClose [501] Req.teUnknown detail after))
+                  (advising Req.teUnknown .errorOrClose [Status.notImplemented] Req.teUnknown detail after))
             else
               .refuse (.choice Req.inputBody detail
-                (advising Req.inputBody .errorOrClose [501] Req.teUnknown detail after))
+                (advising Req.inputBody .errorOrClose [Status.notImplemented] Req.teUnknown detail after))
         else
           -- A body that is not chunked as RFC 9112 §7.1 has it may still decode
           -- under a leniency RFC 9112/9110 grants: a bare LF ending a trailer
@@ -966,7 +968,7 @@ def frame (req : Request) (rest : Bytes) : Frame :=
             -- With both Transfer-Encoding and Content-Length, or in HTTP/1.0, the
             -- framing is faulty and the connection must close (RFC 9112 §6.1).
             .refuse (.choice Req.chunkedMalformed detail
-              (advising Req.chunkedMalformed .errorOrClose [400] Req.malformedClose detail
+              (advising Req.chunkedMalformed .errorOrClose [Status.badRequest] Req.malformedClose detail
                 (if req.line.minor = 48 ∨ cl ≠ [] then .close Req.teCloseAfter else .stop Req.chunkedMalformed)))
           | (.done content trailers ext wire, lenient) =>
             let minor := req.line.minor
@@ -974,9 +976,9 @@ def frame (req : Request) (rest : Bytes) : Frame :=
               -- Latitudes that apply to any such body come first, so that the
               -- outermost choice is the rule most specific to this request.
               ((if cl = [] then
-                  [(Req.lengthRequired, .exactly [411], "a chunked body without Content-Length")] else []) ++
+                  [(Req.lengthRequired, .exactly [Status.lengthRequired], "a chunked body without Content-Length")] else []) ++
                (if content ≠ [] then
-                  [(Req.contentTooLarge, .exactly [413], "content the server may find too large")] else []) ++
+                  [(Req.contentTooLarge, .exactly [Status.contentTooLarge], "content the server may find too large")] else []) ++
                (if codings.any (·.2) then
                   [(Req.chunkedParams, .errorOrClose, "parameters on the chunked transfer coding")] else []) ++
                (if minor = 48 then
@@ -1009,12 +1011,12 @@ def frame (req : Request) (rest : Bytes) : Frame :=
       else
         let n := (decimal? first).getD 0
         if rest.length < n then
-          .refuse (.incomplete (if n ≥ 2147483648 then Req.contentLengthOverflow else Req.bodyIncomplete))
+          .refuse (.incomplete (if n ≥ Policy.int32OverflowThreshold then Req.contentLengthOverflow else Req.bodyIncomplete))
         else
           .body (rest.take n) [] n (some ([first, decimalText n].eraseDups))
             (if n = 0 then .optional else .required)
             ((if n > 0 then
-               [(Req.contentTooLarge, .exactly [413], "content the server may find too large")] else []) ++
+               [(Req.contentTooLarge, .exactly [Status.contentTooLarge], "content the server may find too large")] else []) ++
              (if rawMembers.length > 1 then
                [(Req.contentLengthRepeated, .status400, "Content-Length contains a comma-separated list")]
              else []))
@@ -1438,10 +1440,10 @@ def decide (req : Request) (rest : Bytes) : Decision :=
      else []) ++
     (if (((fieldValues fs (ascii "expect")).flatMap members).filter (· ≠ [])).any
           (fun m => m.map lower ≠ ascii "100-continue") then
-       [simply Req.expectUnknown (.exactly [417]) "an expectation other than 100-continue"] else []) ++
+       [simply Req.expectUnknown (.exactly [Status.expectationFailed]) "an expectation other than 100-continue"] else []) ++
     (if ¬ supportedMethods.contains line.method then
        [(Req.methodUnrecognized, "a method the server need not implement", fun after =>
-          advising Req.methodUnrecognized .errorOrClose [501, 405] Req.methodNotImplemented
+          advising Req.methodUnrecognized .errorOrClose [Status.notImplemented, Status.methodNotAllowed] Req.methodNotImplemented
             "a method the server need not implement" after)] else []) ++
     (if line.minor ≠ 48 ∧ line.minor ≠ 49 then
        [(Req.versionMinor, "HTTP/1 minor version above 1", fun (after : After) =>
@@ -1475,13 +1477,13 @@ def decide (req : Request) (rest : Bytes) : Decision :=
         declines.flatMap (fun (_, _, alts) => alts after)))
   if line.major ≠ 49 then
     .refuse (.choice Req.secVersionMajor "HTTP major version other than 1"
-      (advising Req.secVersionMajor .errorOrClose [505] Req.versionMajor "HTTP major version other than 1"
+      (advising Req.secVersionMajor .errorOrClose [Status.httpVersionNotSupported] Req.versionMajor "HTTP major version other than 1"
         (.stop Req.secVersionMajor)))
   else if line.target.any isControl then
-    refuseAdvising Req.targetControl [400, 301] Req.targetInvalid "the request-target contains a control octet"
+    refuseAdvising Req.targetControl [Status.badRequest, Status.movedPermanently] Req.targetInvalid "the request-target contains a control octet"
       (afterRefusal Req.targetControl)
   else if hasEmptyHost line.target then
-    refuseAdvising Req.uriEmptyHost [400] Req.targetInvalid "an http or https URI with an empty host"
+    refuseAdvising Req.uriEmptyHost [Status.badRequest] Req.targetInvalid "an http or https URI with an empty host"
       (afterRefusal Req.uriEmptyHost)
   else
   match parts with
@@ -1496,7 +1498,7 @@ def decide (req : Request) (rest : Bytes) : Decision :=
       refuse Req.pathInfoForm .clientError
         "an absolute-form target whose scheme is neither http nor https" (afterRefusal Req.pathInfoForm)
     else
-      refuseAdvising Req.pathInfoForm [400, 301] Req.targetInvalid "the request-target is not valid for this method"
+      refuseAdvising Req.pathInfoForm [Status.badRequest, Status.movedPermanently] Req.targetInvalid "the request-target is not valid for this method"
         (afterRefusal Req.pathInfoForm)
   | some (paths, pathPresence, query, authority) =>
   if hosts.length > 1 then
@@ -1600,13 +1602,13 @@ def decide (req : Request) (rest : Bytes) : Decision :=
       if r.id = Req.chunkedParams.id then
         ⟨r, detail, [.reject r response detail (framingAfter r)], true⟩
       else if r.id = Req.teHttp10.id then
-        ⟨r, detail, advising r response [400] r detail (framingAfter r), false⟩
+        ⟨r, detail, advising r response [Status.badRequest] r detail (framingAfter r), false⟩
       else if r.id = Req.teUnknown.id then
-        ⟨r, detail, advising r response [501] r detail (framingAfter r), false⟩
+        ⟨r, detail, advising r response [Status.notImplemented] r detail (framingAfter r), false⟩
       else mayReject r response detail (framingAfter r)) ++
     (match lenient with
      | some (r, detail) =>
-       [⟨r, detail, advising r .errorOrClose [400] Req.malformedClose detail
+       [⟨r, detail, advising r .errorOrClose [Status.badRequest] Req.malformedClose detail
           (if closeAfter.isSome then afterRefusal r else .stop Req.chunkedMalformed), false⟩]
      | none => []) ++
     (if framingRejects.any (·.1.id = Req.teAndCl.id) then
@@ -1615,11 +1617,11 @@ def decide (req : Request) (rest : Bytes) : Decision :=
      else []) ++
     (if hasUserinfo line.target then
        [⟨Req.targetUserinfo, "userinfo in the request-target",
-         [.reject Req.targetUserinfo (.exactly [400]) "userinfo in the request-target"
+         [.reject Req.targetUserinfo (.exactly [Status.badRequest]) "userinfo in the request-target"
            (afterRefusal Req.targetUserinfo)], true⟩]
      else []) ++
     (let n := line.method.length + line.target.length + 10
-     if 1024 < n ∧ n ≤ limitRequestLine then
+     if Policy.limitRequestLineMin < n ∧ n ≤ Policy.limitRequestLine then
        [⟨Req.requestLine8000, "a request line longer than 1024 octets",
          [.discouraged Req.requestLine8000 "refusing a request line of at most 8000 octets"
            (.reject Req.requestLine8000 .errorOrClose "a request line longer than 1024 octets"
@@ -1639,18 +1641,18 @@ def decide (req : Request) (rest : Bytes) : Decision :=
     (if line.minor = 48 ∧ noBody then
        if line.method = ascii "POST" then
          [⟨Req.http10PostCl, "HTTP/1.0 POST without Content-Length",
-           advising Req.http10PostCl .errorOrClose [400, 411] Req.http10PostCl
+           advising Req.http10PostCl .errorOrClose [Status.badRequest, Status.lengthRequired] Req.http10PostCl
              "HTTP/1.0 POST without Content-Length" (afterRefusal Req.http10PostCl), true⟩]
        else if rest ≠ [] ∧ ¬ options.contains (ascii "keep-alive") ∧
            line.method ≠ ascii "GET" ∧ line.method ≠ ascii "HEAD" then
          [⟨Req.http10BodyCl, "HTTP/1.0 request with entity body and no Content-Length",
-           advising Req.http10BodyCl .errorOrClose [400, 411] Req.http10BodyCl
+           advising Req.http10BodyCl .errorOrClose [Status.badRequest, Status.lengthRequired] Req.http10BodyCl
              "HTTP/1.0 request with entity body and no Content-Length" (afterRefusal Req.http10BodyCl), true⟩]
        else []
      else []) ++
     (if line.method = ascii "TRACE" then
        if fieldValues fs (ascii "transfer-encoding") = [] ∧ content = [] then
-         [mayReject Req.traceLoopback (.exactly [200]) "TRACE handled by the server" (afterRefusal Req.traceLoopback)]
+         [mayReject Req.traceLoopback (.exactly [Status.ok]) "TRACE handled by the server" (afterRefusal Req.traceLoopback)]
        else
          [mayReject Req.traceLoopback .status400 "a TRACE request with content" (afterRefusal Req.traceLoopback)]
      else []) ++
@@ -1866,16 +1868,16 @@ def lenientFields : List Bytes → Folded → List Deviation → Except NonAccep
     else
       let name := l.takeWhile isTchar
       match l.dropWhile isTchar with
-      | [] => .error (.choice Req.fieldLineSyntax "a field line has no colon" (advising Req.fieldLineSyntax .errorOrClose [400] Req.malformedClose "a field line has no colon" (.stop Req.malformedClose)))
+      | [] => .error (.choice Req.fieldLineSyntax "a field line has no colon" (advising Req.fieldLineSyntax .errorOrClose [Status.badRequest] Req.malformedClose "a field line has no colon" (.stop Req.malformedClose)))
       | c :: r =>
         if name = [] then
-          .error (.choice Req.fieldLineSyntax "a field line has an empty or invalid field name" (advising Req.fieldLineSyntax .errorOrClose [400] Req.malformedClose "a field line has an empty or invalid field name" (.stop Req.malformedClose)))
+          .error (.choice Req.fieldLineSyntax "a field line has an empty or invalid field name" (advising Req.fieldLineSyntax .errorOrClose [Status.badRequest] Req.malformedClose "a field line has an empty or invalid field name" (.stop Req.malformedClose)))
         else if c = 58 then
           let (piece, d) := cleanValue r
           lenientFields ls ((name, [piece], r.contains 0) :: acc) (devs ++ d)
         else if isOWS c && ((c :: r).dropWhile isOWS).head? = some 58 then
           .error (.reject Req.fieldWsBeforeColon .status400 "whitespace between a field name and the colon" (.stop Req.malformedClose))
-        else .error (.choice Req.fieldLineSyntax "a field line has an invalid field name" (advising Req.fieldLineSyntax .errorOrClose [400] Req.malformedClose "a field line has an invalid field name" (.stop Req.malformedClose)))
+        else .error (.choice Req.fieldLineSyntax "a field line has an invalid field name" (advising Req.fieldLineSyntax .errorOrClose [Status.badRequest] Req.malformedClose "a field line has an invalid field name" (.stop Req.malformedClose)))
 
 def foldedField (f : Bytes × List Bytes × Bool) : PField :=
   let pieces := (f.2.1.map trimOWS).filter (· ≠ [])
@@ -1901,7 +1903,7 @@ def lenient (lfTerminates : Bool) (bs : Bytes) : Lenient :=
         if isBadHttpVersionLine first then "HTTP-version does not match HTTP/DIGIT.DIGIT"
         else "the first line is not a request line"
       .fail (.choice rule detail
-        (advising rule .errorOrClose [400] Req.malformedClose detail
+        (advising rule .errorOrClose [Status.badRequest] Req.malformedClose detail
           (.stop Req.malformedClose)))
     | some (rl, d₂) =>
       match lenientFields ls [] [] with
@@ -1936,7 +1938,7 @@ def lenientOutcome (bs : Bytes) : Outcome :=
     -- An invalid request line is answered with 400 or a 301 redirect to the
     -- target properly encoded (RFC 9112 §3.2); other malformed heads with 400
     -- (RFC 9112 §2.2).
-    let recommended : List Nat := if devs.all (· == .requestLineWhitespace) then [400, 301] else [400]
+    let recommended : List Nat := if devs.all (· == .requestLineWhitespace) then [Status.badRequest, Status.movedPermanently] else [Status.badRequest]
     let rejections : List Outcome :=
       match response with
       | .status400 => [.reject primary.requirement response primary.describe (.stop Req.malformedClose)]

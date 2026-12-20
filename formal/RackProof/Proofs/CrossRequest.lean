@@ -362,7 +362,7 @@ theorem crossRequest_of_rules (spec : ResponseSpec) (index : Nat) (label : Optio
       · rename_i t at_ len hfind
         simp only [Outcome.AllAccepts]
         refine ⟨⟨hp.1, fun h304 => ?_⟩, fun _ _ _ _ _ => ⟨at_, len, ?_, rfl⟩⟩
-        · have := h206.1; omega
+        · have := h206.1; simp at this; omega
         · have hmem := List.mem_of_find?_eq_some hfind
           have hpred := List.find?_some hfind
           simp only [decide_eq_true_eq] at hpred

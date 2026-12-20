@@ -32,6 +32,7 @@ for src in "$IR_DIR"/RackProof/HTTP/*.c "$IR_DIR"/RackProof/Rack/*.c; do
 done
 
 NON_INSTRUMENTED_MODS="
+RackProof/Constants
 RackProof/Requirements
 RackProof
 "
