@@ -1,5 +1,8 @@
 # frozen_string_literal: true
 
+require "fileutils"
+require "json"
+require "tmpdir"
 require_relative "test_helper"
 
 # Checks that every requirement in the Lean specification is documented under
@@ -71,7 +74,10 @@ class DocumentationTest < Minitest::Test
     assert_equal result[:total_chars], result[:covered_chars],
                  "every single character of every imported source must be classified"
     assert_equal result[:total_chars],
-                 result[:in_scope_chars] + result[:unmodeled_chars] + result[:out_of_scope_chars]
+                 result[:in_scope_chars] + result[:partial_chars] + result[:unmodeled_chars] + result[:out_of_scope_chars]
+    assert_equal result[:partial_sections] + result[:unmodeled_sections], result[:open_gaps].size
+    assert_operator result[:partial_sections], :>, 0,
+                    "partial gaps must be tracked explicitly as partial sections"
   end
 
   def test_scope_manifest_catches_unclassified_characters_and_invalid_entries
@@ -138,6 +144,80 @@ class DocumentationTest < Minitest::Test
     quote_violations = RackProof::ScopeManifest.verify_lean_quotes_not_out_of_scope(manifest_copy, oracle.requirements)
     assert quote_violations.any? { |msg| msg.include?("4. 429 Too Many Requests") },
            "expected Lean quote cross-check failure, got: #{quote_violations.inspect}"
+
+    # Partial section without rationale must fail.
+    partial_no_reason = entries.map do |e|
+      if e.section == "The Application"
+        RackProof::ScopeManifest::ScopeEntry.new(
+          section: e.section, scope: "partial", requirements: e.requirements, rationale: "", raw_requirements: e.raw_requirements
+        )
+      else
+        e
+      end
+    end
+    missing_partial_reason = RackProof::ScopeManifest.verify_document("docs/rack/SPEC.md", partial_no_reason, root: RackProof::ROOT)
+    assert missing_partial_reason[:errors].any? { |msg| msg.include?("partial section must describe the unmodeled gap") },
+           "expected partial rationale violation, got: #{missing_partial_reason[:errors].inspect}"
+
+    # Partial section without wired requirements must fail (classify as unmodeled).
+    partial_no_reqs = entries.map do |e|
+      if e.section == "The Application"
+        RackProof::ScopeManifest::ScopeEntry.new(
+          section: e.section, scope: "partial", requirements: [], rationale: "Missing some requirement", raw_requirements: "—"
+        )
+      else
+        e
+      end
+    end
+    missing_partial_reqs = RackProof::ScopeManifest.verify_document("docs/rack/SPEC.md", partial_no_reqs, root: RackProof::ROOT)
+    assert missing_partial_reqs[:errors].any? { |msg| msg.include?("partial section has no wired requirements") },
+           "expected partial requirement violation, got: #{missing_partial_reqs[:errors].inspect}"
+
+    # Hiding a partial gap inside in-scope prose must fail.
+    hidden_partial = entries.map do |e|
+      if e.section == "The Application"
+        RackProof::ScopeManifest::ScopeEntry.new(
+          section: e.section, scope: "in-scope", requirements: e.requirements,
+          rationale: "Partial gap: hidden prose note", raw_requirements: e.raw_requirements
+        )
+      else
+        e
+      end
+    end
+    hidden_res = RackProof::ScopeManifest.verify_document("docs/rack/SPEC.md", hidden_partial, root: RackProof::ROOT)
+    assert hidden_res[:errors].any? { |msg| msg.include?("in-scope section notes a partial gap; classify it as partial instead") },
+           "expected hidden partial-gap violation, got: #{hidden_res[:errors].inspect}"
+  end
+
+  def test_interpretations_registry_is_valid_and_catches_invalid_entries
+    errors = RackProof::Interpretations.verify(RackProof::ROOT, oracle_reqs: oracle.requirements)
+    assert_empty errors, "Interpretations registry errors:\n#{errors.join("\n")}"
+
+    skips = RackProof::Interpretations.unanimous_audit_skips(RackProof::ROOT)
+    assert_includes skips, "HTTP-DATE-ORIGIN"
+
+    Dir.mktmpdir do |dir|
+      FileUtils.mkdir_p(File.join(dir, "docs"))
+      File.write(File.join(dir, "docs/interpretations.json"), JSON.pretty_generate(
+        "schema_version" => 1,
+        "interpretations" => [
+          {
+            "requirement" => "HTTP-DOES-NOT-EXIST",
+            "kind" => "bogus_kind",
+            "skip_unanimous_audit" => "yes",
+            "summary" => "",
+            "rationale" => "Some rationale",
+            "references" => []
+          }
+        ]
+      ))
+      bad = RackProof::Interpretations.verify(dir, oracle_reqs: oracle.requirements)
+      assert bad.any? { |m| m.include?("unknown Lean requirement HTTP-DOES-NOT-EXIST") }, bad.inspect
+      assert bad.any? { |m| m.include?("invalid kind") }, bad.inspect
+      assert bad.any? { |m| m.include?("skip_unanimous_audit must be a boolean") }, bad.inspect
+      assert bad.any? { |m| m.include?("summary must be a non-empty string") }, bad.inspect
+      assert bad.any? { |m| m.include?("references must be a non-empty array") }, bad.inspect
+    end
   end
 
   def test_verify_rack_spec_latest

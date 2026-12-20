@@ -9,11 +9,14 @@ require "rack_proof"
 
 reports_dir = File.join(RackProof::ROOT, "tmp/reports")
 include_universal = false
+interpretations = RackProof::Interpretations.by_requirement(RackProof::ROOT)
+default_skips = RackProof::Interpretations.unanimous_audit_skips(RackProof::ROOT)
 
 OptionParser.new do |opts|
   opts.banner = "Usage: script/audit-unanimous [options]"
   opts.on("-r", "--reports-dir DIR", "Directory with per-server JSON reports (default: tmp/reports)") { |v| reports_dir = v }
-  opts.on("--all", "Include ubiquitous Ruby server failures (HTTP-DATE-ORIGIN)") { include_universal = true }
+  skip_desc = default_skips.empty? ? "none" : default_skips.join(", ")
+  opts.on("--all", "Include Level-4 annotated skips from docs/interpretations.json (#{skip_desc})") { include_universal = true }
 end.parse!
 
 paths = Dir.glob(File.join(reports_dir, "*.json")).sort
@@ -31,7 +34,7 @@ paths.each do |path|
 end
 
 servers = reports.keys.sort
-skip = include_universal ? [] : %w[HTTP-DATE-ORIGIN]
+skip = include_universal ? [] : default_skips
 
 by_pair = Hash.new { |h, k| h[k] = {} }
 reports.each do |server, data|
@@ -48,11 +51,13 @@ end
 unanimous = by_pair.select { |_, map| map.size == servers.size }
 
 puts "Unanimous (requirement, scenario) failures across #{servers.join(", ")}: #{unanimous.size}"
-puts "(Excluding #{skip.join(", ")}; pass --all to include them)" unless skip.empty?
+puts "(Excluding #{skip.join(", ")} per docs/interpretations.json; pass --all to include them)" unless skip.empty?
 
 viewer = RackProof::SpecViewer.new
 unanimous.group_by { |(req, _), _| req }.sort.each do |req, entries|
-  puts "\n#{req} (#{entries.size} scenario#{"s" unless entries.size == 1}):"
+  interp = interpretations[req]
+  note = interp ? " [#{interp.kind_label}: #{interp.summary}]" : ""
+  puts "\n#{req} (#{entries.size} scenario#{"s" unless entries.size == 1})#{note}:"
   entries.sort_by { |(_, sc), _| sc }.each do |(_, sc), map|
     failure, finding = map[servers.first]
     wire =

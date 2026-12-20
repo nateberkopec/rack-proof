@@ -35,7 +35,7 @@ steps(-> { {} }) do
     nil
   end
 
-  sensor("Every character of every imported specification is classified as in-scope, unmodeled, or out-of-scope.") do |_state|
+  sensor("Every character of every imported specification is classified as in-scope, partial, unmodeled, or out-of-scope.") do |_state|
     result = ScopeSteps.verified_all
     unless result[:errors].empty?
       raise "scope manifest verification failed:\n#{result[:errors].first(20).join("\n")}"

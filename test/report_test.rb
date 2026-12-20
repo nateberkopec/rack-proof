@@ -455,4 +455,75 @@ class ReportTest < Minitest::Test
       refute_match(%r{<code>HTTP-HOST-INVALID</code></a> <span class="all-fail"}, html_out.string)
     end
   end
+
+  def test_comparison_json_and_report_json_include_scope_open_gaps_and_interpretations
+    raw = RackProof::Report.comparison_json(
+      sample_summaries,
+      versions: sample_versions,
+      seed: 20_261_202,
+      commit: "abc1234deadbeef",
+      generated_at: "2026-12-05T22:00:00Z"
+    )
+    data = JSON.parse(raw)
+
+    scope = data["scope"]
+    refute_nil scope
+    assert_equal "docs/scope.md", scope["manifest"]
+    assert_operator scope.dig("sections", "partial"), :>, 0
+    assert_equal scope.dig("sections", "partial") + scope.dig("sections", "unmodeled"), scope["open_gaps"].size
+    assert scope["open_gaps"].all? { |g| %w[partial unmodeled].include?(g["scope"]) && !g["rationale"].empty? }
+
+    interps = data["interpretations"]
+    refute_nil interps
+    assert_equal "ecosystem_divergence", interps.dig("HTTP-DATE-ORIGIN", "kind")
+    assert_equal true, interps.dig("HTTP-DATE-ORIGIN", "skip_unanimous_audit")
+
+    html = RackProof::Report.comparison_html(sample_summaries, versions: sample_versions, seed: 42)
+    assert_match(%r{<code>HTTP-DATE-ORIGIN</code></a> <span class="level4-tag"[^>]*>ecosystem divergence</span>}, html)
+
+    scenario = RackProof::Scenario.new(id: "s-0", input: "GET / HTTP/1.1\r\nHost: h\r\n\r\n")
+    verdict = RackProof::Oracle::Verdict.from("verdict" => "accept")
+    result = RackProof::Result.new(scenario: scenario, verdict: verdict, status: :pass, failures: [], recommendations: [])
+    single_json = JSON.parse(RackProof::Report.new(results: [result], requirements: oracle.requirements, server: "puma").to_json)
+    assert_equal scope.dig("sections", "partial"), single_json.dig("scope", "sections", "partial")
+    assert_equal "ecosystem_divergence", single_json.dig("interpretations", "HTTP-DATE-ORIGIN", "kind")
+  end
+
+  def test_audit_unanimous_reads_skips_from_interpretations_registry
+    Dir.mktmpdir do |dir|
+      %w[puma falcon].each do |srv|
+        File.write(File.join(dir, "#{srv}.json"), JSON.pretty_generate(
+          "summary" => { "server" => srv },
+          "failures" => [
+            {
+              "scenario" => "http11/missing-date",
+              "input_hex" => RackProof::Bytes.hex("GET / HTTP/1.1\r\nHost: h\r\n\r\n"),
+              "findings" => [
+                { "requirement" => "HTTP-DATE-ORIGIN", "expected" => "Date header", "observed" => "missing" }
+              ]
+            },
+            {
+              "scenario" => "http11/host-dup",
+              "input_hex" => RackProof::Bytes.hex("GET / HTTP/1.1\r\nHost: a\r\nHost: b\r\n\r\n"),
+              "findings" => [
+                { "requirement" => "HTTP-HOST-DUPLICATE", "expected" => "400", "observed" => "200" }
+              ]
+            }
+          ]
+        ))
+      end
+
+      script = File.join(RackProof::ROOT, "script/audit-unanimous")
+      default_out = IO.popen(["ruby", script, "--reports-dir", dir], &:read)
+      assert $?.success?
+      assert_includes default_out, "per docs/interpretations.json"
+      assert_includes default_out, "HTTP-HOST-DUPLICATE"
+      refute_includes default_out, "\nHTTP-DATE-ORIGIN"
+
+      all_out = IO.popen(["ruby", script, "--reports-dir", dir, "--all"], &:read)
+      assert $?.success?
+      assert_includes all_out, "HTTP-DATE-ORIGIN"
+      assert_includes all_out, "[Ecosystem divergence:"
+    end
+  end
 end

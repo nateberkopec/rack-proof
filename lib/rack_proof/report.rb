@@ -4,6 +4,8 @@ require "erb"
 require "json"
 require "time"
 require_relative "bytes"
+require_relative "interpretations"
+require_relative "scope_manifest"
 require_relative "version"
 
 module RackProof
@@ -341,7 +343,8 @@ module RackProof
     end
 
     # Comparative results for several servers as pretty-printed JSON.
-    def self.comparison_json(summaries, versions:, seed:, commit: nil, generated_at: nil)
+    def self.comparison_json(summaries, versions:, seed:, commit: nil, generated_at: nil,
+                             scope_summary: :default, interpretations: :default)
       doc_paths = requirement_doc_paths
       violated_ids = summaries.flat_map { |s| s.fetch("violated").keys }.uniq.sort
       requirements = violated_ids.to_h do |id|
@@ -356,7 +359,15 @@ module RackProof
         [id, { "doc_url" => requirement_url(id, commit: commit, doc_paths: doc_paths), "counts" => counts }]
       end
 
-      JSON.pretty_generate(
+      resolved_scope = scope_summary == :default ? ScopeManifest.coverage_summary(RackProof::ROOT) : scope_summary
+      resolved_interpretations =
+        if interpretations == :default
+          Interpretations.summary_hash(RackProof::ROOT)
+        else
+          interpretations
+        end
+
+      payload = {
         "rack_proof_version" => VERSION,
         "commit" => commit,
         "generated_at" => generated_at || Time.now.utc.iso8601,
@@ -366,7 +377,11 @@ module RackProof
         end,
         "requirements" => requirements,
         "recommendations" => recommendations
-      )
+      }
+      payload["scope"] = resolved_scope if resolved_scope
+      payload["interpretations"] = resolved_interpretations if resolved_interpretations
+
+      JSON.pretty_generate(payload)
     end
 
     # Comparative results for several servers as a self-contained HTML5 page.
@@ -439,6 +454,13 @@ module RackProof
       violated_ids = violated_maps.flat_map(&:keys).uniq.sort
       requirement_headers = summaries.map { |s| "<th class=\"num\">#{h.call(s["server"])}</th>" }.join
       unanimous_set = unanimous ? unanimous.to_h { |id| [id, true] } : {}
+      interpretations_map = Interpretations.by_requirement(RackProof::ROOT)
+      interp_tag = lambda do |id|
+        entry = interpretations_map[id]
+        return "" unless entry
+
+        " <span class=\"level4-tag\" title=\"#{h.call(entry.summary)}\">#{h.call(entry.kind_label.downcase)}</span>"
+      end
       requirement_rows = violated_ids.map do |id|
         category = violated_maps.find { |v| v.key?(id) }.fetch(id).fetch("category").to_sym
         all_fail = summaries.size >= 2 && unanimous_set.key?(id)
@@ -448,7 +470,7 @@ module RackProof
           cls = count.positive? ? "num nonzero" : "num zero"
           "<td class=\"#{cls}\">#{h.call(count)}</td>"
         end.join
-        "<tr><td>#{html_req.call(id)}#{tag}</td><td>#{h.call(CATEGORIES.fetch(category))}</td>#{cells}</tr>"
+        "<tr><td>#{html_req.call(id)}#{tag}#{interp_tag.call(id)}</td><td>#{h.call(CATEGORIES.fetch(category))}</td>#{cells}</tr>"
       end.join("\n")
 
       recommendations_html =
@@ -465,7 +487,7 @@ module RackProof
               cls = count.positive? ? "num nonzero" : "num zero"
               "<td class=\"#{cls}\">#{h.call(count)}</td>"
             end.join
-            "<tr><td>#{html_req.call(id)}#{tag}</td>#{cells}</tr>"
+            "<tr><td>#{html_req.call(id)}#{tag}#{interp_tag.call(id)}</td>#{cells}</tr>"
           end.join("\n")
           <<~HTML
             <section>
@@ -592,7 +614,8 @@ module RackProof
             .badge.pass { background: var(--pass-bg); color: var(--pass-fg); }
             .badge.fail { background: var(--fail-bg); color: var(--fail-fg); }
             .badge.na { background: transparent; color: var(--muted); font-weight: 400; }
-            .all-fail {
+            .all-fail,
+            .level4-tag {
               display: inline-block;
               margin-left: 0.4rem;
               padding: 0.05rem 0.4rem;
@@ -674,7 +697,7 @@ module RackProof
     end
 
     def to_json(*)
-      JSON.pretty_generate(
+      payload = {
         "rack_proof" => VERSION, "server" => @server, "seed" => @seed, "pass" => pass?,
         "counts" => { "scenarios" => @results.length, "passed" => passed.length,
                       "failed" => failed.length, "new_failures" => new_failures.length,
@@ -691,7 +714,12 @@ module RackProof
         "unsupported" => unsupported.map { |r| r.verdict.reason }.tally,
         "unsupported_scenarios" => unsupported_scenarios,
         "summary" => summary
-      )
+      }
+      scope_summary = ScopeManifest.coverage_summary(RackProof::ROOT)
+      payload["scope"] = scope_summary if scope_summary
+      interp_map = Interpretations.summary_hash(RackProof::ROOT)
+      payload["interpretations"] = interp_map unless interp_map.empty?
+      JSON.pretty_generate(payload)
     end
 
     private

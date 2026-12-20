@@ -308,8 +308,19 @@ class SpecViewerTest < Minitest::Test
                  rack_spec[:html])
     assert_includes rack_spec[:html], "Informative acknowledgements"
 
-    # All previously unmodeled sections in docs/scope.md are now formalized (0 unmodeled sections).
+    # All previously unmodeled sections in docs/scope.md are now formalized (0 unmodeled sections),
+    # while partially modeled sections are tracked explicitly as first-class `partial` sections.
+    scope_summary = RackProof::ScopeManifest.verify_all(RackProof::ROOT)
     assert_equal 0, data[:documents].sum { |d| d[:unmodeled_sections].to_i }
+    assert_equal scope_summary[:partial_sections], data[:stats][:partial_section_count]
+    assert_equal scope_summary[:open_gaps].size, data[:stats][:open_gap_count]
+    assert_operator data[:stats][:partial_section_count], :>, 0
+    assert_equal scope_summary[:documents].fetch("docs/http/rfc9112.md")[:partial_sections], rfc9112[:partial_sections]
+    assert_operator rfc9112[:partial_sections], :>, 0
+
+    assert_includes rfc9112[:html], '<section class="scope-partial" data-scope="partial">'
+    assert_includes rfc9112[:html], '<span class="scope-partial-badge">Partial</span>'
+    assert rfc9112[:toc].any? { |t| t[:partial] }
 
     # Verify SpecViewer still renders unmodeled banners, badges, and TOC classes when an unmodeled entry is present.
     synthetic_entry = RackProof::ScopeManifest::ScopeEntry.new(
@@ -338,9 +349,12 @@ class SpecViewerTest < Minitest::Test
       end
     end
 
-    # TOC marks out-of-scope entries, and HTML includes revealSectionTarget helper.
+    # TOC marks out-of-scope and partial entries, doc meta bar surfaces partial count,
+    # and HTML includes revealSectionTarget helper.
     html = viewer.render_html(data)
     assert_includes html, "toc-link toc-l2 is-out-of-scope"
+    assert_includes html, "is-partial"
+    assert_includes html, '<span class="doc-meta-partial">1 partial</span>'
     assert_includes html, "function revealSectionTarget("
   end
 
@@ -432,5 +446,16 @@ class SpecViewerTest < Minitest::Test
         server.stop
       end
     end
+  end
+
+  def test_level4_interpretations_attached_to_rules_and_rendered
+    data = viewer.build_data
+    assert_operator data[:stats][:interpretation_count], :>=, 1
+    assert_equal "ecosystem_divergence", data[:rules].dig("HTTP-DATE-ORIGIN", :interpretation, "kind")
+    assert_nil data[:rules].dig("HTTP-HOST-DUPLICATE", :interpretation)
+
+    html = viewer.render_html(data)
+    assert_includes html, "interpretation-box"
+    assert_includes html, "Ecosystem divergence"
   end
 end
