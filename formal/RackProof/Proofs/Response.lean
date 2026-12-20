@@ -863,6 +863,16 @@ private theorem judgeWritten_registered (ctx : ResponseContext) (interim : List 
     · apply forall_mem_ite_nil; intro _; exact reg _ _ _ _ (by simp [responseRules])
     · apply forall_mem_ite_nil; intro _; exact reg _ _ _ _ (by simp [responseRules])
     · apply forall_mem_ite_nil; intro _; exact reg _ _ _ _ (by simp [responseRules])
+    · apply forall_mem_ite_nil; intro _
+      intro v hv; simp only [List.mem_filterMap] at hv
+      rcases hv with ⟨_, _, hv⟩; split at hv <;> cases hv; simp [violation, responseRules]
+    · apply forall_mem_ite_nil; intro _
+      intro v hv; simp only [List.mem_filterMap] at hv
+      rcases hv with ⟨_, _, hv⟩; split at hv <;> cases hv; simp [violation, responseRules]
+    · apply forall_mem_ite_nil; intro _
+      split
+      · exact reg _ _ _ _ (by simp [responseRules])
+      · exact reg _ _ _ _ (by simp [responseRules])
     · intro v hv; simp only [List.mem_filterMap] at hv
       rcases hv with ⟨_, _, hv⟩; split at hv <;> cases hv; simp [violation, responseRules]
     · intro v hv; simp only [List.mem_filterMap] at hv
@@ -1021,7 +1031,7 @@ theorem responseRules_subset_all {r : Requirement} (hr : r ∈ responseRules) :
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
     (unfold Req.all; repeat (first | exact List.mem_cons_self | apply List.mem_cons_of_mem))
 
 /-! ## Realizability (`canonical200` and `canonical204`) -/
@@ -1680,7 +1690,12 @@ theorem canonical204_conforms (req : Option Request) (date : Bytes) (from_ to_ :
     simp [w, rfields, Written.has, Written.get, ascii_date, ascii_upg]
   have hw_has_pc : w.has "proxy-connection" = false := by
     simp [w, rfields, Written.has, Written.get, ascii_date, ascii_pc]
-  simp only [hw_status, show ¬ (100 ≤ 204 ∧ 204 < 200 ∧ 204 ≠ 101) by decide, ↓reduceIte, or_true, true_or]
+  have hdrop204 : (canonical204 date).drop w.headLength = [] := by
+    change wire.drop wire.length = []
+    simp
+  simp only [hw_status, hdrop204, show ¬ (100 ≤ 204 ∧ 204 < 200 ∧ 204 ≠ 101) by decide,
+    show ¬ (204 = 101) by decide, show ¬ (204 < 100) by decide,
+    ↓reduceIte, true_or, false_or]
   rw [show injectionViolations ⟨req, { status := 204, headers := [] }, false, closed, from_, to_, false⟩
       (canonical204 date) ((canonical204 date).take w.headLength) = [] by
     simp [injectionViolations, h_inv]]
@@ -1701,7 +1716,8 @@ theorem canonical204_conforms (req : Option Request) (date : Bytes) (from_ to_ :
     List.any_nil, List.length_nil, List.take_succ_cons, List.append_nil,
     hw_has_ka, hw_has_upg, hw_has_pc,
     ascii_date, ascii_ct, ascii_cl, ascii_sc, ascii_wse, ascii_wsp, ascii_rack_pfx, ascii_ra]
-  simp [hdate, htlo, hthi, hd_head, hd_q, date_not_mem_listResponseFields, h_date_not_role']
+  simp [hdate, htlo, hthi, hd_head, hd_q, date_not_mem_listResponseFields, h_date_not_role',
+    hw_has_cl, hw_has_te]
 
 /-! ## 206 multipart/byteranges and OPTIONS response rules -/
 
@@ -1901,5 +1917,409 @@ theorem judgeWritten_206_if_range_extra_rep (ctx : ResponseContext) (interim : L
   right
   simp only [hir, ↓reduceIte, List.mem_map, List.mem_filter]
   exact ⟨f, ⟨⟨hf, by simp [hown]⟩, by simp [List.contains_iff_mem.mp hrep, hnotmp]⟩, rfl⟩
+
+/-! ## No-content framing, media-type parameters, `TE` qvalues, and `quoted-pair` scoping -/
+
+/-- **204 framing prohibition (RFC 9110 §8.6, RFC 9112 §6.1):** any 204 response
+carrying `Content-Length` or `Transfer-Encoding` is flagged by `judgeWritten`
+under `Req.noContentStatus`. -/
+theorem judgeWritten_204_no_framing (ctx : ResponseContext) (interim : List Written)
+    (w : Written) (content : Bytes) (chunked : Option ChunkedContent) (trailing : Bytes)
+    (h204 : w.status = 204)
+    (hbad : w.has "content-length" = true ∨ w.has "transfer-encoding" = true) :
+    ∃ v ∈ judgeWritten ctx interim w content chunked trailing, v.requirement = Req.noContentStatus := by
+  unfold judgeWritten
+  dsimp +zetaHave only
+  rcases hbad with hcl | hte
+  · let n := "content-length"
+    refine ⟨violation Req.noContentStatus s!"a {w.status} response carries {n}" s!"no {n}" "present", ?_, rfl⟩
+    simp only [List.mem_append]
+    left; left; left; left; left; left; left; left; left; left; left; left; left; left; right
+    left; left; left; left; right
+    simp [h204, hcl, n]
+  · let n := "transfer-encoding"
+    refine ⟨violation Req.noContentStatus s!"a {w.status} response carries {n}" s!"no {n}" "present", ?_, rfl⟩
+    simp only [List.mem_append]
+    left; left; left; left; left; left; left; left; left; left; left; left; left; left; right
+    left; left; left; left; right
+    simp [h204, hte, n]
+
+/-- **101 framing prohibition (RFC 9110 §8.6, §15.2.2, RFC 9112 §6.1):** any 101
+response carrying `Content-Length` or `Transfer-Encoding` is flagged by
+`judgeWritten` under `Req.noContentStatus`. -/
+theorem judgeWritten_101_no_framing (ctx : ResponseContext) (interim : List Written)
+    (w : Written) (content : Bytes) (chunked : Option ChunkedContent) (trailing : Bytes)
+    (h101 : w.status = 101)
+    (hbad : w.has "content-length" = true ∨ w.has "transfer-encoding" = true) :
+    ∃ v ∈ judgeWritten ctx interim w content chunked trailing, v.requirement = Req.noContentStatus := by
+  unfold judgeWritten
+  dsimp +zetaHave only
+  rcases hbad with hcl | hte
+  · let n := "content-length"
+    refine ⟨violation Req.noContentStatus s!"a {w.status} response carries {n}" s!"no {n}" "present", ?_, rfl⟩
+    simp only [List.mem_append]
+    left; left; left; left; left; left; left; left; left; left; left; left; left; left; right
+    left; left; left; left; right
+    simp [h101, hcl, n]
+  · let n := "transfer-encoding"
+    refine ⟨violation Req.noContentStatus s!"a {w.status} response carries {n}" s!"no {n}" "present", ?_, rfl⟩
+    simp only [List.mem_append]
+    left; left; left; left; left; left; left; left; left; left; left; left; left; left; right
+    left; left; left; left; right
+    simp [h101, hte, n]
+
+/-- **2xx CONNECT framing prohibition (RFC 9110 §8.6, §9.3.6, RFC 9112 §6.1):**
+any 2xx response to `CONNECT` carrying `Content-Length` or `Transfer-Encoding`
+is flagged by `judgeWritten` under `Req.connectResponse`. -/
+theorem judgeWritten_connect_2xx_no_framing (ctx : ResponseContext) (interim : List Written)
+    (w : Written) (content : Bytes) (chunked : Option ChunkedContent) (trailing : Bytes)
+    (hconn : ctx.request.any (·.line.method = ascii "CONNECT") = true)
+    (hlo : 200 ≤ w.status) (hhi : w.status < 300)
+    (hbad : w.has "content-length" = true ∨ w.has "transfer-encoding" = true) :
+    ∃ v ∈ judgeWritten ctx interim w content chunked trailing, v.requirement = Req.connectResponse := by
+  unfold judgeWritten
+  dsimp +zetaHave only
+  rcases hbad with hcl | hte
+  · let n := "content-length"
+    refine ⟨violation Req.connectResponse s!"a {w.status} response to CONNECT carries {n}" s!"no {n}" "present", ?_, rfl⟩
+    simp only [List.mem_append]
+    left; left; left; left; left; left; left; left; left; left; left; left; left; left; right
+    left; left; left; right
+    simp [hconn, hlo, hhi, hcl, n]
+  · let n := "transfer-encoding"
+    refine ⟨violation Req.connectResponse s!"a {w.status} response to CONNECT carries {n}" s!"no {n}" "present", ?_, rfl⟩
+    simp only [List.mem_append]
+    left; left; left; left; left; left; left; left; left; left; left; left; left; left; right
+    left; left; left; right
+    simp [hconn, hlo, hhi, hte, n]
+
+/-- **204 unexpected body octets (RFC 9112 §6.3, RFC 9110 §15.3.5):** whenever a
+204 response (to a non-HEAD, non-CONNECT request) is followed by unexpected body
+octets, `judgeResponse` flags them under `Req.noContentStatus`. -/
+theorem judgeResponse_204_unexpected_body (ctx : ResponseContext) (bs : Bytes) (w : Written)
+    (hrh : readHead bs = some w) (h204 : w.status = 204)
+    (hnoHead : ¬ (ctx.headMethod = true ∨ ctx.request.any (·.line.method = ascii "HEAD") = true))
+    (hnoConn : ctx.request.any (·.line.method = ascii "CONNECT") = false)
+    (hrest : bs.drop w.headLength ≠ []) :
+    ∃ v ∈ judgeResponse ctx bs, v.requirement = Req.noContentStatus := by
+  unfold judgeResponse
+  rw [judgeResponse.go.eq_def, hrh]
+  dsimp only
+  simp only [h204, hnoConn, show ¬ (100 ≤ 204 ∧ 204 < 200 ∧ 204 ≠ 101) by decide,
+    show ¬ (204 = 101) by decide, show ¬ (204 < 100) by decide,
+    Bool.false_eq_true, false_and, or_self, true_or, ↓reduceIte]
+  refine ⟨violation Req.noContentStatus s!"a {w.status} response carries content"
+    "no content" (showBytes (([] ++ bs.drop w.headLength).take 60)), ?_, rfl⟩
+  simp only [List.mem_append]
+  right
+  unfold judgeWritten
+  dsimp +zetaHave only
+  simp only [List.mem_append]
+  left; left; left; left; left; left; left; left; left; left; left; left; left; left; right
+  left; left; right
+  simp [h204, hnoHead, hrest]
+
+/-- **HEAD unexpected body octets (RFC 9110 §9.3.2, RFC 9112 §6.3):** whenever a
+final response to a `HEAD` request is followed by unexpected body octets,
+`judgeResponse` flags them under `Req.headNoContent`. -/
+theorem judgeResponse_head_unexpected_body (ctx : ResponseContext) (bs : Bytes) (w : Written)
+    (hrh : readHead bs = some w)
+    (hfinal : 200 ≤ w.status)
+    (hhead : ctx.headMethod = true)
+    (hnoConn : ctx.request.any (·.line.method = ascii "CONNECT") = false)
+    (hrest : bs.drop w.headLength ≠ []) :
+    ∃ v ∈ judgeResponse ctx bs, v.requirement = Req.headNoContent := by
+  unfold judgeResponse
+  rw [judgeResponse.go.eq_def, hrh]
+  dsimp only
+  have hnot1xx : ¬ (100 ≤ w.status ∧ w.status < 200 ∧ w.status ≠ 101) := by omega
+  have hnot101 : ¬ (w.status = 101) := by omega
+  have hnotlt100 : ¬ (w.status < 100) := by omega
+  simp only [hnot1xx, hnot101, hnotlt100, hhead, hnoConn,
+    Bool.false_eq_true, false_and, or_self, or_true, true_or, ↓reduceIte]
+  refine ⟨violation Req.headNoContent "the response to a HEAD request carries content"
+    "no content" (showBytes (([] ++ bs.drop w.headLength).take 60)), ?_, rfl⟩
+  simp only [List.mem_append]
+  right
+  unfold judgeWritten
+  dsimp +zetaHave only
+  simp only [List.mem_append]
+  left; left; left; left; left; left; left; left; left; left; left; left; left; left; right
+  left; left; right
+  simp [hhead, hrest]
+
+/-- **`strictMediaType` accepts empty parameters (RFC 9110 §5.6.6):**
+`parameters = *( OWS ";" OWS [ parameter ] )` allows trailing or consecutive
+semicolons such as `text/plain;` and `text/plain; ; charset=utf-8`. -/
+theorem strictMediaType_empty_param :
+    strictMediaType (ascii "text/plain;") = true ∧
+    strictMediaType (ascii "text/plain; ; charset=utf-8") = true := by
+  have h1 : ascii "text/plain;" = [116, 101, 120, 116, 47, 112, 108, 97, 105, 110, 59] :=
+    ascii_eval _ ['t','e','x','t','/','p','l','a','i','n',';'] _ (by decide) (by decide) (by decide)
+  have h2 : ascii "text/plain; ; charset=utf-8" =
+      [116, 101, 120, 116, 47, 112, 108, 97, 105, 110, 59, 32, 59, 32, 99, 104, 97, 114, 115, 101, 116, 61, 117, 116, 102, 45, 56] :=
+    ascii_eval _ ['t','e','x','t','/','p','l','a','i','n',';',' ',';',' ','c','h','a','r','s','e','t','=','u','t','f','-','8'] _
+      (by decide) (by decide) (by decide)
+  rw [h1, h2]
+  decide
+
+/-- **`isZeroQvalue` digit-count soundness (RFC 9110 §12.4.2):** every accepted
+zero qvalue is either `"0"` or `"0."` followed by at most 3 `"0"` digits
+(`0*3DIGIT`), rejecting `"0.0000"`. -/
+theorem isZeroQvalue_max_3_digits {v : Bytes} (h : isZeroQvalue v = true) :
+    v = [48] ∨ ∃ rest, v = 48 :: 46 :: rest ∧ rest.length ≤ 3 ∧ ∀ b ∈ rest, b = 48 := by
+  unfold isZeroQvalue at h
+  split at h
+  · exact Or.inl rfl
+  · rename_i rest
+    simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, beq_iff_eq] at h
+    exact Or.inr ⟨rest, rfl, h.1, h.2⟩
+  · cases h
+
+/-- **`teMemberAcceptable` quoted-string & qvalue handling (RFC 9110 §10.1.4,
+§12.4.2):** semicolons inside `quoted-string` parameter values do not split
+parameters (so `gzip;foo="a;q=0"` stays acceptable), and `q=0.0000` is not
+treated as a valid zero qvalue while `q=0.000` is. -/
+theorem teMemberAcceptable_quoted_param :
+    teMemberAcceptable (ascii "gzip;foo=\"a;q=0\"") = some (ascii "gzip") ∧
+    teMemberAcceptable (ascii "gzip;q=0.0000") = some (ascii "gzip") ∧
+    teMemberAcceptable (ascii "gzip;q=0.000") = none := by
+  have h1 : ascii "gzip;foo=\"a;q=0\"" = [103, 122, 105, 112, 59, 102, 111, 111, 61, 34, 97, 59, 113, 61, 48, 34] :=
+    ascii_eval _ ['g','z','i','p',';','f','o','o','=','"','a',';','q','=','0','"'] _ (by decide) (by decide) (by decide)
+  have h2 : ascii "gzip;q=0.0000" = [103, 122, 105, 112, 59, 113, 61, 48, 46, 48, 48, 48, 48] :=
+    ascii_eval _ ['g','z','i','p',';','q','=','0','.','0','0','0','0'] _ (by decide) (by decide) (by decide)
+  have h3 : ascii "gzip;q=0.000" = [103, 122, 105, 112, 59, 113, 61, 48, 46, 48, 48, 48] :=
+    ascii_eval _ ['g','z','i','p',';','q','=','0','.','0','0','0'] _ (by decide) (by decide) (by decide)
+  have hg : ascii "gzip" = [103, 122, 105, 112] :=
+    ascii_eval _ ['g','z','i','p'] _ (by decide) (by decide) (by decide)
+  have hxg : ascii "x-gzip" = [120, 45, 103, 122, 105, 112] :=
+    ascii_eval _ ['x','-','g','z','i','p'] _ (by decide) (by decide) (by decide)
+  have hxc : ascii "x-compress" = [120, 45, 99, 111, 109, 112, 114, 101, 115, 115] :=
+    ascii_eval _ ['x','-','c','o','m','p','r','e','s','s'] _ (by decide) (by decide) (by decide)
+  have htr : ascii "trailers" = [116, 114, 97, 105, 108, 101, 114, 115] :=
+    ascii_eval _ ['t','r','a','i','l','e','r','s'] _ (by decide) (by decide) (by decide)
+  have hq : ascii "q" = [113] :=
+    ascii_eval _ ['q'] _ (by decide) (by decide) (by decide)
+  simp only [teMemberAcceptable, canonicalCoding, h1, h2, h3, hg, hxg, hxc, htr, hq]
+  decide
+
+private theorem req_ne_of_id_ne {r₁ r₂ : Requirement} (h : r₁.id ≠ r₂.id) : r₁ ≠ r₂ :=
+  fun heq => h (congrArg Requirement.id heq)
+
+/-- **`quotedPairsNecessary` scoping (RFC 9110 §5.6.4):** when no field of a
+response belongs to `quotedStringResponseFields`, `judgeWritten` never emits a
+`Req.respCommonForm` violation for unnecessary `quoted-pair`s. -/
+theorem judgeWritten_quotedPairs_scoped (ctx : ResponseContext) (interim : List Written)
+    (w : Written) (content : Bytes) (chunked : Option ChunkedContent) (trailing : Bytes)
+    (hno : ∀ f ∈ w.fields, quotedStringResponseFields.contains f.name = false) :
+    ∀ v ∈ judgeWritten ctx interim w content chunked trailing,
+      v.requirement = Req.respCommonForm →
+      v.expected ≠ "a quoted-pair only before DQUOTE or backslash" := by
+  unfold judgeWritten
+  dsimp only
+  have hnotcf : ∀ {r : Requirement} {m e o : String}, r.id ≠ Req.respCommonForm.id →
+      ∀ v ∈ [violation r m e o], v.requirement = Req.respCommonForm →
+      v.expected ≠ "a quoted-pair only before DQUOTE or backslash" := by
+    intro r m e o hr v hv hreq
+    simp only [List.mem_singleton] at hv; subst hv
+    exact absurd hreq (req_ne_of_id_ne hr)
+  have hbadreq : ∀ {r : Requirement} {m e o : String}, r.id ≠ Req.respCommonForm.id →
+      (violation r m e o).requirement = Req.respCommonForm →
+      (violation r m e o).expected ≠ "a quoted-pair only before DQUOTE or backslash" := by
+    intro r m e o hr hreq
+    exact absurd hreq (req_ne_of_id_ne hr)
+  repeat apply forall_mem_append
+  -- 1..7: syntaxV
+  · cases w.line with
+    | none => exact hnotcf (by decide)
+    | some l => apply forall_mem_nil_ite; intro _; exact hnotcf (by decide)
+  · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
+  · intro v hv; simp only [List.mem_map] at hv; rcases hv with ⟨_, _, rfl⟩; exact hbadreq (by decide)
+  · cases chunked with
+    | none => intro _ h; cases h
+    | some c =>
+      apply forall_mem_append
+      · apply forall_mem_nil_ite; intro _; exact hnotcf (by decide)
+      · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
+  · intro v hv; simp only [List.mem_filterMap] at hv
+    rcases hv with ⟨_, _, hv⟩; split at hv <;> cases hv; exact hbadreq (by decide)
+  · apply forall_mem_ite_nil; intro _
+    cases (w.get "content-length").head? >>= decimal? with
+    | none => intro _ h; cases h
+    | some n =>
+      apply forall_mem_nil_ite; intro _
+      by_cases hlt : content.length + trailing.length < n
+      · simp only [hlt, ↓reduceIte]; apply forall_mem_nil_ite; intro _; exact hnotcf (by decide)
+      · simp only [hlt, ↓reduceIte]; apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
+  · intro v hv; simp only [List.mem_filterMap] at hv
+    rcases hv with ⟨_, _, hv⟩; split at hv <;> cases hv; exact hbadreq (by decide)
+  · intro v hv; simp only [List.mem_filterMap] at hv
+    rcases hv with ⟨_, _, hv⟩; split at hv <;> cases hv; exact hbadreq (by decide)
+  -- 8: version
+  · cases w.line with
+    | none => intro _ h; cases h
+    | some l => apply forall_mem_nil_ite; intro _; exact hnotcf (by decide)
+  -- 9: dates
+  · apply forall_mem_append
+    · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
+    · intro v hv; simp only [List.mem_flatMap] at hv; rcases hv with ⟨_, _, hv⟩
+      split at hv
+      · exact hnotcf (by decide) v hv
+      · exact forall_mem_nil_ite (fun _ => hnotcf (by decide)) v hv
+  -- 10: repeated
+  · intro v hv; simp only [List.mem_filterMap] at hv
+    rcases hv with ⟨_, _, hv⟩; split at hv <;> cases hv; exact hbadreq (by decide)
+  -- 11: framing
+  · repeat apply forall_mem_append
+    · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
+    · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
+    · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
+    · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
+    · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
+    · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
+    · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
+    · apply forall_mem_ite_nil; intro _
+      intro v hv; simp only [List.mem_filterMap] at hv
+      rcases hv with ⟨_, _, hv⟩; split at hv <;> cases hv; exact hbadreq (by decide)
+    · apply forall_mem_ite_nil; intro _
+      intro v hv; simp only [List.mem_filterMap] at hv
+      rcases hv with ⟨_, _, hv⟩; split at hv <;> cases hv; exact hbadreq (by decide)
+    · apply forall_mem_ite_nil; intro _
+      split <;> exact hnotcf (by decide)
+    · intro v hv; simp only [List.mem_filterMap] at hv
+      rcases hv with ⟨_, _, hv⟩; split at hv <;> cases hv; exact hbadreq (by decide)
+    · intro v hv; simp only [List.mem_filterMap] at hv
+      rcases hv with ⟨_, _, hv⟩
+      split at hv
+      · split at hv <;> cases hv; exact hbadreq (by decide)
+      · cases hv
+  -- 12: partialAndRange
+  · apply forall_mem_append
+    · apply forall_mem_ite_nil; intro _
+      repeat apply forall_mem_append
+      · split
+        · exact hnotcf (by decide)
+        · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
+      · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
+      · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
+      · apply forall_mem_ite_nil; intro _
+        intro v hv; simp only [List.mem_map] at hv; rcases hv with ⟨_, _, rfl⟩; exact hbadreq (by decide)
+    · apply forall_mem_ite_nil; intro _
+      split
+      · exact hnotcf (by decide)
+      · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
+  -- 13: own
+  · apply forall_mem_nil_ite; intro _
+    repeat apply forall_mem_append
+    · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
+    · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
+    · apply forall_mem_ite_nil; intro _
+      split
+      · exact hnotcf (by decide)
+      · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
+    · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
+    · apply forall_mem_ite_nil; intro _
+      repeat apply forall_mem_append
+      · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
+      · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
+      · cases ctx.request with
+        | none => intro _ h; cases h
+        | some r =>
+          intro v hv; simp only [List.mem_flatMap, List.mem_filterMap] at hv
+          rcases hv with ⟨_, _, _, _, hv⟩; split at hv <;> cases hv; exact hbadreq (by decide)
+    · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
+    · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
+    · apply forall_mem_ite_nil; intro _
+      split
+      · exact hnotcf (by decide)
+      · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
+    · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
+    · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
+    · cases ctx.request with
+      | none => intro _ h; cases h
+      | some r =>
+        dsimp only; split
+        · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
+        · intro _ h; cases h
+  -- 14: lists
+  · intro v hv; simp only [List.mem_filterMap] at hv
+    rcases hv with ⟨_, _, hv⟩; split at hv <;> cases hv; exact hbadreq (by decide)
+  -- 15: commonForm
+  · apply forall_mem_append
+    · intro v hv _
+      simp only [List.mem_filterMap] at hv
+      rcases hv with ⟨f, _, hv⟩
+      split at hv
+      · cases hv
+      · cases hv
+        intro heq
+        dsimp only [violation] at heq
+        have hlast := congrArg (fun s => s.toList.reverse.head?) heq
+        simp only [toString, String.toList_append, List.reverse_append] at hlast
+        have h1 : (": value".toList.reverse ++ (showBytes f.name).toList.reverse).head? = some 'e' := rfl
+        rw [h1] at hlast
+        exact absurd hlast (by decide)
+    · intro v hv _
+      simp only [List.mem_map, List.mem_filter] at hv
+      rcases hv with ⟨f, ⟨hf1, hf2⟩, _⟩
+      rw [hno f hf1.1] at hf2
+      simp at hf2
+  -- 16: hop
+  · apply forall_mem_append
+    · intro v hv; simp only [List.mem_filterMap] at hv
+      rcases hv with ⟨_, _, hv⟩; split at hv <;> cases hv; exact hbadreq (by decide)
+    · intro v hv; simp only [List.mem_map] at hv; rcases hv with ⟨_, _, rfl⟩; exact hbadreq (by decide)
+  -- 17: roles
+  · apply forall_mem_append
+    · intro v hv; simp only [List.mem_map] at hv; rcases hv with ⟨_, _, rfl⟩; exact hbadreq (by decide)
+    · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
+  -- 18: upgrade
+  · apply forall_mem_nil_ite; intro _
+    repeat apply forall_mem_append
+    · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
+    · split
+      · exact hnotcf (by decide)
+      · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
+    · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
+  -- 19: websocket
+  · intro v hv; simp only [List.mem_flatMap, List.mem_filterMap] at hv
+    rcases hv with ⟨_, _, _, _, hv⟩
+    generalize @List.contains Bytes _ _ _ = b at hv
+    cases b
+    · simp only [Bool.false_eq_true, ↓reduceIte, Option.some.injEq] at hv
+      subst hv; exact hbadreq (by decide)
+    · simp at hv
+  -- 20: cookies
+  · apply forall_mem_append
+    · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
+    · intro v hv; simp only [List.mem_map] at hv; rcases hv with ⟨_, _, rfl⟩; exact hbadreq (by decide)
+  -- 21: rack
+  · apply forall_mem_append
+    · intro v hv; simp only [List.mem_map] at hv; rcases hv with ⟨_, _, rfl⟩; exact hbadreq (by decide)
+    · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
+  -- 22: trailers
+  · cases chunked with
+    | none => intro _ h; cases h
+    | some c =>
+      apply forall_mem_append
+      · intro v hv; simp only [List.mem_map] at hv; rcases hv with ⟨_, _, rfl⟩; exact hbadreq (by decide)
+      · intro v hv; simp only [List.mem_map] at hv; rcases hv with ⟨_, _, rfl⟩; exact hbadreq (by decide)
+  -- 23: notModified
+  · apply forall_mem_nil_ite; intro _
+    intro v hv; simp only [List.mem_map] at hv; rcases hv with ⟨_, _, rfl⟩; exact hbadreq (by decide)
+  -- 24: interims
+  · intro v hv; simp only [List.mem_flatMap] at hv
+    rcases hv with ⟨i, _, hv⟩
+    revert v hv
+    repeat apply forall_mem_append
+    · cases i.line with
+      | none => exact hnotcf (by decide)
+      | some l => apply forall_mem_nil_ite; intro _; exact hnotcf (by decide)
+    · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
+    · intro v hv; simp only [List.mem_map] at hv; rcases hv with ⟨_, _, rfl⟩; exact hbadreq (by decide)
+    · intro v hv; simp only [List.mem_filterMap] at hv
+      rcases hv with ⟨_, _, hv⟩; split at hv <;> cases hv; exact hbadreq (by decide)
+  -- 25: interimTo10
+  · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
 
 end RackProof.Rack
