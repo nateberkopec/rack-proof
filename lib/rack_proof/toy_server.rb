@@ -205,7 +205,11 @@ module RackProof
       "wrong-server-port" => "sets SERVER_PORT to 80 instead of the server's listening port",
       "accept-multi-digit-version" => "accepts multi-digit HTTP minor versions such as HTTP/1.10",
       "206-multipart-no-boundary" => "strips the boundary parameter from Content-Type: multipart/byteranges on 206",
-      "own-options-no-allow" => "answers OPTIONS * itself with 200 OK and no Allow or feature header"
+      "own-options-no-allow" => "answers OPTIONS * itself with 200 OK and no Allow or feature header",
+      "500-after-hijack" => "writes a 500 response after an application raises following a full rack.hijack",
+      "500-after-body-close" => "writes a 500 response after body#close raises once the response has been sent",
+      "strip-gzip-te" => "strips chunked on Transfer-Encoding: gzip, chunked and passes raw compressed bytes to rack.input",
+      "case-sensitive-expect" => "matches Expect: 100-continue case-sensitively"
     }.freeze
 
     # The stream a Streaming Body writes to.
@@ -668,7 +672,7 @@ module RackProof
       env["rack.hijack"] ||= lambda do
         @hijacked = true
         client.write("X-Toy: hijacked\r\n") if mutant?("hijack-preamble")
-        client
+        mutant?("500-after-hijack") ? client.dup : client
       end
       finished = env["rack.response_finished"] = []
       held_hints = String.new(encoding: Encoding::BINARY)
@@ -733,7 +737,9 @@ module RackProof
         app_error = e
         # Once the head is on the wire the response cannot become a 500: it
         # is left incomplete, and the connection closed (RFC 9112 §8).
-        client.write(error_response(500, "Internal Server Error")) unless @hijacked || (@response_started && !mutant?("500-after-head"))
+        skip_500 = (@hijacked && !mutant?("500-after-hijack")) ||
+                   (@response_started && !mutant?("500-after-head") && !mutant?("500-after-body-close"))
+        client.write(error_response(500, "Internal Server Error")) unless skip_500
         false
       ensure
         unless @hijacked || mutant?("finished-not-called") || (app_error && mutant?("finished-not-called-on-error")) ||
@@ -748,7 +754,9 @@ module RackProof
     # holds back (RFC 9110 §10.1.1).
     def continue_if_asked(client, env, framing)
       return if mutant?("no-continue") || env["SERVER_PROTOCOL"] != "HTTP/1.1"
-      return unless env["HTTP_EXPECT"].to_s.split(",").map(&:strip).any? { |m| m.casecmp?("100-continue") }
+      return unless env["HTTP_EXPECT"].to_s.split(",").map(&:strip).any? do |m|
+        mutant?("case-sensitive-expect") ? m == "100-continue" : m.casecmp?("100-continue")
+      end
       return unless framing[:chunked] || framing[:length].to_i.positive?
       return unless @buffer.empty?
 
@@ -897,7 +905,7 @@ module RackProof
         raise
       end
       close_body = !mutant?("no-body-close") && !(used_to_path && mutant?("to-path-no-close"))
-      response_body.close if response_body.respond_to?(:close) && close_body
+      response_body.close if response_body.respond_to?(:close) && close_body && !mutant?("500-after-body-close")
       response_body.each { |part| part } if mutant?("each-after-close") && response_body.respond_to?(:each)
       head_request = env["REQUEST_METHOD"] == "HEAD"
       no_content = head_request || status == 204 || status == 304 || status < 200
@@ -1022,7 +1030,9 @@ module RackProof
       payload = no_content && !(head_request && mutant?("head-body")) ? "" : content
       version = mutant?("echo-version") ? @sent_version : "HTTP/1.1"
       reason = mutant?("no-reason-space") ? "" : " OK"
+      @response_started = true
       client.write("#{version} #{status}#{reason}\r\n#{lines}#{framing}#{connection}\r\n#{payload}")
+      response_body.close if response_body.respond_to?(:close) && close_body && mutant?("500-after-body-close")
       :cut_short if cut_short || !persist
     end
 
@@ -1431,7 +1441,9 @@ module RackProof
       raise BadRequest unless names.last == "chunked" && minor == "1" && (lengths.empty? || mutant?("deliver-te-and-cl"))
       raise BadRequest if names.count("chunked") > 1 && !mutant?("duplicate-request-chunked")
       raise BadRequest if !members.last.match?(TOKEN) && !mutant?("deliver-chunked-params") && !mutant?("bad-te-syntax")
-      raise(mutant?("unknown-coding-400") ? BadRequest : NotImplemented) if names.length > 1
+      if names.length > 1 && !(mutant?("strip-gzip-te") && names == %w[gzip chunked])
+        raise(mutant?("unknown-coding-400") ? BadRequest : NotImplemented)
+      end
 
       { chunked: true, length: nil, close: !lengths.empty? }
     end
