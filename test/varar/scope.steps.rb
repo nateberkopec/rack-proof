@@ -16,7 +16,7 @@ module ScopeSteps
   def verified_all
     @verified_all ||= RackProof::ScopeManifest.verify_all(
       RackProof::ROOT,
-      oracle: DocSteps.oracle,
+      oracle: RackProofTest::ORACLE,
       wired_rules: wired_rules
     )
   end
@@ -47,7 +47,7 @@ steps(-> { {} }) do
   end
 
   sensor("Every HTTP and Rack requirement in the Lean specification is mapped in this manifest.") do |_state|
-    expected = DocSteps.oracle.requirements.values
+    expected = RackProofTest::ORACLE.requirements.values
                        .select { |r| %i[http rack].include?(r.category) }
                        .map(&:id).sort
     mapped = RackProof::ScopeManifest.parse_manifest(RackProof::ROOT)
@@ -63,7 +63,7 @@ steps(-> { {} }) do
 
   sensor("No section quoted as normative authority in Lean is marked out-of-scope.") do |_state|
     manifest = RackProof::ScopeManifest.parse_manifest(RackProof::ROOT)
-    violations = RackProof::ScopeManifest.verify_lean_quotes_not_out_of_scope(manifest, DocSteps.oracle.requirements)
+    violations = RackProof::ScopeManifest.verify_lean_quotes_not_out_of_scope(manifest, RackProofTest::ORACLE.requirements)
     raise violations.join("\n") unless violations.empty?
 
     nil
@@ -79,7 +79,7 @@ steps(-> { {} }) do
       doc_path,
       entries,
       root: RackProof::ROOT,
-      oracle_reqs: DocSteps.oracle.requirements,
+      oracle_reqs: RackProofTest::ORACLE.requirements,
       wired_rules: ScopeSteps.wired_rules
     )
     unless result[:errors].empty?

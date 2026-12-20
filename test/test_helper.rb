@@ -19,7 +19,6 @@ module RackProofTest
   # The declarations of the Lean specification, as listed by
   # formal/Declarations.lean: name => { kind:, axioms: }.
   module Formal
-    STANDARD_AXIOMS = %w[propext Quot.sound Classical.choice].freeze
     LOCK = Mutex.new
 
     module_function
@@ -41,18 +40,6 @@ module RackProofTest
 
     # The kind of a declaration ("theorem", "definition", "inductive"), or nil.
     def kind(name) = declarations.dig(name, :kind)
-
-    # Is +name+ a theorem proved from the standard axioms alone?
-    def machine_checked?(name)
-      declaration = declarations[name]
-      !declaration.nil? && declaration[:kind] == "theorem" && (declaration[:axioms] - STANDARD_AXIOMS).empty?
-    end
-
-    # The theorems formal/Audit.lean lists as the project's formal claims.
-    def headline_theorems
-      audit = File.read(File.join(RackProof::ROOT, "formal", "Audit.lean"), encoding: "UTF-8")
-      audit[/def headlineTheorems.*?\]/m].scan(/``([\w.]+)/).flatten
-    end
   end
 
   def crlf(text)

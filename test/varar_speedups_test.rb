@@ -29,7 +29,7 @@ class VararSpeedupsTest < Minitest::Test
   end
 
   def test_offsets_agree_on_a_documentation_page
-    source = File.read(File.join(RackProof::ROOT, "docs", "how-it-works.md"), encoding: "UTF-8")
+    source = File.read(File.join(RackProof::ROOT, "docs", "security.md"), encoding: "UTF-8")
     length = OFFSETS.utf16_len(source)
     assert_agrees(source, (0..length).step(37).to_a + [length, length + 1])
     # The same text in another string object, as after the page is read again.
@@ -56,7 +56,7 @@ class VararSpeedupsTest < Minitest::Test
 
   def test_matcher_unanchored_pattern_agrees
     require "varar/runner"
-    loaded = Varar::Runner.load_steps(["test/varar/rack_proof.steps.rb"], RackProof::ROOT)
+    loaded = Varar::Runner.load_steps(["test/varar/scope.steps.rb"], RackProof::ROOT)
     refute_empty loaded.registry.steps
     loaded.registry.steps.each do |step|
       assert_equal original(MATCHER, :unanchored_pattern).call(step), MATCHER.unanchored_pattern(step)

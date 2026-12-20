@@ -8,9 +8,7 @@ Every requirement carries a stable identifier (such as `HTTP-HOST-MISSING` or `R
 
 | Area | What you'll find |
 | --- | --- |
-| [How it works](how-it-works.md) | Walkthrough of verdicts (`accept`, `reject`, `choice`, `incomplete`), server runs, and defect detection |
 | [Specification scope manifest](scope.md) | Complete section-by-section `in-scope` / `unmodeled` / `out-of-scope` classification covering 100% of characters across all imported specs |
 | [HTTP specification](http/README.md) | Full verbatim HTTP/1.0 and HTTP/1.1 RFCs wired to `HTTP-*` requirements |
 | [Rack 3 specification](rack/README.md) | Full verbatim Rack 3.2.9 `SPEC.md` and RFC 3875 wired to `RACK-*` requirements |
 | [Security policy](security.md) | Provisional project security rules (`SEC-*`) where the RFCs are silent |
-| [Proofs and grammar](proofs.md) | Machine-checked Lean theorems and ABNF byte classifiers |
