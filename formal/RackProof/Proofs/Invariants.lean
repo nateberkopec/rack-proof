@@ -297,7 +297,7 @@ private theorem declines_noAccept (req : Request) (af : After) :
             [(Req.versionMinor, "HTTP/1 minor version above 1", fun (after : After) =>
                ([.discouraged Req.versionMinor "refusing an HTTP/1 minor version above 1"
                  (.reject Req.versionMinor .errorOrClose "HTTP/1 minor version above 1" after)] : List Outcome))] else []) ++
-         (if (fieldValues req.fields (ascii "host")).any (· = []) then
+         (if (fieldValues req.fields (ascii "host")).any hasEmptyHostValue then
             [(Req.emptyAuthority, "an empty Host, so the target URI's authority is empty",
               fun after => [Outcome.reject Req.emptyAuthority .clientError "an empty Host, so the target URI's authority is empty" after])]
           else if (fieldValues req.fields (ascii "host")).isEmpty && req.line.minor == 48 &&
@@ -308,6 +308,10 @@ private theorem declines_noAccept (req : Request) (af : After) :
               (match classifyTarget req.line.target with | .absolute auth _ _ _ => isHostWithZoneId auth | _ => false) then
             [(Req.hostIpv6ZoneId, "an IPv6 address literal with an RFC 6874 zone identifier",
               fun after => [Outcome.reject Req.hostIpv6ZoneId .status400 "an IPv6 address literal with an RFC 6874 zone identifier" after])] else []) ++
+         (if (fieldValues req.fields (ascii "host")).any hasHostPortOverflow ||
+              (match classifyTarget req.line.target with | .absolute a _ _ _ => hasHostPortOverflow a | _ => false) then
+            [(Req.hostInvalid, "a Host port outside the 16-bit TCP port range",
+              fun after => [Outcome.reject Req.hostInvalid .status400 "a Host port outside the 16-bit TCP port range" after])] else []) ++
          (if objectionablePath req.line.target then
             [(Req.pathInfoRestricted, "a path the server may find objectionable",
               fun after => [Outcome.reject Req.pathInfoRestricted .errorOrClose "a path the server may find objectionable" after])] else []) ++
@@ -315,7 +319,7 @@ private theorem declines_noAccept (req : Request) (af : After) :
       ∀ o ∈ alts af, o.NoAccept := by
   intro r d alts hmem o ho
   simp only [List.mem_append, List.mem_map] at hmem
-  rcases hmem with ((((((((h | h) | h) | h) | h) | h) | h) | h) | h)
+  rcases hmem with (((((((((h | h) | h) | h) | h) | h) | h) | h) | h) | h)
   · split at h <;> simp at h
     rcases h with ⟨rfl, rfl, rfl⟩; simp at ho; subst ho; simp
   · split at h <;> simp at h
@@ -339,6 +343,7 @@ private theorem declines_noAccept (req : Request) (af : After) :
     · rw [hcond] at h; simp at h
     · rw [hcond] at h; simp only [↓reduceIte, List.mem_singleton, Prod.mk.injEq] at h
       rcases h with ⟨rfl, rfl, rfl⟩; simp at ho; subst ho; simp
+  · split at h <;> simp at h <;> (rcases h with ⟨_, rfl, rfl, rfl⟩; simp at ho; subst ho; simp)
   · split at h <;> simp at h
     rcases h with ⟨rfl, rfl, rfl⟩; simp at ho; subst ho; simp
   · rcases h with ⟨⟨r', resp', d'⟩, _, heq⟩
@@ -369,7 +374,7 @@ private theorem declines_allAfter {P : After → Prop} (req : Request) {af : Aft
             [(Req.versionMinor, "HTTP/1 minor version above 1", fun (after : After) =>
                ([.discouraged Req.versionMinor "refusing an HTTP/1 minor version above 1"
                  (.reject Req.versionMinor .errorOrClose "HTTP/1 minor version above 1" after)] : List Outcome))] else []) ++
-         (if (fieldValues req.fields (ascii "host")).any (· = []) then
+         (if (fieldValues req.fields (ascii "host")).any hasEmptyHostValue then
             [(Req.emptyAuthority, "an empty Host, so the target URI's authority is empty",
               fun after => [Outcome.reject Req.emptyAuthority .clientError "an empty Host, so the target URI's authority is empty" after])]
           else if (fieldValues req.fields (ascii "host")).isEmpty && req.line.minor == 48 &&
@@ -380,6 +385,10 @@ private theorem declines_allAfter {P : After → Prop} (req : Request) {af : Aft
               (match classifyTarget req.line.target with | .absolute auth _ _ _ => isHostWithZoneId auth | _ => false) then
             [(Req.hostIpv6ZoneId, "an IPv6 address literal with an RFC 6874 zone identifier",
               fun after => [Outcome.reject Req.hostIpv6ZoneId .status400 "an IPv6 address literal with an RFC 6874 zone identifier" after])] else []) ++
+         (if (fieldValues req.fields (ascii "host")).any hasHostPortOverflow ||
+              (match classifyTarget req.line.target with | .absolute a _ _ _ => hasHostPortOverflow a | _ => false) then
+            [(Req.hostInvalid, "a Host port outside the 16-bit TCP port range",
+              fun after => [Outcome.reject Req.hostInvalid .status400 "a Host port outside the 16-bit TCP port range" after])] else []) ++
          (if objectionablePath req.line.target then
             [(Req.pathInfoRestricted, "a path the server may find objectionable",
               fun after => [Outcome.reject Req.pathInfoRestricted .errorOrClose "a path the server may find objectionable" after])] else []) ++
@@ -387,7 +396,7 @@ private theorem declines_allAfter {P : After → Prop} (req : Request) {af : Aft
       ∀ o ∈ alts af, o.AllAfter P := by
   intro r d alts hmem o ho
   simp only [List.mem_append, List.mem_map] at hmem
-  rcases hmem with ((((((((h | h) | h) | h) | h) | h) | h) | h) | h)
+  rcases hmem with (((((((((h | h) | h) | h) | h) | h) | h) | h) | h) | h)
   · split at h <;> simp at h
     rcases h with ⟨rfl, rfl, rfl⟩; simp at ho; subst ho; simpa using haf
   · split at h <;> simp at h
@@ -411,6 +420,7 @@ private theorem declines_allAfter {P : After → Prop} (req : Request) {af : Aft
     · rw [hcond] at h; simp at h
     · rw [hcond] at h; simp only [↓reduceIte, List.mem_singleton, Prod.mk.injEq] at h
       rcases h with ⟨rfl, rfl, rfl⟩; simp at ho; subst ho; simpa using haf
+  · split at h <;> simp at h <;> (rcases h with ⟨_, rfl, rfl, rfl⟩; simp at ho; subst ho; simpa using haf)
   · split at h <;> simp at h
     rcases h with ⟨rfl, rfl, rfl⟩; simp at ho; subst ho; simpa using haf
   · rcases h with ⟨⟨r', resp', d'⟩, _, heq⟩
@@ -523,7 +533,7 @@ theorem decide_allAccepts_core (req : Request) (rest : Bytes)
           [(Req.versionMinor, "HTTP/1 minor version above 1", fun (after : After) =>
              ([.discouraged Req.versionMinor "refusing an HTTP/1 minor version above 1"
                (.reject Req.versionMinor .errorOrClose "HTTP/1 minor version above 1" after)] : List Outcome))] else []) ++
-       (if (fieldValues req.fields (ascii "host")).any (· = []) then
+       (if (fieldValues req.fields (ascii "host")).any hasEmptyHostValue then
           [(Req.emptyAuthority, "an empty Host, so the target URI's authority is empty",
             fun after => [Outcome.reject Req.emptyAuthority .clientError "an empty Host, so the target URI's authority is empty" after])]
         else if (fieldValues req.fields (ascii "host")).isEmpty && req.line.minor == 48 &&
@@ -534,6 +544,10 @@ theorem decide_allAccepts_core (req : Request) (rest : Bytes)
             (match classifyTarget req.line.target with | .absolute auth _ _ _ => isHostWithZoneId auth | _ => false) then
           [(Req.hostIpv6ZoneId, "an IPv6 address literal with an RFC 6874 zone identifier",
             fun after => [Outcome.reject Req.hostIpv6ZoneId .status400 "an IPv6 address literal with an RFC 6874 zone identifier" after])] else []) ++
+       (if (fieldValues req.fields (ascii "host")).any hasHostPortOverflow ||
+            (match classifyTarget req.line.target with | .absolute a _ _ _ => hasHostPortOverflow a | _ => false) then
+          [(Req.hostInvalid, "a Host port outside the 16-bit TCP port range",
+            fun after => [Outcome.reject Req.hostInvalid .status400 "a Host port outside the 16-bit TCP port range" after])] else []) ++
        (if objectionablePath req.line.target then
           [(Req.pathInfoRestricted, "a path the server may find objectionable",
             fun after => [Outcome.reject Req.pathInfoRestricted .errorOrClose "a path the server may find objectionable" after])] else []) ++
@@ -587,29 +601,33 @@ theorem decide_allAccepts_core (req : Request) (rest : Bytes)
       · rw [ite_eq_right_of_eq_false _ _ (eq_false hempty)]
         split
         · rename_i hparts
-          by_cases hbadp : req.line.method = ascii "CONNECT" ∧ hasBadPort req.line.target = true
+          by_cases hbadp : req.line.method = ascii "CONNECT" ∧
+              (stripHierarchicalScheme req.line.target).isNone = true ∧ hasBadPort req.line.target = true
           · rw [ite_eq_left_of_eq_true _ _ (eq_true hbadp)]
             exact hrefuse _ _ _ _ _ (hdecl _)
           · rw [ite_eq_right_of_eq_false _ _ (eq_false hbadp)]
-            by_cases hother : isOtherSchemeURI req.line.target = true
+            by_cases hother : ¬ req.line.method = ascii "CONNECT" ∧ isOtherSchemeURI req.line.target = true
             · rw [ite_eq_left_of_eq_true _ _ (eq_true hother)]
               exact hrefuse _ _ _ _ _ (hdecl _)
             · rw [ite_eq_right_of_eq_false _ _ (eq_false hother)]
               exact hrefuseAdv _ _ _ _ _ _ [] (hdecl _) (by simp)
         · rename_i paths pathPresence query authority hparts
           have hpathReq : pathPresence = .required := by
-            cases ht : classifyTarget req.line.target <;> rw [ht] at hparts <;>
-              simp only [targetParts] at hparts
-            · injection hparts with h; injection h with _ h2; injection h2 with h3 _; exact h3.symm
-            · injection hparts with h; injection h with _ h2; injection h2 with h3 _; exact h3.symm
-            · split at hparts
+            by_cases hconn : req.line.method = ascii "CONNECT"
+            · simp only [hconn, ↓reduceIte] at hparts
+              cases ht : classifyTarget req.line.target <;> rw [ht] at hparts <;> simp at hparts
+              exact hparts.2.1.symm
+            · simp only [hconn, ↓reduceIte] at hparts
+              cases ht : classifyTarget req.line.target <;> rw [ht] at hparts <;>
+                simp only [targetParts] at hparts
               · injection hparts with h; injection h with _ h2; injection h2 with h3 _; exact h3.symm
-              · cases hparts
-            · split at hparts
               · injection hparts with h; injection h with _ h2; injection h2 with h3 _; exact h3.symm
+              · split at hparts
+                · injection hparts with h; injection h with _ h2; injection h2 with h3 _; exact h3.symm
+                · cases hparts
               · cases hparts
-            · cases hparts
-            · cases hparts
+              · cases hparts
+              · cases hparts
           by_cases hdup : (fieldValues req.fields (ascii "host")).length > 1
           · rw [ite_eq_left_of_eq_true _ _ (eq_true hdup)]
             exact hrefuse _ _ _ _ _ (hdecl _)
@@ -762,7 +780,7 @@ theorem decide_allAccepts_core (req : Request) (rest : Bytes)
                       intro w hw o ho
                       rw [← hrev, List.mem_reverse] at hw
                       simp only [List.mem_append] at hw
-                      rcases hw with (((((((((((hw | hw) | hw) | hw) | hw) | hw) | hw) | hw) | hw) | hw) | hw) | hw)
+                      rcases hw with ((((((((((((hw | hw) | hw) | hw) | hw) | hw) | hw) | hw) | hw) | hw) | hw) | hw) | hw)
                       · -- underscoreWrappers
                         by_cases hu : (req.fields.filter fun f => f.name.contains 95) = []
                         · rw [ite_eq_left_of_eq_true _ _ (eq_true hu)] at hw; simp at hw
@@ -860,6 +878,9 @@ theorem decide_allAccepts_core (req : Request) (rest : Bytes)
                         cases ht : classifyTarget req.line.target <;> rw [ht] at hw <;> simp at hw
                         subst hw; simp only [mayReject, List.mem_singleton] at ho; subst ho; simp
                       · -- misdirectedHttps
+                        cases ht : classifyTarget req.line.target <;> rw [ht] at hw <;> simp at hw
+                        rcases hw with ⟨_, rfl⟩; simp only [mayReject, List.mem_singleton] at ho; subst ho; simp
+                      · -- otherScheme
                         cases ht : classifyTarget req.line.target <;> rw [ht] at hw <;> simp at hw
                         rcases hw with ⟨_, rfl⟩; simp only [mayReject, List.mem_singleton] at ho; subst ho; simp
                       · -- http10PostCl / http10BodyCl
@@ -999,10 +1020,10 @@ termination_by o => o
 theorem decideCorrecting_allAccepts {req : Request} {rest : Bytes}
     {P : Request → Nat → Accept → Prop}
     (h1 : (decide req rest).AllAccepts P req)
-    (h2 : (decide { req with line := { req.line with target := autocorrect req.line.target } } rest).AllAccepts
+    (h2 : (decide { req with line := { req.line with target := autocorrectTarget req.line.target } } rest).AllAccepts
       (fun r m a => P r m { a with env := a.env.map fun e =>
         if e.key = "PATH_INFO" ∨ e.key = "QUERY_STRING" then { e with requirement := Req.pathInfoForm } else e })
-      { req with line := { req.line with target := autocorrect req.line.target } }) :
+      { req with line := { req.line with target := autocorrectTarget req.line.target } }) :
     (decideCorrecting req rest).AllAccepts P req := by
   unfold decideCorrecting
   dsimp only
@@ -1017,7 +1038,7 @@ theorem decideCorrecting_allAccepts {req : Request} {rest : Bytes}
     | choice q d alts =>
       dsimp only
       split
-      · cases hd2 : decide { req with line := { req.line with target := autocorrect req.line.target } } rest with
+      · cases hd2 : decide { req with line := { req.line with target := autocorrectTarget req.line.target } } rest with
         | deliver a =>
           rw [hd2] at h2
           simp only [Decision.AllAccepts, NonAccept.toOutcome, Outcome.AllAccepts] at h1 h2 ⊢
@@ -1244,7 +1265,7 @@ theorem interpret_conflicting_cl_no_accept (req : Request) (n : Nat) (rest : Byt
     rw [hr] at hfr; cases hfr
   · apply decide_allAccepts_core
     intro _ _ _ _ _ _ _ _ _ _ _ _ hfr
-    obtain ⟨r, hr⟩ := frame_conflicting_cl_refuses (req := { req with line := { req.line with target := autocorrect req.line.target } }) hte hconf
+    obtain ⟨r, hr⟩ := frame_conflicting_cl_refuses (req := { req with line := { req.line with target := autocorrectTarget req.line.target } }) hte hconf
     rw [hr] at hfr; cases hfr
 
 /-- **Anti-smuggling (judge never accepts conflicting Content-Length):** In
@@ -1293,7 +1314,7 @@ theorem judge_no_conflicting_cl (bs : Bytes) :
               · omega
     apply interpret_allAccepts (fun _ _ _ hp => hp)
     apply decideCorrecting_allAccepts (hdec req)
-      (hdec { req with line := { req.line with target := autocorrect req.line.target } })
+      (hdec { req with line := { req.line with target := autocorrectTarget req.line.target } })
   exact judge_allAccepts (fun h n _ => hinterp _ _ _) (fun _ req n rest _ _ => hinterp _ _ _)
 
 /-- Whether `(body, wire)` is produced by chunked decoding of `rest` (strict or
@@ -1429,7 +1450,7 @@ theorem interpret_te_and_cl_chunked_and_close (req : Request) (n : Nat) (rest : 
   · intro _ _ a ⟨hch, haf⟩
     exact ⟨hch, by simp [haf, After.shift]⟩
   · apply decideCorrecting_allAccepts (hdec req hte hcl)
-      (hdec { req with line := { req.line with target := autocorrect req.line.target } } hte hcl)
+      (hdec { req with line := { req.line with target := autocorrectTarget req.line.target } } hte hcl)
 
 /-- **Anti-smuggling (judge TE + CL closes):** In `judge bs`, every reachable
 `.accept req n a` whose request carries both `Transfer-Encoding` and
@@ -1521,7 +1542,7 @@ theorem judge_host_invariants (bs : Bytes) :
       exact ⟨hle, h11, hval⟩
     apply interpret_allAccepts (fun _ _ _ hp => hp)
     apply decideCorrecting_allAccepts (hdec req)
-      (hdec { req with line := { req.line with target := autocorrect req.line.target } })
+      (hdec { req with line := { req.line with target := autocorrectTarget req.line.target } })
   exact judge_allAccepts (fun h n _ => hinterp _ _ _) (fun _ req n rest _ _ => hinterp _ _ _)
 
 /-! ## 2. Oracle self-consistency & Rack 3 invariants -/
@@ -1717,7 +1738,7 @@ theorem judge_env_absent_disjoint (bs : Bytes) :
       exact expectations_env_absent_disjoint s hforb
     apply interpret_allAccepts (fun _ _ _ hp => hp)
     apply decideCorrecting_allAccepts (hdec req)
-    exact Decision.AllAccepts.mono (hdec { req with line := { req.line with target := autocorrect req.line.target } }) fun _ _ _ h e he hreq p hp => by
+    exact Decision.AllAccepts.mono (hdec { req with line := { req.line with target := autocorrectTarget req.line.target } }) fun _ _ _ h e he hreq p hp => by
       simp only [List.mem_map] at he
       rcases he with ⟨e', he', rfl⟩
       by_cases hc : e'.key = "PATH_INFO" ∨ e'.key = "QUERY_STRING"
@@ -1804,7 +1825,7 @@ theorem judge_rack3_core_keys (bs : Bytes) :
       exact expectations_rack3_core_keys s
     apply interpret_allAccepts (fun _ _ _ hp => hp)
     apply decideCorrecting_allAccepts (hdec req)
-    exact Decision.AllAccepts.mono (hdec { req with line := { req.line with target := autocorrect req.line.target } }) fun _ _ a h => by
+    exact Decision.AllAccepts.mono (hdec { req with line := { req.line with target := autocorrectTarget req.line.target } }) fun _ _ a h => by
       have hkeys : (a.env.map fun e =>
           if e.key = "PATH_INFO" ∨ e.key = "QUERY_STRING" then { e with requirement := Req.pathInfoForm } else e).map (·.key) =
           a.env.map (·.key) := by
@@ -2132,7 +2153,7 @@ private theorem decide_allAfter_le (req : Request) (rest : Bytes) :
           [(Req.versionMinor, "HTTP/1 minor version above 1", fun (after : After) =>
              ([.discouraged Req.versionMinor "refusing an HTTP/1 minor version above 1"
                (.reject Req.versionMinor .errorOrClose "HTTP/1 minor version above 1" after)] : List Outcome))] else []) ++
-       (if (fieldValues req.fields (ascii "host")).any (· = []) then
+       (if (fieldValues req.fields (ascii "host")).any hasEmptyHostValue then
           [(Req.emptyAuthority, "an empty Host, so the target URI's authority is empty",
             fun after => [Outcome.reject Req.emptyAuthority .clientError "an empty Host, so the target URI's authority is empty" after])]
         else if (fieldValues req.fields (ascii "host")).isEmpty && req.line.minor == 48 &&
@@ -2143,6 +2164,10 @@ private theorem decide_allAfter_le (req : Request) (rest : Bytes) :
             (match classifyTarget req.line.target with | .absolute auth _ _ _ => isHostWithZoneId auth | _ => false) then
           [(Req.hostIpv6ZoneId, "an IPv6 address literal with an RFC 6874 zone identifier",
             fun after => [Outcome.reject Req.hostIpv6ZoneId .status400 "an IPv6 address literal with an RFC 6874 zone identifier" after])] else []) ++
+       (if (fieldValues req.fields (ascii "host")).any hasHostPortOverflow ||
+            (match classifyTarget req.line.target with | .absolute a _ _ _ => hasHostPortOverflow a | _ => false) then
+          [(Req.hostInvalid, "a Host port outside the 16-bit TCP port range",
+            fun after => [Outcome.reject Req.hostInvalid .status400 "a Host port outside the 16-bit TCP port range" after])] else []) ++
        (if objectionablePath req.line.target then
           [(Req.pathInfoRestricted, "a path the server may find objectionable",
             fun after => [Outcome.reject Req.pathInfoRestricted .errorOrClose "a path the server may find objectionable" after])] else []) ++
@@ -2192,11 +2217,12 @@ private theorem decide_allAfter_le (req : Request) (rest : Bytes) :
         exact hrefuseAdv _ _ _ _ _ _ (hafterRef _) (hdecl _ (hafterRef _))
       · rw [ite_eq_right_of_eq_false _ _ (eq_false hempty)]
         split
-        · by_cases hbadp : req.line.method = ascii "CONNECT" ∧ hasBadPort req.line.target = true
+        · by_cases hbadp : req.line.method = ascii "CONNECT" ∧
+              (stripHierarchicalScheme req.line.target).isNone = true ∧ hasBadPort req.line.target = true
           · rw [ite_eq_left_of_eq_true _ _ (eq_true hbadp)]
             exact hrefuse _ _ _ _ _ (hafterRef _) (hdecl _ (hafterRef _))
           · rw [ite_eq_right_of_eq_false _ _ (eq_false hbadp)]
-            by_cases hother : isOtherSchemeURI req.line.target = true
+            by_cases hother : ¬ req.line.method = ascii "CONNECT" ∧ isOtherSchemeURI req.line.target = true
             · rw [ite_eq_left_of_eq_true _ _ (eq_true hother)]
               exact hrefuse _ _ _ _ _ (hafterRef _) (hdecl _ (hafterRef _))
             · rw [ite_eq_right_of_eq_false _ _ (eq_false hother)]
@@ -2288,7 +2314,7 @@ private theorem decide_allAfter_le (req : Request) (rest : Bytes) :
                       intro w hw' o ho
                       rw [← hrev, List.mem_reverse] at hw'
                       simp only [List.mem_append] at hw'
-                      rcases hw' with (((((((((((hw' | hw') | hw') | hw') | hw') | hw') | hw') | hw') | hw') | hw') | hw') | hw')
+                      rcases hw' with ((((((((((((hw' | hw') | hw') | hw') | hw') | hw') | hw') | hw') | hw') | hw') | hw') | hw') | hw')
                       · by_cases hu : (req.fields.filter fun f => f.name.contains 95) = []
                         · rw [ite_eq_left_of_eq_true _ _ (eq_true hu)] at hw'; simp at hw'
                         · rw [ite_eq_right_of_eq_false _ _ (eq_false hu)] at hw'
@@ -2359,6 +2385,8 @@ private theorem decide_allAfter_le (req : Request) (rest : Bytes) :
                           simp only [List.mem_singleton] at hw'; subst hw'
                           simp only [List.mem_singleton] at ho; subst ho; simp only [Outcome.AllAfter]; exact hafterRefB _ _
                         · rw [ite_eq_right_of_eq_false _ _ (eq_false h8000)] at hw'; simp at hw'
+                      · cases ht : classifyTarget req.line.target <;> rw [ht] at hw' <;> simp at hw'
+                        rcases hw' with ⟨_, rfl⟩; simp only [mayReject, List.mem_singleton] at ho; subst ho; simp only [Outcome.AllAfter]; exact hafterRefB _ _
                       · cases ht : classifyTarget req.line.target <;> rw [ht] at hw' <;> simp at hw'
                         rcases hw' with ⟨_, rfl⟩; simp only [mayReject, List.mem_singleton] at ho; subst ho; simp only [Outcome.AllAfter]; exact hafterRefB _ _
                       · cases ht : classifyTarget req.line.target <;> rw [ht] at hw' <;> simp at hw'
@@ -2478,7 +2506,7 @@ theorem judge_accept_bounds (bs : Bytes) :
       dsimp only
       refine ⟨hpos, by omega, by omega⟩
     · apply decideCorrecting_allAccepts (hdec req)
-        (hdec { req with line := { req.line with target := autocorrect req.line.target } })
+        (hdec { req with line := { req.line with target := autocorrectTarget req.line.target } })
   apply judge_allAccepts
   · intro h n hp
     obtain ⟨pre, rest, e, hn, enc⟩ := parseHead_sound hp
@@ -2514,9 +2542,9 @@ theorem judge_after_bounds (bs : Bytes) :
         | choice q d alts =>
           dsimp only
           split
-          · cases hd2 : decide { req with line := { req.line with target := autocorrect req.line.target } } rest with
+          · cases hd2 : decide { req with line := { req.line with target := autocorrectTarget req.line.target } } rest with
             | deliver a =>
-              have hd2' := decide_allAfter_le { req with line := { req.line with target := autocorrect req.line.target } } rest
+              have hd2' := decide_allAfter_le { req with line := { req.line with target := autocorrectTarget req.line.target } } rest
               rw [hd2] at hd2'
               simp only [Decision.AllAfter, NonAccept.toOutcome, Outcome.AllAfter] at hd1 hd2' ⊢
               intro o ho
@@ -2525,7 +2553,7 @@ theorem judge_after_bounds (bs : Bytes) :
               · exact hd1 o ho
               · simpa [Outcome.relabelTarget] using hd2'
             | refuse r' =>
-              have hd2' := decide_allAfter_le { req with line := { req.line with target := autocorrect req.line.target } } rest
+              have hd2' := decide_allAfter_le { req with line := { req.line with target := autocorrectTarget req.line.target } } rest
               rw [hd2] at hd2'
               cases r' with
               | incomplete _ | reject _ _ _ _ | unsupported _ => exact hd1
@@ -3362,7 +3390,7 @@ theorem judge_server_port_required (bs : Bytes) :
       exact hexp s
     apply interpret_allAccepts (fun _ _ _ hp => hp)
     apply decideCorrecting_allAccepts (hdec req)
-    exact Decision.AllAccepts.mono (hdec { req with line := { req.line with target := autocorrect req.line.target } }) fun _ _ _ h => by
+    exact Decision.AllAccepts.mono (hdec { req with line := { req.line with target := autocorrectTarget req.line.target } }) fun _ _ _ h => by
       rcases h with ⟨e, he, hk, hr, hreq, hrx⟩
       refine ⟨if e.key = "PATH_INFO" ∨ e.key = "QUERY_STRING" then { e with requirement := Req.pathInfoForm } else e,
         List.mem_map.mpr ⟨e, he, rfl⟩, ?_⟩
@@ -3422,6 +3450,6 @@ theorem interpret_compression_coding_params_no_accept (req : Request) (n : Nat) 
     rcases hfr r hfeq with ⟨ref, href⟩
     rw [href] at hbody; cases hbody
   exact interpret_noAccept (decideCorrecting_allAccepts (hdec req rfl)
-    (hdec { req with line := { req.line with target := autocorrect req.line.target } } rfl))
+    (hdec { req with line := { req.line with target := autocorrectTarget req.line.target } } rfl))
 
 end RackProof.Rack

@@ -183,7 +183,7 @@ private theorem decideCorrecting_trailers_not_merged (req : Request) (rest : Byt
     rw [← htr]
     exact expectations_trailers_not_merged s
   apply decideCorrecting_allAccepts (hdec req)
-  exact Decision.AllAccepts.mono (hdec { req with line := { req.line with target := autocorrect req.line.target } }) fun _ _ a h => by
+  exact Decision.AllAccepts.mono (hdec { req with line := { req.line with target := autocorrectTarget req.line.target } }) fun _ _ a h => by
     intro content trailers wire cl pres fRej close lenient hfr t ht
     have hkeys : (a.env.map fun e =>
         if e.key = "PATH_INFO" ∨ e.key = "QUERY_STRING" then { e with requirement := Req.pathInfoForm } else e).map (·.key) =

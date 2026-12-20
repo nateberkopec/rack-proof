@@ -370,6 +370,19 @@ def stripScheme (t : Bytes) : Option Bytes :=
   else if (ascii "https://").isPrefixOf l then some (t.drop 8)
   else none
 
+/-- Strip `scheme "://"` where `scheme = ALPHA *( ALPHA / DIGIT / "+" / "-" / "." )`
+(RFC 3986 §3.1). -/
+def stripHierarchicalScheme (t : Bytes) : Option Bytes :=
+  let scheme := t.takeWhile (· != 58)
+  match scheme with
+  | c :: rest =>
+    if isAlpha c && rest.all (fun b => isAlpha b || isDigit b || b == 43 || b == 45 || b == 46) then
+      match t.dropWhile (· != 58) with
+      | 58 :: 47 :: 47 :: after => some after
+      | _ => none
+    else none
+  | [] => none
+
 /-- Whether a request-target begins with the `https://` scheme (case-insensitively). -/
 def isHttpsTarget (t : Bytes) : Bool :=
   (ascii "https://").isPrefixOf (t.map lower)
@@ -489,6 +502,31 @@ def isHostValue (v : Bytes) : Bool :=
     let port := v.dropWhile (· != 58)
     isRegName host && (port = [] || (port.drop 1).all isDigit)
 
+/-- A `Host` field value whose host subcomponent is empty: `""`, `":80"`, `":"`.
+Under RFC 9110 §4.2.1 & RFC 9112 §3.3, an `http` URI MUST NOT have an empty host,
+so a server may reject such a request or apply a configured default. -/
+def hasEmptyHostValue (v : Bytes) : Bool :=
+  v.takeWhile (· != 58) = []
+
+/-- The port octets of a `Host` value after its port colon, if present. -/
+def hostPort (v : Bytes) : Option Bytes :=
+  match v with
+  | 91 :: rest =>
+    match rest.dropWhile (· != 93) with
+    | 93 :: 58 :: port => some port
+    | _ => none
+  | _ =>
+    match v.dropWhile (· != 58) with
+    | 58 :: port => some port
+    | _ => none
+
+/-- Whether a `Host` value carries a numeric port exceeding the 16-bit TCP port
+range (`> 65535`, RFC 9110 §4.2.1 / §7.2). -/
+def hasHostPortOverflow (v : Bytes) : Bool :=
+  match hostPort v with
+  | some port => (decimal? port).any (· > 65535)
+  | none => false
+
 /-- Split `uri-host ":" port` into the host (non-empty `IP-literal` or
 `reg-name`) and the octets after the port's colon. -/
 def splitAuthorityPort (t : Bytes) : Option (Bytes × Bytes) :=
@@ -599,7 +637,7 @@ def classifyTarget (t : Bytes) : Target :=
     | some (p, q) => .origin p q
     | none => .invalid
   else
-    match stripScheme t with
+    match stripHierarchicalScheme t with
     | some rest =>
       let authority := rest.takeWhile (fun b => b != 47 && b != 63)
       let tail := rest.dropWhile (fun b => b != 47 && b != 63)
@@ -1364,10 +1402,14 @@ def decide (req : Request) (rest : Bytes) : Decision :=
     | none, .body _ _ wire _ _ _ _ _ => .next wire
     | none, _ => .stop r
   let parts : Option (List Bytes × Presence × Bytes × Option Bytes) :=
-    match target with
-    | .authority => if isConnect then some ([line.target], .required, [], none) else none
-    | .asterisk => if isOptions then some ([[42]], .required, [], none) else none
-    | t => targetParts t
+    if isConnect then
+      match target with
+      | .authority => some ([line.target], .required, [], none)
+      | _ => none
+    else
+      match target with
+      | .asterisk => if isOptions then some ([[42]], .required, [], none) else none
+      | t => targetParts t
   -- Reasons that let the server decline whatever else is true of the request.
   let simply (r : Requirement) (resp : RejectResponse) (d : String) :
       Requirement × String × (After → List Outcome) :=
@@ -1389,7 +1431,7 @@ def decide (req : Request) (rest : Bytes) : Decision :=
        [(Req.versionMinor, "HTTP/1 minor version above 1", fun (after : After) =>
           ([.discouraged Req.versionMinor "refusing an HTTP/1 minor version above 1"
             (.reject Req.versionMinor .errorOrClose "HTTP/1 minor version above 1" after)] : List Outcome))] else []) ++
-    (if hosts.any (· = []) then
+    (if hosts.any hasEmptyHostValue then
        [simply Req.emptyAuthority .clientError "an empty Host, so the target URI's authority is empty"]
      -- An HTTP/1.0 request may lack Host; with no authority in its target,
      -- the target URI's authority is then empty too (RFC 9112 §3.3).
@@ -1398,6 +1440,8 @@ def decide (req : Request) (rest : Bytes) : Decision :=
     (if hosts.any isHostWithZoneId ||
         (match target with | .absolute auth _ _ _ => isHostWithZoneId auth | _ => false) then
        [simply Req.hostIpv6ZoneId .status400 "an IPv6 address literal with an RFC 6874 zone identifier"] else []) ++
+    (if hosts.any hasHostPortOverflow || (match target with | .absolute a _ _ _ => hasHostPortOverflow a | _ => false) then
+       [simply Req.hostInvalid .status400 "a Host port outside the 16-bit TCP port range"] else []) ++
     (if objectionablePath line.target then
        [simply Req.pathInfoRestricted .errorOrClose "a path the server may find objectionable"] else []) ++
     (sizeRefusals req).map (fun (r, resp, d) => simply r resp d)
@@ -1426,12 +1470,13 @@ def decide (req : Request) (rest : Bytes) : Decision :=
   else
   match parts with
   | none =>
-    if isConnect ∧ hasBadPort line.target then
+    if isConnect ∧ (stripHierarchicalScheme line.target).isNone ∧ hasBadPort line.target then
       refuse Req.connectPort .errorOrClose "a CONNECT target with an empty or invalid port"
         (afterRefusal Req.connectPort)
-    else if isOtherSchemeURI line.target then
-      -- An absolute-form target whose scheme is neither http nor https cannot
-      -- be delivered to a Rack application; refuse with a 4xx status.
+    else if ¬ isConnect ∧ isOtherSchemeURI line.target then
+      -- An absolute-form target whose scheme is neither http nor https and
+      -- cannot be parsed into a hierarchical authority + path cannot be
+      -- delivered to a Rack application; refuse with a 4xx status.
       refuse Req.pathInfoForm .clientError
         "an absolute-form target whose scheme is neither http nor https" (afterRefusal Req.pathInfoForm)
     else
@@ -1571,6 +1616,10 @@ def decide (req : Request) (rest : Bytes) : Decision :=
        [mayReject Req.misdirectedHttps .clientError
          "an https target URI over an unsecured connection" (afterRefusal Req.misdirectedHttps)]
      else []) ++
+    (if (match target with | .absolute _ _ _ _ => (stripScheme line.target).isNone | _ => false) then
+       [mayReject Req.pathInfoForm .clientError
+         "an absolute-form target whose scheme is neither http nor https" (afterRefusal Req.pathInfoForm)]
+     else []) ++
     (if line.minor = 48 ∧ noBody then
        if line.method = ascii "POST" then
          [⟨Req.http10PostCl, "HTTP/1.0 POST without Content-Length",
@@ -1619,15 +1668,33 @@ def Outcome.relabelTarget : Outcome → Outcome
   | .discouraged r d o => .discouraged r d (Outcome.relabelTarget o)
   | o => o
 
-/-- `decide`, and where an origin-form target is invalid only for octets it
-should have encoded or a fragment it should not carry, the further alternative
-of delivering it autocorrected, which RFC 9112 §3.2 advises against. -/
+/-- Autocorrect an origin-form or hierarchical absolute-form target by stripping
+any fragment and percent-encoding disallowed octets in the path and query
+(RFC 9112 §3.2). -/
+def autocorrectTarget (t : Bytes) : Bytes :=
+  if t.head? = some 47 then
+    autocorrect t
+  else
+    match stripHierarchicalScheme t with
+    | some rest =>
+      let schemePrefix := t.take (t.length - rest.length)
+      let authority := rest.takeWhile (fun b => b != 47 && b != 63 && b != 35)
+      let tail := rest.dropWhile (fun b => b != 47 && b != 63 && b != 35)
+      schemePrefix ++ authority ++ autocorrect tail
+    | none => t
+
+/-- `decide`, and where an origin-form or hierarchical absolute-form target is
+invalid only for octets it should have encoded or a fragment it should not carry,
+the further alternative of delivering it autocorrected, which RFC 9112 §3.2
+advises against. -/
 def decideCorrecting (req : Request) (rest : Bytes) : Decision :=
   let line := req.line
-  let corrected := autocorrect line.target
+  let corrected := autocorrectTarget line.target
   match decide req rest with
   | .refuse (.choice r d alts) =>
-    if r.id = Req.pathInfoForm.id ∧ line.target.head? = some 47 ∧ corrected ≠ line.target then
+    if r.id = Req.pathInfoForm.id ∧ line.method ≠ ascii "CONNECT" ∧
+        (line.target.head? = some 47 ∨ (stripHierarchicalScheme line.target).isSome) ∧
+        corrected ≠ line.target then
       let req' := { req with line := { line with target := corrected } }
       match decide req' rest with
       | .deliver a =>

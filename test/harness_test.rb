@@ -2009,4 +2009,44 @@ class HarnessTest < Minitest::Test
       assert_equal "false", bad_binary["cgi.binary"]
     end
   end
+
+  def test_host_empty_with_port_and_port_overflow_allow_400_or_delivery
+    empty_host_port = "GET / HTTP/1.1\r\nHost: :80\r\n\r\n"
+    assert_empty check(empty_host_port, response(400), [])
+    rec = record(GOOD_ENV.merge("PATH_INFO" => "/", "QUERY_STRING" => "", "HTTP_HOST" => ":80"))
+    assert_empty check(empty_host_port, response(200, rec), [rec])
+
+    port_overflow = "GET / HTTP/1.1\r\nHost: example.com:99999\r\n\r\n"
+    assert_empty check(port_overflow, response(400), [])
+    rec_overflow = record(GOOD_ENV.merge("PATH_INFO" => "/", "QUERY_STRING" => "", "HTTP_HOST" => "example.com:99999"))
+    assert_empty check(port_overflow, response(200, rec_overflow), [rec_overflow])
+  end
+
+  def test_connect_non_authority_form_rejects_delivery_and_allows_400_405_501
+    ["CONNECT /foo HTTP/1.1\r\nHost: example.com\r\n\r\n",
+     "CONNECT http://example.com/foo HTTP/1.1\r\nHost: example.com\r\n\r\n"].each do |req|
+      [400, 405, 501].each do |status|
+        assert_empty check(req, response(status), [], closed: true), "expected #{status} to pass for #{req.inspect}"
+      end
+      delivered = record(GOOD_ENV.merge("REQUEST_METHOD" => "CONNECT", "PATH_INFO" => "/foo", "QUERY_STRING" => "",
+                                        "HTTP_HOST" => "example.com"))
+      refute_empty check(req, response(200, delivered), [delivered], closed: true),
+                   "expected delivery to fail for #{req.inspect}"
+    end
+  end
+
+  def test_absolute_form_autocorrection_and_other_schemes
+    frag_req = "GET http://example.com/#frag HTTP/1.1\r\nHost: other.example\r\n\r\n"
+    assert_empty check(frag_req, response(400), [])
+    frag_rec = record(GOOD_ENV.merge("PATH_INFO" => "/", "QUERY_STRING" => "", "HTTP_HOST" => "example.com"))
+    frag_findings = check(frag_req, response(200, frag_rec), [frag_rec])
+    assert_equal ["HTTP-REQUEST-TARGET-INVALID"], frag_findings.map(&:requirement)
+    assert_equal :should, oracle.requirements.fetch("HTTP-REQUEST-TARGET-INVALID").level
+
+    ftp_req = "GET ftp://example.org/ HTTP/1.1\r\nHost: example.com\r\n\r\n"
+    assert_empty check(ftp_req, response(400), [])
+    assert_empty check(ftp_req, response(421), [])
+    ftp_rec = record(GOOD_ENV.merge("PATH_INFO" => "/", "QUERY_STRING" => "", "HTTP_HOST" => "example.org"))
+    assert_empty check(ftp_req, response(200, ftp_rec), [ftp_rec])
+  end
 end
