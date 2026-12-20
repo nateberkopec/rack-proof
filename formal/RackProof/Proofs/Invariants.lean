@@ -2843,28 +2843,71 @@ theorem respond_connect_no_continuation (spec : ResponseSpec) (r : Request) (n :
         · simp only [Outcome.AllAfter]; intro k; by_cases h2 : 200 ≤ spec.status ∧ spec.status < 300 <;> simp [hconn, h2]
         · simp only [Outcome.AllAfter]; intro k; by_cases h2 : 200 ≤ spec.status ∧ spec.status < 300 <;> simp [hconn, h2]
         · simp only [Outcome.AllAfter]; intro k; by_cases h2 : 200 ≤ spec.status ∧ spec.status < 300 <;> simp [hconn, h2]
-    · simp only [Outcome.AllAfter]; intro o ho; simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
-      rcases ho with rfl | rfl
-      · simp only [Outcome.AllAfter]; intro k; simp
-      · simp only [Outcome.AllAfter]; intro k; by_cases h2 : 200 ≤ spec.status ∧ spec.status < 300 <;> simp [hconn, h2]
-    · simp only [Outcome.AllAfter]; intro o ho; simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
-      rcases ho with rfl | rfl
-      · simp only [Outcome.AllAfter]; intro k; simp
-      · simp only [Outcome.AllAfter]; intro k; by_cases h2 : 200 ≤ spec.status ∧ spec.status < 300 <;> simp [hconn, h2]
-    · simp only [Outcome.AllAfter]; intro o ho; simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
-      rcases ho with rfl | rfl
-      · simp only [Outcome.AllAfter]; intro k; simp
-      · simp only [Outcome.AllAfter]; intro k; by_cases h2 : 200 ≤ spec.status ∧ spec.status < 300 <;> simp [hconn, h2]
-    · simp only [Outcome.AllAfter]; intro o ho; simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
-      rcases ho with rfl | rfl
-      · simp only [Outcome.AllAfter]; intro k; simp
-      · simp only [Outcome.AllAfter]; intro k; by_cases h2 : 200 ≤ spec.status ∧ spec.status < 300 <;> simp [hconn, h2]
     · split
+      · simp only [Outcome.AllAfter]; intro k; by_cases h2 : 200 ≤ spec.status ∧ spec.status < 300 <;> simp [hconn, h2]
       · simp only [Outcome.AllAfter]; intro o ho; simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
         rcases ho with rfl | rfl | rfl
-        · simp only [Outcome.AllAfter]; intro k; simp
+        · simp only [Outcome.AllAfter]; intro k; by_cases h2 : 200 ≤ spec.status ∧ spec.status < 300 <;> simp [hconn, h2]
+        · simp only [Outcome.AllAfter]
+          apply afterHead_after_not_next
+          intro k; by_cases h2 : 200 ≤ spec.status ∧ spec.status < 300 <;> simp [hconn, h2]
+        · simp only [Outcome.AllAfter]; intro k; by_cases h2 : 200 ≤ spec.status ∧ spec.status < 300 <;> simp [hconn, h2]
+    · split
+      · simp only [Outcome.AllAfter]; intro k; by_cases h2 : 200 ≤ spec.status ∧ spec.status < 300 <;> simp [hconn, h2]
+      · simp only [Outcome.AllAfter]; intro o ho; simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
+        rcases ho with rfl | rfl
+        · simp only [Outcome.AllAfter]; intro k; by_cases h2 : 200 ≤ spec.status ∧ spec.status < 300 <;> simp [hconn, h2]
+        · simp only [Outcome.AllAfter]
+          apply afterHead_after_not_next
+          intro k; by_cases h2 : 200 ≤ spec.status ∧ spec.status < 300 <;> simp [hconn, h2]
+    · split
+      · simp only [Outcome.AllAfter]; intro k; by_cases h2 : 200 ≤ spec.status ∧ spec.status < 300 <;> simp [hconn, h2]
+      · simp only [Outcome.AllAfter]; intro o ho; simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
+        rcases ho with rfl | rfl
         · simp only [Outcome.AllAfter]; intro k; by_cases h2 : 200 ≤ spec.status ∧ spec.status < 300 <;> simp [hconn, h2]
         · simp only [Outcome.AllAfter]; intro k; by_cases h2 : 200 ≤ spec.status ∧ spec.status < 300 <;> simp [hconn, h2]
+    · simp only [Outcome.AllAfter]; intro o ho; simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
+      rcases ho with rfl | rfl
+      · simp only [Outcome.AllAfter]; intro k; simp
+      · simp only [Outcome.AllAfter]; intro k; by_cases h2 : 200 ≤ spec.status ∧ spec.status < 300 <;> simp [hconn, h2]
+    · simp only [Outcome.AllAfter]; intro o ho; simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
+      rcases ho with rfl | rfl
+      · simp only [Outcome.AllAfter]; intro k; simp
+      · simp only [Outcome.AllAfter]; intro k; by_cases h2 : 200 ≤ spec.status ∧ spec.status < 300 <;> simp [hconn, h2]
+    · simp only [Outcome.AllAfter]; intro o ho; simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
+      rcases ho with rfl | rfl
+      · simp only [Outcome.AllAfter]; intro k; simp
+      · simp only [Outcome.AllAfter]; intro k; by_cases h2 : 200 ≤ spec.status ∧ spec.status < 300 <;> simp [hconn, h2]
+    · simp only [Outcome.AllAfter]; intro o ho; simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
+      rcases ho with rfl | rfl
+      · simp only [Outcome.AllAfter]; intro k; simp
+      · simp only [Outcome.AllAfter]; intro k; by_cases h2 : 200 ≤ spec.status ∧ spec.status < 300 <;> simp [hconn, h2]
+    · simp only [Outcome.AllAfter]; intro o ho; simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
+      rcases ho with rfl | rfl
+      · simp only [Outcome.AllAfter]
+        apply afterHead_after_not_next
+        intro k; by_cases h2 : 200 ≤ spec.status ∧ spec.status < 300 <;> simp [hconn, h2]
+      · simp only [Outcome.AllAfter]; intro k; by_cases h2 : 200 ≤ spec.status ∧ spec.status < 300 <;> simp [hconn, h2]
+    · split
+      · simp only [Outcome.AllAfter]; intro o ho
+        by_cases hup : spec.bodyKind = .protocolUpgradeRaises
+        · simp only [hup, ↓reduceIte, List.cons_append, List.nil_append, List.mem_cons,
+            List.not_mem_nil, or_false] at ho
+          rcases ho with rfl | rfl | rfl
+          · simp only [Outcome.AllAfter]; intro k; by_cases h2 : 200 ≤ spec.status ∧ spec.status < 300 <;> simp [hconn, h2]
+          · simp only [Outcome.AllAfter]; intro o' ho'; simp only [List.mem_cons, List.not_mem_nil, or_false] at ho'
+            rcases ho' with rfl | rfl
+            · simp only [Outcome.AllAfter]
+              apply afterHead_after_not_next
+              intro k; by_cases h2 : 200 ≤ spec.status ∧ spec.status < 300 <;> simp [hconn, h2]
+            · simp only [Outcome.AllAfter]; intro k; by_cases h2 : 200 ≤ spec.status ∧ spec.status < 300 <;> simp [hconn, h2]
+          · simp only [Outcome.AllAfter]; intro k; by_cases h2 : 200 ≤ spec.status ∧ spec.status < 300 <;> simp [hconn, h2]
+        · simp only [hup, ↓reduceIte, List.cons_append, List.nil_append,
+            List.mem_cons, List.not_mem_nil, or_false] at ho
+          rcases ho with rfl | rfl | rfl
+          · simp only [Outcome.AllAfter]; intro k; simp
+          · simp only [Outcome.AllAfter]; intro k; by_cases h2 : 200 ≤ spec.status ∧ spec.status < 300 <;> simp [hconn, h2]
+          · simp only [Outcome.AllAfter]; intro k; by_cases h2 : 200 ≤ spec.status ∧ spec.status < 300 <;> simp [hconn, h2]
       · apply writable_allAfter; intro k; by_cases h2 : 200 ≤ spec.status ∧ spec.status < 300 <;> simp [hconn, h2]
     · split
       · split
@@ -2908,28 +2951,67 @@ theorem respond_connect_2xx_tunnel (spec : ResponseSpec) (r : Request) (n : Nat)
       · simp only [Outcome.AllAfter]; exact ⟨Req.connectResponse, by simp [hconn, h2xx.1, h2xx.2]⟩
       · simp only [Outcome.AllAfter]; exact ⟨Req.connectResponse, by simp [hconn, h2xx.1, h2xx.2]⟩
       · simp only [Outcome.AllAfter]; exact ⟨Req.connectResponse, by simp [hconn, h2xx.1, h2xx.2]⟩
-  · simp only [Outcome.AllAfter]; intro o ho; simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
-    rcases ho with rfl | rfl
-    · simp only [Outcome.AllAfter]; exact ⟨_, rfl⟩
-    · simp only [Outcome.AllAfter]; exact ⟨Req.connectResponse, by simp [hconn, h2xx.1, h2xx.2]⟩
-  · simp only [Outcome.AllAfter]; intro o ho; simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
-    rcases ho with rfl | rfl
-    · simp only [Outcome.AllAfter]; exact ⟨_, rfl⟩
-    · simp only [Outcome.AllAfter]; exact ⟨Req.connectResponse, by simp [hconn, h2xx.1, h2xx.2]⟩
-  · simp only [Outcome.AllAfter]; intro o ho; simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
-    rcases ho with rfl | rfl
-    · simp only [Outcome.AllAfter]; exact ⟨_, rfl⟩
-    · simp only [Outcome.AllAfter]; exact ⟨Req.connectResponse, by simp [hconn, h2xx.1, h2xx.2]⟩
-  · simp only [Outcome.AllAfter]; intro o ho; simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
-    rcases ho with rfl | rfl
-    · simp only [Outcome.AllAfter]; exact ⟨_, rfl⟩
-    · simp only [Outcome.AllAfter]; exact ⟨Req.connectResponse, by simp [hconn, h2xx.1, h2xx.2]⟩
   · split
+    · simp only [Outcome.AllAfter]; exact ⟨Req.connectResponse, by simp [hconn, h2xx.1, h2xx.2]⟩
     · simp only [Outcome.AllAfter]; intro o ho; simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
       rcases ho with rfl | rfl | rfl
-      · simp only [Outcome.AllAfter]; exact ⟨_, rfl⟩
+      · simp only [Outcome.AllAfter]; exact ⟨Req.connectResponse, by simp [hconn, h2xx.1, h2xx.2]⟩
+      · simp only [Outcome.AllAfter]
+        exact ⟨Req.connectResponse, afterHead_after_stop _ _ (by simp [hconn, h2xx.1, h2xx.2])⟩
+      · simp only [Outcome.AllAfter]; exact ⟨Req.connectResponse, by simp [hconn, h2xx.1, h2xx.2]⟩
+  · split
+    · simp only [Outcome.AllAfter]; exact ⟨Req.connectResponse, by simp [hconn, h2xx.1, h2xx.2]⟩
+    · simp only [Outcome.AllAfter]; intro o ho; simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
+      rcases ho with rfl | rfl
+      · simp only [Outcome.AllAfter]; exact ⟨Req.connectResponse, by simp [hconn, h2xx.1, h2xx.2]⟩
+      · simp only [Outcome.AllAfter]
+        exact ⟨Req.connectResponse, afterHead_after_stop _ _ (by simp [hconn, h2xx.1, h2xx.2])⟩
+  · split
+    · simp only [Outcome.AllAfter]; exact ⟨Req.connectResponse, by simp [hconn, h2xx.1, h2xx.2]⟩
+    · simp only [Outcome.AllAfter]; intro o ho; simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
+      rcases ho with rfl | rfl
       · simp only [Outcome.AllAfter]; exact ⟨Req.connectResponse, by simp [hconn, h2xx.1, h2xx.2]⟩
       · simp only [Outcome.AllAfter]; exact ⟨Req.connectResponse, by simp [hconn, h2xx.1, h2xx.2]⟩
+  · simp only [Outcome.AllAfter]; intro o ho; simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
+    rcases ho with rfl | rfl
+    · simp only [Outcome.AllAfter]; exact ⟨_, rfl⟩
+    · simp only [Outcome.AllAfter]; exact ⟨Req.connectResponse, by simp [hconn, h2xx.1, h2xx.2]⟩
+  · simp only [Outcome.AllAfter]; intro o ho; simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
+    rcases ho with rfl | rfl
+    · simp only [Outcome.AllAfter]; exact ⟨_, rfl⟩
+    · simp only [Outcome.AllAfter]; exact ⟨Req.connectResponse, by simp [hconn, h2xx.1, h2xx.2]⟩
+  · simp only [Outcome.AllAfter]; intro o ho; simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
+    rcases ho with rfl | rfl
+    · simp only [Outcome.AllAfter]; exact ⟨_, rfl⟩
+    · simp only [Outcome.AllAfter]; exact ⟨Req.connectResponse, by simp [hconn, h2xx.1, h2xx.2]⟩
+  · simp only [Outcome.AllAfter]; intro o ho; simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
+    rcases ho with rfl | rfl
+    · simp only [Outcome.AllAfter]; exact ⟨_, rfl⟩
+    · simp only [Outcome.AllAfter]; exact ⟨Req.connectResponse, by simp [hconn, h2xx.1, h2xx.2]⟩
+  · simp only [Outcome.AllAfter]; intro o ho; simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
+    rcases ho with rfl | rfl
+    · simp only [Outcome.AllAfter]
+      exact ⟨Req.connectResponse, afterHead_after_stop _ _ (by simp [hconn, h2xx.1, h2xx.2])⟩
+    · simp only [Outcome.AllAfter]; exact ⟨Req.connectResponse, by simp [hconn, h2xx.1, h2xx.2]⟩
+  · split
+    · simp only [Outcome.AllAfter]; intro o ho
+      by_cases hup : spec.bodyKind = .protocolUpgradeRaises
+      · simp only [hup, ↓reduceIte, List.cons_append, List.nil_append, List.mem_cons,
+          List.not_mem_nil, or_false] at ho
+        rcases ho with rfl | rfl | rfl
+        · simp only [Outcome.AllAfter]; exact ⟨Req.connectResponse, by simp [hconn, h2xx.1, h2xx.2]⟩
+        · simp only [Outcome.AllAfter]; intro o' ho'; simp only [List.mem_cons, List.not_mem_nil, or_false] at ho'
+          rcases ho' with rfl | rfl
+          · simp only [Outcome.AllAfter]
+            exact ⟨Req.connectResponse, afterHead_after_stop _ _ (by simp [hconn, h2xx.1, h2xx.2])⟩
+          · simp only [Outcome.AllAfter]; exact ⟨Req.connectResponse, by simp [hconn, h2xx.1, h2xx.2]⟩
+        · simp only [Outcome.AllAfter]; exact ⟨Req.connectResponse, by simp [hconn, h2xx.1, h2xx.2]⟩
+      · simp only [hup, ↓reduceIte, List.cons_append, List.nil_append,
+          List.mem_cons, List.not_mem_nil, or_false] at ho
+        rcases ho with rfl | rfl | rfl
+        · simp only [Outcome.AllAfter]; exact ⟨_, rfl⟩
+        · simp only [Outcome.AllAfter]; exact ⟨Req.connectResponse, by simp [hconn, h2xx.1, h2xx.2]⟩
+        · simp only [Outcome.AllAfter]; exact ⟨Req.connectResponse, by simp [hconn, h2xx.1, h2xx.2]⟩
     · apply writable_allAfter; exact ⟨Req.connectResponse, by simp [hconn, h2xx.1, h2xx.2]⟩
   · split
     · split
@@ -3191,6 +3273,30 @@ private theorem respond_headersDisjointForbidden (spec : ResponseSpec) :
           · simp only [Outcome.AllAccepts, ResponseExpect.HeadersDisjointForbidden]
             exact fun h hh f hf => responseFor_headers_disjoint_forbidden spec r after hh hf
           · simpa only [Outcome.AllAccepts] using hfail
+      · split
+        · simp only [Outcome.AllAccepts, ResponseExpect.HeadersDisjointForbidden]; intro h hh; cases hh
+        · simp only [Outcome.AllAccepts, List.mem_cons, List.not_mem_nil, or_false]
+          rintro _ (rfl | rfl | rfl)
+          · simpa only [Outcome.AllAccepts] using hfail
+          · simp only [Outcome.AllAccepts]; unfold afterHead
+            split <;> exact fun h hh f hf => responseFor_headers_disjoint_forbidden spec r after hh hf
+          · simp only [Outcome.AllAccepts, ResponseExpect.HeadersDisjointForbidden]
+            exact fun h hh f hf => responseFor_headers_disjoint_forbidden spec r after hh hf
+      · split
+        · simp only [Outcome.AllAccepts, ResponseExpect.HeadersDisjointForbidden]; intro h hh; cases hh
+        · simp only [Outcome.AllAccepts, List.mem_cons, List.not_mem_nil, or_false]
+          rintro _ (rfl | rfl)
+          · simpa only [Outcome.AllAccepts] using hfail
+          · simp only [Outcome.AllAccepts]; unfold afterHead
+            split <;> exact fun h hh f hf => responseFor_headers_disjoint_forbidden spec r after hh hf
+      · split
+        · simp only [Outcome.AllAccepts, ResponseExpect.HeadersDisjointForbidden]; intro h hh; cases hh
+        · simp only [Outcome.AllAccepts, List.mem_cons, List.not_mem_nil, or_false]
+          rintro _ (rfl | rfl)
+          · simp only [Outcome.AllAccepts, ResponseExpect.HeadersDisjointForbidden]
+            exact fun h hh f hf => responseFor_headers_disjoint_forbidden spec r after hh hf
+          · simp only [Outcome.AllAccepts, ResponseExpect.HeadersDisjointForbidden]
+            exact fun h hh f hf => responseFor_headers_disjoint_forbidden spec r after hh hf
       · simp only [Outcome.AllAccepts, List.mem_cons, List.not_mem_nil, or_false]
         rintro _ (rfl | rfl) <;> simpa only [Outcome.AllAccepts, ResponseExpect.HeadersDisjointForbidden] using hresp
       · simp only [Outcome.AllAccepts, List.mem_cons, List.not_mem_nil, or_false]
@@ -3201,26 +3307,59 @@ private theorem respond_headersDisjointForbidden (spec : ResponseSpec) :
         rintro _ (rfl | rfl) <;> simpa only [Outcome.AllAccepts, ResponseExpect.HeadersDisjointForbidden] using hresp
       · simp only [Outcome.AllAccepts, List.mem_cons, List.not_mem_nil, or_false]
         rintro _ (rfl | rfl) <;> simpa only [Outcome.AllAccepts, ResponseExpect.HeadersDisjointForbidden] using hresp
+      · simp only [Outcome.AllAccepts, List.mem_cons, List.not_mem_nil, or_false]
+        rintro _ (rfl | rfl)
+        · simp only [Outcome.AllAccepts]; unfold afterHead
+          split <;> exact hresp
+        · simpa only [Outcome.AllAccepts, ResponseExpect.HeadersDisjointForbidden] using hresp
       · split
-        · simp only [Outcome.AllAccepts, List.mem_cons, List.not_mem_nil, or_false]
-          rintro _ (rfl | rfl | rfl)
-          · simp only [Outcome.AllAccepts]
-            intro h hh f hf
-            have hfn := hresp_forb f hf
-            split at hh
-            · simp only [List.mem_append, List.mem_singleton] at hh
-              rcases hh with hh | rfl
-              · exact hresp h hh f hf
-              · rcases hfn with hfn | hfn
+        · simp only [Outcome.AllAccepts]
+          intro o ho
+          by_cases hup : spec.bodyKind = .protocolUpgradeRaises
+          · simp only [eq_true hup, ↓reduceIte, List.cons_append, List.nil_append, List.mem_cons,
+              List.not_mem_nil, or_false] at ho
+            rcases ho with rfl | rfl | rfl
+            · simp only [Outcome.AllAccepts]
+              intro h hh f hf
+              have hfn := hresp_forb f hf
+              split at hh
+              · simp only [List.mem_append, List.mem_singleton] at hh
+                rcases hh with hh | rfl
+                · exact hresp h hh f hf
+                · rcases hfn with hfn | hfn
+                  · rw [hfn]; exact ascii_upgrade_ne_te_cl.1
+                  · rw [hfn]; exact ascii_upgrade_ne_te_cl.2
+              · simp only [List.mem_singleton] at hh
+                subst hh
+                rcases hfn with hfn | hfn
                 · rw [hfn]; exact ascii_upgrade_ne_te_cl.1
                 · rw [hfn]; exact ascii_upgrade_ne_te_cl.2
-            · simp only [List.mem_singleton] at hh
-              subst hh
-              rcases hfn with hfn | hfn
-              · rw [hfn]; exact ascii_upgrade_ne_te_cl.1
-              · rw [hfn]; exact ascii_upgrade_ne_te_cl.2
-          · simpa only [Outcome.AllAccepts] using hresp
-          · simpa only [Outcome.AllAccepts] using hresp
+            · simp only [Outcome.AllAccepts, List.mem_cons, List.not_mem_nil, or_false]
+              rintro _ (rfl | rfl)
+              · simp only [Outcome.AllAccepts]; unfold afterHead
+                split <;> exact hresp
+              · simpa only [Outcome.AllAccepts] using hfail
+            · simpa only [Outcome.AllAccepts] using hresp
+          · simp only [hup, ↓reduceIte, List.cons_append, List.nil_append,
+              List.mem_cons, List.not_mem_nil, or_false] at ho
+            rcases ho with rfl | rfl | rfl
+            · simp only [Outcome.AllAccepts]
+              intro h hh f hf
+              have hfn := hresp_forb f hf
+              split at hh
+              · simp only [List.mem_append, List.mem_singleton] at hh
+                rcases hh with hh | rfl
+                · exact hresp h hh f hf
+                · rcases hfn with hfn | hfn
+                  · rw [hfn]; exact ascii_upgrade_ne_te_cl.1
+                  · rw [hfn]; exact ascii_upgrade_ne_te_cl.2
+              · simp only [List.mem_singleton] at hh
+                subst hh
+                rcases hfn with hfn | hfn
+                · rw [hfn]; exact ascii_upgrade_ne_te_cl.1
+                · rw [hfn]; exact ascii_upgrade_ne_te_cl.2
+            · simpa only [Outcome.AllAccepts] using hresp
+            · simpa only [Outcome.AllAccepts] using hresp
         · exact writable_headersDisjointForbidden spec r n _ hresp
       · split
         · split

@@ -750,7 +750,8 @@ def judgeWritten (ctx : ResponseContext) (interim : List Written) (w : Written) 
        [violation Req.respCodingFinal "a transfer coding other than chunked is applied, chunked is not final, and the connection stays open"
          "chunked as the final coding, or a close-delimited response" (showBytes (joinWith (ascii ", ") teMembers))] else []) ++
     (if minor = some 49 ∧ canHaveContent ∧ ¬ w.has "content-length" ∧ teMembers.getLast? ≠ some (ascii "chunked") ∧
-        ctx.spec.bodyKind ≠ .hijackPartial then
+        ctx.spec.bodyKind ≠ .hijackPartial ∧ ctx.spec.bodyKind ≠ .hijackPartialNil ∧
+        ctx.spec.bodyKind ≠ .hijackPartialRaises then
        [violation Req.respLengthDelimited "the response content is delimited only by closing the connection"
          "Content-Length or chunked" "a close-delimited response"] else []) ++
     (if ¬ ctx.own ∧ ctx.spec.bodyKnown ∧ canHaveContent ∧ ¬ w.has "content-length" ∧

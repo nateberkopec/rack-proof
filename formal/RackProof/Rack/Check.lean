@@ -787,11 +787,20 @@ private def checkCutShortRaises (tx : Transcript) (spec : ResponseSpec) (appBody
   | some resp =>
     match resp.status with
     | none =>
-      [{ requirement := req
-         message := if resp.malformed.isSome then "the response is malformed" else "no response arrived"
-         expected := s!"the start of a response with status {expect.status}, left incomplete"
-         observed := describeResponse tx.closed (some resp) }]
+      if spec.bodyKind = .earlyHintsRaises && resp.malformed.isNone && !resp.interim.isEmpty then
+        []
+      else
+        [{ requirement := req
+           message := if resp.malformed.isSome then "the response is malformed" else "no response arrived"
+           expected := s!"the start of a response with status {expect.status}, left incomplete"
+           observed := describeResponse tx.closed (some resp) }]
     | some st =>
+      if spec.bodyKind = .earlyHintsRaises then
+        [{ requirement := req
+           message := "a non-5xx final response arrived after the application raised following rack.early_hints"
+           expected := "a 5xx response, or connection closed after 103 Early Hints"
+           observed := s!"response with status {st}" }]
+      else
       let statusF :=
         if st = expect.status then []
         else [{ requirement := req, message := "the response status is not the application's",
@@ -833,7 +842,10 @@ private def checkResponseFindings (tx : Transcript) (req : Request) (headLen : N
     (earlierResps : List (Nat × ParsedResponse)) : List Finding :=
   let expect := a.response
   let requirement := a.responseRequirement
-  if contentEq expect.content .cutShort && (spec.bodyKind = .eachRaises || spec.bodyKind = .callRaises) then
+  if contentEq expect.content .cutShort &&
+      (spec.bodyKind = .eachRaises || spec.bodyKind = .callRaises ||
+       spec.bodyKind = .hijackPartialRaises || spec.bodyKind = .toPathRaises ||
+       spec.bodyKind = .earlyHintsRaises || spec.bodyKind = .protocolUpgradeRaises) then
     checkCutShortRaises tx spec appBodyOpt expect resp?
   else
     let cutShortOk :=
@@ -889,6 +901,19 @@ private def checkResponseFindings (tx : Transcript) (req : Request) (headLen : N
               else [{ requirement := expect.contentRequirement
                       message := "the client did not receive the expected WebSocket frame after 101"
                       expected := quoteOctets expectedFrame
+                      observed := quoteOctets tunnelOctets }]
+            else []
+          let upgradeRaisesF :=
+            if contentEq expect.content .tunnel && spec.bodyKind = .protocolUpgradeRaises then
+              let produced := appBodyOpt.getD []
+              let tunnelOctets :=
+                match findSublistFrom tx.raw [13, 10, 13, 10] respStart with
+                | some he => tx.raw.drop (he + 4)
+                | none => []
+              if tunnelOctets.isPrefixOf produced then []
+              else [{ requirement := Req.secBodyErrorNotCompleted
+                      message := "unexpected octets followed 101 Switching Protocols after the upgrade body raised"
+                      expected := quoteOctets produced
                       observed := quoteOctets tunnelOctets }]
             else []
           let (appBody, surplus) :=
@@ -1088,7 +1113,7 @@ private def checkResponseFindings (tx : Transcript) (req : Request) (headLen : N
                     message := "the response version is not HTTP/1.1"
                     expected := "HTTP/1.1"
                     observed := match resp.version with | some v => showOctets v | none => "(none)" }]
-          statusF ++ wsF ++ bodyF ++ surplusF ++ noneContentF ++ hdrF ++ hintsF ++ forbF ++
+          statusF ++ wsF ++ upgradeRaisesF ++ bodyF ++ surplusF ++ noneContentF ++ hdrF ++ hintsF ++ forbF ++
             lenAppF ++ noInterimF ++ annCloseF ++ clMustBeF ++ sameValF ++ sameFieldsF ++
             ecF ++ erF ++ verF
 
@@ -1375,7 +1400,8 @@ private def evalOutcome (mode : CheckMode) (tx : Transcript) (input : Bytes) (sp
         let writtenF :=
           match resp? with
           | some r =>
-            if !contentEq a.response.content .verbatim then
+            if !contentEq a.response.content .verbatim &&
+               !(r.status.isNone && spec.bodyKind = .earlyHintsRaises) then
               writtenFindings tx input specs a.respondIndex offset state.pos
                 (if r.complete then nextPos else tx.raw.length) (contentEq a.response.content .serverError)
             else []

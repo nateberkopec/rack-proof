@@ -30,8 +30,8 @@ open RackProof RackProof.HTTP RackProof.Standards
 /-- What kind of body the application returns (Rack SPEC, The Body), or how
 it takes over the connection instead (Hijacking). -/
 inductive BodyKind where
-  | array | enumerable | enumerableNoClose | echoInput | eachAndCall | streaming | toPath
-  | hijackFull | hijackFullRaises | hijackPartial | hijackPartialNil
+  | array | enumerable | enumerableNoClose | echoInput | eachAndCall | streaming | toPath | toPathRaises
+  | hijackFull | hijackFullRaises | hijackPartial | hijackPartialNil | hijackPartialRaises
   /-- An Enumerable Body that yields part of its content, waits until the
   client has received it (or a time limit passes), and yields the rest. -/
   | gated
@@ -44,6 +44,12 @@ inductive BodyKind where
   | callRaises
   /-- An Enumerable Body whose `each` yields its full content and whose `close` raises. -/
   | closeRaises
+  /-- The application calls `rack.early_hints` and then raises before returning a response. -/
+  | earlyHintsRaises
+  /-- A `rack.response_finished` callback raises after the response is sent. -/
+  | responseFinishedRaises
+  /-- A Streaming Body for an upgraded protocol (`rack.protocol`) whose `call` raises after 101. -/
+  | protocolUpgradeRaises
   /-- An Enumerable Body that goes on yielding for longer than a client that
   abandons the response waits. -/
   | endless
@@ -124,7 +130,8 @@ def ResponseSpec.bodyKnown (spec : ResponseSpec) : Bool := spec.bodyKind = .arra
 
 /-- Whether the body raises an exception once it has produced its content. -/
 def ResponseSpec.bodyRaises (spec : ResponseSpec) : Bool :=
-  spec.bodyKind = .eachRaises || spec.bodyKind = .callRaises || spec.bodyKind = .closeRaises
+  spec.bodyKind = .eachRaises || spec.bodyKind = .callRaises || spec.bodyKind = .closeRaises ||
+    spec.bodyKind = .earlyHintsRaises
 
 /-- The length the application declares with a single valid content-length
 field, and the length of the body it returns, when the two differ. -/
@@ -250,6 +257,8 @@ def bodyFacts (spec : ResponseSpec) (req : Request) : List EnvExpect :=
         Req.streamingBodyStream, .optional, none⟩]
    | .toPath =>
      [closed, ⟨"body.calls", [], Req.bodyToPath, .required, some "close"⟩, notAfterClose]
+   | .toPathRaises => if spec.raiseError then [] else
+     [closed, ⟨"body.calls", [], Req.bodyToPath, .required, some "close"⟩, notAfterClose]
    -- A body that raises is still consumed once at most and closed.
    | .eachRaises => if spec.raiseError then [] else [closed, calls Req.bodyEachOnce "\\A(?:each,)?close(?:,close)*\\z", notAfterClose]
    | .closeRaises => if spec.raiseError then [] else [closed, calls Req.bodyEachOnce eachCalls, notAfterClose]
@@ -263,12 +272,18 @@ def bodyFacts (spec : ResponseSpec) (req : Request) : List EnvExpect :=
      -- not run it to its end, and must still close it.
      [closed, calls Req.bodyEachOnce "\\Aeach(?:,close)+\\z", notAfterClose,
       ⟨"body.exhausted", [[ascii "false"]], Req.secClientAbortStopsBody, .required, none⟩]
-   | .hijackPartial =>
+   | .hijackPartial | .hijackPartialRaises =>
      -- Partial hijack must ignore the body part of the response tuple and not iterate it.
      [calls Req.partialHijack "\\A(?!.*each)"]
    | _ => []) ++
-  (if spec.responseFinished then
-     if spec.bodyKind = .endless then
+  (if spec.responseFinished || spec.bodyKind = .responseFinishedRaises then
+     if spec.bodyKind = .responseFinishedRaises && !spec.raiseError then
+       [⟨"response_finished.calls", [[ascii "2"]], Req.responseFinished, .optional, none⟩,
+        ⟨"response_finished.args", [[ascii "4,4"]], Req.responseFinished, .optional, none⟩,
+        ⟨"response_finished.error", [[ascii "nil,nil"], [ascii "nil,exception"]], Req.responseFinished,
+          .optional, none⟩,
+        ⟨"response_finished.order", [[ascii "second,first"]], Req.responseFinishedOrder, .optional, none⟩]
+     else if spec.bodyKind = .endless then
        -- The response was not sent in full: the error may be nil or an exception.
        [⟨"response_finished.calls", [[ascii "2"]], Req.responseFinished, .optional, none⟩,
         ⟨"response_finished.args", [[ascii "4,4"]], Req.responseFinished, .optional, none⟩,
@@ -346,7 +361,9 @@ def lengthMismatched (spec : ResponseSpec) (r : Request) (n : Nat) (base : Accep
   | some (declared, actual) =>
     if r.line.method = ascii "CONNECT" ∨ r.line.method = ascii "HEAD" ∨ spec.raiseError ∨
         isNoContentStatus spec.status ∨ spec.status = Status.resetContent ∨ spec.protocol.isSome ∨
-        spec.bodyKind = .hijackFull ∨ spec.bodyKind = .hijackFullRaises ∨ spec.bodyKind = .hijackPartial ∨ spec.bodyKind = .hijackPartialNil then none
+        spec.bodyKind = .hijackFull ∨ spec.bodyKind = .hijackFullRaises ∨
+        spec.bodyKind = .hijackPartial ∨ spec.bodyKind = .hijackPartialNil ∨
+        spec.bodyKind = .hijackPartialRaises ∨ spec.bodyKind = .earlyHintsRaises then none
     else
       let rule := Req.secResponseLengthMismatch
       let withoutLength := base.response.headers.filter (·.1 ≠ ascii "content-length")
@@ -517,6 +534,32 @@ def respond (spec : ResponseSpec) : Outcome → Outcome
              | .next _ => .close Req.secBodyErrorNotCompleted
              | other => other },
            .accept r n failed]
+    | .toPathRaises, _ =>
+      if spec.raiseError then .accept r n base
+      else
+        let setErr (v : String) (req : Requirement) (a : Accept) : Accept :=
+          { a with facts := a.facts.map fun e =>
+              if e.key = "response_finished.error" then
+                { e with permitted := [[ascii v]], requirement := req }
+              else e }
+        .choice Req.secBodyErrorNotCompleted "the application's body raises in to_path"
+          [.accept r n (setErr "exception,exception" Req.responseFinishedError failed),
+           .accept r n (setErr "exception,exception" Req.responseFinishedError (afterHead base)),
+           .accept r n (setErr "nil,nil" Req.responseFinished base)]
+    | .earlyHintsRaises, _ =>
+      if spec.raiseError then .accept r n base
+      else
+        .choice Req.secBodyErrorNotCompleted "the application raises after calling rack.early_hints"
+          [.accept r n failed,
+           .accept r n (afterHead base)]
+    | .responseFinishedRaises, _ =>
+      if spec.raiseError then .accept r n base
+      else
+        .choice Req.secBodyErrorNotCompleted "a rack.response_finished callback raises after the response is sent"
+          [.accept r n base,
+           .accept r n { base with after := match base.after with
+             | .next _ => .close Req.secBodyErrorNotCompleted
+             | other => other }]
     | .hijackFull, _ =>
       -- Hijacking is optional: a server that does not offer it serves the
       -- application's fallback response.
@@ -548,26 +591,50 @@ def respond (spec : ResponseSpec) : Outcome → Outcome
            responseRequirement := Req.partialHijack
            after := .stop Req.partialHijack },
          .accept r n { base with facts := base.facts ++ [fact "hijack" "unsupported" Req.partialHijack] }]
+    | .hijackPartialRaises, _ =>
+      let partialBase : Accept := { base with
+        facts := base.facts ++
+          [fact "hijack" "partial" Req.partialHijack,
+           fact "hijack.stream.responds" "<<,close,close_read,close_write,closed?,flush,read,write" Req.partialHijack] }
+      .choice Req.partialHijack "the application's partial hijack callable raises after the head"
+        [.accept r n (afterHead partialBase),
+         .accept r n { base with facts := base.facts ++ [fact "hijack" "unsupported" Req.partialHijack] }]
     | _, some p =>
       if r.line.minor = 49 ∧ offered.contains (p.map lower) then
         let isEcho := spec.bodyKind = .protocolEcho || spec.bodyKind = .websocketEcho
+        let isUpgradeRaises := spec.bodyKind = .protocolUpgradeRaises
         let echoFacts := if isEcho then [fact "protocol.echo" "ok" Req.protocolUpgrade] else []
+        let closeFact : List EnvExpect :=
+          if isUpgradeRaises then [⟨"body.calls", [], Req.bodyClosed, .required, some "close"⟩] else []
         let upgradeHeaders := if isEcho then
           base.response.headers ++ [(ascii "upgrade", p)]
         else [(ascii "upgrade", p)]
+        let upgradeAfter :=
+          if isUpgradeRaises then
+            match base.after with
+            | .stop q => .stop q
+            | _ => .close Req.secBodyErrorNotCompleted
+          else .stop Req.protocolUpgrade
+        let noSwitchAlts :=
+          if isUpgradeRaises then
+            [.discouraged Req.protocolUpgrade "answering with the application's status instead of switching"
+               (.choice Req.secBodyErrorNotCompleted "the application's upgrade body raises an exception"
+                 [.accept r n (afterHead { base with facts := base.facts ++ [fact "protocol" "offered" Req.protocolUpgrade] ++ closeFact }),
+                  .accept r n { failed with facts := failed.facts ++ [fact "protocol" "offered" Req.protocolUpgrade] ++ closeFact }])]
+          else
+            [.discouraged Req.protocolUpgrade "answering with the application's status instead of switching"
+               (.accept r n { base with facts := base.facts ++ [fact "protocol" "offered" Req.protocolUpgrade] })]
         .choice Req.protocolUpgrade "the application asks to switch protocols"
-          [.accept r n { base with
-             facts := base.facts ++ [fact "protocol" "offered" Req.protocolUpgrade] ++ echoFacts
-             response := { base.response with
-               status := Status.switchingProtocols
-               content := .tunnel
-               headers := upgradeHeaders
-               headersRequirement := Req.protocolUpgrade
-               contentRequirement := Req.protocolUpgrade }
-             after := .stop Req.protocolUpgrade },
-           .discouraged Req.protocolUpgrade "answering with the application's status instead of switching"
-             (.accept r n { base with facts := base.facts ++ [fact "protocol" "offered" Req.protocolUpgrade] }),
-           .accept r n { base with facts := base.facts ++ [fact "protocol" "not-offered" Req.protocolUpgrade] }]
+          ([.accept r n { base with
+              facts := base.facts ++ [fact "protocol" "offered" Req.protocolUpgrade] ++ echoFacts ++ closeFact
+              response := { base.response with
+                status := Status.switchingProtocols
+                content := .tunnel
+                headers := upgradeHeaders
+                headersRequirement := Req.protocolUpgrade
+                contentRequirement := Req.protocolUpgrade }
+              after := upgradeAfter }] ++ noSwitchAlts ++
+           [.accept r n { base with facts := base.facts ++ [fact "protocol" "not-offered" Req.protocolUpgrade] }])
       else writable spec r n base
     | _, _ =>
       if ¬ spec.raiseError ∧ spec.status = Status.switchingProtocols then
