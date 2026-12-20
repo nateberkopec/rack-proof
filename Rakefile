@@ -261,15 +261,6 @@ task :results do
     and GitHub Pages site of the "Conformance results" workflow;
     `rake report results` writes `tmp/site/` locally.
 
-    Read these with the scope in mind. The specification covers HTTP/1.0
-    and HTTP/1.1 connections: every request a connection carries, with its
-    body, what the application observes, and every response the server
-    writes; TLS, HTTP/2 and HTTP/3 are outside it. A pass is evidence of
-    conformance within that domain, not a proof of correctness, and
-    "unsupported" scenarios say nothing about a server either way. Security
-    policy requirements are provisional project policy, not RFC or Rack
-    requirements.
-
   TEXT
   File.write("tmp/site/RESULTS.md", header + md_body)
 
