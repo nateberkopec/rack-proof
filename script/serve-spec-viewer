@@ -1,0 +1,44 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+$LOAD_PATH.unshift(File.expand_path("../lib", __dir__))
+
+require "optparse"
+require "rack_proof"
+
+host = "127.0.0.1"
+port = 4567
+site_dir = File.join(RackProof::ROOT, "tmp/site")
+reports_dir = nil
+ref = "main"
+build = true
+
+OptionParser.new do |opts|
+  opts.banner = "Usage: script/serve-spec-viewer [options]"
+  opts.on("-H", "--host HOST", "Bind host (default: #{host})") { |v| host = v }
+  opts.on("-p", "--port PORT", Integer, "Bind port (default: #{port})") { |v| port = v }
+  opts.on("-d", "--site-dir DIR", "Directory to serve (default: tmp/site)") { |v| site_dir = v }
+  opts.on("-r", "--reports-dir DIR", "Directory containing conformance report JSON files") { |v| reports_dir = v }
+  opts.on("--ref REF", "Git ref for GitHub source links (default: main)") { |v| ref = v }
+  opts.on("--no-build", "Skip rebuilding spec.html before starting the server") { build = false }
+end.parse!
+
+spec_path = File.join(site_dir, "spec.html")
+if build || !File.exist?(spec_path)
+  viewer = RackProof::SpecViewer.new(reports_dir: reports_dir, ref: ref)
+  data = viewer.write(spec_path)
+  stats = data[:stats]
+  puts "Built #{spec_path} (#{stats[:rule_count]} requirements, #{stats[:document_count]} documents" \
+       "#{", #{stats[:server_count]} servers" if stats[:server_count].positive?})"
+end
+
+server = RackProof::OracleServer.new(site_dir: site_dir, host: host, port: port)
+server.start
+puts "Serving live Lean 4 oracle explorer at #{server.url}"
+puts "Press Ctrl-C to stop."
+
+%w[INT TERM].each do |sig|
+  trap(sig) { server.stop }
+end
+
+server.serve_forever
