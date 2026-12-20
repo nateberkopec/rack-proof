@@ -2,9 +2,9 @@
 
 Every upstream specification in [sources.json](sources.json) is checked in verbatim in its entirety. This manifest provides forward coverage completeness from each underlying standard into Rack Proof: every section — and every single character — of every imported specification is explicitly classified below as one of four states:
 
-- `in-scope` — modeled in Lean (directly wired in `Requirements`, or definitional/cross-referenced) with no known open normative gaps.
+- `in-scope` — modeled in Lean with at least one bound verbatim sentence or ABNF code block in this section (via primary `spec:`, `extra_specs`, or `code_blocks`), and no known open normative gaps.
 - `partial` — partially modeled in Lean (has wired requirement(s)), with explicit remaining normative gap(s) documented in Rationale / Notes.
-- `unmodeled` — in scope for plain-TCP HTTP/1.x origin servers implementing Rack 3, with normative server requirement(s) not yet formalized in Lean.
+- `unmodeled` — in scope for plain-TCP HTTP/1.x origin servers implementing Rack 3, with specific target sentence(s) / ABNF recorded as planned requirements in `test/varar/unmodeled_spec.steps.rb` and not yet formalized in Lean.
 - `out-of-scope` — explicitly excluded with a rationale (collapsed by default in `spec.html`, clickable to expand and read verbatim).
 
 This manifest is enforced by Varar (`test/varar/scope.steps.rb`) and `test/documentation_test.rb`. Run `rake docs:scope` to print the current inventory of `partial` and `unmodeled` open gaps.
@@ -23,25 +23,25 @@ The scope inventory across all imported specifications is:
 
 | Specification | In-scope sections | Partial sections | Unmodeled sections | Out-of-scope sections | In-scope chars | Partial chars | Unmodeled chars | Out-of-scope chars |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `docs/rack/SPEC.md` | 41 | 0 | 0 | 3 | 16615 | 0 | 0 | 985 |
-| `docs/rack/rfc3875.md` | 21 | 0 | 0 | 67 | 18200 | 0 | 0 | 53289 |
-| `docs/http/rfc9112.md` | 32 | 1 | 0 | 49 | 54794 | 1770 | 0 | 47214 |
-| `docs/http/rfc9110.md` | 106 | 0 | 0 | 204 | 149651 | 0 | 0 | 325344 |
-| `docs/http/rfc1945.md` | 34 | 0 | 0 | 73 | 54193 | 0 | 0 | 67481 |
-| `docs/http/rfc6265.md` | 7 | 0 | 0 | 59 | 8515 | 0 | 0 | 60700 |
-| `docs/http/rfc6455.md` | 9 | 0 | 0 | 85 | 14047 | 0 | 0 | 126113 |
+| `docs/rack/SPEC.md` | 36 | 0 | 1 | 7 | 15576 | 0 | 93 | 1931 |
+| `docs/rack/rfc3875.md` | 17 | 0 | 1 | 70 | 14688 | 0 | 2202 | 54599 |
+| `docs/http/rfc9112.md` | 25 | 1 | 2 | 54 | 49572 | 1770 | 1689 | 50747 |
+| `docs/http/rfc9110.md` | 78 | 0 | 5 | 227 | 129656 | 0 | 8040 | 337299 |
+| `docs/http/rfc1945.md` | 24 | 0 | 4 | 79 | 45069 | 0 | 7258 | 69347 |
+| `docs/http/rfc6265.md` | 4 | 0 | 0 | 62 | 8241 | 0 | 0 | 60974 |
+| `docs/http/rfc6455.md` | 8 | 0 | 0 | 86 | 13997 | 0 | 0 | 126163 |
 | `docs/http/rfc6585.md` | 3 | 0 | 0 | 21 | 2605 | 0 | 0 | 11907 |
 | `docs/http/rfc9931.md` | 1 | 0 | 0 | 22 | 1581 | 0 | 0 | 18665 |
-| `docs/http/rfc3986.md` | 22 | 0 | 0 | 60 | 42665 | 0 | 0 | 82965 |
-| `docs/http/rfc5234.md` | 3 | 0 | 0 | 28 | 3576 | 0 | 0 | 19020 |
-| `docs/http/rfc5789.md` | 1 | 0 | 0 | 19 | 5218 | 0 | 0 | 13922 |
+| `docs/http/rfc3986.md` | 20 | 0 | 0 | 62 | 38144 | 0 | 0 | 87486 |
+| `docs/http/rfc5234.md` | 2 | 0 | 0 | 29 | 3320 | 0 | 0 | 19276 |
+| `docs/http/rfc5789.md` | 0 | 0 | 0 | 20 | 0 | 0 | 0 | 19140 |
 | `docs/http/rfc6874.md` | 1 | 0 | 0 | 14 | 3137 | 0 | 0 | 13702 |
 | `docs/http/rfc7239.md` | 0 | 0 | 0 | 35 | 0 | 0 | 0 | 30885 |
-| `docs/http/rfc7405.md` | 2 | 0 | 0 | 10 | 1799 | 0 | 0 | 4047 |
+| `docs/http/rfc7405.md` | 1 | 0 | 0 | 11 | 1432 | 0 | 0 | 4414 |
 | `docs/http/rfc8297.md` | 1 | 0 | 0 | 14 | 4055 | 0 | 0 | 7573 |
 | `docs/http/rfc9111.md` | 0 | 0 | 0 | 75 | 0 | 0 | 0 | 80028 |
-| `docs/http/rfc2119.md` | 5 | 0 | 0 | 7 | 1563 | 0 | 0 | 2650 |
-| **Total** | 289 | 1 | 0 | 845 | 382214 | 1770 | 0 | 966490 |
+| `docs/http/rfc2119.md` | 1 | 0 | 0 | 11 | 703 | 0 | 0 | 3510 |
+| **Total** | 222 | 1 | 13 | 899 | 331776 | 1770 | 19282 | 997646 |
 
 ## Rack 3.2.9 Specification
 
@@ -62,7 +62,7 @@ The scope of "docs/rack/SPEC.md" is:
 | `SERVER_PORT` | in-scope | `RACK-SERVER-PORT` | Presence and listening-port accuracy on non-standard ports enforced by `RACK-RFC3875-SERVER-PORT` |
 | `CONTENT_TYPE` | in-scope | `RACK-ENV-CONTENT-FIELDS` | — |
 | `CONTENT_LENGTH` | in-scope | `RACK-ENV-CONTENT-LENGTH-PRESENCE` | — |
-| `HTTP_HOST` | in-scope | — | Host authority validation covered by `HTTP-HOST-*` and `RACK-ENV-HTTP-FIELDS` |
+| `HTTP_HOST` | out-of-scope | — | Host authority validation covered by `HTTP-HOST-*` and `RACK-ENV-HTTP-FIELDS` |
 | `HTTP_` Headers | in-scope | `RACK-ENV-HTTP-CORRESPONDENCE`, `RACK-ENV-HTTP-FIELDS`, `RACK-ENV-NO-HTTP-CONTENT` | — |
 | Rack-Specific Variables | in-scope | — | Introductory section; normative rules in child `rack.*` subsections |
 | `rack.url_scheme` | in-scope | `RACK-URL-SCHEME`, `RACK-URL-SCHEME-LAST-HOP` | — |
@@ -74,17 +74,17 @@ The scope of "docs/rack/SPEC.md" is:
 | `rack.hijack?` | in-scope | — | Partial-hijack capability flag covered under Partial Hijack |
 | `rack.hijack` | in-scope | `RACK-CALLABLES` | — |
 | `rack.early_hints` | in-scope | — | Early hints callable covered under `RACK-CALLABLES` and Early Hints |
-| `rack.input` | in-scope | — | Cross-reference to The Input Stream |
-| `rack.errors` | in-scope | — | Cross-reference to The Error Stream |
+| `rack.input` | out-of-scope | — | Cross-reference to The Input Stream |
+| `rack.errors` | out-of-scope | — | Cross-reference to The Error Stream |
 | `rack.response_finished` | in-scope | `RACK-RESPONSE-FINISHED`, `RACK-RESPONSE-FINISHED-ERROR`, `RACK-RESPONSE-FINISHED-ORDER` | — |
 | The Input Stream | in-scope | `RACK-INPUT-BODY`, `RACK-INPUT-CLOSE`, `RACK-INPUT-EACH`, `RACK-INPUT-EOF`, `RACK-INPUT-GETS`, `RACK-INPUT-INTERFACE`, `RACK-INPUT-READ` | — |
 | The Error Stream | in-scope | `RACK-ERRORS-INTERFACE`, `RACK-ERRORS-WRITABLE` | — |
-| Hijacking | in-scope | — | Overview of full and partial hijacking; normative rules in child subsections |
+| Hijacking | out-of-scope | — | Overview of full and partial hijacking; normative rules in child subsections |
 | Full Hijack | in-scope | `RACK-FULL-HIJACK` | — |
 | Partial Hijack | in-scope | `RACK-PARTIAL-HIJACK` | — |
 | Early Hints | in-scope | `RACK-EARLY-HINTS-PAYLOAD` | — |
 | The Response | in-scope | `RACK-RESPONSE-DELIVERED` | — |
-| The Status | in-scope | — | Minimum status code >= 100 enforced under `SEC-RESPONSE-STATUS-INVALID` |
+| The Status | unmodeled | — | Planned (`RACK-RESPONSE-STATUS-INTEGER`): Enforce Rack 3 response status integer >= 100 as a dedicated Rack requirement (currently only checked under security policy) |
 | The Headers | in-scope | `RACK-RESPONSE-ARRAY-HEADERS`, `RACK-RESPONSE-RACK-HEADERS-HIDDEN` | — |
 | The `content-type` Header | out-of-scope | — | Rack application response-tuple constraint (`Rack::Lint`); RFC 9110 does not forbid `Content-Type` on `204`/`304` |
 | The `content-length` Header | in-scope | — | No-content `1xx`/`204` `Content-Length` prohibition enforced by `HTTP-NO-CONTENT-STATUS` (app-side `304` rule belongs to `Rack::Lint`; RFC 9110 §8.6 permits `Content-Length` on `304`) |
@@ -120,8 +120,8 @@ The scope of "docs/rack/rfc3875.md" is:
 | 3.2. Script Selection | out-of-scope | — | CGI script selection, Script-URI, and process execution model not used by Rack |
 | 3.3. The Script-URI | out-of-scope | — | CGI script selection, Script-URI, and process execution model not used by Rack |
 | 3.4. Execution | out-of-scope | — | CGI script selection, Script-URI, and process execution model not used by Rack |
-| 4. The CGI Request | in-scope | — | CGI request meta-variable model adopted by Rack SPEC |
-| 4.1. Request Meta-Variables | in-scope | — | CGI request meta-variable model adopted by Rack SPEC |
+| 4. The CGI Request | out-of-scope | — | CGI request meta-variable model adopted by Rack SPEC |
+| 4.1. Request Meta-Variables | unmodeled | — | Planned (`RACK-RFC3875-META-VAR-CASE`): Enforce case-insensitive uniqueness of CGI meta-variable names and case-sensitivity of their values |
 | 4.1.1. AUTH_TYPE | out-of-scope | — | CGI meta-variable not required or adopted by Rack 3 SPEC |
 | 4.1.2. CONTENT_LENGTH | in-scope | — | CGI meta-variable adopted by Rack SPEC (modeled under corresponding `RACK-*` rules) |
 | 4.1.3. CONTENT_TYPE | in-scope | — | CGI meta-variable adopted by Rack SPEC (modeled under corresponding `RACK-*` rules) |
@@ -150,14 +150,14 @@ The scope of "docs/rack/rfc3875.md" is:
 | 5. NPH Scripts | out-of-scope | — | Non-Parsed Header (NPH) CGI scripts not used by Rack |
 | 5.1. Identification | out-of-scope | — | Non-Parsed Header (NPH) CGI scripts not used by Rack |
 | 5.2. NPH Response | out-of-scope | — | Non-Parsed Header (NPH) CGI scripts not used by Rack |
-| 6. CGI Response | in-scope | — | CGI response framing context for server header translation and unmodified body delivery (§6.3.1, §6.3.4, §6.4) |
+| 6. CGI Response | out-of-scope | — | CGI response framing context for server header translation and unmodified body delivery (§6.3.1, §6.3.4, §6.4) |
 | 6.1. Response Handling | out-of-scope | — | CGI stdout response types (`Location`, `Status`, `X-CGI-*`, local/client redirects) superseded by Rack 3 response tuples |
 | 6.2. Response Types | out-of-scope | — | CGI stdout response types (`Location`, `Status`, `X-CGI-*`, local/client redirects) superseded by Rack 3 response tuples |
 | 6.2.1. Document Response | out-of-scope | — | CGI stdout response types (`Location`, `Status`, `X-CGI-*`, local/client redirects) superseded by Rack 3 response tuples |
 | 6.2.2. Local Redirect Response | out-of-scope | — | CGI stdout response types (`Location`, `Status`, `X-CGI-*`, local/client redirects) superseded by Rack 3 response tuples |
 | 6.2.3. Client Redirect Response | out-of-scope | — | CGI stdout response types (`Location`, `Status`, `X-CGI-*`, local/client redirects) superseded by Rack 3 response tuples |
 | 6.2.4. Client Redirect Response with Document | out-of-scope | — | CGI stdout response types (`Location`, `Status`, `X-CGI-*`, local/client redirects) superseded by Rack 3 response tuples |
-| 6.3. Response Header Fields | in-scope | — | CGI response framing context for server header translation and unmodified body delivery (§6.3.1, §6.3.4, §6.4) |
+| 6.3. Response Header Fields | out-of-scope | — | CGI response framing context for server header translation and unmodified body delivery (§6.3.1, §6.3.4, §6.4) |
 | 6.3.1. Content-Type | in-scope | `RACK-RFC3875-RESPONSE-CONTENT-TYPE-NOT-ADDED` | — |
 | 6.3.2. Location | out-of-scope | — | CGI stdout response types (`Location`, `Status`, `X-CGI-*`, local/client redirects) superseded by Rack 3 response tuples |
 | 6.3.3. Status | out-of-scope | — | CGI stdout response types (`Location`, `Status`, `X-CGI-*`, local/client redirects) superseded by Rack 3 response tuples |
@@ -203,27 +203,27 @@ The scope of "docs/http/rfc9112.md" is:
 | 1. Introduction | out-of-scope | — | Informative HTTP/1.1 introduction, requirements notation, and ABNF conventions |
 | 1.1. Requirements Notation | out-of-scope | — | Informative HTTP/1.1 introduction, requirements notation, and ABNF conventions |
 | 1.2. Syntax Notation | out-of-scope | — | Informative HTTP/1.1 introduction, requirements notation, and ABNF conventions |
-| 2. Message | in-scope | — | HTTP/1.1 message grammar implemented by `RackProof.HTTP.Head` |
+| 2. Message | out-of-scope | — | HTTP/1.1 message grammar implemented by `RackProof.HTTP.Head` |
 | 2.1. Message Format | in-scope | — | HTTP/1.1 message grammar implemented by `RackProof.HTTP.Head` |
 | 2.2. Message Parsing | in-scope | `HTTP-LEADING-EMPTY-LINE`, `HTTP-LINE-TERMINATOR`, `HTTP-MALFORMED-CLOSE`, `HTTP-OCTET-PARSING`, `HTTP-WHITESPACE-BEFORE-FIELDS` | — |
 | 2.3. HTTP Version | in-scope | `HTTP-VERSION-SYNTAX` | — |
 | 3. Request Line | in-scope | `HTTP-REQUEST-LINE-WHITESPACE`, `HTTP-TARGET-TOO-LONG` | — |
 | 3.1. Method | in-scope | — | Method token grammar implemented by `RackProof.HTTP.parseRequestLine` |
 | 3.2. Request Target | in-scope | `HTTP-HOST-DUPLICATE`, `HTTP-HOST-INVALID`, `HTTP-HOST-MISSING`, `HTTP-REQUEST-TARGET-INVALID` | — |
-| 3.2.1. origin-form | in-scope | — | origin-form request-target grammar implemented by `RackProof.Rack.classifyTarget` and `originParts` |
+| 3.2.1. origin-form | unmodeled | — | Planned (`HTTP-ORIGIN-FORM-SYNTAX`): Formalize origin-form request-target ABNF validation as a dedicated Lean requirement |
 | 3.2.2. absolute-form | in-scope | `HTTP-TARGET-ABSOLUTE-FORM` | — |
-| 3.2.3. authority-form | in-scope | — | authority-form request-target grammar for `CONNECT`, implemented by `RackProof.Rack.classifyTarget` |
+| 3.2.3. authority-form | unmodeled | — | Planned (`HTTP-AUTHORITY-FORM-SYNTAX`): Formalize authority-form request-target ABNF and its restriction to CONNECT as a dedicated Lean requirement |
 | 3.2.4. asterisk-form | in-scope | — | asterisk-form request-target grammar for `OPTIONS`, implemented by `RackProof.Rack.classifyTarget` |
 | 3.3. Reconstructing the Target URI | in-scope | `HTTP-EMPTY-AUTHORITY` | — |
 | 4. Status Line | in-scope | — | HTTP/1.1 response status-line syntax enforced by `HTTP-RESPONSE-SYNTAX` and `ResponseParser` |
-| 5. Field Syntax | in-scope | — | HTTP/1.1 header field-line ABNF grammar implemented by `RackProof.HTTP.parseFieldLine` |
+| 5. Field Syntax | out-of-scope | — | HTTP/1.1 header field-line ABNF grammar implemented by `RackProof.HTTP.parseFieldLine` |
 | 5.1. Field Line Parsing | in-scope | `HTTP-FIELD-WS-BEFORE-COLON` | — |
 | 5.2. Obsolete Line Folding | in-scope | `HTTP-OBS-FOLD` | — |
-| 6. Message Body | in-scope | — | HTTP/1.1 message body overview; normative framing rules in §6.1–§6.3 |
+| 6. Message Body | out-of-scope | — | HTTP/1.1 message body overview; normative framing rules in §6.1–§6.3 |
 | 6.1. Transfer-Encoding | in-scope | `HTTP-NO-CHUNKED-TO-1.0`, `HTTP-RESPONSE-CHUNKED-ONCE`, `HTTP-RESPONSE-TRANSFER-CODING-FINAL`, `HTTP-TRANSFER-CODING-UNKNOWN`, `HTTP-TRANSFER-ENCODING-CLOSE`, `HTTP-TRANSFER-ENCODING-IN-1.0` | — |
 | 6.2. Content-Length | in-scope | `HTTP-RESPONSE-NO-CONTENT-LENGTH-WITH-TE` | — |
 | 6.3. Message Body Length | in-scope | `HTTP-BODY-INCOMPLETE`, `HTTP-CONTENT-LENGTH-INVALID`, `HTTP-FRAMING-ERROR-CLOSE`, `HTTP-LENGTH-REQUIRED`, `HTTP-NO-CONTENT-STATUS`, `HTTP-RESPONSE-LENGTH-DELIMITED`, `HTTP-TRANSFER-ENCODING-AND-CONTENT-LENGTH`, `HTTP-TRANSFER-ENCODING-NOT-CHUNKED` | — |
-| 7. Transfer Codings | in-scope | — | Transfer codings grammar; normative rules in §6.1 and §7.1 |
+| 7. Transfer Codings | out-of-scope | — | Transfer codings grammar; normative rules in §6.1 and §7.1 |
 | 7.1. Chunked Transfer Coding | in-scope | `HTTP-CHUNK-SIZE-OVERFLOW`, `HTTP-CHUNKED-MALFORMED`, `HTTP-CHUNKED-PARAMETERS` | — |
 | 7.1.1. Chunk Extensions | in-scope | `HTTP-CHUNK-EXT-IGNORED` | — |
 | 7.1.2. Chunked Trailer Section | in-scope | — | Chunked trailer section syntax implemented by `RackProof.HTTP.trailerSection` |
@@ -232,7 +232,7 @@ The scope of "docs/http/rfc9112.md" is:
 | 7.3. Transfer Coding Registry | out-of-scope | — | IANA Transfer Coding Registry procedures |
 | 7.4. Negotiating Transfer Codings | in-scope | — | Transfer coding negotiation covered by `HTTP-RESPONSE-TE-NEGOTIATED` |
 | 8. Handling Incomplete Messages | in-scope | — | Incomplete message handling covered by `HTTP-BODY-INCOMPLETE`, `SEC-BODY-ERROR-NOT-COMPLETED`, and `SEC-RESPONSE-LENGTH-MISMATCH` |
-| 9. Connection Management | in-scope | — | HTTP/1.1 connection management overview; normative rules in §9.3, §9.5, and §9.6 |
+| 9. Connection Management | out-of-scope | — | HTTP/1.1 connection management overview; normative rules in §9.3, §9.5, and §9.6 |
 | 9.1. Establishment | out-of-scope | — | Informative transport-independence note (TCP connection establishment is outside HTTP/1.1) |
 | 9.2. Associating a Response to a Request | out-of-scope | — | Client-side response-to-request correlation |
 | 9.3. Persistence | in-scope | `HTTP-1.0-CLOSE`, `HTTP-NON-PERSISTENT-CLOSE`, `HTTP-PERSISTENT-CONNECTIONS`, `HTTP-READ-BODY-OR-CLOSE` | — |
@@ -294,13 +294,13 @@ The scope of "docs/http/rfc9110.md" is:
 | 1.2. History and Evolution | out-of-scope | — | Informative HTTP semantics introduction, history, and obsoleted RFC list |
 | 1.3. Core Semantics | out-of-scope | — | Informative HTTP semantics introduction, history, and obsoleted RFC list |
 | 1.4. Specifications Obsoleted by This Document | out-of-scope | — | Informative HTTP semantics introduction, history, and obsoleted RFC list |
-| 2. Conformance | in-scope | — | Conformance overview; normative rules in §2.2–§2.5 |
+| 2. Conformance | out-of-scope | — | Conformance overview; normative rules in §2.2–§2.5 |
 | 2.1. Syntax Notation | out-of-scope | — | ABNF syntax notation conventions |
 | 2.2. Requirements Notation | in-scope | `HTTP-RESPONSE-ROLE-ELEMENTS`, `HTTP-RESPONSE-SYNTAX` | — |
 | 2.3. Length Requirements | in-scope | — | Protocol element length limits covered by `HTTP-FIELDS-TOO-LARGE`, `HTTP-TARGET-TOO-LONG`, and `SEC-SIZE-LIMITS` |
 | 2.4. Error Handling | in-scope | — | Error handling and recovery permissions referenced across lenient `HTTP-*` rules |
 | 2.5. Protocol Version | in-scope | — | Protocol version semantics covered by `HTTP-VERSION-MAJOR`, `HTTP-VERSION-MINOR`, and `HTTP-RESPONSE-VERSION` |
-| 3. Terminology and Core Concepts | in-scope | — | Core terminology; connection state rule in §3.3 |
+| 3. Terminology and Core Concepts | out-of-scope | — | Core terminology; connection state rule in §3.3 |
 | 3.1. Resources | out-of-scope | — | Informative terminology and architectural overview |
 | 3.2. Representations | out-of-scope | — | Informative terminology and architectural overview |
 | 3.3. Connections, Clients, and Servers | in-scope | `HTTP-CONNECTION-NO-CARRYOVER` | — |
@@ -310,9 +310,9 @@ The scope of "docs/http/rfc9110.md" is:
 | 3.7. Intermediaries | out-of-scope | — | Proxy and intermediary role definitions |
 | 3.8. Caches | out-of-scope | — | HTTP caching terminology (RFC 9111 outside scope) |
 | 3.9. Example Message Exchange | out-of-scope | — | Informative terminology and architectural overview |
-| 4. Identifiers in HTTP | in-scope | — | HTTP URI identifier rules; normative rules in §4.1 and §4.2.1–§4.2.4 |
+| 4. Identifiers in HTTP | out-of-scope | — | HTTP URI identifier rules; normative rules in §4.1 and §4.2.1–§4.2.4 |
 | 4.1. URI References | in-scope | `HTTP-REQUEST-LINE-8000` | — |
-| 4.2. HTTP-Related URI Schemes | in-scope | — | HTTP URI identifier rules; normative rules in §4.1 and §4.2.1–§4.2.4 |
+| 4.2. HTTP-Related URI Schemes | out-of-scope | — | HTTP URI identifier rules; normative rules in §4.1 and §4.2.1–§4.2.4 |
 | 4.2.1. http URI Scheme | in-scope | `HTTP-URI-EMPTY-HOST` | — |
 | 4.2.2. https URI Scheme | in-scope | — | `https` URI empty-host rejection quoted by `HTTP-URI-EMPTY-HOST` for `absolute-form` targets (TLS transport remains outside plain-TCP scope) |
 | 4.2.3. http(s) Normalization and Comparison | in-scope | `HTTP-URI-NORMALIZATION` | — |
@@ -324,37 +324,37 @@ The scope of "docs/http/rfc9110.md" is:
 | 4.3.3. https Origins | out-of-scope | — | Client origin determination and HTTPS certificate verification |
 | 4.3.4. https Certificate Verification | out-of-scope | — | Client origin determination and HTTPS certificate verification |
 | 4.3.5. IP-ID Reference Identity | out-of-scope | — | Client origin determination and HTTPS certificate verification |
-| 5. Fields | in-scope | — | HTTP fields overview; normative rules in §5.1–§5.6 |
+| 5. Fields | out-of-scope | — | HTTP fields overview; normative rules in §5.1–§5.6 |
 | 5.1. Field Names | in-scope | — | Field name token grammar and case-insensitivity implemented by `RackProof.HTTP.parseFieldLine` |
 | 5.2. Field Lines and Combined Field Value | in-scope | — | Field line combining semantics implemented by `RackProof.Rack.combined` and `RACK-ENV-HTTP-FIELDS` |
 | 5.3. Field Order | in-scope | `HTTP-RESPONSE-FIELD-NOT-REPEATED` | — |
 | 5.4. Field Limits | in-scope | `HTTP-FIELDS-TOO-LARGE` | — |
 | 5.5. Field Values | in-scope | `HTTP-FIELD-VALUE-CONTROL`, `HTTP-FIELD-VALUE-NUL` | — |
-| 5.6. Common Rules for Defining Field Values | in-scope | — | Common field value ABNF grammar (lists, tokens, quoted-strings, comments, parameters) |
-| 5.6.1. Lists (#rule ABNF Extension) | in-scope | — | Common field value ABNF grammar (lists, tokens, quoted-strings, comments, parameters) |
+| 5.6. Common Rules for Defining Field Values | out-of-scope | — | Common field value ABNF grammar (lists, tokens, quoted-strings, comments, parameters) |
+| 5.6.1. Lists (#rule ABNF Extension) | out-of-scope | — | Common field value ABNF grammar (lists, tokens, quoted-strings, comments, parameters) |
 | 5.6.1.1. Sender Requirements | in-scope | `HTTP-RESPONSE-LIST-NO-EMPTY-ELEMENT` | — |
 | 5.6.1.2. Recipient Requirements | in-scope | `HTTP-LIST-EMPTY-ELEMENTS` | — |
 | 5.6.2. Tokens | in-scope | — | Common field value ABNF grammar (lists, tokens, quoted-strings, comments, parameters) |
 | 5.6.3. Whitespace | in-scope | `HTTP-FIELD-WHITESPACE-NORMALIZED`, `HTTP-RESPONSE-COMMON-FORM` | — |
 | 5.6.4. Quoted Strings | in-scope | — | Common field value ABNF grammar (lists, tokens, quoted-strings, comments, parameters) |
-| 5.6.5. Comments | in-scope | — | Common field value ABNF grammar (lists, tokens, quoted-strings, comments, parameters) |
+| 5.6.5. Comments | unmodeled | — | Planned (`HTTP-FIELD-COMMENTS-SYNTAX`): Formalize HTTP field comment ABNF and restrict comments to fields whose grammar permits them |
 | 5.6.6. Parameters | in-scope | — | Common field value ABNF grammar (lists, tokens, quoted-strings, comments, parameters) |
 | 5.6.7. Date/Time Formats | in-scope | `HTTP-RESPONSE-DATE-FORMAT` | — |
-| 6. Message Abstraction | in-scope | — | HTTP message abstraction; normative framing and metadata rules in child sections |
-| 6.1. Framing and Completeness | in-scope | — | HTTP message abstraction; normative framing and metadata rules in child sections |
+| 6. Message Abstraction | out-of-scope | — | HTTP message abstraction; normative framing and metadata rules in child sections |
+| 6.1. Framing and Completeness | out-of-scope | — | HTTP message abstraction; normative framing and metadata rules in child sections |
 | 6.2. Control Data | in-scope | `HTTP-RESPONSE-VERSION`, `HTTP-RESPONSE-VERSION-CONFORMANT`, `HTTP-VERSION-MINOR` | — |
-| 6.3. Header Fields | in-scope | — | HTTP message abstraction; normative framing and metadata rules in child sections |
-| 6.4. Content | in-scope | — | HTTP message abstraction; normative framing and metadata rules in child sections |
+| 6.3. Header Fields | out-of-scope | — | HTTP message abstraction; normative framing and metadata rules in child sections |
+| 6.4. Content | out-of-scope | — | HTTP message abstraction; normative framing and metadata rules in child sections |
 | 6.4.1. Content Semantics | out-of-scope | — | Application-owned content semantics and resource identification |
 | 6.4.2. Identifying Content | out-of-scope | — | Application-owned content semantics and resource identification |
-| 6.5. Trailer Fields | in-scope | — | HTTP message abstraction; normative framing and metadata rules in child sections |
+| 6.5. Trailer Fields | out-of-scope | — | HTTP message abstraction; normative framing and metadata rules in child sections |
 | 6.5.1. Limitations on Use of Trailers | in-scope | `HTTP-RESPONSE-TRAILER-FIELDS`, `HTTP-TRAILER-NOT-MERGED` | — |
 | 6.5.2. Processing Trailer Fields | in-scope | — | Trailer field processing covered by `HTTP-TRAILER-NOT-MERGED` |
-| 6.6. Message Metadata | in-scope | — | HTTP message abstraction; normative framing and metadata rules in child sections |
+| 6.6. Message Metadata | out-of-scope | — | HTTP message abstraction; normative framing and metadata rules in child sections |
 | 6.6.1. Date | in-scope | `HTTP-DATE-ACCURATE`, `HTTP-DATE-ORIGIN` | — |
 | 6.6.2. Trailer | in-scope | `HTTP-RESPONSE-TRAILER-DECLARED` | — |
-| 7. Routing HTTP Messages | in-scope | — | Message routing overview; origin-server Host, Connection, and Upgrade rules in §7.2, §7.6.1, and §7.8 |
-| 7.1. Determining the Target Resource | in-scope | — | Target resource URI reconstruction paired with RFC 9112 §3.3 (`HTTP-EMPTY-AUTHORITY`, `HTTP-TARGET-ABSOLUTE-FORM`) |
+| 7. Routing HTTP Messages | out-of-scope | — | Message routing overview; origin-server Host, Connection, and Upgrade rules in §7.2, §7.6.1, and §7.8 |
+| 7.1. Determining the Target Resource | unmodeled | — | Planned (`HTTP-METHOD-SPECIFIC-TARGET-FORMS`): Require rejecting authority-form on non-CONNECT and asterisk-form on non-OPTIONS requests under RFC 9110 §7.1 |
 | 7.2. Host and :authority | in-scope | — | `Host = uri-host [ ":" port ]` and non-digit port rejection (`port = *DIGIT`) enforced by `HTTP-HOST-INVALID` (`isHostValue`, `isHostValue_iff`, `isHostValue_port_digits`) |
 | 7.3. Routing Inbound Requests | out-of-scope | — | Client, cache, and proxy request routing |
 | 7.3.1. To a Cache | out-of-scope | — | Client, cache, and proxy request routing |
@@ -368,7 +368,7 @@ The scope of "docs/http/rfc9110.md" is:
 | 7.6.3. Via | out-of-scope | — | Proxy/intermediary forwarding headers (`Max-Forwards`, `Via`) |
 | 7.7. Message Transformations | out-of-scope | — | Proxy/intermediary message transformations |
 | 7.8. Upgrade | in-scope | `HTTP-UPGRADE-101-HEADER`, `HTTP-UPGRADE-426`, `HTTP-UPGRADE-EXPECT-CONTINUE`, `HTTP-UPGRADE-IGNORED-IN-1.0`, `HTTP-UPGRADE-ONLY-OFFERED` | — |
-| 8. Representation Data and Metadata | in-scope | — | Representation metadata overview; server framing rules in §8.3 and §8.6 |
+| 8. Representation Data and Metadata | out-of-scope | — | Representation metadata overview; server framing rules in §8.3 and §8.6 |
 | 8.1. Representation Data | out-of-scope | — | Application-owned representation data and metadata model |
 | 8.2. Representation Metadata | out-of-scope | — | Application-owned representation data and metadata model |
 | 8.3. Content-Type | in-scope | `HTTP-RESPONSE-CONTENT-TYPE` | — |
@@ -393,14 +393,14 @@ The scope of "docs/http/rfc9110.md" is:
 | 8.8.3.1. Generation | out-of-scope | — | Application-owned representation location and caching validator fields (`Content-Location`, `Last-Modified`, `ETag`) |
 | 8.8.3.2. Comparison | out-of-scope | — | Application-owned representation location and caching validator fields (`Content-Location`, `Last-Modified`, `ETag`) |
 | 8.8.3.3. Example: Entity Tags Varying on Content-Negotiated Resources | out-of-scope | — | Application-owned representation location and caching validator fields (`Content-Location`, `Last-Modified`, `ETag`) |
-| 9. Methods | in-scope | — | HTTP methods overview; origin-server method rules in §9.1, §9.3.1, §9.3.2, §9.3.6–§9.3.8 |
+| 9. Methods | out-of-scope | — | HTTP methods overview; origin-server method rules in §9.1, §9.3.1, §9.3.2, §9.3.6–§9.3.8 |
 | 9.1. Overview | in-scope | `HTTP-METHOD-NOT-IMPLEMENTED`, `HTTP-METHODS-GET-HEAD` | — |
 | 9.2. Common Method Properties | out-of-scope | — | Application-owned method safety, idempotency, and caching properties |
 | 9.2.1. Safe Methods | out-of-scope | — | Application-owned method safety, idempotency, and caching properties |
 | 9.2.2. Idempotent Methods | out-of-scope | — | Application-owned method safety, idempotency, and caching properties |
 | 9.2.3. Methods and Caching | out-of-scope | — | Application-owned method safety, idempotency, and caching properties |
-| 9.3. Method Definitions | in-scope | — | HTTP methods overview; origin-server method rules in §9.1, §9.3.1, §9.3.2, §9.3.6–§9.3.8 |
-| 9.3.1. GET | in-scope | — | `GET` method definition (origin-server `MUST` support `GET`/`HEAD` is in §9.1; wire delivery covered by `RACK-METHOD-FAITHFUL`) |
+| 9.3. Method Definitions | out-of-scope | — | HTTP methods overview; origin-server method rules in §9.1, §9.3.1, §9.3.2, §9.3.6–§9.3.8 |
+| 9.3.1. GET | unmodeled | — | Planned (`HTTP-GET-CONTENT-FRAMING`): Formalize server handling of GET requests carrying framed content (preserve framing or reject and close) |
 | 9.3.2. HEAD | in-scope | `HTTP-HEAD-NO-CONTENT`, `HTTP-HEAD-SAME-FIELDS` | — |
 | 9.3.3. POST | out-of-scope | — | Application-owned resource mutation semantics for `POST`, `PUT`, and `DELETE` (wire delivery covered by `RACK-METHOD-FAITHFUL`) |
 | 9.3.4. PUT | out-of-scope | — | Application-owned resource mutation semantics for `POST`, `PUT`, and `DELETE` (wire delivery covered by `RACK-METHOD-FAITHFUL`) |
@@ -408,14 +408,14 @@ The scope of "docs/http/rfc9110.md" is:
 | 9.3.6. CONNECT | in-scope | `HTTP-CONNECT-PORT`, `HTTP-CONNECT-RESPONSE` | — |
 | 9.3.7. OPTIONS | in-scope | `HTTP-RESPONSE-OPTIONS-ALLOW` | — |
 | 9.3.8. TRACE | in-scope | `HTTP-TRACE-LOOPBACK` | — |
-| 10. Message Context | in-scope | — | Message context fields overview; server-enforced headers in §10.1.1, §10.1.4, §10.2.1, and §10.2.4 |
-| 10.1. Request Context Fields | in-scope | — | Message context fields overview; server-enforced headers in §10.1.1, §10.1.4, §10.2.1, and §10.2.4 |
+| 10. Message Context | out-of-scope | — | Message context fields overview; server-enforced headers in §10.1.1, §10.1.4, §10.2.1, and §10.2.4 |
+| 10.1. Request Context Fields | out-of-scope | — | Message context fields overview; server-enforced headers in §10.1.1, §10.1.4, §10.2.1, and §10.2.4 |
 | 10.1.1. Expect | in-scope | `HTTP-CLOSE-ANNOUNCED`, `HTTP-EXPECT-CONTINUE`, `HTTP-EXPECT-UNKNOWN` | — |
 | 10.1.2. From | out-of-scope | — | Client-generated informational headers (`From`, `Referer`, `User-Agent`) passed opaquely to Rack |
 | 10.1.3. Referer | out-of-scope | — | Client-generated informational headers (`From`, `Referer`, `User-Agent`) passed opaquely to Rack |
 | 10.1.4. TE | in-scope | `HTTP-RESPONSE-TE-NEGOTIATED` | — |
 | 10.1.5. User-Agent | out-of-scope | — | Client-generated informational headers (`From`, `Referer`, `User-Agent`) passed opaquely to Rack |
-| 10.2. Response Context Fields | in-scope | — | Message context fields overview; server-enforced headers in §10.1.1, §10.1.4, §10.2.1, and §10.2.4 |
+| 10.2. Response Context Fields | out-of-scope | — | Message context fields overview; server-enforced headers in §10.1.1, §10.1.4, §10.2.1, and §10.2.4 |
 | 10.2.1. Allow | in-scope | `HTTP-RESPONSE-405-ALLOW` | — |
 | 10.2.2. Location | out-of-scope | — | Application-owned `Location` URI semantics (server-generated 301 presence and `URI-reference` syntax checked under `HTTP-RESPONSE-301-LOCATION`) |
 | 10.2.3. Retry-After | out-of-scope | — | Application/operational retry policy (`Retry-After` singleton syntax enforced by `HTTP-RESPONSE-FIELD-NOT-REPEATED` and server-generated `HTTP-date / delay-seconds` syntax enforced by `HTTP-RESPONSE-SYNTAX`) |
@@ -448,8 +448,8 @@ The scope of "docs/http/rfc9110.md" is:
 | 12.5.3. Accept-Encoding | out-of-scope | — | Application-owned content negotiation semantics (`Accept*`, `Vary`) |
 | 12.5.4. Accept-Language | out-of-scope | — | Application-owned content negotiation semantics (`Accept*`, `Vary`) |
 | 12.5.5. Vary | out-of-scope | — | Application-owned content negotiation semantics (`Accept*`, `Vary`) |
-| 13. Conditional Requests | in-scope | — | Precondition header delivery context; delivery of `If-*` fields enforced under `HTTP-PRECONDITION-FIELDS-DELIVERED` (evaluation semantics are application-owned) |
-| 13.1. Preconditions | in-scope | — | Precondition header delivery context; delivery of `If-*` fields enforced under `HTTP-PRECONDITION-FIELDS-DELIVERED` (evaluation semantics are application-owned) |
+| 13. Conditional Requests | out-of-scope | — | Precondition header delivery context; delivery of `If-*` fields enforced under `HTTP-PRECONDITION-FIELDS-DELIVERED` (evaluation semantics are application-owned) |
+| 13.1. Preconditions | out-of-scope | — | Precondition header delivery context; delivery of `If-*` fields enforced under `HTTP-PRECONDITION-FIELDS-DELIVERED` (evaluation semantics are application-owned) |
 | 13.1.1. If-Match | in-scope | `HTTP-PRECONDITION-FIELDS-DELIVERED` | — |
 | 13.1.2. If-None-Match | in-scope | — | Precondition request field delivery to Rack enforced by `HTTP-PRECONDITION-FIELDS-DELIVERED` (evaluation semantics are application-owned) |
 | 13.1.3. If-Modified-Since | in-scope | — | Precondition request field delivery to Rack enforced by `HTTP-PRECONDITION-FIELDS-DELIVERED` (evaluation semantics are application-owned) |
@@ -467,12 +467,12 @@ The scope of "docs/http/rfc9110.md" is:
 | 14.4. Content-Range | in-scope | — | `Content-Range` grammar (`unsatisfied-range` ABNF) quoted and enforced by `HTTP-RESPONSE-416-CONTENT-RANGE` |
 | 14.5. Partial PUT | out-of-scope | — | Application-owned range slicing and `Range` semantics (206/416 response framing enforced in §14.4, §15.3.7, and §15.5.17) |
 | 14.6. Media Type multipart/byteranges | out-of-scope | — | Application-owned range slicing and `Range` semantics (206/416 response framing enforced in §14.4, §15.3.7, and §15.5.17) |
-| 15. Status Codes | in-scope | — | Status code classes and framing overview; per-status rules in child sections |
+| 15. Status Codes | unmodeled | — | Planned (`HTTP-RESPONSE-STATUS-RANGE`): Formalize the valid 100..599 status-code range and the 0+ interim 1xx followed by 1 final response invariant |
 | 15.1. Overview of Status Codes | out-of-scope | — | Informative summary table of status codes |
 | 15.2. Informational 1xx | in-scope | `HTTP-NO-1XX-TO-1.0` | — |
 | 15.2.1. 100 Continue | in-scope | — | `100 Continue` interim response behavior covered by `HTTP-EXPECT-CONTINUE` and `HTTP-NO-1XX-TO-1.0` |
 | 15.2.2. 101 Switching Protocols | in-scope | — | `101 Switching Protocols` no-body/upgrade enforcement covered by `HTTP-NO-CONTENT-STATUS`, `HTTP-UPGRADE-101-HEADER`, `HTTP-UPGRADE-ONLY-OFFERED`, and `RACK-RESPONSE-PROTOCOL-UPGRADE` |
-| 15.3. Successful 2xx | in-scope | — | Status code classes and framing overview; per-status rules in child sections |
+| 15.3. Successful 2xx | out-of-scope | — | Status code classes and framing overview; per-status rules in child sections |
 | 15.3.1. 200 OK | out-of-scope | — | Application-owned success status semantics (`200`, `201`, `202`) |
 | 15.3.2. 201 Created | out-of-scope | — | Application-owned success status semantics (`200`, `201`, `202`) |
 | 15.3.3. 202 Accepted | out-of-scope | — | Application-owned success status semantics (`200`, `201`, `202`) |
@@ -517,7 +517,7 @@ The scope of "docs/http/rfc9110.md" is:
 | 15.5.21. 422 Unprocessable Content | out-of-scope | — | Application-owned client error semantics (`402`, `403`, `404`, `409`, `410`, `415`, `422`) |
 | 15.5.22. 426 Upgrade Required | in-scope | — | `426 Upgrade Required` covered by `HTTP-UPGRADE-426` |
 | 15.6. Server Error 5xx | in-scope | — | Status code classes and framing overview; per-status rules in child sections |
-| 15.6.1. 500 Internal Server Error | in-scope | — | `500 Internal Server Error` fallback status for application exceptions and invalid response tuples |
+| 15.6.1. 500 Internal Server Error | unmodeled | — | Planned (`HTTP-RESPONSE-500-FALLBACK`): Formalize the 500 Internal Server Error fallback response on application exceptions and invalid response tuples |
 | 15.6.2. 501 Not Implemented | in-scope | — | `501 Not Implemented` covered by `HTTP-METHOD-NOT-IMPLEMENTED` and `HTTP-TRANSFER-CODING-UNKNOWN` |
 | 15.6.3. 502 Bad Gateway | out-of-scope | — | Proxy/gateway-only status codes (`502 Bad Gateway`, `504 Gateway Timeout`) |
 | 15.6.4. 503 Service Unavailable | out-of-scope | — | Operational overload/maintenance status (`503 Service Unavailable`) |
@@ -611,10 +611,10 @@ The scope of "docs/http/rfc1945.md" is:
 | 1.2. Terminology | out-of-scope | — | Informative HTTP/1.0 introduction, terminology, and MIME relationship |
 | 1.3. Overall Operation | in-scope | — | HTTP/1.0 connection-per-request lifecycle and premature close; quoted by `HTTP-BODY-INCOMPLETE` and `SEC-INCOMPLETE-HEAD` |
 | 1.4. HTTP and MIME | out-of-scope | — | Informative HTTP/1.0 introduction, terminology, and MIME relationship |
-| 2. Notational Conventions and Generic Grammar | in-scope | — | HTTP/1.0 grammar conventions; list/folding/quoting rules in §2.1–§2.2 |
+| 2. Notational Conventions and Generic Grammar | out-of-scope | — | HTTP/1.0 grammar conventions; list/folding/quoting rules in §2.1–§2.2 |
 | 2.1. Augmented BNF | in-scope | — | HTTP/1.0 `#rule` list grammar; quoted by `HTTP-RESPONSE-COMMON-FORM` and `HTTP-RESPONSE-LIST-NO-EMPTY-ELEMENT` |
 | 2.2. Basic Rules | in-scope | — | HTTP/1.0 header folding and backslash-quoting rules; quoted by `HTTP-OBS-FOLD` and `HTTP-RESPONSE-SYNTAX` |
-| 3. Protocol Parameters | in-scope | — | HTTP/1.0 protocol parameters; version, date, and media-type syntax in §3.1, §3.3, and §3.6 |
+| 3. Protocol Parameters | out-of-scope | — | HTTP/1.0 protocol parameters; version, date, and media-type syntax in §3.1, §3.3, and §3.6 |
 | 3.1. HTTP Version | in-scope | — | HTTP/1.0 version syntax and interoperability rules modeled alongside RFC 9110 §6.2 and RFC 9112 §2.3 |
 | 3.2. Uniform Resource Identifiers | out-of-scope | — | HTTP/1.0 URI, charset, content-coding, multipart, and product-token definitions superseded by RFC 9110 |
 | 3.2.1. General Syntax | out-of-scope | — | HTTP/1.0 URI, charset, content-coding, multipart, and product-token definitions superseded by RFC 9110 |
@@ -626,20 +626,20 @@ The scope of "docs/http/rfc1945.md" is:
 | 3.6.1. Canonicalization and Text Defaults | in-scope | — | HTTP/1.0 media-type syntax and text defaults; quoted by `HTTP-RESPONSE-SYNTAX` |
 | 3.6.2. Multipart Types | out-of-scope | — | HTTP/1.0 URI, charset, content-coding, multipart, and product-token definitions superseded by RFC 9110 |
 | 3.7. Product Tokens | out-of-scope | — | HTTP/1.0 URI, charset, content-coding, multipart, and product-token definitions superseded by RFC 9110 |
-| 4. HTTP Message | in-scope | — | HTTP/1.0 Full-Request and Full-Response message framing (HTTP/0.9 Simple-Request/Simple-Response outside scope) |
-| 4.1. Message Types | in-scope | — | HTTP/1.0 Full-Request and Full-Response message framing (HTTP/0.9 Simple-Request/Simple-Response outside scope) |
+| 4. HTTP Message | out-of-scope | — | HTTP/1.0 Full-Request and Full-Response message framing (HTTP/0.9 Simple-Request/Simple-Response outside scope) |
+| 4.1. Message Types | unmodeled | — | Planned (`HTTP-1.0-FULL-MESSAGE-FORMAT`): Formalize HTTP/1.0 Full-Request and Full-Response message framing structure |
 | 4.2. Message Headers | in-scope | — | HTTP/1.0 Full-Request and Full-Response message framing (HTTP/0.9 Simple-Request/Simple-Response outside scope) |
 | 4.3. General Header Fields | out-of-scope | — | HTTP/1.0 general header list superseded by RFC 9110 |
-| 5. Request | in-scope | — | HTTP/1.0 Full-Request and Request-Line syntax (HTTP/0.9 Simple-Request excluded) |
-| 5.1. Request-Line | in-scope | — | HTTP/1.0 Full-Request and Request-Line syntax (HTTP/0.9 Simple-Request excluded) |
+| 5. Request | out-of-scope | — | HTTP/1.0 Full-Request and Request-Line syntax (HTTP/0.9 Simple-Request excluded) |
+| 5.1. Request-Line | out-of-scope | — | HTTP/1.0 Full-Request and Request-Line syntax (HTTP/0.9 Simple-Request excluded) |
 | 5.1.1. Method | in-scope | — | HTTP/1.0 Full-Request and Request-Line syntax (HTTP/0.9 Simple-Request excluded) |
-| 5.1.2. Request-URI | in-scope | — | HTTP/1.0 Full-Request and Request-Line syntax (HTTP/0.9 Simple-Request excluded) |
+| 5.1.2. Request-URI | unmodeled | — | Planned (`HTTP-1.0-REQUEST-URI-ORIGIN`): Formalize HTTP/1.0 Request-URI syntax (abs_path vs proxy-only absoluteURI) |
 | 5.2. Request Header Fields | out-of-scope | — | HTTP/1.0 request header list superseded by RFC 9110 |
 | 6. Response | in-scope | — | HTTP/1.0 Full-Response and Status-Line syntax (HTTP/0.9 Simple-Response excluded) |
-| 6.1. Status-Line | in-scope | — | HTTP/1.0 Full-Response and Status-Line syntax (HTTP/0.9 Simple-Response excluded) |
-| 6.1.1. Status Code and Reason Phrase | in-scope | — | HTTP/1.0 Full-Response and Status-Line syntax (HTTP/0.9 Simple-Response excluded) |
+| 6.1. Status-Line | unmodeled | — | Planned (`HTTP-1.0-STATUS-LINE-FORMAT`): Formalize HTTP/1.0 Status-Line wire format and prohibition of embedded CR/LF |
+| 6.1.1. Status Code and Reason Phrase | unmodeled | — | Planned (`HTTP-1.0-STATUS-CODE-CLASSES`): Formalize HTTP/1.0 3-digit Status-Code syntax and class semantics |
 | 6.2. Response Header Fields | out-of-scope | — | HTTP/1.0 response header list superseded by RFC 9110 |
-| 7. Entity | in-scope | — | HTTP/1.0 entity overview; rules in §7.1–§7.2.2 |
+| 7. Entity | out-of-scope | — | HTTP/1.0 entity overview; rules in §7.1–§7.2.2 |
 | 7.1. Entity Header Fields | in-scope | — | Unrecognized entity-header handling; quoted by `RACK-ENV-HTTP-CORRESPONDENCE` |
 | 7.2. Entity Body | in-scope | `HTTP-1.0-RESPONSE-EMPTY-CONTENT-LENGTH` | — |
 | 7.2.1. Type | in-scope | — | HTTP/1.0 entity media-type requirement; quoted by `HTTP-RESPONSE-CONTENT-TYPE` |
@@ -727,8 +727,8 @@ The scope of "docs/http/rfc6265.md" is:
 | 2.3. Terminology | out-of-scope | — | Informative cookie specification introduction, conventions, and examples |
 | 3. Overview | in-scope | `HTTP-SET-COOKIE-NOT-FOLDED` | — |
 | 3.1. Examples | out-of-scope | — | Informative cookie specification introduction, conventions, and examples |
-| 4. Server Requirements | in-scope | — | Server `Set-Cookie` wire header framing; outer header-line syntax in §4.1.1 |
-| 4.1. Set-Cookie | in-scope | — | Server `Set-Cookie` wire header framing; outer header-line syntax in §4.1.1 |
+| 4. Server Requirements | out-of-scope | — | Server `Set-Cookie` wire header framing; outer header-line syntax in §4.1.1 |
+| 4.1. Set-Cookie | out-of-scope | — | Server `Set-Cookie` wire header framing; outer header-line syntax in §4.1.1 |
 | 4.1.1. Syntax | in-scope | — | `Set-Cookie:` wire common-form grammar quoted and enforced by `HTTP-RESPONSE-COMMON-FORM` (`set-cookie-string` attributes are application-owned) |
 | 4.1.2. Semantics (Non-Normative) | out-of-scope | — | Application-owned `Set-Cookie` attribute semantics (`Expires`, `Max-Age`, `Domain`, `Path`, `Secure`, `HttpOnly`) |
 | 4.1.2.1. The Expires Attribute | out-of-scope | — | Application-owned `Set-Cookie` attribute semantics (`Expires`, `Max-Age`, `Domain`, `Path`, `Secure`, `HttpOnly`) |
@@ -737,7 +737,7 @@ The scope of "docs/http/rfc6265.md" is:
 | 4.1.2.4. The Path Attribute | out-of-scope | — | Application-owned `Set-Cookie` attribute semantics (`Expires`, `Max-Age`, `Domain`, `Path`, `Secure`, `HttpOnly`) |
 | 4.1.2.5. The Secure Attribute | out-of-scope | — | Application-owned `Set-Cookie` attribute semantics (`Expires`, `Max-Age`, `Domain`, `Path`, `Secure`, `HttpOnly`) |
 | 4.1.2.6. The HttpOnly Attribute | out-of-scope | — | Application-owned `Set-Cookie` attribute semantics (`Expires`, `Max-Age`, `Domain`, `Path`, `Secure`, `HttpOnly`) |
-| 4.2. Cookie | in-scope | — | `Cookie` request header `"; "` delimiter grammar modeled in `RackProof.Rack.combinedFor` (`RACK-ENV-HTTP-FIELDS`) and `singletonFields` (`RACK-RFC3875-FIELD-REPEATED-SINGLETON`) |
+| 4.2. Cookie | out-of-scope | — | `Cookie` request header `"; "` delimiter grammar modeled in `RackProof.Rack.combinedFor` (`RACK-ENV-HTTP-FIELDS`) and `singletonFields` (`RACK-RFC3875-FIELD-REPEATED-SINGLETON`) |
 | 4.2.1. Syntax | in-scope | — | `Cookie` request header `"; "` delimiter grammar modeled in `RackProof.Rack.combinedFor` (`RACK-ENV-HTTP-FIELDS`) and `singletonFields` (`RACK-RFC3875-FIELD-REPEATED-SINGLETON`) |
 | 4.2.2. Semantics | out-of-scope | — | Application-owned `Cookie` value ordering and semantics |
 | 5. User Agent Requirements | out-of-scope | — | Client/user-agent cookie parsing, storage model, and matching algorithms |
@@ -864,7 +864,7 @@ The scope of "docs/http/rfc6455.md" is:
 | 11.1.1. Registration of "ws" Scheme | out-of-scope | — | IANA WebSocket registry tables and procedures |
 | 11.1.2. Registration of "wss" Scheme | out-of-scope | — | IANA WebSocket registry tables and procedures |
 | 11.2. Registration of the "WebSocket" HTTP Upgrade Keyword | out-of-scope | — | IANA WebSocket registry tables and procedures |
-| 11.3. Registration of New HTTP Header Fields | in-scope | — | HTTP WebSocket header multiplicity rules enforced in §11.3.1–§11.3.5 |
+| 11.3. Registration of New HTTP Header Fields | out-of-scope | — | HTTP WebSocket header multiplicity rules enforced in §11.3.1–§11.3.5 |
 | 11.3.1. Sec-WebSocket-Key | in-scope | — | Single-occurrence request header `MUST NOT` rule; quoted and enforced by `RACK-RFC3875-FIELD-REPEATED-SINGLETON` |
 | 11.3.2. Sec-WebSocket-Extensions | in-scope | — | Single-occurrence response header `MUST NOT` rule; quoted and enforced by `HTTP-RESPONSE-FIELD-NOT-REPEATED` |
 | 11.3.3. Sec-WebSocket-Accept | in-scope | — | Single-occurrence response header `MUST NOT` rule; quoted and enforced by `HTTP-RESPONSE-FIELD-NOT-REPEATED` |
@@ -965,7 +965,7 @@ The scope of "docs/http/rfc3986.md" is:
 | 1.2.2. Separating Identification from Interaction | out-of-scope | — | Informative URI introduction, overview, design considerations, and notation |
 | 1.2.3. Hierarchical Identifiers | out-of-scope | — | Informative URI introduction, overview, design considerations, and notation |
 | 1.3. Syntax Notation | out-of-scope | — | Informative URI introduction, overview, design considerations, and notation |
-| 2. Characters | in-scope | — | URI character classes and encoding rules referenced by HTTP/1.1 grammar |
+| 2. Characters | out-of-scope | — | URI character classes and encoding rules referenced by HTTP/1.1 grammar |
 | 2.1. Percent-Encoding | in-scope | — | Percent-encoding grammar formalized by `RackProof.Rack.validPct` and `validPct_iff` |
 | 2.2. Reserved Characters | in-scope | — | `sub-delims` and `gen-delims` formalized by `RackProof.isSubDelim` and `isSubDelim_abnf` |
 | 2.3. Unreserved Characters | in-scope | — | `unreserved` formalized by `RackProof.isUnreserved` and `isUnreserved_abnf` |
@@ -1023,7 +1023,7 @@ The scope of "docs/http/rfc3986.md" is:
 | 10. References | out-of-scope | — | Normative and informative references |
 | 10.1. Normative References | out-of-scope | — | Normative and informative references |
 | 10.2. Informative References | out-of-scope | — | Normative and informative references |
-| Appendix A. Collected ABNF for URI | in-scope | — | Collected URI ABNF grammar reference implemented across `RackProof.Rack.Interpret` and `Subparsers.lean` |
+| Appendix A. Collected ABNF for URI | out-of-scope | — | Collected URI ABNF grammar reference implemented across `RackProof.Rack.Interpret` and `Subparsers.lean` |
 | Appendix B. Parsing a URI Reference with a Regular Expression | out-of-scope | — | Informative regex appendix, URI delimiting in text, and RFC 2396 changelog |
 | Appendix C. Delimiting a URI in Context | out-of-scope | — | Informative regex appendix, URI delimiting in text, and RFC 2396 changelog |
 | Appendix D. Changes from RFC 2396 | out-of-scope | — | Informative regex appendix, URI delimiting in text, and RFC 2396 changelog |
@@ -1066,7 +1066,7 @@ The scope of "docs/http/rfc5234.md" is:
 | 6.1. Normative References | out-of-scope | — | Normative and informative references |
 | 6.2. Informative References | out-of-scope | — | Normative and informative references |
 | Appendix A. Acknowledgements | out-of-scope | — | Informative acknowledgements |
-| Appendix B. Core ABNF of ABNF | in-scope | — | Core ABNF rule definitions imported by HTTP/1.1 and URI grammars |
+| Appendix B. Core ABNF of ABNF | out-of-scope | — | Core ABNF rule definitions imported by HTTP/1.1 and URI grammars |
 | B.1. Core Rules | in-scope | — | `ALPHA`, `DIGIT`, `HEXDIG`, `CR`, `LF`, `CRLF`, `SP`, `HTAB`, `VCHAR`, `CTL`, `OCTET` formalized and proved in `RackProof.Proofs.Grammar` |
 | B.2. Common Encoding | out-of-scope | — | Informative note on US-ASCII encoding |
 | Authors' Addresses | out-of-scope | — | Author contact information |
@@ -1083,7 +1083,7 @@ The scope of "docs/http/rfc5789.md" is:
 | Copyright Notice | out-of-scope | — | IETF copyright boilerplate |
 | Table of Contents | out-of-scope | — | Document table of contents |
 | 1. Introduction | out-of-scope | — | Informative PATCH method introduction |
-| 2. The PATCH Method | in-scope | — | `PATCH` is a standard HTTP method delivered faithfully to Rack applications (`RACK-METHOD-FAITHFUL`, `HTTP-METHOD-NOT-IMPLEMENTED`); patch application and resource semantics belong to the Rack application |
+| 2. The PATCH Method | out-of-scope | — | `PATCH` is a standard HTTP method delivered faithfully to Rack applications (`RACK-METHOD-FAITHFUL`, `HTTP-METHOD-NOT-IMPLEMENTED`); patch application and resource semantics belong to the Rack application |
 | 2.1. A Simple PATCH Example | out-of-scope | — | Informative PATCH example |
 | 2.2. Error Handling | out-of-scope | — | Application-owned patch document validation, conflict detection, and error status selection |
 | 3. Advertising Support in OPTIONS | out-of-scope | — | Application-owned `Accept-Patch` response header advertisement |
@@ -1174,7 +1174,7 @@ The scope of "docs/http/rfc7405.md" is:
 | Copyright Notice | out-of-scope | — | IETF copyright boilerplate |
 | Table of Contents | out-of-scope | — | Document table of contents |
 | 1. Introduction | out-of-scope | — | Informative introduction to case-sensitive ABNF strings |
-| 2. Updates to RFC 5234 | in-scope | — | Case-sensitive `%s"..."` literal syntax used by RFC 9110 and RFC 9112 ABNF |
+| 2. Updates to RFC 5234 | out-of-scope | — | Case-sensitive `%s"..."` literal syntax used by RFC 9110 and RFC 9112 ABNF |
 | 2.1. Terminal Values - Literal Text Strings | in-scope | — | `%s` and `%i` terminal string semantics referenced by RFC 9110 and RFC 9112 ABNF |
 | 2.2. ABNF Definition of ABNF - char-val | out-of-scope | — | ABNF self-grammar for `char-val` |
 | 3. Security Considerations | out-of-scope | — | Informative security considerations |
@@ -1294,10 +1294,10 @@ The scope of "docs/http/rfc2119.md" is:
 | RFC 2119 — Key words for use in RFCs to Indicate Requirement Levels | out-of-scope | — | Document header block |
 | Status of this Memo | out-of-scope | — | IETF boilerplate |
 | Abstract | out-of-scope | — | Informative abstract |
-| 1. MUST   This word, or the terms "REQUIRED" or "SHALL", mean that the | in-scope | — | Core normative requirement keyword definition |
-| 2. MUST NOT   This phrase, or the phrase "SHALL NOT", mean that the | in-scope | — | Core normative prohibition keyword definition |
-| 3. SHOULD   This word, or the adjective "RECOMMENDED", mean that there | in-scope | — | Core recommendation keyword definition |
-| 4. SHOULD NOT   This phrase, or the phrase "NOT RECOMMENDED" mean that | in-scope | — | Core discouragement keyword definition |
+| 1. MUST   This word, or the terms "REQUIRED" or "SHALL", mean that the | out-of-scope | — | Core normative requirement keyword definition |
+| 2. MUST NOT   This phrase, or the phrase "SHALL NOT", mean that the | out-of-scope | — | Core normative prohibition keyword definition |
+| 3. SHOULD   This word, or the adjective "RECOMMENDED", mean that there | out-of-scope | — | Core recommendation keyword definition |
+| 4. SHOULD NOT   This phrase, or the phrase "NOT RECOMMENDED" mean that | out-of-scope | — | Core discouragement keyword definition |
 | 5. MAY   This word, or the adjective "OPTIONAL", mean that an item is | in-scope | — | Interoperability requirements for optional features (cited via `extra_specs` by `HTTP-CHUNK-EXT-IGNORED`, `HTTP-1.0-CLOSE-BY-DEFAULT`, `HTTP-PIPELINING-ORDER`) |
 | 6. Guidance in the use of these Imperatives | out-of-scope | — | Authoring guidance for RFC writers |
 | 7. Security Considerations | out-of-scope | — | Informative security considerations |

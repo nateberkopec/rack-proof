@@ -310,10 +310,11 @@ class SpecViewerTest < Minitest::Test
                  rack_spec[:html])
     assert_includes rack_spec[:html], "Informative acknowledgements"
 
-    # All previously unmodeled sections in docs/scope.md are now formalized (0 unmodeled sections),
-    # while partially modeled sections are tracked explicitly as first-class `partial` sections.
+    # Unmodeled and partial sections in docs/scope.md are tracked explicitly as first-class open gaps.
     scope_summary = RackProof::ScopeManifest.verify_all(RackProof::ROOT)
-    assert_equal 0, data[:documents].sum { |d| d[:unmodeled_sections].to_i }
+    assert_equal scope_summary[:unmodeled_sections], data[:documents].sum { |d| d[:unmodeled_sections].to_i }
+    assert_equal scope_summary[:unmodeled_sections], data[:stats][:unmodeled_section_count]
+    assert_operator data[:stats][:unmodeled_section_count], :>, 0
     assert_equal scope_summary[:partial_sections], data[:stats][:partial_section_count]
     assert_equal scope_summary[:open_gaps].size, data[:stats][:open_gap_count]
     assert_operator data[:stats][:partial_section_count], :>, 0

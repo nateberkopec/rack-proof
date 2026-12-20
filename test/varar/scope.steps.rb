@@ -13,11 +13,16 @@ module ScopeSteps
     @wired_rules ||= RackProof::ScopeManifest.load_wired_rules(RackProof::ROOT)
   end
 
+  def unmodeled_rules
+    @unmodeled_rules ||= RackProof::ScopeManifest.load_unmodeled_rules(RackProof::ROOT)
+  end
+
   def verified_all
     @verified_all ||= RackProof::ScopeManifest.verify_all(
       RackProof::ROOT,
       oracle: RackProofTest::ORACLE,
-      wired_rules: wired_rules
+      wired_rules: wired_rules,
+      unmodeled_rules: unmodeled_rules
     )
   end
 end
@@ -80,7 +85,8 @@ steps(-> { {} }) do
       entries,
       root: RackProof::ROOT,
       oracle_reqs: RackProofTest::ORACLE.requirements,
-      wired_rules: ScopeSteps.wired_rules
+      wired_rules: ScopeSteps.wired_rules,
+      unmodeled_rules: ScopeSteps.unmodeled_rules
     )
     unless result[:errors].empty?
       raise "scope errors in #{doc_path}:\n#{result[:errors].first(20).join("\n")}"
