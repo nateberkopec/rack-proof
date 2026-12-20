@@ -686,15 +686,29 @@ def notModified (spec : ResponseSpec) (oks : List (Bytes × Nat × Option Nat)) 
   | .discouraged q d o => .discouraged q d (notModified spec oks o)
   | o => o
 
+/-- Representation metadata fields beyond the always-required validator set
+(RFC 9110 §8, §15.3.7; RFC 1945 §9.3). Content-Length has its own rule, and
+Content-Location is in `validatorFields`. -/
+def representationFields : List Bytes :=
+  ["content-type", "content-encoding", "content-language", "last-modified"].map ascii
+
+/-- Fields a 206 must repeat from an earlier 200 to the same target (RFC 9110
+§15.3.7): always `validatorFields`, plus `representationFields` when the
+request has no `If-Range` header field. -/
+def partialContentFields (q : Request) : List Bytes :=
+  if fieldValues q.fields (ascii "if-range") ≠ [] then validatorFields
+  else validatorFields ++ representationFields
+
 /-- A 206 to a GET for a target an earlier 200 on the connection answered
-repeats the 200's validator fields (RFC 9110 §15.3.7). -/
+repeats the 200's validator fields, and when `If-Range` is absent, its
+representation header fields (RFC 9110 §15.3.7). -/
 def partialContent (spec : ResponseSpec) (oks : List (Bytes × Nat × Option Nat)) : Outcome → Outcome
   | .accept q n a =>
     if spec.status = 206 ∧ q.line.method = ascii "GET" then
       match oks.find? (·.1 = q.line.target) with
       | some (_, at_, _) =>
         .accept q n { a with response := { a.response with
-          sameValidatorsAs := some (at_, Req.resp206Fields, validatorFields) } }
+          sameValidatorsAs := some (at_, Req.resp206Fields, partialContentFields q) } }
       | none => .accept q n a
     else .accept q n a
   | .choice q d alts => .choice q d (alts.attach.map fun ⟨o, _⟩ => partialContent spec oks o)

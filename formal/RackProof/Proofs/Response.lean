@@ -836,6 +836,8 @@ private theorem judgeWritten_registered (ctx : ResponseContext) (interim : List 
         apply forall_mem_ite_nil; intro _; exact reg _ _ _ _ (by simp [responseRules])
   · intro v hv; simp only [List.mem_filterMap] at hv
     rcases hv with ⟨_, _, hv⟩; split at hv <;> cases hv; simp [violation, responseRules]
+  · intro v hv; simp only [List.mem_filterMap] at hv
+    rcases hv with ⟨_, _, hv⟩; split at hv <;> cases hv; simp [violation, responseRules]
   -- 8: version
   · cases w.line with
     | none => exact regNil
@@ -877,6 +879,8 @@ private theorem judgeWritten_registered (ctx : ResponseContext) (interim : List 
         · apply forall_mem_ite_nil; intro _; exact reg _ _ _ _ (by simp [responseRules])
       · apply forall_mem_ite_nil; intro _; exact reg _ _ _ _ (by simp [responseRules])
       · apply forall_mem_ite_nil; intro _; exact reg _ _ _ _ (by simp [responseRules])
+      · apply forall_mem_ite_nil; intro _
+        intro v hv; simp only [List.mem_map] at hv; rcases hv with ⟨_, _, rfl⟩; simp [violation, responseRules]
     · apply forall_mem_ite_nil; intro _
       split
       · exact reg _ _ _ _ (by simp [responseRules])
@@ -886,7 +890,10 @@ private theorem judgeWritten_registered (ctx : ResponseContext) (interim : List 
     repeat apply forall_mem_append
     · apply forall_mem_ite_nil; intro _; exact reg _ _ _ _ (by simp [responseRules])
     · apply forall_mem_ite_nil; intro _; exact reg _ _ _ _ (by simp [responseRules])
-    · apply forall_mem_ite_nil; intro _; exact reg _ _ _ _ (by simp [responseRules])
+    · apply forall_mem_ite_nil; intro _
+      split
+      · exact reg _ _ _ _ (by simp [responseRules])
+      · apply forall_mem_ite_nil; intro _; exact reg _ _ _ _ (by simp [responseRules])
     · apply forall_mem_ite_nil; intro _; exact reg _ _ _ _ (by simp [responseRules])
     · apply forall_mem_ite_nil; intro _
       repeat apply forall_mem_append
@@ -899,7 +906,10 @@ private theorem judgeWritten_registered (ctx : ResponseContext) (interim : List 
           rcases hv with ⟨_, _, _, _, hv⟩; split at hv <;> cases hv; simp [violation, responseRules]
     · apply forall_mem_ite_nil; intro _; exact reg _ _ _ _ (by simp [responseRules])
     · apply forall_mem_ite_nil; intro _; exact reg _ _ _ _ (by simp [responseRules])
-    · apply forall_mem_ite_nil; intro _; exact reg _ _ _ _ (by simp [responseRules])
+    · apply forall_mem_ite_nil; intro _
+      split
+      · exact reg _ _ _ _ (by simp [responseRules])
+      · apply forall_mem_ite_nil; intro _; exact reg _ _ _ _ (by simp [responseRules])
     · apply forall_mem_ite_nil; intro _; exact reg _ _ _ _ (by simp [responseRules])
     · apply forall_mem_ite_nil; intro _; exact reg _ _ _ _ (by simp [responseRules])
     · cases ctx.request with
@@ -923,7 +933,9 @@ private theorem judgeWritten_registered (ctx : ResponseContext) (interim : List 
       rcases hv with ⟨_, _, hv⟩; split at hv <;> cases hv; simp [violation, responseRules]
     · intro v hv; simp only [List.mem_map] at hv; rcases hv with ⟨_, _, rfl⟩; simp [violation, responseRules]
   -- 17: roles
-  · intro v hv; simp only [List.mem_map] at hv; rcases hv with ⟨_, _, rfl⟩; simp [violation, responseRules]
+  · apply forall_mem_append
+    · intro v hv; simp only [List.mem_map] at hv; rcases hv with ⟨_, _, rfl⟩; simp [violation, responseRules]
+    · apply forall_mem_ite_nil; intro _; exact reg _ _ _ _ (by simp [responseRules])
   -- 18: upgrade
   · apply forall_mem_nil_ite; intro _
     repeat apply forall_mem_append
@@ -1009,7 +1021,7 @@ theorem responseRules_subset_all {r : Requirement} (hr : r ∈ responseRules) :
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
     (unfold Req.all; repeat (first | exact List.mem_cons_self | apply List.mem_cons_of_mem))
 
 /-! ## Realizability (`canonical200` and `canonical204`) -/
@@ -1086,6 +1098,9 @@ private theorem ascii_wsp : ascii "sec-websocket-protocol" =
 
 private theorem ascii_rack_pfx : ascii "rack." = [114, 97, 99, 107, 46] :=
   ascii_eval _ ['r','a','c','k','.'] _ (by decide) (by decide) (by decide)
+
+private theorem ascii_ra : ascii "retry-after" = [114, 101, 116, 114, 121, 45, 97, 102, 116, 101, 114] :=
+  ascii_eval _ ['r','e','t','r','y','-','a','f','t','e','r'] _ (by decide) (by decide) (by decide)
 
 private theorem ascii_ofList (s : String) (cs : List Char)
     (hs : s = String.ofList cs) (ha : ∀ c ∈ cs, c.toNat < 128) :
@@ -1358,6 +1373,9 @@ private theorem otherRoleFields_bytes : otherRoleFields =
     [[104,111,115,116], [101,120,112,101,99,116], [116,101],
      [97,117,116,104,111,114,105,122,97,116,105,111,110],
      [112,114,111,120,121,45,97,117,116,104,111,114,105,122,97,116,105,111,110],
+     [112,114,111,120,121,45,97,117,116,104,101,110,116,105,99,97,116,101],
+     [112,114,111,120,121,45,97,117,116,104,101,110,116,105,99,97,116,105,111,110,45,105,110,102,111],
+     [97,103,101],
      [99,111,111,107,105,101], [114,97,110,103,101], [105,102,45,109,97,116,99,104],
      [105,102,45,110,111,110,101,45,109,97,116,99,104],
      [105,102,45,109,111,100,105,102,105,101,100,45,115,105,110,99,101],
@@ -1371,6 +1389,9 @@ private theorem otherRoleFields_bytes : otherRoleFields =
   have h3 := ascii_ofList "te" ['t','e'] (by decide) (by decide)
   have h4 := ascii_ofList "authorization" ['a','u','t','h','o','r','i','z','a','t','i','o','n'] (by decide) (by decide)
   have h5 := ascii_ofList "proxy-authorization" ['p','r','o','x','y','-','a','u','t','h','o','r','i','z','a','t','i','o','n'] (by decide) (by decide)
+  have h5a := ascii_ofList "proxy-authenticate" ['p','r','o','x','y','-','a','u','t','h','e','n','t','i','c','a','t','e'] (by decide) (by decide)
+  have h5b := ascii_ofList "proxy-authentication-info" ['p','r','o','x','y','-','a','u','t','h','e','n','t','i','c','a','t','i','o','n','-','i','n','f','o'] (by decide) (by decide)
+  have h5c := ascii_ofList "age" ['a','g','e'] (by decide) (by decide)
   have h6 := ascii_ofList "cookie" ['c','o','o','k','i','e'] (by decide) (by decide)
   have h7 := ascii_ofList "range" ['r','a','n','g','e'] (by decide) (by decide)
   have h8 := ascii_ofList "if-match" ['i','f','-','m','a','t','c','h'] (by decide) (by decide)
@@ -1384,7 +1405,7 @@ private theorem otherRoleFields_bytes : otherRoleFields =
   have h16 := ascii_ofList "user-agent" ['u','s','e','r','-','a','g','e','n','t'] (by decide) (by decide)
   have h17 := ascii_ofList "via" ['v','i','a'] (by decide) (by decide)
   have h18 := ascii_ofList "forwarded" ['f','o','r','w','a','r','d','e','d'] (by decide) (by decide)
-  rw [h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18]
+  rw [h1, h2, h3, h4, h5, h5a, h5b, h5c, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18]
   decide
 
 private theorem singleton_not_dup_of_nodup_names {fs : List RField}
@@ -1576,7 +1597,7 @@ theorem canonical200_conforms (req : Request) (date body : Bytes) (from_ to_ : N
     List.filterMap_cons, List.filterMap_nil, List.flatMap_nil,
     List.any_cons, List.any_nil, List.take_succ_cons, List.append_nil,
     hw_has_ka, hw_has_upg, hw_has_pc,
-    ascii_date, ascii_ct, ascii_cl, ascii_sc, ascii_wse, ascii_wsp, ascii_rack_pfx, ascii_app_json]
+    ascii_date, ascii_ct, ascii_cl, ascii_sc, ascii_wse, ascii_wsp, ascii_rack_pfx, ascii_ra, ascii_app_json]
   simp [h11, hcl_dec, hdate, htlo, hthi, hd_head, hcl_head, hd_q, hcl_q,
     date_not_mem_listResponseFields, cl_not_mem_listResponseFields, h_date_not_role', h_cl_not_role']
 
@@ -1679,7 +1700,7 @@ theorem canonical204_conforms (req : Option Request) (date : Bytes) (from_ to_ :
     List.filterMap_cons, List.filterMap_nil, List.flatMap_nil,
     List.any_nil, List.length_nil, List.take_succ_cons, List.append_nil,
     hw_has_ka, hw_has_upg, hw_has_pc,
-    ascii_date, ascii_ct, ascii_cl, ascii_sc, ascii_wse, ascii_wsp, ascii_rack_pfx]
+    ascii_date, ascii_ct, ascii_cl, ascii_sc, ascii_wse, ascii_wsp, ascii_rack_pfx, ascii_ra]
   simp [hdate, htlo, hthi, hd_head, hd_q, date_not_mem_listResponseFields, h_date_not_role']
 
 /-! ## 206 multipart/byteranges and OPTIONS response rules -/
@@ -1704,7 +1725,7 @@ theorem judgeWritten_206_multipart_boundary (ctx : ResponseContext) (interim : L
   left; left; left; left; left; left; left; left; left; left; left; left; left; right
   left
   simp only [h206, ↓reduceIte, List.mem_append]
-  left; right
+  left; left; right
   simp [hmp, hnob]
 
 /-- **206 `multipart/byteranges` single-range prohibition (RFC 9110 §15.3.7.2):**
@@ -1726,7 +1747,7 @@ theorem judgeWritten_206_multipart_single_range (ctx : ResponseContext) (interim
   left; left; left; left; left; left; left; left; left; left; left; left; left; right
   left
   simp only [h206, ↓reduceIte, List.mem_append]
-  right
+  left; right
   simp [hmp, hsingle]
 
 /-- **Server-answered `OPTIONS` feature header recommendation (RFC 9110 §9.3.7):**
@@ -1750,5 +1771,135 @@ theorem judgeWritten_own_options_2xx_allow (ctx : ResponseContext) (interim : Li
   simp only [hown, not_true_eq_false, ↓reduceIte, List.mem_append]
   left; left; left; left; right
   simp [hopt, hlo, hhi, hnof]
+
+/-! ## Role statuses, 401 challenges, 301 Location, Retry-After, and 206 If-Range -/
+
+/-- **Proxy/gateway status codes prohibited from origin servers (RFC 9110 §2.2):**
+whenever the server itself generates a proxy/gateway status code (`203`, `407`,
+`502`, `504`), `judgeWritten` emits a `Req.respRoleElements` violation. -/
+theorem judgeWritten_own_other_role_status (ctx : ResponseContext) (interim : List Written)
+    (w : Written) (content : Bytes) (chunked : Option ChunkedContent) (trailing : Bytes)
+    (hown : ctx.own = true)
+    (hstat : otherRoleStatuses.contains w.status = true) :
+    ∃ v ∈ judgeWritten ctx interim w content chunked trailing, v.requirement = Req.respRoleElements := by
+  unfold judgeWritten
+  dsimp +zetaHave only
+  refine ⟨violation Req.respRoleElements
+    s!"the server generated status {w.status}, a status code of another role"
+    "no proxy or gateway status code (203, 407, 502, 504)" (toString w.status), ?_, rfl⟩
+  simp only [List.mem_append]
+  left; left; left; left; left; left; left; left; right
+  right
+  simp [hown, List.contains_iff_mem.mp hstat]
+
+/-- **401 `WWW-Authenticate` challenge syntax (RFC 9110 §11.6.1):**
+whenever the server itself generates a `401` response whose `WWW-Authenticate`
+field(s) do not match `1#challenge`, `judgeWritten` emits a `Req.resp401Challenge`
+violation. -/
+theorem judgeWritten_own_401_challenge (ctx : ResponseContext) (interim : List Written)
+    (w : Written) (content : Bytes) (chunked : Option ChunkedContent) (trailing : Bytes)
+    (hown : ctx.own = true)
+    (h401 : w.status = 401)
+    (hbad : ¬ (w.get "www-authenticate").all isChallengeList = true) :
+    ∃ v ∈ judgeWritten ctx interim w content chunked trailing, v.requirement = Req.resp401Challenge := by
+  unfold judgeWritten
+  dsimp +zetaHave only
+  by_cases hemp : w.get "www-authenticate" = []
+  · refine ⟨violation Req.resp401Challenge "the 401 response carries no WWW-Authenticate field"
+      "a challenge (auth-scheme [ 1*SP ( token68 / #auth-param ) ])" "(absent)", ?_, rfl⟩
+    simp only [List.mem_append]
+    left; left; left; left; left; left; left; left; left; left; left; left; right
+    simp only [hown, not_true_eq_false, ↓reduceIte, List.mem_append]
+    left; left; left; right
+    simp [h401, hemp]
+  · refine ⟨violation Req.resp401Challenge
+      "the 401 response's WWW-Authenticate field does not match the challenge grammar"
+      "1#challenge (auth-scheme [ 1*SP ( token68 / #auth-param ) ])"
+      (showBytes (joinWith (ascii ", ") (w.get "www-authenticate"))), ?_, rfl⟩
+    simp only [List.mem_append]
+    left; left; left; left; left; left; left; left; left; left; left; left; right
+    simp only [hown, not_true_eq_false, ↓reduceIte, List.mem_append]
+    left; left; left; right
+    simp [h401, hemp, hbad]
+
+/-- **301 `Location` URI-reference syntax (RFC 9110 §10.2.2, §15.4.2):**
+whenever the server itself generates a `301` response whose `Location` field(s)
+do not match `URI-reference`, `judgeWritten` emits a `Req.resp301Location`
+violation. -/
+theorem judgeWritten_own_301_location_syntax (ctx : ResponseContext) (interim : List Written)
+    (w : Written) (content : Bytes) (chunked : Option ChunkedContent) (trailing : Bytes)
+    (hown : ctx.own = true)
+    (h301 : w.status = 301)
+    (hbad : ¬ (w.get "location").all isUriReference = true) :
+    ∃ v ∈ judgeWritten ctx interim w content chunked trailing, v.requirement = Req.resp301Location := by
+  unfold judgeWritten
+  dsimp +zetaHave only
+  by_cases hemp : w.get "location" = []
+  · refine ⟨violation Req.resp301Location "the 301 response carries no Location field"
+      "a Location field containing a URI-reference" "(absent)", ?_, rfl⟩
+    simp only [List.mem_append]
+    left; left; left; left; left; left; left; left; left; left; left; left; right
+    simp only [hown, not_true_eq_false, ↓reduceIte, List.mem_append]
+    left; left; left; left; left; left; left; left; right
+    simp [h301, hemp]
+  · refine ⟨violation Req.resp301Location
+      "the 301 response's Location field is not a valid URI-reference"
+      "URI-reference (RFC 9110 §10.2.2)"
+      (showBytes (joinWith (ascii ", ") (w.get "location"))), ?_, rfl⟩
+    simp only [List.mem_append]
+    left; left; left; left; left; left; left; left; left; left; left; left; right
+    simp only [hown, not_true_eq_false, ↓reduceIte, List.mem_append]
+    left; left; left; left; left; left; left; left; right
+    simp [h301, hemp, hbad]
+
+/-- **Server-generated `Retry-After` syntax (RFC 9110 §10.2.3, §2.2):**
+whenever the server generates a `Retry-After` header whose value is neither an
+`IMF-fixdate` nor `delay-seconds` (`1*DIGIT`), `judgeWritten` emits a
+`Req.respSyntax` violation. -/
+theorem judgeWritten_retry_after_invalid (ctx : ResponseContext) (interim : List Written)
+    (w : Written) (content : Bytes) (chunked : Option ChunkedContent) (trailing : Bytes)
+    (f : RField) (hf : f ∈ w.fields)
+    (hown : ctx.own = true)
+    (hname : f.name = ascii "retry-after")
+    (hbad : isRetryAfter f.value = false) :
+    ∃ v ∈ judgeWritten ctx interim w content chunked trailing, v.requirement = Req.respSyntax := by
+  unfold judgeWritten
+  dsimp +zetaHave only
+  refine ⟨violation Req.respSyntax
+    "the Retry-After the server generated is neither an IMF-fixdate nor delay-seconds"
+    "IMF-fixdate or 1*DIGIT" (showBytes f.value), ?_, rfl⟩
+  simp only [List.mem_append]
+  left; left; left; left; left; left; left; left; left; left; left; left; left; left; left; left; left; left
+  right
+  simp only [List.mem_filterMap, List.mem_filter]
+  exact ⟨f, ⟨⟨hf, by simp [hown]⟩, by simp [hname]⟩, by simp [hbad]⟩
+
+/-- **206 `If-Range` extra representation header avoidance (RFC 9110 §15.3.7):**
+whenever a server generates an extra representation header field (such as
+`Content-Type` other than `multipart/byteranges`, `Content-Encoding`,
+`Content-Language`, or `Last-Modified`) on a `206` response to a request with
+`If-Range`, `judgeWritten` emits a `Req.resp206IfRange` violation. -/
+theorem judgeWritten_206_if_range_extra_rep (ctx : ResponseContext) (interim : List Written)
+    (w : Written) (content : Bytes) (chunked : Option ChunkedContent) (trailing : Bytes)
+    (f : RField) (hf : f ∈ w.fields)
+    (hown : ctx.own = true)
+    (h206 : w.status = 206)
+    (hir : (ctx.request.any fun r => fieldValues r.fields (ascii "if-range") ≠ []) = true)
+    (hrep : representationFields.contains f.name = true)
+    (hnotmp : ¬ (f.name = ascii "content-type" ∧ mediaTypeBase f.value = ascii "multipart/byteranges")) :
+    ∃ v ∈ judgeWritten ctx interim w content chunked trailing, v.requirement = Req.resp206IfRange := by
+  unfold judgeWritten
+  dsimp +zetaHave only
+  refine ⟨violation Req.resp206IfRange
+    s!"the server generated extra representation header {showBytes f.name} in a 206 response to an If-Range request"
+    "no extra representation header fields beyond those required"
+    (showBytes f.name), ?_, rfl⟩
+  simp only [List.mem_append]
+  left; left; left; left; left; left; left; left; left; left; left; left; left; right
+  left
+  simp only [h206, ↓reduceIte, List.mem_append]
+  right
+  simp only [hir, ↓reduceIte, List.mem_map, List.mem_filter]
+  exact ⟨f, ⟨⟨hf, by simp [hown]⟩, by simp [List.contains_iff_mem.mp hrep, hnotmp]⟩, rfl⟩
 
 end RackProof.Rack

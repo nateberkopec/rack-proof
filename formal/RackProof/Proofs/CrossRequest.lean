@@ -58,12 +58,13 @@ def Accept.Revalidates304 (spec : ResponseSpec) (oks : List (Bytes × Nat × Opt
       a.response.contentLengthMustBe = len'.map (·, Req.resp304ContentLength)
 
 /-- A 206 to a GET for a target an earlier 200 answered repeats that 200's
-validator fields (RFC 9110 §15.3.7). -/
+validator fields, and when `If-Range` is absent, its representation header
+fields (RFC 9110 §15.3.7). -/
 def Accept.Revalidates206 (spec : ResponseSpec) (oks : List (Bytes × Nat × Option Nat))
     (q : Request) (a : Accept) : Prop :=
   spec.status = 206 → q.line.method = ascii "GET" → ∀ p len, (q.line.target, p, len) ∈ oks →
     ∃ p' len', (q.line.target, p', len') ∈ oks ∧
-      a.response.sameValidatorsAs = some (p', Req.resp206Fields, validatorFields)
+      a.response.sameValidatorsAs = some (p', Req.resp206Fields, partialContentFields q)
 
 /-- Every cross-request rule, for one delivery. -/
 structure Accept.CrossRequest (spec : ResponseSpec) (index : Nat) (label : Option Requirement)

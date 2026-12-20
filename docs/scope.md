@@ -286,7 +286,7 @@ The scope of "docs/http/rfc9110.md" is:
 | 1.4. Specifications Obsoleted by This Document | out-of-scope | — | Informative HTTP semantics introduction, history, and obsoleted RFC list |
 | 2. Conformance | in-scope | — | Conformance overview; normative rules in §2.2–§2.5 |
 | 2.1. Syntax Notation | out-of-scope | — | ABNF syntax notation conventions |
-| 2.2. Requirements Notation | in-scope | `HTTP-RESPONSE-ROLE-ELEMENTS`, `HTTP-RESPONSE-SYNTAX` | Partial gap: proxy-only response headers (`Proxy-Authenticate`, `Age`) and status codes (`203`, `407`, `502`, `504`) not yet checked under `HTTP-RESPONSE-ROLE-ELEMENTS` |
+| 2.2. Requirements Notation | in-scope | `HTTP-RESPONSE-ROLE-ELEMENTS`, `HTTP-RESPONSE-SYNTAX` | — |
 | 2.3. Length Requirements | in-scope | — | Protocol element length limits covered by `HTTP-FIELDS-TOO-LARGE`, `HTTP-TARGET-TOO-LONG`, and `SEC-SIZE-LIMITS` |
 | 2.4. Error Handling | in-scope | — | Error handling and recovery permissions referenced across lenient `HTTP-*` rules |
 | 2.5. Protocol Version | in-scope | — | Protocol version semantics covered by `HTTP-VERSION-MAJOR`, `HTTP-VERSION-MINOR`, and `HTTP-RESPONSE-VERSION` |
@@ -407,8 +407,8 @@ The scope of "docs/http/rfc9110.md" is:
 | 10.1.5. User-Agent | out-of-scope | — | Client-generated informational headers (`From`, `Referer`, `User-Agent`) passed opaquely to Rack |
 | 10.2. Response Context Fields | in-scope | — | Message context fields overview; server-enforced headers in §10.1.1, §10.1.4, §10.2.1, and §10.2.4 |
 | 10.2.1. Allow | in-scope | `HTTP-RESPONSE-405-ALLOW` | — |
-| 10.2.2. Location | out-of-scope | — | Application-owned `Location` URI semantics (server-generated 301 presence checked under `HTTP-RESPONSE-301-LOCATION`) |
-| 10.2.3. Retry-After | out-of-scope | — | Application/operational retry policy (`Retry-After` singleton syntax enforced by `HTTP-RESPONSE-FIELD-NOT-REPEATED`) |
+| 10.2.2. Location | out-of-scope | — | Application-owned `Location` URI semantics (server-generated 301 presence and `URI-reference` syntax checked under `HTTP-RESPONSE-301-LOCATION`) |
+| 10.2.3. Retry-After | out-of-scope | — | Application/operational retry policy (`Retry-After` singleton syntax enforced by `HTTP-RESPONSE-FIELD-NOT-REPEATED` and server-generated `HTTP-date / delay-seconds` syntax enforced by `HTTP-RESPONSE-SYNTAX`) |
 | 10.2.4. Server | in-scope | — | Origin-server `Server` header field; quoted by `HTTP-RESPONSE-ROLE-ELEMENTS` and checked as singleton in `Response.lean` |
 | 11. HTTP Authentication | out-of-scope | — | Application-owned HTTP authentication framework and credential verification (401 `WWW-Authenticate` requirement in §11.6.1) |
 | 11.1. Authentication Scheme | out-of-scope | — | Application-owned HTTP authentication framework and credential verification (401 `WWW-Authenticate` requirement in §11.6.1) |
@@ -417,7 +417,7 @@ The scope of "docs/http/rfc9110.md" is:
 | 11.4. Credentials | out-of-scope | — | Application-owned HTTP authentication framework and credential verification (401 `WWW-Authenticate` requirement in §11.6.1) |
 | 11.5. Establishing a Protection Space (Realm) | out-of-scope | — | Application-owned HTTP authentication framework and credential verification (401 `WWW-Authenticate` requirement in §11.6.1) |
 | 11.6. Authenticating Users to Origin Servers | out-of-scope | — | Application-owned HTTP authentication framework and credential verification (401 `WWW-Authenticate` requirement in §11.6.1) |
-| 11.6.1. WWW-Authenticate | in-scope | `HTTP-RESPONSE-401-CHALLENGE` | Partial gap: checks header presence on 401, not non-empty `challenge` syntax |
+| 11.6.1. WWW-Authenticate | in-scope | `HTTP-RESPONSE-401-CHALLENGE` | — |
 | 11.6.2. Authorization | out-of-scope | — | Application-owned HTTP authentication framework and credential verification (401 `WWW-Authenticate` requirement in §11.6.1) |
 | 11.6.3. Authentication-Info | out-of-scope | — | Application-owned HTTP authentication framework and credential verification (401 `WWW-Authenticate` requirement in §11.6.1) |
 | 11.7. Authenticating Clients to Proxies | out-of-scope | — | Proxy/intermediary authentication (`Proxy-Authenticate`, `Proxy-Authorization`) |
@@ -469,7 +469,7 @@ The scope of "docs/http/rfc9110.md" is:
 | 15.3.4. 203 Non-Authoritative Information | out-of-scope | — | Transforming proxy/intermediary status code (`203 Non-Authoritative Information`) |
 | 15.3.5. 204 No Content | in-scope | — | `204 No Content` framing rules covered by `HTTP-NO-CONTENT-STATUS` |
 | 15.3.6. 205 Reset Content | in-scope | `HTTP-RESPONSE-205-NO-CONTENT` | — |
-| 15.3.7. 206 Partial Content | in-scope | `HTTP-RESPONSE-206-FIELDS` | Partial gap: non-`If-Range` representation headers (`MUST`) and `If-Range` extra-header avoidance (`SHOULD NOT`) not yet modeled |
+| 15.3.7. 206 Partial Content | in-scope | `HTTP-RESPONSE-206-FIELDS`, `HTTP-RESPONSE-206-IF-RANGE` | — |
 | 15.3.7.1. Single Part | in-scope | `HTTP-RESPONSE-206-CONTENT-RANGE` | — |
 | 15.3.7.2. Multiple Parts | in-scope | `HTTP-RESPONSE-206-MULTIPART` | — |
 | 15.3.7.3. Combining Parts | out-of-scope | — | Client-side byte-range part reassembly |
