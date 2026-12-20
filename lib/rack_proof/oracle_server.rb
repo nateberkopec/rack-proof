@@ -23,9 +23,13 @@ module RackProof
       ".html" => "text/html; charset=utf-8",
       ".json" => "application/json; charset=utf-8",
       ".js" => "application/javascript; charset=utf-8",
+      ".mjs" => "application/javascript; charset=utf-8",
       ".css" => "text/css; charset=utf-8",
       ".svg" => "image/svg+xml",
       ".png" => "image/png",
+      ".ico" => "image/x-icon",
+      ".woff2" => "font/woff2",
+      ".map" => "application/json; charset=utf-8",
       ".md" => "text/markdown; charset=utf-8",
       ".txt" => "text/plain; charset=utf-8"
     }.freeze
@@ -44,11 +48,15 @@ module RackProof
     end
 
     def url
-      "http://#{@host}:#{@port}/spec.html"
+      "http://#{@host}:#{@port}/"
+    end
+
+    def spec_url
+      "http://#{@host}:#{@port}/spec"
     end
 
     def oracle_url
-      "http://#{@host}:#{@port}/oracle.html"
+      "http://#{@host}:#{@port}/oracle"
     end
 
     def start
@@ -203,18 +211,22 @@ module RackProof
     end
 
     def serve_static(sock, path, head_only: false)
-      rel =
-        if path == "/"
-          File.file?(File.join(@site_dir, "index.html")) ? "index.html" : "spec.html"
-        else
-          path.delete_prefix("/")
-        end
+      rel = path == "/" ? "index.html" : path.delete_prefix("/")
       full = File.expand_path(rel, @site_dir)
       unless full == @site_dir || full.start_with?("#{@site_dir}/")
         return write_response(sock, 403, "text/plain", "Forbidden")
       end
 
-      return write_response(sock, 404, "text/plain", "Not Found") unless File.file?(full)
+      unless File.file?(full)
+        # SPA history fallback for clean client-side routes (/results, /spec/:docId, /oracle)
+        is_asset = rel.start_with?("assets/", "data/", "reports/") || !File.extname(rel).empty?
+        fallback = File.join(@site_dir, "index.html")
+        if !is_asset && File.file?(fallback)
+          full = fallback
+        else
+          return write_response(sock, 404, "text/plain", "Not Found")
+        end
+      end
 
       ext = File.extname(full).downcase
       ctype = CONTENT_TYPES.fetch(ext, "application/octet-stream")

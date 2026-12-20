@@ -20,26 +20,29 @@ OptionParser.new do |opts|
   opts.on("-d", "--site-dir DIR", "Directory to serve (default: tmp/site)") { |v| site_dir = v }
   opts.on("-r", "--reports-dir DIR", "Directory containing conformance report JSON files") { |v| reports_dir = v }
   opts.on("--ref REF", "Git ref for GitHub source links (default: main)") { |v| ref = v }
-  opts.on("--no-build", "Skip rebuilding spec.html before starting the server") { build = false }
+  opts.on("--no-build", "Skip rebuilding site data and SPA before starting the server") { build = false }
 end.parse!
 
-spec_path = File.join(site_dir, "spec.html")
-oracle_path = File.join(site_dir, "oracle.html")
-if build || !File.exist?(spec_path) || !File.exist?(oracle_path)
+index_path = File.join(site_dir, "index.html")
+manifest_path = File.join(site_dir, "data/manifest.json")
+if build || !File.exist?(index_path) || !File.exist?(manifest_path)
   viewer = RackProof::SpecViewer.new(reports_dir: reports_dir, ref: ref)
-  data = viewer.write(spec_path)
-  RackProof::OracleViewer.new(reports_dir: reports_dir, ref: ref).write(oracle_path, data: data)
+  data = viewer.write_data(site_dir)
+  web_dir = File.join(RackProof::ROOT, "web")
+  unless system("npm", "--prefix", web_dir, "run", "build")
+    abort "Failed to build frontend SPA in #{web_dir}"
+  end
   stats = data[:stats]
-  puts "Built #{spec_path} and #{oracle_path} (#{stats[:rule_count]} requirements, #{stats[:document_count]} documents" \
+  puts "Built #{site_dir} (#{stats[:rule_count]} requirements, #{stats[:document_count]} documents" \
        "#{", #{stats[:server_count]} servers" if stats[:server_count].positive?})"
 end
 
 server = RackProof::OracleServer.new(site_dir: site_dir, host: host, port: port)
 server.start
 puts "Serving Rack Proof web workbench:"
-puts "  Spec:   #{server.url}"
-puts "  Oracle: #{server.oracle_url}"
-puts "  Results: http://#{server.host}:#{server.port}/index.html" if File.exist?(File.join(site_dir, "index.html"))
+puts "  Results: http://#{server.host}:#{server.port}/results"
+puts "  Spec:    #{server.spec_url}"
+puts "  Oracle:  #{server.oracle_url}"
 puts "Press Ctrl-C to stop."
 
 %w[INT TERM].each do |sig|

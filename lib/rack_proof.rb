@@ -20,7 +20,6 @@ require_relative "rack_proof/scope_manifest"
 require_relative "rack_proof/site_nav"
 require_relative "rack_proof/report"
 require_relative "rack_proof/spec_viewer"
-require_relative "rack_proof/oracle_viewer"
 require_relative "rack_proof/oracle_server"
 require_relative "rack_proof/oracle_coverage"
 

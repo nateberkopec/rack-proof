@@ -146,40 +146,47 @@ class SpecViewerTest < Minitest::Test
       assert_equal({ status: "warn", count: 2 }, rec_conf["puma"])
       assert_equal({ status: "pass", count: 0 }, rec_conf["falcon"])
 
-      html = v.render_html(data)
-      assert_includes html, '<a class="site-nav-link" href="index.html">Results</a>'
-      assert_includes html, '<a class="site-nav-link is-active" href="spec.html" aria-current="page">Spec</a>'
-      assert_includes html, '<a class="site-nav-link" href="oracle.html">Oracle</a>'
-      assert_includes html, "View in Results"
-      assert_includes html, '"servers":["puma","falcon"]'
+      Dir.mktmpdir do |site_dir|
+        v.write_data(site_dir, data: data)
+        manifest = JSON.parse(File.read(File.join(site_dir, "data/manifest.json")))
+        conformance = JSON.parse(File.read(File.join(site_dir, "data/conformance.json")))
+        assert_equal %w[puma falcon], manifest["servers"]
+        assert_equal %w[puma falcon], conformance["servers"].map { |s| s["server"] }
+      end
     end
   end
 
-  def test_write_emits_self_contained_html
+  def test_write_data_emits_split_json_dataset
     Dir.mktmpdir do |dir|
-      out_path = File.join(dir, "spec.html")
+      site_dir = File.join(dir, "site")
       empty_reports = File.join(dir, "no-reports")
 
-      data = viewer(reports_dir: empty_reports).write(out_path)
-      assert File.exist?(out_path)
-
-      html = File.read(out_path, encoding: "UTF-8")
-      assert html.start_with?("<!DOCTYPE html>")
-      assert_includes html, "<title>Rack Proof — Specification</title>"
-      assert_includes html, "const RULES ="
-      assert_includes html, "function highlightLean("
-      assert_includes html, "function buildDisputeUrl("
-      assert_includes html, "function isAllServersFail("
-      assert_includes html, 'id="splitter"'
-      assert_includes html, "HTTP-HOST-DUPLICATE"
-      assert_includes html, "RACK-ENV-PATH-INFO"
-      assert_includes html, "SEC-OBS-FOLD"
-      assert_includes html, '<nav class="site-nav" aria-label="Primary">'
-      assert_includes html, "oracle.html?rule="
-      refute_includes html, 'id="panel-oracle"'
-      refute_includes html, 'id="tab-oracle"'
-      refute_includes html, "const ORACLE_PRESETS ="
+      data = viewer(reports_dir: empty_reports).write_data(site_dir)
       assert_equal 0, data[:stats][:server_count]
+
+      manifest = JSON.parse(File.read(File.join(site_dir, "data/manifest.json")))
+      rules = JSON.parse(File.read(File.join(site_dir, "data/rules.json")))
+      oracle_data = JSON.parse(File.read(File.join(site_dir, "data/oracle.json")))
+      conformance = JSON.parse(File.read(File.join(site_dir, "data/conformance.json")))
+
+      assert_equal data[:stats][:rule_count], manifest["rule_order"].size
+      assert_equal data[:stats][:document_count], manifest["stats"]["document_count"]
+      assert rules.key?("HTTP-HOST-DUPLICATE")
+      assert rules.key?("RACK-ENV-PATH-INFO")
+      assert rules.key?("SEC-OBS-FOLD")
+      refute rules["HTTP-HOST-DUPLICATE"].key?("verdict_raw"), "rules.json must omit raw oracle verdict trees"
+      assert_equal "reject", oracle_data.dig("rule_verdicts", "HTTP-HOST-DUPLICATE", "verdict")
+      refute_empty oracle_data["presets"]
+      assert_equal [], conformance["servers"]
+
+      # Every document has its own lazy-loadable JSON chunk with rendered HTML and TOC
+      data[:documents].each do |doc|
+        doc_file = File.join(site_dir, "data/docs/#{doc[:id]}.json")
+        assert File.exist?(doc_file), "missing per-doc JSON: #{doc_file}"
+        parsed = JSON.parse(File.read(doc_file))
+        assert_equal doc[:id], parsed["id"]
+        refute_empty parsed["html"]
+      end
     end
   end
 
@@ -371,13 +378,10 @@ class SpecViewerTest < Minitest::Test
       end
     end
 
-    # TOC marks out-of-scope and partial entries, doc meta bar surfaces partial count,
-    # and HTML includes revealSectionTarget helper.
-    html = viewer.render_html(data)
-    assert_includes html, "toc-link toc-l2 is-out-of-scope"
-    assert_includes html, "is-partial"
-    assert_includes html, '<span class="doc-meta-partial">1 partial</span>'
-    assert_includes html, "function revealSectionTarget("
+    # Heading permalink anchors and intro out-of-scope anchors are present in rendered HTML.
+    assert_includes rfc9112[:html], 'class="heading-anchor"'
+    assert rfc9112[:toc].any? { |t| t[:out_of_scope] }
+    assert rfc9112[:toc].any? { |t| t[:partial] }
   end
 
   def test_embeds_oracle_presets_structured_verdicts_and_verbatim_quotes
@@ -401,32 +405,11 @@ class SpecViewerTest < Minitest::Test
     refute_empty dup_host[:input_hex]
     refute_empty dup_host[:quotes]
     assert_equal "reject", dup_host.dig(:verdict_raw, "verdict")
-
-    oracle_html = RackProof::OracleViewer.new(oracle: oracle).render_html(data)
-    assert_includes oracle_html, "<title>Rack Proof — Oracle</title>"
-    assert_includes oracle_html, '<a class="site-nav-link" href="index.html">Results</a>'
-    assert_includes oracle_html, '<a class="site-nav-link" href="spec.html">Spec</a>'
-    assert_includes oracle_html, '<a class="site-nav-link is-active" href="oracle.html" aria-current="page">Oracle</a>'
-    assert_includes oracle_html, "const ORACLE_PRESETS ="
-    assert_includes oracle_html, 'id="oracle-wire"'
-    assert_includes oracle_html, 'id="oracle-resp-status"'
-    assert_includes oracle_html, 'id="oracle-resp-headers"'
-    assert_includes oracle_html, 'id="oracle-resp-body"'
-    assert_includes oracle_html, "function initOracleExplorer("
-    assert_includes oracle_html, "function renderVerdict("
-    assert_includes oracle_html, 'href="spec.html#'
-    assert_includes oracle_html, 'params.get("rule")'
-    assert_includes oracle_html, 'params.get("input")'
-
-    spec_html = viewer.render_html(data)
-    assert_includes spec_html, "Open in Oracle"
-    assert_includes spec_html, "oracle.html?rule="
-    refute_includes spec_html, 'id="panel-oracle"'
   end
 
-  def test_oracle_server_serves_spec_and_live_lean_verdicts
+  def test_oracle_server_serves_spa_fallback_and_live_lean_verdicts
     Dir.mktmpdir do |dir|
-      File.write(File.join(dir, "spec.html"), "<!DOCTYPE html><title>Test Spec</title>")
+      File.write(File.join(dir, "index.html"), "<!DOCTYPE html><title>Rack Proof SPA</title>")
       server = RackProof::OracleServer.new(site_dir: dir, host: "127.0.0.1", port: 0, oracle: oracle)
       server.start_background
       begin
@@ -436,9 +419,16 @@ class SpecViewerTest < Minitest::Test
         assert_equal "ok", health["status"]
         assert_equal "rackproof-oracle", health["engine"]
 
-        spec_res = Net::HTTP.get_response(URI("http://127.0.0.1:#{server.port}/"))
-        assert_equal "200", spec_res.code
-        assert_includes spec_res.body, "<title>Test Spec</title>"
+        # Root and client-side SPA routes fall back to index.html
+        %w[/ /results /spec/http-rfc9112 /oracle].each do |path|
+          res = Net::HTTP.get_response(URI("http://127.0.0.1:#{server.port}#{path}"))
+          assert_equal "200", res.code, "expected 200 for SPA path #{path}"
+          assert_includes res.body, "<title>Rack Proof SPA</title>"
+        end
+
+        # Missing static/data assets still return 404
+        missing_res = Net::HTTP.get_response(URI("http://127.0.0.1:#{server.port}/data/does-not-exist.json"))
+        assert_equal "404", missing_res.code
 
         judge_uri = URI("http://127.0.0.1:#{server.port}/api/oracle/judge")
         req = Net::HTTP::Post.new(judge_uri, "Content-Type" => "application/json")
@@ -483,15 +473,11 @@ class SpecViewerTest < Minitest::Test
     end
   end
 
-  def test_level4_interpretations_attached_to_rules_and_rendered
+  def test_level4_interpretations_attached_to_rules
     data = viewer.build_data
     assert_operator data[:stats][:interpretation_count], :>=, 1
     assert_equal "ecosystem_divergence", data[:rules].dig("HTTP-DATE-ORIGIN", :interpretation, "kind")
     assert_nil data[:rules].dig("HTTP-HOST-DUPLICATE", :interpretation)
-
-    html = viewer.render_html(data)
-    assert_includes html, "interpretation-box"
-    assert_includes html, "Ecosystem divergence"
   end
 
   def test_rack_requirements_are_marked_na_for_http_only_servers
@@ -548,11 +534,6 @@ class SpecViewerTest < Minitest::Test
       sec_fold = data[:rules].fetch("SEC-OBS-FOLD").fetch(:conformance)
       assert_equal({ status: "pass", count: 0 }, sec_fold["nginx"])
       assert_equal({ status: "pass", count: 0 }, sec_fold["hyper"])
-
-      html = v.render_html(data)
-      assert_includes html, 'res.status === "na"'
-      assert_includes html, "Rack-only requirement"
-      assert_includes html, "HTTP-only server (Rack requirements do not apply)"
     end
   end
 end
