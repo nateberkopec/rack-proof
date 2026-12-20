@@ -136,6 +136,7 @@ module RackProof
       # Scope bound sentences to each document and section so matches are exact
       # and never highlight inside out-of-scope sections.
       manifest_docs = File.exist?(File.join(@root, ScopeManifest::MANIFEST_REL)) ? ScopeManifest.parse_manifest(@root) : {}
+      interpretations = Interpretations.by_requirement(@root)
       rules_by_doc = Hash.new { |h, k| h[k] = [] }
       rules_by_doc_anchor = Hash.new { |h, k| h[k] = Hash.new { |h2, k2| h2[k2] = [] } }
       rules.each do |id, rule|
@@ -167,6 +168,7 @@ module RackProof
           must_count: must_n,
           should_count: should_n,
           in_scope_sections: scope_counts[:in_scope],
+          partial_sections: scope_counts[:partial],
           unmodeled_sections: scope_counts[:unmodeled],
           out_of_scope_sections: scope_counts[:out_of_scope]
         )
@@ -214,6 +216,10 @@ module RackProof
           end
         }
 
+        if (interp = interpretations[id])
+          entry[:interpretation] = interp.to_h
+        end
+
         unless conformance[:servers].empty?
           entry[:unanimous_fail] = conformance[:unanimous].include?(id)
           entry[:conformance] = conformance[:servers].each_with_object({}) do |server, map|
@@ -252,6 +258,8 @@ module RackProof
       end
 
       missing_lean = lean_names.reject { |n| lean_decls.key?(n) }
+      partial_section_count = rendered_docs.sum { |d| d[:partial_sections].to_i }
+      unmodeled_section_count = rendered_docs.sum { |d| d[:unmodeled_sections].to_i }
 
       {
         documents: rendered_docs,
@@ -260,6 +268,7 @@ module RackProof
         oracle_presets: oracle_presets,
         lean_declarations: lean_decls,
         conformance: conformance,
+        interpretations: interpretations.transform_values(&:to_h),
         stats: {
           document_count: rendered_docs.length,
           rule_count: rules_payload.length,
@@ -269,6 +278,10 @@ module RackProof
           unmatched_sentences: unmatched,
           lean_symbol_count: lean_names.length,
           missing_lean_symbols: missing_lean,
+          partial_section_count: partial_section_count,
+          unmodeled_section_count: unmodeled_section_count,
+          open_gap_count: partial_section_count + unmodeled_section_count,
+          interpretation_count: interpretations.size,
           server_count: conformance[:servers].length
         }
       }
@@ -754,8 +767,10 @@ module RackProof
             .toc-link.is-code { font-family: var(--font-mono); font-size: 0.73rem; }
             .toc-link.is-out-of-scope { opacity: 0.55; font-weight: 400; }
             .toc-link.is-out-of-scope:hover { opacity: 0.95; }
-            .toc-link.is-unmodeled { color: var(--warn-fg); }
-            .toc-link.is-unmodeled::before {
+            .toc-link.is-unmodeled,
+            .toc-link.is-partial { color: var(--warn-fg); }
+            .toc-link.is-unmodeled::before,
+            .toc-link.is-partial::before {
               content: "";
               display: inline-block;
               width: 6px;
@@ -764,6 +779,10 @@ module RackProof
               background: var(--warn-fg);
               margin-right: 0.4rem;
               vertical-align: middle;
+            }
+            .toc-link.is-partial::before {
+              background: transparent;
+              border: 1.5px solid var(--warn-fg);
             }
 
             /* Center reading pane */
@@ -932,7 +951,8 @@ module RackProof
               margin: -0.2rem 0 0.6rem;
             }
 
-            .scope-unmodeled-banner {
+            .scope-unmodeled-banner,
+            .scope-partial-banner {
               display: flex;
               align-items: baseline;
               flex-wrap: wrap;
@@ -946,7 +966,8 @@ module RackProof
               margin: 0.25rem 0 0.85rem;
             }
 
-            .scope-unmodeled-badge {
+            .scope-unmodeled-badge,
+            .scope-partial-badge {
               font-size: 0.68rem;
               font-weight: 600;
               text-transform: uppercase;
@@ -957,7 +978,8 @@ module RackProof
               flex-shrink: 0;
             }
 
-            .doc-meta-unmodeled {
+            .doc-meta-unmodeled,
+            .doc-meta-partial {
               color: var(--warn-fg);
               font-weight: 500;
             }
@@ -1160,6 +1182,52 @@ module RackProof
               line-height: 1.55;
               color: var(--fg);
               margin: 0 0 1.05rem;
+            }
+
+            .interpretation-box {
+              font-size: 0.82rem;
+              line-height: 1.5;
+              background: var(--warn-bg);
+              border: 1px solid rgba(154, 103, 0, 0.28);
+              border-radius: 6px;
+              padding: 0.55rem 0.75rem;
+              margin: 0 0 1rem;
+              color: var(--fg);
+            }
+
+            .interpretation-head {
+              display: flex;
+              align-items: baseline;
+              flex-wrap: wrap;
+              gap: 0.4rem;
+              margin-bottom: 0.3rem;
+            }
+
+            .interpretation-badge {
+              font-size: 0.68rem;
+              font-weight: 600;
+              text-transform: uppercase;
+              letter-spacing: 0.03em;
+              padding: 0.06rem 0.4rem;
+              border-radius: 999px;
+              border: 1px solid var(--warn-fg);
+              color: var(--warn-fg);
+            }
+
+            .interpretation-summary {
+              font-weight: 600;
+              color: var(--fg);
+            }
+
+            .interpretation-rationale {
+              margin: 0;
+              color: var(--muted);
+            }
+
+            .interpretation-refs {
+              margin: 0.35rem 0 0;
+              font-size: 0.75rem;
+              color: var(--faint);
             }
 
             .inspector-section {
@@ -2712,6 +2780,18 @@ module RackProof
                 : "";
 
               const conformanceHtml = renderConformanceHtml(rule);
+              const interpretationHtml = rule.interpretation
+                ? `<div class="interpretation-box" data-interpretation-kind="${escapeHtml(rule.interpretation.kind)}">
+                    <div class="interpretation-head">
+                      <span class="interpretation-badge">${escapeHtml(rule.interpretation.kind_label || rule.interpretation.kind)}</span>
+                      <span class="interpretation-summary">${escapeHtml(rule.interpretation.summary)}</span>
+                    </div>
+                    <p class="interpretation-rationale">${escapeHtml(rule.interpretation.rationale)}</p>
+                    ${rule.interpretation.references && rule.interpretation.references.length > 0
+                      ? `<p class="interpretation-refs">References: ${escapeHtml(rule.interpretation.references.join(", "))}</p>`
+                      : ""}
+                  </div>`
+                : "";
               const disputeUrl = buildDisputeUrl(rule);
 
               document.getElementById("panel-rule").innerHTML = `
@@ -2724,6 +2804,7 @@ module RackProof
                   </span>
                 </div>
                 <p class="req-summary">${escapeHtml(rule.text)}</p>
+                ${interpretationHtml}
 
                 ${conformanceHtml}
 
@@ -4371,7 +4452,8 @@ module RackProof
     SectionNode = Struct.new(:level, :title, :anchor, :full_anchor, :body_lines, :scope_entry, :children, keyword_init: true) do
       def out_of_scope? = scope_entry&.out_of_scope? || false
       def unmodeled? = scope_entry&.unmodeled? || false
-      def in_scope? = !out_of_scope? && !unmodeled?
+      def partial? = scope_entry&.partial? || false
+      def in_scope? = !out_of_scope? && !unmodeled? && !partial?
       def rationale = scope_entry&.rationale.to_s
       def subtree_out_of_scope? = out_of_scope? && children.all?(&:subtree_out_of_scope?)
     end
@@ -4439,6 +4521,7 @@ module RackProof
 
       scope_counts = {
         in_scope: all_nodes.count(&:in_scope?),
+        partial: all_nodes.count(&:partial?),
         unmodeled: all_nodes.count(&:unmodeled?),
         out_of_scope: all_nodes.count(&:out_of_scope?)
       }
@@ -4453,9 +4536,10 @@ module RackProof
           title: node.title.gsub("`", ""),
           anchor: node.full_anchor,
           code: node.title.include?("`"),
+          partial: node.partial?,
           unmodeled: node.unmodeled?,
           out_of_scope: node.out_of_scope?,
-          reason: (node.out_of_scope? || node.unmodeled?) ? node.rationale : nil
+          reason: (node.out_of_scope? || node.unmodeled? || node.partial?) ? node.rationale : nil
         }
       end
 
@@ -4550,6 +4634,20 @@ module RackProof
         html << %(<section class="scope-unmodeled" data-scope="unmodeled">\n)
         html << %(<h#{node.level} id="#{node.full_anchor}">#{render_inline_md(node.title)}</h#{node.level}>\n) if node.level.positive?
         html << %(<div class="scope-unmodeled-banner"><span class="scope-unmodeled-badge">Unmodeled</span><span>#{render_inline_md(node.rationale)}</span></div>\n)
+        html << body_html
+        node.children.each do |child|
+          render_section_node(child, html, toc, sentences_by_anchor, cross_section_sentences, oracle_reqs, matched_tracker,
+                              inside_collapsed: false, parent_reason: nil)
+        end
+        html << %(</section>\n)
+        return
+      end
+
+      # Partially modeled section (in scope with wired rules, plus explicit open gap).
+      if node.partial?
+        html << %(<section class="scope-partial" data-scope="partial">\n)
+        html << %(<h#{node.level} id="#{node.full_anchor}">#{render_inline_md(node.title)}</h#{node.level}>\n) if node.level.positive?
+        html << %(<div class="scope-partial-banner"><span class="scope-partial-badge">Partial</span><span>#{render_inline_md(node.rationale)}</span></div>\n)
         html << body_html
         node.children.each do |child|
           render_section_node(child, html, toc, sentences_by_anchor, cross_section_sentences, oracle_reqs, matched_tracker,
@@ -4730,13 +4828,24 @@ module RackProof
       docs.map do |d|
         hidden = d[:id] == first_doc_id ? "" : " hidden"
         items = d[:toc].map do |t|
-          scope_cls = t[:out_of_scope] ? " is-out-of-scope" : (t[:unmodeled] ? " is-unmodeled" : "")
+          scope_cls =
+            if t[:out_of_scope]
+              " is-out-of-scope"
+            elsif t[:unmodeled]
+              " is-unmodeled"
+            elsif t[:partial]
+              " is-partial"
+            else
+              ""
+            end
           cls = "toc-link toc-l#{t[:level]}#{t[:code] ? " is-code" : ""}#{scope_cls}"
           title_attr =
             if t[:out_of_scope] && t[:reason]
               %( title="Out of scope: #{CGI.escapeHTML(t[:reason])}")
             elsif t[:unmodeled] && t[:reason]
               %( title="Unmodeled: #{CGI.escapeHTML(t[:reason])}")
+            elsif t[:partial] && t[:reason]
+              %( title="Partial: #{CGI.escapeHTML(t[:reason])}")
             else
               ""
             end
@@ -4758,8 +4867,11 @@ module RackProof
 
         meta_parts = []
         meta_parts << "#{d[:rule_count]} requirement#{"s" unless d[:rule_count] == 1}" if d[:rule_count].positive?
-        if d[:out_of_scope_sections].to_i.positive? || d[:unmodeled_sections].to_i.positive?
+        if d[:out_of_scope_sections].to_i.positive? || d[:unmodeled_sections].to_i.positive? || d[:partial_sections].to_i.positive?
           scope_bits = ["#{d[:in_scope_sections]} in-scope"]
+          if d[:partial_sections].to_i.positive?
+            scope_bits << %(<span class="doc-meta-partial">#{d[:partial_sections]} partial</span>)
+          end
           if d[:unmodeled_sections].to_i.positive?
             scope_bits << %(<span class="doc-meta-unmodeled">#{d[:unmodeled_sections]} unmodeled</span>)
           end

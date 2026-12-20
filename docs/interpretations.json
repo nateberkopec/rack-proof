@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "interpretations": [
+    {
+      "requirement": "HTTP-DATE-ORIGIN",
+      "kind": "ecosystem_divergence",
+      "skip_unanimous_audit": true,
+      "summary": "Ruby Rack servers omit automatic Date headers on application responses",
+      "rationale": "RFC 9110 §6.6.1 requires an origin server with a clock to send a Date header in all 2xx, 3xx, and 4xx responses. In practice, Ruby Rack servers leave Date generation to the application or upstream reverse proxy rather than synthesizing it on every response, so unanimous failure reflects a known ecosystem divergence rather than an oracle modeling bug.",
+      "references": [
+        "RFC 9110 §6.6.1",
+        "RFC 1945 §10.6"
+      ]
+    }
+  ]
+}

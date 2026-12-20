@@ -880,95 +880,95 @@
       ]
     },
     "docs/scope.md": {
-      "sourceHash": "fnv1a:181ff2aa",
+      "sourceHash": "fnv1a:4fb0a7e2",
       "examples": [
         {
           "name": "Every imported specification in docs/sources.json has a scope table in this manifest",
-          "line": 11
+          "line": 12
         },
         {
-          "name": "Every character of every imported specification is classified as in-scope, unmodeled, or out-of-scope",
-          "line": 13
+          "name": "Every character of every imported specification is classified as in-scope, partial, unmodeled, or out-of-scope",
+          "line": 14
         },
         {
           "name": "Every HTTP and Rack requirement in the Lean specification is mapped in this manifest",
-          "line": 15
+          "line": 16
         },
         {
           "name": "No section quoted as normative authority in Lean is marked out-of-scope",
-          "line": 17
+          "line": 18
         },
         {
           "name": "The scope inventory across all imported specifications is:",
-          "line": 21
+          "line": 22
         },
         {
           "name": "The scope of \"docs/rack/SPEC.md\" is:",
-          "line": 46
+          "line": 47
         },
         {
           "name": "The scope of \"docs/rack/rfc3875.md\" is:",
-          "line": 97
+          "line": 98
         },
         {
           "name": "The scope of \"docs/http/rfc9112.md\" is:",
-          "line": 192
+          "line": 193
         },
         {
           "name": "The scope of \"docs/http/rfc9110.md\" is:",
-          "line": 281
+          "line": 282
         },
         {
           "name": "The scope of \"docs/http/rfc1945.md\" is:",
-          "line": 598
+          "line": 599
         },
         {
           "name": "The scope of \"docs/http/rfc6265.md\" is:",
-          "line": 712
+          "line": 713
         },
         {
           "name": "The scope of \"docs/http/rfc6455.md\" is:",
-          "line": 785
+          "line": 786
         },
         {
           "name": "The scope of \"docs/http/rfc6585.md\" is:",
-          "line": 886
+          "line": 887
         },
         {
           "name": "The scope of \"docs/http/rfc9931.md\" is:",
-          "line": 917
+          "line": 918
         },
         {
           "name": "The scope of \"docs/http/rfc3986.md\" is:",
-          "line": 947
+          "line": 948
         },
         {
           "name": "The scope of \"docs/http/rfc5234.md\" is:",
-          "line": 1036
+          "line": 1037
         },
         {
           "name": "The scope of \"docs/http/rfc5789.md\" is:",
-          "line": 1074
+          "line": 1075
         },
         {
           "name": "The scope of \"docs/http/rfc6874.md\" is:",
-          "line": 1101
+          "line": 1102
         },
         {
           "name": "The scope of \"docs/http/rfc7239.md\" is:",
-          "line": 1123
+          "line": 1124
         },
         {
           "name": "The scope of \"docs/http/rfc7405.md\" is:",
-          "line": 1165
+          "line": 1166
         },
         {
           "name": "The scope of \"docs/http/rfc8297.md\" is:",
-          "line": 1184
+          "line": 1185
         },
         {
           "name": "The scope of \"docs/http/rfc9111.md\" is:",
-          "line": 1206
+          "line": 1207
         }
       ]
     },

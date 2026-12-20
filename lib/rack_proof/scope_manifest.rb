@@ -8,13 +8,14 @@ module RackProof
   #
   # Every imported source file is partitioned into contiguous character spans
   # [start_char, end_char) covering 0...content.length with zero gaps and zero
-  # overlaps. Each span is classified as one of three first-class states:
+  # overlaps. Each span is classified as one of four first-class states:
   #   - "in-scope"     — modeled in Lean (directly wired or definitional/covered)
+  #   - "partial"      — partially modeled in Lean, with explicit open gap(s)
   #   - "unmodeled"    — in scope, with normative server rules not yet formalized
   #   - "out-of-scope" — explicitly excluded with a rationale (collapsed in HTML)
   module ScopeManifest
     MANIFEST_REL = "docs/scope.md"
-    VALID_SCOPES = %w[in-scope unmodeled out-of-scope].freeze
+    VALID_SCOPES = %w[in-scope partial unmodeled out-of-scope].freeze
     REQ_ID_RE = /`((?:HTTP|RACK)-[A-Z0-9.-]+)`/
 
     # Maps Lean Quote.document labels to their imported verbatim source path.
@@ -44,6 +45,8 @@ module RackProof
 
     ScopeEntry = Data.define(:section, :scope, :requirements, :rationale, :raw_requirements) do
       def in_scope? = scope == "in-scope"
+      def partial? = scope == "partial"
+      def modeled? = in_scope? || partial?
       def unmodeled? = scope == "unmodeled"
       def out_of_scope? = scope == "out-of-scope"
     end
@@ -207,7 +210,7 @@ module RackProof
 
     # Verify one document's scope table against the verbatim file on disk,
     # guaranteeing 100% character coverage (every single character in 0...length
-    # is classified as in-scope, unmodeled, or out-of-scope) and exact
+    # is classified as in-scope, partial, unmodeled, or out-of-scope) and exact
     # requirement wiring.
     def verify_document(doc_path, entries, root: RackProof::ROOT, oracle_reqs: nil, wired_rules: nil)
       errors = []
@@ -221,9 +224,9 @@ module RackProof
         errors << "#{doc_path}: file does not exist on disk"
         return {
           errors: errors, total_chars: 0, covered_chars: 0,
-          in_scope_chars: 0, unmodeled_chars: 0, out_of_scope_chars: 0,
-          section_count: 0, in_scope_sections: 0, unmodeled_sections: 0, out_of_scope_sections: 0,
-          unmodeled_items: []
+          in_scope_chars: 0, partial_chars: 0, unmodeled_chars: 0, out_of_scope_chars: 0,
+          section_count: 0, in_scope_sections: 0, partial_sections: 0, unmodeled_sections: 0, out_of_scope_sections: 0,
+          partial_items: [], unmodeled_items: [], open_gaps: []
         }
       end
 
@@ -263,12 +266,16 @@ module RackProof
 
       covered_cursor = 0
       in_scope_chars = 0
+      partial_chars = 0
       unmodeled_chars = 0
       out_of_scope_chars = 0
       in_scope_sections = 0
+      partial_sections = 0
       unmodeled_sections = 0
       out_of_scope_sections = 0
+      partial_items = []
       unmodeled_items = []
+      open_gaps = []
 
       sections.each_with_index do |section, idx|
         entry = entries[idx]
@@ -306,8 +313,20 @@ module RackProof
           errors << "#{doc_path} [#{section.title}]: unmodeled section must describe the missing requirement(s)"
         end
 
+        if entry.partial? && entry.rationale.empty?
+          errors << "#{doc_path} [#{section.title}]: partial section must describe the unmodeled gap(s)"
+        end
+
+        if entry.partial? && entry.requirements.empty?
+          errors << "#{doc_path} [#{section.title}]: partial section has no wired requirements; classify it as unmodeled instead"
+        end
+
         if entry.in_scope? && entry.requirements.empty? && entry.rationale.empty?
           errors << "#{doc_path} [#{section.title}]: in-scope section with no wired requirements must state a note/rationale"
+        end
+
+        if entry.in_scope? && entry.rationale.match?(/\bpartial\s+gap\b/i)
+          errors << "#{doc_path} [#{section.title}]: in-scope section notes a partial gap; classify it as partial instead"
         end
 
         if entry.requirements.uniq.length != entry.requirements.length
@@ -330,22 +349,42 @@ module RackProof
         elsif entry.unmodeled?
           unmodeled_chars += section.length
           unmodeled_sections += 1
-          unmodeled_items << {
+          item = {
             doc_path: doc_path,
             section: section.title,
             anchor: section.anchor,
+            scope: "unmodeled",
             chars: section.length,
+            requirements: [],
             rationale: entry.rationale
           }
+          unmodeled_items << item
+          open_gaps << item
           unless entry.requirements.empty?
-            errors << "#{doc_path} [#{section.title}]: unmodeled section must not list requirements (#{entry.requirements.join(", ")}); promote it to in-scope"
+            errors << "#{doc_path} [#{section.title}]: unmodeled section must not list requirements (#{entry.requirements.join(", ")}); promote it to in-scope or partial"
           end
           unless section_rules.empty?
-            errors << "#{doc_path} [#{section.title}]: unmodeled section has wired requirements (#{section_rules.map(&:id).join(", ")}); promote it to in-scope"
+            errors << "#{doc_path} [#{section.title}]: unmodeled section has wired requirements (#{section_rules.map(&:id).join(", ")}); promote it to in-scope or partial"
           end
         else
-          in_scope_chars += section.length
-          in_scope_sections += 1
+          if entry.partial?
+            partial_chars += section.length
+            partial_sections += 1
+            item = {
+              doc_path: doc_path,
+              section: section.title,
+              anchor: section.anchor,
+              scope: "partial",
+              chars: section.length,
+              requirements: entry.requirements,
+              rationale: entry.rationale
+            }
+            partial_items << item
+            open_gaps << item
+          else
+            in_scope_chars += section.length
+            in_scope_sections += 1
+          end
 
           if oracle_reqs
             entry.requirements.each do |id|
@@ -377,11 +416,11 @@ module RackProof
               rule.sentences.each do |sentence|
                 next if section_text.include?(sentence)
 
-                # Multi-section rules must still land in an in-scope section.
-                in_scope_match = sections.each_with_index.any? do |other, other_idx|
-                  entries[other_idx]&.in_scope? && content[other.start_char...other.end_char].include?(sentence)
+                # Multi-section rules must still land in a modeled (in-scope or partial) section.
+                modeled_match = sections.each_with_index.any? do |other, other_idx|
+                  entries[other_idx]&.modeled? && content[other.start_char...other.end_char].include?(sentence)
                 end
-                unless in_scope_match
+                unless modeled_match
                   errors << "#{doc_path} [#{section.title}]: bound sentence for #{rule.id} not found in any in-scope section: #{sentence[0, 80].inspect}"
                 end
               end
@@ -399,13 +438,17 @@ module RackProof
         total_chars: content.length,
         covered_chars: covered_cursor,
         in_scope_chars: in_scope_chars,
+        partial_chars: partial_chars,
         unmodeled_chars: unmodeled_chars,
         out_of_scope_chars: out_of_scope_chars,
         section_count: sections.length,
         in_scope_sections: in_scope_sections,
+        partial_sections: partial_sections,
         unmodeled_sections: unmodeled_sections,
         out_of_scope_sections: out_of_scope_sections,
-        unmodeled_items: unmodeled_items
+        partial_items: partial_items,
+        unmodeled_items: unmodeled_items,
+        open_gaps: open_gaps
       }
     end
 
@@ -435,13 +478,17 @@ module RackProof
       total_chars = 0
       covered_chars = 0
       in_scope_chars = 0
+      partial_chars = 0
       unmodeled_chars = 0
       out_of_scope_chars = 0
       in_scope_sections = 0
+      partial_sections = 0
       unmodeled_sections = 0
       out_of_scope_sections = 0
       all_listed_reqs = []
+      partial_items = []
       unmodeled_items = []
+      open_gaps = []
 
       manifest_docs.each do |doc_path, entries|
         res = verify_document(doc_path, entries, root: root, oracle_reqs: oracle_reqs, wired_rules: wired)
@@ -450,12 +497,16 @@ module RackProof
         total_chars += res[:total_chars]
         covered_chars += res[:covered_chars]
         in_scope_chars += res[:in_scope_chars]
+        partial_chars += res[:partial_chars]
         unmodeled_chars += res[:unmodeled_chars]
         out_of_scope_chars += res[:out_of_scope_chars]
         in_scope_sections += res[:in_scope_sections]
+        partial_sections += res[:partial_sections]
         unmodeled_sections += res[:unmodeled_sections]
         out_of_scope_sections += res[:out_of_scope_sections]
+        partial_items.concat(res[:partial_items])
         unmodeled_items.concat(res[:unmodeled_items])
+        open_gaps.concat(res[:open_gaps])
         entries.each { |e| all_listed_reqs.concat(e.requirements) }
       end
 
@@ -488,13 +539,17 @@ module RackProof
         total_chars: total_chars,
         covered_chars: covered_chars,
         in_scope_chars: in_scope_chars,
+        partial_chars: partial_chars,
         unmodeled_chars: unmodeled_chars,
         out_of_scope_chars: out_of_scope_chars,
-        section_count: in_scope_sections + unmodeled_sections + out_of_scope_sections,
+        section_count: in_scope_sections + partial_sections + unmodeled_sections + out_of_scope_sections,
         in_scope_sections: in_scope_sections,
+        partial_sections: partial_sections,
         unmodeled_sections: unmodeled_sections,
         out_of_scope_sections: out_of_scope_sections,
+        partial_items: partial_items,
         unmodeled_items: unmodeled_items,
+        open_gaps: open_gaps,
         documents: doc_results
       }
     end
@@ -541,9 +596,11 @@ module RackProof
         [
           "`#{doc_path}`",
           stats[:in_scope_sections].to_s,
+          stats[:partial_sections].to_s,
           stats[:unmodeled_sections].to_s,
           stats[:out_of_scope_sections].to_s,
           stats[:in_scope_chars].to_s,
+          stats[:partial_chars].to_s,
           stats[:unmodeled_chars].to_s,
           stats[:out_of_scope_chars].to_s
         ]
@@ -551,13 +608,97 @@ module RackProof
       rows << [
         "**Total**",
         result[:in_scope_sections].to_s,
+        result[:partial_sections].to_s,
         result[:unmodeled_sections].to_s,
         result[:out_of_scope_sections].to_s,
         result[:in_scope_chars].to_s,
+        result[:partial_chars].to_s,
         result[:unmodeled_chars].to_s,
         result[:out_of_scope_chars].to_s
       ]
       rows
+    end
+
+    # JSON-friendly scope coverage summary (including explicit open_gaps for
+    # partial and unmodeled sections) computed directly from docs/scope.md.
+    def coverage_summary(root = RackProof::ROOT)
+      manifest_path = File.join(root, MANIFEST_REL)
+      return nil unless File.exist?(manifest_path)
+
+      docs = parse_manifest(root)
+      in_scope_sections = 0
+      partial_sections = 0
+      unmodeled_sections = 0
+      out_of_scope_sections = 0
+      in_scope_chars = 0
+      partial_chars = 0
+      unmodeled_chars = 0
+      out_of_scope_chars = 0
+      open_gaps = []
+
+      docs.each do |doc_path, entries|
+        full_path = File.join(root, doc_path)
+        next unless File.exist?(full_path)
+
+        content = File.read(full_path, encoding: "UTF-8")
+        sections = parse_document_sections(content)
+        sections.each_with_index do |section, idx|
+          entry = entries[idx]
+          next unless entry
+
+          case entry.scope
+          when "in-scope"
+            in_scope_sections += 1
+            in_scope_chars += section.length
+          when "partial"
+            partial_sections += 1
+            partial_chars += section.length
+            open_gaps << {
+              "doc_path" => doc_path,
+              "section" => section.title,
+              "anchor" => section.anchor,
+              "scope" => "partial",
+              "requirements" => entry.requirements,
+              "rationale" => entry.rationale,
+              "chars" => section.length
+            }
+          when "unmodeled"
+            unmodeled_sections += 1
+            unmodeled_chars += section.length
+            open_gaps << {
+              "doc_path" => doc_path,
+              "section" => section.title,
+              "anchor" => section.anchor,
+              "scope" => "unmodeled",
+              "requirements" => [],
+              "rationale" => entry.rationale,
+              "chars" => section.length
+            }
+          when "out-of-scope"
+            out_of_scope_sections += 1
+            out_of_scope_chars += section.length
+          end
+        end
+      end
+
+      {
+        "manifest" => MANIFEST_REL,
+        "sections" => {
+          "total" => in_scope_sections + partial_sections + unmodeled_sections + out_of_scope_sections,
+          "in_scope" => in_scope_sections,
+          "partial" => partial_sections,
+          "unmodeled" => unmodeled_sections,
+          "out_of_scope" => out_of_scope_sections
+        },
+        "chars" => {
+          "total" => in_scope_chars + partial_chars + unmodeled_chars + out_of_scope_chars,
+          "in_scope" => in_scope_chars,
+          "partial" => partial_chars,
+          "unmodeled" => unmodeled_chars,
+          "out_of_scope" => out_of_scope_chars
+        },
+        "open_gaps" => open_gaps
+      }
     end
 
     # Return a hash mapping section anchor => ScopeEntry for a given document

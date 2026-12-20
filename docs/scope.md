@@ -1,16 +1,17 @@
 # Specification Scope Manifest
 
-Every upstream specification in [sources.json](sources.json) is checked in verbatim in its entirety. This manifest provides forward coverage completeness from each underlying standard into Rack Proof: every section — and every single character — of every imported specification is explicitly classified below as one of three states:
+Every upstream specification in [sources.json](sources.json) is checked in verbatim in its entirety. This manifest provides forward coverage completeness from each underlying standard into Rack Proof: every section — and every single character — of every imported specification is explicitly classified below as one of four states:
 
-- `in-scope` — modeled in Lean (directly wired in `Requirements`, or definitional/cross-referenced).
+- `in-scope` — modeled in Lean (directly wired in `Requirements`, or definitional/cross-referenced) with no known open normative gaps.
+- `partial` — partially modeled in Lean (has wired requirement(s)), with explicit remaining normative gap(s) documented in Rationale / Notes.
 - `unmodeled` — in scope for plain-TCP HTTP/1.x origin servers implementing Rack 3, with normative server requirement(s) not yet formalized in Lean.
 - `out-of-scope` — explicitly excluded with a rationale (collapsed by default in `spec.html`, clickable to expand and read verbatim).
 
-This manifest is enforced by Varar (`test/varar/scope.steps.rb`) and `test/documentation_test.rb`. Run `rake docs:scope` to print the current inventory of `unmodeled` sections.
+This manifest is enforced by Varar (`test/varar/scope.steps.rb`) and `test/documentation_test.rb`. Run `rake docs:scope` to print the current inventory of `partial` and `unmodeled` open gaps.
 
 Every imported specification in docs/sources.json has a scope table in this manifest.
 
-Every character of every imported specification is classified as in-scope, unmodeled, or out-of-scope.
+Every character of every imported specification is classified as in-scope, partial, unmodeled, or out-of-scope.
 
 Every HTTP and Rack requirement in the Lean specification is mapped in this manifest.
 
@@ -20,26 +21,26 @@ No section quoted as normative authority in Lean is marked out-of-scope.
 
 The scope inventory across all imported specifications is:
 
-| Specification | In-scope sections | Unmodeled sections | Out-of-scope sections | In-scope chars | Unmodeled chars | Out-of-scope chars |
-| --- | --- | --- | --- | --- | --- | --- |
-| `docs/rack/SPEC.md` | 41 | 0 | 3 | 16615 | 0 | 985 |
-| `docs/rack/rfc3875.md` | 21 | 0 | 67 | 18200 | 0 | 53289 |
-| `docs/http/rfc9112.md` | 33 | 0 | 49 | 56564 | 0 | 47214 |
-| `docs/http/rfc9110.md` | 105 | 0 | 205 | 148838 | 0 | 326157 |
-| `docs/http/rfc1945.md` | 34 | 0 | 73 | 54193 | 0 | 67481 |
-| `docs/http/rfc6265.md` | 7 | 0 | 59 | 8515 | 0 | 60700 |
-| `docs/http/rfc6455.md` | 9 | 0 | 85 | 14047 | 0 | 126113 |
-| `docs/http/rfc6585.md` | 3 | 0 | 21 | 2605 | 0 | 11907 |
-| `docs/http/rfc9931.md` | 1 | 0 | 22 | 1581 | 0 | 18665 |
-| `docs/http/rfc3986.md` | 22 | 0 | 60 | 42665 | 0 | 82965 |
-| `docs/http/rfc5234.md` | 3 | 0 | 28 | 3576 | 0 | 19020 |
-| `docs/http/rfc5789.md` | 1 | 0 | 19 | 5218 | 0 | 13922 |
-| `docs/http/rfc6874.md` | 1 | 0 | 14 | 3137 | 0 | 13702 |
-| `docs/http/rfc7239.md` | 0 | 0 | 35 | 0 | 0 | 30885 |
-| `docs/http/rfc7405.md` | 2 | 0 | 10 | 1799 | 0 | 4047 |
-| `docs/http/rfc8297.md` | 1 | 0 | 14 | 4055 | 0 | 7573 |
-| `docs/http/rfc9111.md` | 0 | 0 | 75 | 0 | 0 | 80028 |
-| **Total** | 284 | 0 | 839 | 381608 | 0 | 964653 |
+| Specification | In-scope sections | Partial sections | Unmodeled sections | Out-of-scope sections | In-scope chars | Partial chars | Unmodeled chars | Out-of-scope chars |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `docs/rack/SPEC.md` | 41 | 0 | 0 | 3 | 16615 | 0 | 0 | 985 |
+| `docs/rack/rfc3875.md` | 21 | 0 | 0 | 67 | 18200 | 0 | 0 | 53289 |
+| `docs/http/rfc9112.md` | 31 | 2 | 0 | 49 | 52459 | 4105 | 0 | 47214 |
+| `docs/http/rfc9110.md` | 104 | 1 | 0 | 205 | 144534 | 4304 | 0 | 326157 |
+| `docs/http/rfc1945.md` | 34 | 0 | 0 | 73 | 54193 | 0 | 0 | 67481 |
+| `docs/http/rfc6265.md` | 7 | 0 | 0 | 59 | 8515 | 0 | 0 | 60700 |
+| `docs/http/rfc6455.md` | 9 | 0 | 0 | 85 | 14047 | 0 | 0 | 126113 |
+| `docs/http/rfc6585.md` | 3 | 0 | 0 | 21 | 2605 | 0 | 0 | 11907 |
+| `docs/http/rfc9931.md` | 1 | 0 | 0 | 22 | 1581 | 0 | 0 | 18665 |
+| `docs/http/rfc3986.md` | 22 | 0 | 0 | 60 | 42665 | 0 | 0 | 82965 |
+| `docs/http/rfc5234.md` | 3 | 0 | 0 | 28 | 3576 | 0 | 0 | 19020 |
+| `docs/http/rfc5789.md` | 1 | 0 | 0 | 19 | 5218 | 0 | 0 | 13922 |
+| `docs/http/rfc6874.md` | 1 | 0 | 0 | 14 | 3137 | 0 | 0 | 13702 |
+| `docs/http/rfc7239.md` | 0 | 0 | 0 | 35 | 0 | 0 | 0 | 30885 |
+| `docs/http/rfc7405.md` | 2 | 0 | 0 | 10 | 1799 | 0 | 0 | 4047 |
+| `docs/http/rfc8297.md` | 1 | 0 | 0 | 14 | 4055 | 0 | 0 | 7573 |
+| `docs/http/rfc9111.md` | 0 | 0 | 0 | 75 | 0 | 0 | 0 | 80028 |
+| **Total** | 281 | 3 | 0 | 839 | 373199 | 8409 | 0 | 964653 |
 
 ## Rack 3.2.9 Specification
 
@@ -233,11 +234,11 @@ The scope of "docs/http/rfc9112.md" is:
 | 9. Connection Management | in-scope | — | HTTP/1.1 connection management overview; normative rules in §9.3, §9.5, and §9.6 |
 | 9.1. Establishment | out-of-scope | — | Informative transport-independence note (TCP connection establishment is outside HTTP/1.1) |
 | 9.2. Associating a Response to a Request | out-of-scope | — | Client-side response-to-request correlation |
-| 9.3. Persistence | in-scope | `HTTP-1.0-CLOSE`, `HTTP-PERSISTENT-CONNECTIONS`, `HTTP-READ-BODY-OR-CLOSE` | Partial gap: non-persistent server `Connection: close` on non-1xx responses (`MUST`) not modeled at `MUST` level |
+| 9.3. Persistence | partial | `HTTP-1.0-CLOSE`, `HTTP-PERSISTENT-CONNECTIONS`, `HTTP-READ-BODY-OR-CLOSE` | Non-persistent server `Connection: close` on non-1xx responses (`MUST`) not modeled at `MUST` level |
 | 9.3.1. Retrying Requests | out-of-scope | — | Client-only request retry behavior |
 | 9.3.2. Pipelining | in-scope | `HTTP-PIPELINE-ORDER` | — |
 | 9.4. Concurrency | out-of-scope | — | Client connection concurrency and pooling guidance (server connection isolation covered by `SEC-CONNECTION-ISOLATION`) |
-| 9.5. Failures and Timeouts | in-scope | `HTTP-CLIENT-CLOSE-HONORED` | Partial gap: graceful close (`FIN`) when timing out a connection (`SHOULD`) not modeled; wall-clock timeout durations excluded |
+| 9.5. Failures and Timeouts | partial | `HTTP-CLIENT-CLOSE-HONORED` | Graceful close (`FIN`) when timing out a connection (`SHOULD`) not modeled; wall-clock timeout durations excluded |
 | 9.6. Tear-down | in-scope | `HTTP-CLOSE-AFTER-CLOSE-SENT`, `HTTP-CONNECTION-CLOSE`, `HTTP-CONNECTION-CLOSE-ANNOUNCED` | — |
 | 9.7. TLS Connection Initiation | out-of-scope | — | TLS/HTTPS connection initiation and closure (plain-TCP scope only) |
 | 9.8. TLS Connection Closure | out-of-scope | — | TLS/HTTPS connection initiation and closure (plain-TCP scope only) |
@@ -392,7 +393,7 @@ The scope of "docs/http/rfc9110.md" is:
 | 8.8.3.2. Comparison | out-of-scope | — | Application-owned representation location and caching validator fields (`Content-Location`, `Last-Modified`, `ETag`) |
 | 8.8.3.3. Example: Entity Tags Varying on Content-Negotiated Resources | out-of-scope | — | Application-owned representation location and caching validator fields (`Content-Location`, `Last-Modified`, `ETag`) |
 | 9. Methods | in-scope | — | HTTP methods overview; origin-server method rules in §9.1, §9.3.1, §9.3.2, §9.3.6–§9.3.8 |
-| 9.1. Overview | in-scope | `HTTP-METHOD-NOT-IMPLEMENTED` | Partial gap: explicit `MUST` support `GET` and `HEAD` not modeled as an `HTTP-*` rule |
+| 9.1. Overview | partial | `HTTP-METHOD-NOT-IMPLEMENTED` | Explicit `MUST` support `GET` and `HEAD` not modeled as an `HTTP-*` rule |
 | 9.2. Common Method Properties | out-of-scope | — | Application-owned method safety, idempotency, and caching properties |
 | 9.2.1. Safe Methods | out-of-scope | — | Application-owned method safety, idempotency, and caching properties |
 | 9.2.2. Idempotent Methods | out-of-scope | — | Application-owned method safety, idempotency, and caching properties |
