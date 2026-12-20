@@ -526,4 +526,43 @@ class ReportTest < Minitest::Test
       assert_includes all_out, "[Ecosystem divergence:"
     end
   end
+
+  def test_comparisons_mark_rack_requirements_na_for_http_only_servers
+    http_only = {
+      "server" => "nginx",
+      "scope" => "http",
+      "scenarios" => 100,
+      "passed" => 98,
+      "failed" => 0,
+      "unsupported" => 2,
+      "requirements" => {
+        "total" => 70,
+        "passed" => 70,
+        "violated" => 0,
+        "categories" => {
+          "http" => { "total" => 60, "passed" => 60, "violated" => 0 },
+          "rack" => { "total" => nil, "passed" => nil, "violated" => 0 },
+          "security" => { "total" => 10, "passed" => 10, "violated" => 0 }
+        }
+      },
+      "category_failures" => { "http" => 0, "rack" => 0, "security" => 0 },
+      "violated" => {},
+      "recommended" => {}
+    }
+    summaries = sample_summaries + [http_only]
+    versions = sample_versions.merge("nginx" => "1.27.0")
+
+    md = RackProof::Report.comparison(summaries, versions: versions, seed: 42, commit: "abc1234")
+    assert_includes md, "| [`RACK-ENV-PATH-INFO`](https://github.com/nateberkopec/rack-proof/blob/abc1234/docs/rack/SPEC.md#path_info) | Rack | 0 | 2 | n/a |"
+    assert_includes md, "| [`HTTP-HOST-DUPLICATE`](https://github.com/nateberkopec/rack-proof/blob/abc1234/docs/http/rfc9112.md#32-request-target) | HTTP | 5 | 0 | 0 |"
+    assert_includes md, "`n/a` indicates Rack requirements that do not apply to HTTP-only servers."
+
+    html = RackProof::Report.comparison_html(summaries, versions: versions, seed: 42, commit: "abc1234")
+    assert_match(%r{<tr><td><a href="spec\.html#RACK-ENV-PATH-INFO"><code>RACK-ENV-PATH-INFO</code></a></td><td>Rack</td><td class="num zero">0</td><td class="num nonzero">2</td><td class="num na" title="HTTP-only server \(Rack requirements do not apply\)">n/a</td></tr>}, html)
+    assert_includes html, "<code>n/a</code> indicates Rack requirements that do not apply to HTTP-only servers."
+
+    json = JSON.parse(RackProof::Report.comparison_json(summaries, versions: versions, seed: 42, commit: "abc1234"))
+    assert_equal({ "puma" => 0, "falcon" => 2, "nginx" => nil }, json.dig("requirements", "RACK-ENV-PATH-INFO", "counts"))
+    assert_equal({ "puma" => 5, "falcon" => 0, "nginx" => 0 }, json.dig("requirements", "HTTP-HOST-DUPLICATE", "counts"))
+  end
 end

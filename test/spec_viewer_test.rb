@@ -465,4 +465,66 @@ class SpecViewerTest < Minitest::Test
     assert_includes html, "interpretation-box"
     assert_includes html, "Ecosystem divergence"
   end
+
+  def test_rack_requirements_are_marked_na_for_http_only_servers
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, "puma.json"), JSON.pretty_generate(
+        "summary" => {
+          "server" => "puma",
+          "scenarios" => 10,
+          "violated" => {
+            "RACK-ENV-PATH-INFO" => { "count" => 1, "category" => "rack" }
+          },
+          "recommended" => {}
+        }
+      ))
+      File.write(File.join(dir, "nginx.json"), JSON.pretty_generate(
+        "summary" => {
+          "server" => "nginx",
+          "scope" => "http",
+          "scenarios" => 10,
+          "violated" => {
+            "HTTP-HOST-DUPLICATE" => { "count" => 2, "category" => "http" }
+          },
+          "recommended" => {}
+        }
+      ))
+      File.write(File.join(dir, "hyper.json"), JSON.pretty_generate(
+        "summary" => {
+          "server" => "hyper",
+          "scope" => "http",
+          "scenarios" => 10,
+          "violated" => {},
+          "recommended" => {}
+        }
+      ))
+
+      v = viewer(reports_dir: dir)
+      data = v.build_data
+
+      rack_hash = data[:rules].fetch("RACK-ENV-HASH").fetch(:conformance)
+      assert_equal({ status: "pass", count: 0 }, rack_hash["puma"])
+      assert_equal({ status: "na", count: 0 }, rack_hash["nginx"])
+      assert_equal({ status: "na", count: 0 }, rack_hash["hyper"])
+
+      rack_path = data[:rules].fetch("RACK-ENV-PATH-INFO").fetch(:conformance)
+      assert_equal "fail", rack_path["puma"][:status]
+      assert_equal({ status: "na", count: 0 }, rack_path["nginx"])
+      assert_equal({ status: "na", count: 0 }, rack_path["hyper"])
+
+      http_dup = data[:rules].fetch("HTTP-HOST-DUPLICATE").fetch(:conformance)
+      assert_equal({ status: "pass", count: 0 }, http_dup["puma"])
+      assert_equal "fail", http_dup["nginx"][:status]
+      assert_equal({ status: "pass", count: 0 }, http_dup["hyper"])
+
+      sec_fold = data[:rules].fetch("SEC-OBS-FOLD").fetch(:conformance)
+      assert_equal({ status: "pass", count: 0 }, sec_fold["nginx"])
+      assert_equal({ status: "pass", count: 0 }, sec_fold["hyper"])
+
+      html = v.render_html(data)
+      assert_includes html, 'res.status === "na"'
+      assert_includes html, "Rack-only requirement"
+      assert_includes html, "HTTP-only server (Rack requirements do not apply)"
+    end
+  end
 end

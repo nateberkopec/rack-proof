@@ -236,18 +236,21 @@ module RackProof
           entry[:unanimous_fail] = conformance[:unanimous].include?(id)
           entry[:conformance] = conformance[:servers].each_with_object({}) do |server, map|
             srv = conformance[:by_server].fetch(server)
+            not_applicable = srv[:scope].to_s == "http" && entry[:category] == "rack"
             violated_count = srv[:violated].dig(id, "count") || 0
             recommended_count = srv[:recommended][id] || 0
             samples = srv[:samples][id] || []
             res =
-              if violated_count.positive?
+              if not_applicable
+                { status: "na", count: 0 }
+              elsif violated_count.positive?
                 { status: "fail", count: violated_count }
               elsif recommended_count.positive?
                 { status: "warn", count: recommended_count }
               else
                 { status: "pass", count: 0 }
               end
-            if !samples.empty? && res[:status] != "pass"
+            if !samples.empty? && res[:status] != "pass" && res[:status] != "na"
               res[:sample] = samples.first
               res[:samples] = samples
             end
@@ -1315,6 +1318,26 @@ module RackProof
               padding: 0.08rem 0.38rem;
               border-radius: 4px;
               font-weight: 500;
+            }
+
+            .server-result.is-na {
+              opacity: 0.65;
+            }
+
+            .server-result.is-na .server-name {
+              font-weight: 500;
+              color: var(--muted);
+            }
+
+            .server-status.na {
+              color: var(--faint);
+              font-style: italic;
+            }
+
+            .conformance-note {
+              margin: 0.45rem 0 0;
+              font-size: 0.76rem;
+              color: var(--muted);
             }
 
             .lean-decl {
@@ -2598,7 +2621,7 @@ module RackProof
               const leanLinks = rule.lean.map((d) => `- ${d.name}${d.url ? ` (${d.url})` : ""}`).join("\\n");
               const failLines = (CONFORMANCE.servers || []).map((s) => {
                 const res = rule.conformance && rule.conformance[s];
-                if (!res || res.status === "pass") return null;
+                if (!res || res.status === "pass" || res.status === "na") return null;
                 const sc = res.sample && res.sample.scenario ? ` (${res.sample.scenario})` : "";
                 return `- ${s}: ${res.status} x${res.count}${sc}`;
               }).filter(Boolean).join("\\n");
@@ -2667,13 +2690,27 @@ module RackProof
                 if (!res) return "";
                 const total = totals[server];
                 let label = "pass";
-                if (res.status === "fail") {
+                let extraClass = "";
+                let titleAttr = "";
+                if (res.status === "na") {
+                  label = "n/a";
+                  extraClass = " is-na";
+                  titleAttr = ' title="HTTP-only server (Rack requirements do not apply)"';
+                } else if (res.status === "fail") {
                   label = total ? `${res.count} / ${total} failed` : `${res.count} failed`;
                 } else if (res.status === "warn") {
                   label = total ? `${res.count} / ${total} not followed` : `${res.count} not followed`;
                 }
-                return `<span class="server-result"><span class="server-name">${escapeHtml(server)}</span><span class="server-status ${escapeHtml(res.status)}">${escapeHtml(label)}</span></span>`;
+                return `<span class="server-result${extraClass}"${titleAttr}><span class="server-name">${escapeHtml(server)}</span><span class="server-status ${escapeHtml(res.status)}">${escapeHtml(label)}</span></span>`;
               }).join("");
+
+              const naServers = CONFORMANCE.servers.filter((server) => {
+                const res = rule.conformance[server];
+                return res && res.status === "na";
+              });
+              const naNoteHtml = naServers.length > 0
+                ? `<p class="conformance-note">Rack-only requirement — not applicable to HTTP-only servers (${escapeHtml(naServers.join(", "))}).</p>`
+                : "";
 
               const samples = CONFORMANCE.servers.map((server) => {
                 const res = rule.conformance[server];
@@ -2717,6 +2754,7 @@ module RackProof
                 <div class="inspector-section">
                   <div class="section-title">Conformance</div>
                   <div class="conformance-list">${items}</div>
+                  ${naNoteHtml}
                   ${samples ? `<div class="failure-samples">${samples}</div>` : ""}
                 </div>
               `;
