@@ -436,9 +436,22 @@ private theorem frame_refuse_noAccept (req : Request) (rest : Bytes) (r : NonAcc
               simp only [NonAccept.toOutcome, Outcome.NoAccept, Outcome.AllAccepts]
               exact advising_noAccept _ _ _ _ _ _
             · split at hf
-              · injection hf with h; subst h
-                simp only [NonAccept.toOutcome, Outcome.NoAccept, Outcome.AllAccepts]
-                exact advising_noAccept _ _ _ _ _ _
+              · cases hdc : decodeChunked false rest with
+                | done c t e w =>
+                  rw [hdc] at hf
+                  cases c with
+                  | nil => cases hf
+                  | cons _ _ => injection hf with h; subst h; simp [NonAccept.toOutcome]
+                | incomplete _ =>
+                  rw [hdc] at hf
+                  injection hf with h; subst h
+                  simp only [NonAccept.toOutcome, Outcome.NoAccept, Outcome.AllAccepts]
+                  exact advising_noAccept _ _ _ _ _ _
+                | malformed _ =>
+                  rw [hdc] at hf
+                  injection hf with h; subst h
+                  simp only [NonAccept.toOutcome, Outcome.NoAccept, Outcome.AllAccepts]
+                  exact advising_noAccept _ _ _ _ _ _
               · injection hf with h; subst h
                 simp only [NonAccept.toOutcome, Outcome.NoAccept, Outcome.AllAccepts]
                 exact advising_noAccept _ _ _ _ _ _
@@ -814,7 +827,11 @@ theorem decide_allAccepts_core (req : Request) (rest : Bytes)
                           · rw [ite_eq_left_of_eq_true _ _ (eq_true h10)] at ho
                             exact (advising_noAccept _ _ _ _ _ _ o ho).toAllAccepts
                           · rw [ite_eq_right_of_eq_false _ _ (eq_false h10)] at ho
-                            simp only [mayReject, List.mem_singleton] at ho; subst ho; simp
+                            by_cases hunk : r.id = Req.teUnknown.id
+                            · rw [ite_eq_left_of_eq_true _ _ (eq_true hunk)] at ho
+                              exact (advising_noAccept _ _ _ _ _ _ o ho).toAllAccepts
+                            · rw [ite_eq_right_of_eq_false _ _ (eq_false hunk)] at ho
+                              simp only [mayReject, List.mem_singleton] at ho; subst ho; simp
                       · -- lenient outer wrapper
                         cases lenient with
                         | none => simp at hw
@@ -1286,9 +1303,9 @@ def ChunkedDecoded (rest : Bytes) (body : Bytes) (wire : Nat) : Prop :=
     decodeChunked false rest = .done body trailers ext wire ∨
     decodeChunked true rest = .done body trailers ext wire ∨
     decodeChunked true rest (crSP := true) = .done body trailers ext wire ∨
-    decodeChunked true rest (fold := true) = .done body trailers ext wire ∨
-    decodeChunked true rest (allowCtl := true) = .done body trailers ext wire ∨
-    decodeChunked true rest (allowNul := true) (allowCtl := true) = .done body trailers ext wire
+    decodeChunked true rest (crSP := true) (fold := true) = .done body trailers ext wire ∨
+    decodeChunked true rest (crSP := true) (fold := true) (allowCtl := true) = .done body trailers ext wire ∨
+    decodeChunked true rest (crSP := true) (fold := true) (allowNul := true) (allowCtl := true) = .done body trailers ext wire
 
 private theorem decoded_done_spec (rest : Bytes) {c : Bytes} {t : List Field} {e w : Nat}
     {len : Option (Requirement × String)}
@@ -1298,15 +1315,15 @@ private theorem decoded_done_spec (rest : Bytes) {c : Bytes} {t : List Field} {e
         | .done c t e w => (Chunked.done c t e w, some (Req.lineTerminator, "a trailer field line ended by a bare LF"))
         | _ =>
           match decodeChunked true rest (crSP := true) with
-          | .done c t e w => (Chunked.done c t e w, some (Req.lineTerminator, "a bare CR in a chunk line or trailer field line"))
+          | .done c t e w => (Chunked.done c t e w, some (Req.lineTerminator, "a bare CR in a trailer field line"))
           | _ =>
-            match decodeChunked true rest (fold := true) with
+            match decodeChunked true rest (crSP := true) (fold := true) with
             | .done c t e w => (Chunked.done c t e w, some (Req.obsFold, "a folded trailer field line"))
             | _ =>
-              match decodeChunked true rest (allowCtl := true) with
+              match decodeChunked true rest (crSP := true) (fold := true) (allowCtl := true) with
               | .done c t e w => (Chunked.done c t e w, some (Req.fieldValueControl, "a control octet in a trailer field value"))
               | _ =>
-                match decodeChunked true rest (allowNul := true) (allowCtl := true) with
+                match decodeChunked true rest (crSP := true) (fold := true) (allowNul := true) (allowCtl := true) with
                 | .done c t e w => (Chunked.done c t e w, some (Req.fieldValueNul, "a NUL octet in a trailer field value"))
                 | _ => (Chunked.malformed d, none)
       | r => (r, none)) = (.done c t e w, len)) :
@@ -1330,19 +1347,19 @@ private theorem decoded_done_spec (rest : Bytes) {c : Bytes} {t : List Field} {e
         exact ⟨t2, e2, Or.inr (Or.inr (Or.inl h2))⟩
       | incomplete _ | malformed _ =>
         rw [h2] at h
-        cases h3 : decodeChunked true rest (fold := true) with
+        cases h3 : decodeChunked true rest (crSP := true) (fold := true) with
         | done c3 t3 e3 w3 =>
           rw [h3] at h; injection h with h'; injection h' with hc _ _ hw; subst hc hw
           exact ⟨t3, e3, Or.inr (Or.inr (Or.inr (Or.inl h3)))⟩
         | incomplete _ | malformed _ =>
           rw [h3] at h
-          cases h4 : decodeChunked true rest (allowCtl := true) with
+          cases h4 : decodeChunked true rest (crSP := true) (fold := true) (allowCtl := true) with
           | done c4 t4 e4 w4 =>
             rw [h4] at h; injection h with h'; injection h' with hc _ _ hw; subst hc hw
             exact ⟨t4, e4, Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h4))))⟩
           | incomplete _ | malformed _ =>
             rw [h4] at h
-            cases h5 : decodeChunked true rest (allowNul := true) (allowCtl := true) with
+            cases h5 : decodeChunked true rest (crSP := true) (fold := true) (allowNul := true) (allowCtl := true) with
             | done c5 t5 e5 w5 =>
               rw [h5] at h; injection h with h'; injection h' with hc _ _ hw; subst hc hw
               exact ⟨t5, e5, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h5))))⟩
@@ -1378,7 +1395,24 @@ theorem interpret_te_and_cl_chunked_and_close (req : Request) (n : Nat) (rest : 
         · split at hfr
           · split at hfr
             · cases hfr
-            · split at hfr <;> cases hfr
+            · split at hfr
+              · cases hdc : decodeChunked false rest with
+                | done c t e w =>
+                  rw [hdc] at hfr
+                  cases c with
+                  | nil =>
+                    injection hfr with hc ht hw _ _ _ hcl_eq _
+                    subst hc hw
+                    have hclose_eq : close = some Req.teCloseAfter := by
+                      rw [← hcl_eq]; simp [hcl']
+                    have hcd : ChunkedDecoded rest [] w := ⟨t, e, Or.inl hdc⟩
+                    refine ⟨?_, ?_⟩
+                    · simpa [expectations, hs_body, hs_wire] using hcd
+                    · simpa [expectations] using hs_close _ hclose_eq
+                  | cons _ _ => cases hfr
+                | incomplete _ => rw [hdc] at hfr; cases hfr
+                | malformed _ => rw [hdc] at hfr; cases hfr
+              · cases hfr
           · split at hfr
             · cases hfr
             · cases hfr
@@ -1846,7 +1880,9 @@ private theorem trailerSection_rest_le {lf crSP fold allowNul allowCtl : Bool} :
         | cons f more =>
           simp only [List.head?_cons] at h
           split at h
-          · have ih := trailerSection_rest_le h; omega
+          · split at h
+            · have ih := trailerSection_rest_le h; omega
+            · cases h
           · cases hpf : parseTrailerField allowNul allowCtl (b :: bs') with
             | none => rw [hpf] at h; cases h
             | some f' =>
@@ -1862,7 +1898,7 @@ private theorem decodeChunks_wire_le {lf crSP fold allowNul allowCtl : Bool} {to
   | 0, _, _, _, _, _, _, _, _, h => by cases h
   | fuel + 1, acc, ext, bs, content, trailers, e, wire, hle, h => by
     unfold decodeChunks at h
-    cases htl : takeLine false crSP bs with
+    cases htl : takeLine false false bs with
     | incomplete => rw [htl] at h; dsimp only at h; split at h <;> cases h
     | malformed => rw [htl] at h; cases h
     | line line rest bare =>
@@ -1930,7 +1966,18 @@ theorem frame_body_wire_le {req : Request} {rest content : Bytes} {trailers : Li
         · split at hf
           · split at hf
             · cases hf
-            · split at hf <;> cases hf
+            · split at hf
+              · cases hdc : decodeChunked false rest with
+                | done c t e w =>
+                  rw [hdc] at hf
+                  cases c with
+                  | nil =>
+                    injection hf with _ _ hw; subst hw
+                    exact decodeChunked_wire_le hdc
+                  | cons _ _ => cases hf
+                | incomplete _ => rw [hdc] at hf; cases hf
+                | malformed _ => rw [hdc] at hf; cases hf
+              · cases hf
           · split at hf
             · cases hf
             · cases hf
@@ -1985,9 +2032,22 @@ private theorem frame_refuse_allAfter_le {req : Request} {rest : Bytes} {r : Non
               simp only [NonAccept.toOutcome, Outcome.AllAfter]
               exact advising_allAfter _ _ _ _ _ haf
             · split at hf
-              · injection hf with h; subst h
-                simp only [NonAccept.toOutcome, Outcome.AllAfter]
-                exact advising_allAfter _ _ _ _ _ haf
+              · cases hdc : decodeChunked false rest with
+                | done c t e w =>
+                  rw [hdc] at hf
+                  cases c with
+                  | nil => cases hf
+                  | cons _ _ => injection hf with h; subst h; simp [NonAccept.toOutcome]
+                | incomplete _ =>
+                  rw [hdc] at hf
+                  injection hf with h; subst h
+                  simp only [NonAccept.toOutcome, Outcome.AllAfter]
+                  exact advising_allAfter _ _ _ _ _ (fun k hk => by split at hk <;> cases hk)
+                | malformed _ =>
+                  rw [hdc] at hf
+                  injection hf with h; subst h
+                  simp only [NonAccept.toOutcome, Outcome.AllAfter]
+                  exact advising_allAfter _ _ _ _ _ (fun k hk => by split at hk <;> cases hk)
               · injection hf with h; subst h
                 simp only [NonAccept.toOutcome, Outcome.AllAfter]
                 exact advising_allAfter _ _ _ _ _ haf
@@ -2271,7 +2331,11 @@ private theorem decide_allAfter_le (req : Request) (rest : Bytes) :
                           · rw [ite_eq_left_of_eq_true _ _ (eq_true h10)] at ho
                             exact advising_allAfter _ _ _ _ _ (hfrAfter _ r) o ho
                           · rw [ite_eq_right_of_eq_false _ _ (eq_false h10)] at ho
-                            simp only [mayReject, List.mem_singleton] at ho; subst ho; simp only [Outcome.AllAfter]; exact hfrAfter _ r
+                            by_cases hunk : r.id = Req.teUnknown.id
+                            · rw [ite_eq_left_of_eq_true _ _ (eq_true hunk)] at ho
+                              exact advising_allAfter _ _ _ _ _ (hfrAfter _ r) o ho
+                            · rw [ite_eq_right_of_eq_false _ _ (eq_false hunk)] at ho
+                              simp only [mayReject, List.mem_singleton] at ho; subst ho; simp only [Outcome.AllAfter]; exact hfrAfter _ r
                       · cases lenient with
                         | none => simp at hw'
                         | some pair =>
@@ -3331,9 +3395,14 @@ theorem interpret_compression_coding_params_no_accept (req : Request) (n : Nat) 
         · split
           · split
             · exact ⟨_, rfl⟩
-            · split
-              · exact ⟨_, rfl⟩
-              · exact ⟨_, rfl⟩
+            · exfalso
+              rename_i hno_p
+              have hany : ((((fieldValues req.fields (ascii "transfer-encoding")).flatMap members).filter (· ≠ [])).map coding |>.filterMap id).dropLast.any
+                  (fun (n, hasP) => knownCodings.contains n && hasP) = true := by
+                rw [List.any_eq_true]
+                rcases hparam with ⟨c, hmem, hk, hp⟩
+                exact ⟨c, hmem, by rw [Bool.and_eq_true]; exact ⟨hk, hp⟩⟩
+              exact hno_p hany
           · exfalso
             rename_i hne_others
             have hdrop_nil : ((((fieldValues req.fields (ascii "transfer-encoding")).flatMap members).filter (· ≠ [])).map coding |>.filterMap id).dropLast = [] := by

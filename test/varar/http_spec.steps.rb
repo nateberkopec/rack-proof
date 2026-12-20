@@ -268,7 +268,7 @@ module HttpSpecSteps
       sentences: [
         "Field values containing other CTL characters are also invalid; however, recipients MAY retain such characters for the sake of robustness when they appear within a safe context (e.g., an application-specific quoted string that will not be processed by any downstream HTTP parser)."
       ],
-      lean: [["definition", "RackProof.Rack.cleanValue"]],
+      lean: [["definition", "RackProof.Rack.cleanValue"], ["definition", "RackProof.HTTP.trailerSection"]],
       input: "GET / HTTP/1.1\r\nHost: example.com\r\nX-Ctl: a\x01b\r\n\r\n"
     ),
     Rule.new(
@@ -277,7 +277,7 @@ module HttpSpecSteps
       sentences: [
         "Field values containing CR, LF, or NUL characters are invalid and dangerous, due to the varying ways that implementations might parse and interpret those characters; a recipient of CR, LF, or NUL within a field value MUST either reject the message or replace each of those characters with SP before further processing or forwarding of that message."
       ],
-      lean: [["definition", "RackProof.Rack.cleanValue"]],
+      lean: [["definition", "RackProof.Rack.cleanValue"], ["definition", "RackProof.HTTP.trailerSection"]],
       input: "GET / HTTP/1.1\r\nHost: example.com\r\nX-Nul: a\x00b\r\n\r\n"
     ),
 
@@ -1073,7 +1073,7 @@ module HttpSpecSteps
       sentences: [
         "A server that receives an obs-fold in a request message that is not within a \"message/http\" container MUST either reject the message by sending a 400 (Bad Request), preferably with a representation explaining that obsolete line folding is unacceptable, or replace each received obs-fold with one or more SP octets prior to interpreting the field value or forwarding the message downstream."
       ],
-      lean: [["definition", "RackProof.Rack.lenientFields"], ["definition", "RackProof.Rack.foldedField"]],
+      lean: [["definition", "RackProof.Rack.lenientFields"], ["definition", "RackProof.Rack.foldedField"], ["definition", "RackProof.HTTP.trailerSection"]],
       input: "GET / HTTP/1.1\r\nHost: example.com\r\nX-Folded: one\r\n two\r\n\r\n"
     ),
 
@@ -1109,9 +1109,10 @@ module HttpSpecSteps
       id: "HTTP-TRANSFER-CODING-UNKNOWN",
       spec: "http/rfc9112.md#61-transfer-encoding",
       sentences: [
+        "Any recipient along the request/response chain MAY decode the received transfer coding(s) or apply additional transfer coding(s) to the message body, assuming that corresponding changes are made to the Transfer-Encoding field value.",
         "A server that receives a request message with a transfer coding it does not understand SHOULD respond with 501 (Not Implemented)."
       ],
-      lean: [["definition", "RackProof.Rack.frame"]],
+      lean: [["definition", "RackProof.Rack.frame"], ["definition", "RackProof.Rack.decide"]],
       input: "POST / HTTP/1.1\r\nHost: example.com\r\nTransfer-Encoding: gzip, chunked\r\n\r\n0\r\n\r\n"
     ),
     Rule.new(
@@ -1243,7 +1244,7 @@ module HttpSpecSteps
       sentences: [
         "A recipient MUST be able to parse and decode the chunked transfer coding."
       ],
-      lean: [["definition", "RackProof.HTTP.decodeChunked"], ["definition", "RackProof.HTTP.chunkSizeLine"], ["definition", "RackProof.HTTP.chunkExt"]],
+      lean: [["definition", "RackProof.HTTP.decodeChunked"], ["definition", "RackProof.HTTP.decodeChunks"], ["definition", "RackProof.HTTP.chunkSizeLine"], ["definition", "RackProof.HTTP.chunkExt"]],
       input: "POST / HTTP/1.1\r\nHost: example.com\r\nTransfer-Encoding: chunked\r\n\r\n5 \r\nhello\r\n0\r\n\r\n"
     ),
     Rule.new(
@@ -1263,7 +1264,7 @@ module HttpSpecSteps
       sentences: [
         "A recipient MUST ignore unrecognized chunk extensions."
       ],
-      lean: [["definition", "RackProof.HTTP.chunkExt"], ["definition", "RackProof.Rack.frame"]],
+      lean: [["definition", "RackProof.HTTP.chunkExt"], ["definition", "RackProof.Rack.frame"], ["definition", "RackProof.Rack.parseChunkSizeLine"]],
       input: "POST / HTTP/1.1\r\nHost: example.com\r\nTransfer-Encoding: chunked\r\n\r\n5 ; name = value\r\nhello\r\n0\r\n\r\n"
     ),
 

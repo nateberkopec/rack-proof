@@ -724,6 +724,10 @@
           "line": 487
         },
         {
+          "name": "Unlike Content-Encoding (Section 8.4.1 of [HTTP]), Transfer-Encoding is a property of the message, not of the representation. Any recipient along the request/response chain MAY decode the received transfer coding(s) or apply additional transfer coding(s) to the message body, assuming that corresponding changes are made to the Transfer-Encoding field value. Additional information about the encoding parameters can be provided by other header fields not defined by this specification",
+          "line": 495
+        },
+        {
           "name": "A server that receives a request message with a transfer coding it does not understand SHOULD respond with 501 (Not Implemented)",
           "line": 501
         },
