@@ -317,7 +317,6 @@ module RackProof
                  "#{status.call(s, "http")} | #{status.call(s, "rack")} | #{status.call(s, "security")} | " \
                  "#{s["scenarios"]} | #{s["unsupported"]} |"
       end
-      lines << "" << "Counts are mandatory requirements without violations across #{summaries.first&.dig("scenarios") || 0} scenarios (seed #{seed}). Baselines are not applied here: every violation is counted."
       lines << "" << "## Requirements violated" << ""
       lines << "| Requirement | Category | #{summaries.map { |s| s["server"] }.join(" | ")} |"
       lines << "| --- | --- | #{summaries.map { "---:" }.join(" | ")} |"
@@ -579,13 +578,6 @@ module RackProof
               font-size: 0.9rem;
             }
             .links span { color: var(--muted); font-weight: 600; }
-            .scope {
-              color: var(--muted);
-              font-size: 0.92rem;
-              border-left: 3px solid var(--border);
-              padding-left: 0.9rem;
-              margin: 1rem 0 1.5rem;
-            }
             .table-wrap { overflow-x: auto; }
             table {
               width: 100%;
@@ -637,14 +629,6 @@ module RackProof
               <span>Artifacts:</span>
               #{report_links.join("\n      ")}
             </nav>
-            <p class="scope">
-              Read these with the scope in mind. The specification covers HTTP/1.0 and HTTP/1.1 connections:
-              every request a connection carries, with its body, what the application observes, and every
-              response the server writes; TLS, HTTP/2 and HTTP/3 are outside it. A pass is evidence of
-              conformance within that domain, not a proof of correctness, and "unsupported" scenarios say
-              nothing about a server either way. Security policy requirements are provisional project policy,
-              not RFC or Rack requirements.
-            </p>
           </header>
 
           <section>
@@ -668,7 +652,6 @@ module RackProof
                 </tbody>
               </table>
             </div>
-            <p class="note">Counts are mandatory requirements without violations across the run (out of all mandatory requirements in each category). Baselines are not applied here: every violation is counted.</p>
           </section>
 
           <section>
