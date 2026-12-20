@@ -2612,7 +2612,7 @@
       ]
     },
     "docs/scope.md": {
-      "sourceHash": "fnv1a:45047512",
+      "sourceHash": "fnv1a:442bac4d",
       "examples": [
         {
           "name": "Every imported specification in docs/sources.json has a scope table in this manifest",

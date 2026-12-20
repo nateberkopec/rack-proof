@@ -80,6 +80,31 @@ class DocumentationTest < Minitest::Test
                     "partial gaps must be tracked explicitly as partial sections"
   end
 
+  def test_rack_spec_partial_gaps_track_streaming_and_hijack_clauses
+    result = RackProof::ScopeManifest.verify_all(RackProof::ROOT, oracle: oracle)
+    assert_empty result[:errors], "Scope manifest errors:\n#{result[:errors].join("\n")}"
+
+    planned_in_partial = result[:partial_items].flat_map { |item| item[:planned_requirements] || [] }
+    assert_includes planned_in_partial, "RACK-STREAMING-BODY-NO-CLOSE"
+    assert_includes planned_in_partial, "RACK-PARTIAL-HIJACK-BIDIRECTIONAL"
+    assert_includes planned_in_partial, "RACK-FULL-HIJACK-READ"
+  end
+
+  def test_unbound_normative_clauses_detects_missing_bidirectional_clause_when_untracked
+    # With our partial-gap rules present, the Partial Hijack bidirectional
+    # sentence is accounted for and not flagged as silently unbound.
+    clauses = RackProof::ScopeManifest.unbound_normative_clauses("docs/rack/SPEC.md", root: RackProof::ROOT)
+    refute clauses.any? { |c| c[:anchor] == "partial-hijack" && c[:sentence].include?("bi-directional") },
+           "Partial Hijack bi-directional clause should be tracked in unmodeled_spec.steps.rb"
+
+    # Without unmodeled_rules, the audit must flag that exact sentence.
+    without_unmodeled = RackProof::ScopeManifest.unbound_normative_clauses(
+      "docs/rack/SPEC.md", root: RackProof::ROOT, unmodeled_rules: {}
+    )
+    assert without_unmodeled.any? { |c| c[:anchor] == "partial-hijack" && c[:sentence].include?("bi-directional") },
+           "expected unbound_normative_clauses to flag Partial Hijack bi-directional sentence when untracked"
+  end
+
   def test_scope_manifest_catches_unclassified_characters_and_invalid_entries
     # Missing the final section leaves trailing characters unclassified.
     entries = RackProof::ScopeManifest.parse_manifest(RackProof::ROOT).fetch("docs/rack/SPEC.md")
