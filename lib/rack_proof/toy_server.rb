@@ -745,7 +745,11 @@ module RackProof
         unless @hijacked || mutant?("finished-not-called") || (app_error && mutant?("finished-not-called-on-error")) ||
                (app_error && @response_started && mutant?("abort-skips-finished"))
           iter = mutant?("finished-fifo") ? :each : :reverse_each
-          finished.public_send(iter) { |callable| callable.call(env, status, headers, app_error) }
+          finished.public_send(iter) do |callable|
+            callable.call(env, status, headers, app_error)
+          rescue StandardError
+            nil
+          end
         end
       end
     end
@@ -769,6 +773,7 @@ module RackProof
     def hijack_partially(client, status, headers, body)
       callable = headers["rack.hijack"] or return false
       lines = headers.reject { |n, _| n.downcase.start_with?("rack.") }.map { |n, v| "#{n}: #{v}\r\n" }.join
+      @response_started = true
       client.write("HTTP/1.1 #{status} OK\r\n#{date_line}#{lines}connection: close\r\n\r\n")
       if mutant?("partial-sends-body")
         body.each { |part| client.write(part) }
@@ -791,16 +796,20 @@ module RackProof
                 headers.reject { |n, _| n.downcase.start_with?("rack.") || %w[connection upgrade].include?(n.downcase) }
                        .flat_map { |n, v| Array(v).map { |val| "#{n}: #{val}\r\n" } }.join
               end
+      @response_started = true
       client.write("HTTP/1.1 101 Switching Protocols\r\n#{lines}connection: upgrade\r\nupgrade: #{protocol}\r\n\r\n")
-      if mutant?("upgrade-write-only")
-        stream = Stream.new
-        body.call(stream) if body.respond_to?(:call)
-        client.write(stream.out)
-      else
-        stream = UpgradedStream.new(client, @buffer)
-        body.call(stream) if body.respond_to?(:call)
+      begin
+        if mutant?("upgrade-write-only")
+          stream = Stream.new
+          body.call(stream) if body.respond_to?(:call)
+          client.write(stream.out)
+        else
+          stream = UpgradedStream.new(client, @buffer)
+          body.call(stream) if body.respond_to?(:call)
+        end
+      ensure
+        body.close if body.respond_to?(:close)
       end
-      body.close if body.respond_to?(:close)
       true
     end
 

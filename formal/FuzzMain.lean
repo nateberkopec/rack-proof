@@ -72,9 +72,13 @@ private def specOne (r : Json) : Except String ResponseSpec := do
     | "enumerable" => .enumerable | "enumerable_no_close" => .enumerableNoClose
     | "echo_input" => .echoInput | "each_and_call" => .eachAndCall | "streaming" => .streaming
     | "gated" => .gated | "gated_stream" => .gatedStream
-    | "to_path" => .toPath | "hijack_full" => .hijackFull | "hijack_full_raises" => .hijackFullRaises
+    | "to_path" => .toPath | "to_path_raises" => .toPathRaises
+    | "hijack_full" => .hijackFull | "hijack_full_raises" => .hijackFullRaises
     | "hijack_partial" => .hijackPartial | "hijack_partial_nil" => .hijackPartialNil
-    | "each_raises" => .eachRaises | "call_raises" => .callRaises | "close_raises" => .closeRaises | "endless" => .endless
+    | "hijack_partial_raises" => .hijackPartialRaises
+    | "each_raises" => .eachRaises | "call_raises" => .callRaises | "close_raises" => .closeRaises
+    | "early_hints_raises" => .earlyHintsRaises | "response_finished_raises" => .responseFinishedRaises
+    | "protocol_upgrade_raises" => .protocolUpgradeRaises | "endless" => .endless
     | "protocol_echo" => .protocolEcho | "websocket_echo" => .websocketEcho | _ => .array
   let inputMode : InputMode :=
     match (r.getObjValAs? String "input_mode").toOption.getD "read" with

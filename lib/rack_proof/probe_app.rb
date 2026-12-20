@@ -29,7 +29,7 @@ module RackProof
 
     # Body kinds that return a RecordingBody (one responding to close).
     CLOSABLE_BODY_KINDS = %w[
-      enumerable echo_input each_and_call streaming to_path
+      enumerable echo_input each_and_call streaming to_path to_path_raises
       gated gated_stream each_raises call_raises close_raises endless
     ].freeze
 
@@ -387,6 +387,31 @@ module RackProof
       end
     end
 
+    # A body responding to each, close, and to_path where to_path raises.
+    # A server that uses to_path must still close the body and answer 5xx (or
+    # leave the response incomplete if the head was already sent); a server
+    # that ignores to_path and uses each delivers the normal content.
+    class ToPathRaisesBody < EnumerableBody
+      def to_path
+        record("to_path")
+        raise "rack-proof probe to_path error"
+      end
+    end
+
+    # A Streaming Body for an upgraded protocol (rack.protocol) whose call
+    # writes its content (if any) and then raises after 101 Switching Protocols.
+    class ProtocolRaisesBody < RecordingBody
+      def call(*args)
+        record("call")
+        stream = args.first
+        @late.call("call.args" => args.length.to_s,
+                   "stream.responds" => STREAM_METHODS.select { |m| stream.respond_to?(m) }.join(","))
+        stream.write(@content) unless @content.empty?
+        stream.flush if stream.respond_to?(:flush)
+        raise "rack-proof probe protocol upgrade error"
+      end
+    end
+
     # Decode hex-encoded [name, value] pairs from a directive into a Rack
     # headers Hash, shared across response headers and rack.early_hints.
     # +value+ may be a hex String (producing a String, or an Array if the name
@@ -451,7 +476,7 @@ module RackProof
       kind = directive&.fetch("body_kind", "array") || "array"
       hijack = case kind
                when "hijack_full", "hijack_full_raises" then env["rack.hijack"].respond_to?(:call)
-               when "hijack_partial", "hijack_partial_nil" then !!env["rack.hijack?"]
+               when "hijack_partial", "hijack_partial_nil", "hijack_partial_raises" then !!env["rack.hijack?"]
                else false
                end
       if kind.start_with?("hijack")
@@ -461,7 +486,8 @@ module RackProof
       protocol = directive && directive["protocol"] && [directive["protocol"]].pack("H*")
       offered = protocol && Array(env["rack.protocol"]).any? { |p| p.to_s.casecmp?(protocol) }
       facts["protocol"] = offered ? "offered" : "not-offered" if protocol
-      if directive&.fetch("response_finished", false) && (finished = env["rack.response_finished"]).is_a?(Array)
+      if (directive&.fetch("response_finished", false) || kind == "response_finished_raises") &&
+         (finished = env["rack.response_finished"]).is_a?(Array)
         calls = []
         # Offered: the fact says no call yet until the server calls back.
         facts["response_finished.calls"] = "0"
@@ -481,6 +507,9 @@ module RackProof
             }
             update["response_finished.order"] = calls.map { |c| c[:label] }.join(",") if calls.length >= 2
             late.call(update)
+            if kind == "response_finished_raises" && label == "second"
+              raise RuntimeError, "rack-proof probe response_finished error"
+            end
           end
         end
       end
@@ -515,6 +544,7 @@ module RackProof
         # have them before producing the response.
         late.call("early_hints.gate" => Gate.new(directive["gate"], ".hints").wait) if directive["gate_hints"] && !hints.empty?
       end
+      raise RuntimeError, "rack-proof probe error after early_hints" if kind == "early_hints_raises"
       headers = ProbeApp.build_headers(directive.fetch("headers"))
       content = directive["body"] ? [directive["body"]].pack("H*") : record
       status = directive.fetch("status")
@@ -529,11 +559,13 @@ module RackProof
         return [status, {}, []]
       end
       raise RuntimeError, "rack-proof probe error after full hijack" if kind == "hijack_full_raises"
-      if hijack && (kind == "hijack_partial" || kind == "hijack_partial_nil")
+      if hijack && (kind == "hijack_partial" || kind == "hijack_partial_nil" || kind == "hijack_partial_raises")
         headers["rack.hijack"] = lambda do |io|
           late.call("hijack.stream.responds" => STREAM_METHODS.select { |m| io.respond_to?(m) }.join(","))
-          io.write(content)
+          io.write(content) unless content.empty?
           io.flush if io.respond_to?(:flush)
+          raise RuntimeError, "rack-proof probe error in partial hijack" if kind == "hijack_partial_raises"
+
           io.close
         end
         ignored_body = kind == "hijack_partial_nil" ? nil : EnumerableBody.new("the body a server must ignore".b, late)
@@ -547,6 +579,8 @@ module RackProof
           upgrade_body = WebSocketEchoBody.new(content, late)
         elsif kind == "protocol_echo"
           upgrade_body = ProtocolEchoBody.new(content, late)
+        elsif kind == "protocol_upgrade_raises"
+          upgrade_body = ProtocolRaisesBody.new(content, late)
         else
           upgrade_body = StreamingBody.new("".b, late)
         end
@@ -559,6 +593,7 @@ module RackProof
              when "each_and_call" then EachAndCallBody.new(content, late)
              when "streaming" then StreamingBody.new(content, late)
              when "to_path" then ToPathBody.new(content, late)
+             when "to_path_raises" then ToPathRaisesBody.new(content, late)
              when "gated" then GatedBody.new(content, late, Gate.new(directive["gate"]))
              when "gated_stream" then GatedStreamBody.new(content, late, Gate.new(directive["gate"]))
              when "each_raises" then EachRaisesBody.new(content, late)
