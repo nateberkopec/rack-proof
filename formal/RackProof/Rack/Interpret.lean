@@ -868,29 +868,209 @@ def coding (member : Bytes) : Option (Bytes × Bool) :=
   else none
 
 /-- Transfer codings a server may understand and remove (RFC 9112 §7.2,
-§7.3): the oracle models stored-block `gzip`/`x-gzip` (RFC 1952) and `deflate`
-(RFC 1950/1951) decoding and marks unmodeled compressed payloads unsupported. -/
+§7.3): the oracle models stored-block and fixed-Huffman `gzip`/`x-gzip`
+(RFC 1952) and `deflate` (RFC 1950/1951) decoding and marks unmodeled
+compressed payloads unsupported. -/
 def knownCodings : List Bytes := ["gzip", "x-gzip", "deflate", "compress", "x-compress"].map ascii
 
-private def inflateStoredGo (fuel : Nat) (bs : Bytes) (acc : Bytes) : Option (Bytes × Bytes) :=
-  match fuel, bs with
-  | 0, _ => none
-  | fuel + 1, b :: lenLo :: lenHi :: nlenLo :: nlenHi :: rest =>
-    -- RFC 1951 §3.2.4: stored block (BTYPE = 00 in bits 1..2, BFINAL in bit 0).
-    if (b.toNat &&& 0x06) ≠ 0 then none
-    else
-      let len := lenLo.toNat ||| (lenHi.toNat <<< 8)
-      let nlen := nlenLo.toNat ||| (nlenHi.toNat <<< 8)
-      if len + nlen ≠ 0xffff ∨ rest.length < len then none
-      else
-        let acc' := acc ++ rest.take len
-        let tail := rest.drop len
-        if (b.toNat &&& 0x01) = 1 then some (acc', tail)
-        else inflateStoredGo fuel tail acc'
-  | _, _ => none
+private structure BitReader where
+  bytes : Array Byte
+  bytePos : Nat
+  bitPos : Nat
 
-private def inflateStored (bs : Bytes) : Option (Bytes × Bytes) :=
-  inflateStoredGo (bs.length + 1) bs []
+private def BitReader.readBit (r : BitReader) : Option (Nat × BitReader) :=
+  if h : r.bytePos < r.bytes.size then
+    let b := r.bytes[r.bytePos].toNat
+    let bit := (b >>> r.bitPos) &&& 1
+    let r' :=
+      if r.bitPos + 1 < 8 then { r with bitPos := r.bitPos + 1 }
+      else { r with bytePos := r.bytePos + 1, bitPos := 0 }
+    some (bit, r')
+  else none
+
+private def BitReader.readBitsLSBGo (n shift acc : Nat) (r : BitReader) : Option (Nat × BitReader) :=
+  match n with
+  | 0 => some (acc, r)
+  | n + 1 =>
+    match r.readBit with
+    | none => none
+    | some (bit, r') => readBitsLSBGo n (shift + 1) (acc ||| (bit <<< shift)) r'
+
+private def BitReader.readBitsLSB (n : Nat) (r : BitReader) : Option (Nat × BitReader) :=
+  readBitsLSBGo n 0 0 r
+
+private def BitReader.readBitsMSBGo (n acc : Nat) (r : BitReader) : Option (Nat × BitReader) :=
+  match n with
+  | 0 => some (acc, r)
+  | n + 1 =>
+    match r.readBit with
+    | none => none
+    | some (bit, r') => readBitsMSBGo n ((acc <<< 1) ||| bit) r'
+
+private def BitReader.readBitsMSB (n : Nat) (r : BitReader) : Option (Nat × BitReader) :=
+  readBitsMSBGo n 0 r
+
+private def BitReader.alignByte (r : BitReader) : BitReader :=
+  if r.bitPos = 0 then r else { r with bytePos := r.bytePos + 1, bitPos := 0 }
+
+private def BitReader.readByteAligned (r : BitReader) : Option (Byte × BitReader) :=
+  if h : r.bytePos < r.bytes.size then
+    some (r.bytes[r.bytePos], { r with bytePos := r.bytePos + 1, bitPos := 0 })
+  else none
+
+private def BitReader.readBytesAligned (n : Nat) (r : BitReader) : Option (Array Byte × BitReader) :=
+  if r.bytePos + n ≤ r.bytes.size then
+    some (r.bytes.extract r.bytePos (r.bytePos + n), { r with bytePos := r.bytePos + n, bitPos := 0 })
+  else none
+
+private def BitReader.remainingBytes (r : BitReader) : Bytes :=
+  let r' := r.alignByte
+  (r'.bytes.extract r'.bytePos r'.bytes.size).toList
+
+/-- RFC 1951 §3.2.6 fixed Huffman literal/length symbol decoder. -/
+private def readFixedLitLen (r : BitReader) : Option (Nat × BitReader) :=
+  match r.readBitsMSB 7 with
+  | none => none
+  | some (c7, r1) =>
+    if c7 ≤ 23 then some (c7 + (1 <<< 8), r1)
+    else
+      match r1.readBit with
+      | none => none
+      | some (b8, r2) =>
+        let c8 := (c7 <<< 1) ||| b8
+        if 48 ≤ c8 ∧ c8 ≤ 191 then some (c8 - 48, r2)
+        else if 192 ≤ c8 ∧ c8 ≤ 199 then some (c8 - 192 + 280, r2)
+        else
+          match r2.readBit with
+          | none => none
+          | some (b9, r3) =>
+            let c9 := (c8 <<< 1) ||| b9
+            if 400 ≤ c9 ∧ c9 ≤ 511 then some (c9 - 400 + 144, r3)
+            else none
+
+/-- RFC 1951 §3.2.5 length code (257..285) -> (base length, extra bits). -/
+private def deflateLengthSpec (sym : Nat) : Option (Nat × Nat) :=
+  match sym with
+  | 257 => some (3, 0)   | 258 => some (4, 0)   | 259 => some (5, 0)   | 260 => some (6, 0)
+  | 261 => some (7, 0)   | 262 => some (8, 0)   | 263 => some (9, 0)   | 264 => some (10, 0)
+  | 265 => some (11, 1)  | 266 => some (13, 1)  | 267 => some (15, 1)  | 268 => some (17, 1)
+  | 269 => some (19, 2)  | 270 => some (23, 2)  | 271 => some (27, 2)  | 272 => some (31, 2)
+  | 273 => some (35, 3)  | 274 => some (43, 3)  | 275 => some (51, 3)  | 276 => some (59, 3)
+  | 277 => some (67, 4)  | 278 => some (83, 4)  | 279 => some (99, 4)  | 280 => some (115, 4)
+  | 281 => some (131, 5) | 282 => some (163, 5) | 283 => some (195, 5) | 284 => some (227, 5)
+  | 285 => some (258, 0)
+  | _ => none
+
+/-- RFC 1951 §3.2.5 distance code (0..29) -> (base distance, extra bits). -/
+private def deflateDistSpec (code : Nat) : Option (Nat × Nat) :=
+  match code with
+  | 0 => some (1, 0)      | 1 => some (2, 0)      | 2 => some (3, 0)      | 3 => some (4, 0)
+  | 4 => some (5, 1)      | 5 => some (7, 1)      | 6 => some (9, 2)      | 7 => some (13, 2)
+  | 8 => some (17, 3)     | 9 => some (25, 3)     | 10 => some (33, 4)    | 11 => some (49, 4)
+  | 12 => some (65, 5)    | 13 => some (97, 5)    | 14 => some (129, 6)   | 15 => some (193, 6)
+  | 16 => some (257, 7)   | 17 => some (385, 7)   | 18 => some (513, 8)   | 19 => some (769, 8)
+  | 20 => some (1025, 9)  | 21 => some (1537, 9)  | 22 => some (2049, 10) | 23 => some (3073, 10)
+  | 24 => some (4097, 11) | 25 => some (6145, 11) | 26 => some (8193, 12) | 27 => some (12289, 12)
+  | 28 => some (16385, 13)| 29 => some (24577, 13)
+  | _ => none
+
+private def maxInflateOutput : Nat := 1 <<< 18
+
+private def copyMatchGo (n dist : Nat) (acc : Array Byte) : Array Byte :=
+  match n with
+  | 0 => acc
+  | n + 1 =>
+    let b := acc.getD (acc.size - dist) 0
+    copyMatchGo n dist (acc.push b)
+
+private def copyMatch (out : Array Byte) (dist len : Nat) : Option (Array Byte) :=
+  if dist = 0 ∨ dist > out.size ∨ out.size + len > maxInflateOutput then none
+  else some (copyMatchGo len dist out)
+
+private def inflateFixedBlock (fuel : Nat) (r : BitReader) (out : Array Byte) :
+    Option (Array Byte × BitReader) :=
+  match fuel with
+  | 0 => none
+  | fuel + 1 =>
+    match readFixedLitLen r with
+    | none => none
+    | some (sym, r1) =>
+      if sym < (1 <<< 8) then
+        if out.size + 1 > maxInflateOutput then none
+        else inflateFixedBlock fuel r1 (out.push sym.toUInt8)
+      else if sym = (1 <<< 8) then
+        some (out, r1)
+      else
+        match deflateLengthSpec sym with
+        | none => none
+        | some (lenBase, lenExtra) =>
+          match r1.readBitsLSB lenExtra with
+          | none => none
+          | some (lenAdd, r2) =>
+            let len := lenBase + lenAdd
+            -- RFC 1951 §3.2.6: fixed distance codes are 5-bit MSB-first codes (0..29).
+            match r2.readBitsMSB 5 with
+            | none => none
+            | some (distCode, r3) =>
+              match deflateDistSpec distCode with
+              | none => none
+              | some (distBase, distExtra) =>
+                match r3.readBitsLSB distExtra with
+                | none => none
+                | some (distAdd, r4) =>
+                  let dist := distBase + distAdd
+                  match copyMatch out dist len with
+                  | none => none
+                  | some out' => inflateFixedBlock fuel r4 out'
+
+private def inflateDeflateGo (fuel symFuel : Nat) (r : BitReader) (out : Array Byte) :
+    Option (Bytes × Bytes) :=
+  match fuel with
+  | 0 => none
+  | fuel + 1 =>
+    match r.readBit with
+    | none => none
+    | some (bfinal, r1) =>
+      match r1.readBitsLSB 2 with
+      | none => none
+      | some (btype, r2) =>
+        let stepResult : Option (Array Byte × BitReader) :=
+          if btype = 0 then
+            -- RFC 1951 §3.2.4: stored block (BTYPE = 00).
+            let rAligned := r2.alignByte
+            match rAligned.readByteAligned with
+            | some (lenLo, r3) =>
+              match r3.readByteAligned with
+              | some (lenHi, r4) =>
+                match r4.readByteAligned with
+                | some (nlenLo, r5) =>
+                  match r5.readByteAligned with
+                  | some (nlenHi, r6) =>
+                    let len := lenLo.toNat ||| (lenHi.toNat <<< 8)
+                    let nlen := nlenLo.toNat ||| (nlenHi.toNat <<< 8)
+                    if len + nlen ≠ 0xffff ∨ out.size + len > maxInflateOutput then none
+                    else
+                      match r6.readBytesAligned len with
+                      | some (chunk, r7) => some (out ++ chunk, r7)
+                      | none => none
+                  | none => none
+                | none => none
+              | none => none
+            | none => none
+          else if btype = 1 then
+            -- RFC 1951 §3.2.6: fixed Huffman block (BTYPE = 01).
+            inflateFixedBlock symFuel r2 out
+          else
+            none
+        match stepResult with
+        | none => none
+        | some (out', rNext) =>
+          if bfinal = 1 then some (out'.toList, rNext.remainingBytes)
+          else inflateDeflateGo fuel symFuel rNext out'
+
+private def inflateDeflate (bs : Bytes) : Option (Bytes × Bytes) :=
+  let bitFuel := bs.length * 8 + 1
+  inflateDeflateGo (bs.length + 1) bitFuel ⟨bs.toArray, 0, 0⟩ #[]
 
 private def decodeGzip (bs : Bytes) : Option Bytes :=
   match bs with
@@ -898,7 +1078,7 @@ private def decodeGzip (bs : Bytes) : Option Bytes :=
     -- RFC 1952 §2.3.1: ID1=0x1f, ID2=0x8b, CM=8 (DEFLATE), FLG=0.
     if id1 ≠ 0x1f ∨ id2 ≠ 0x8b ∨ cm ≠ 8 ∨ flg ≠ 0 then none
     else
-      match inflateStored rest with
+      match inflateDeflate rest with
       | some (out, [_, _, _, _, s0, s1, s2, s3]) =>
         let isize := s0.toNat ||| (s1.toNat <<< 8) ||| (s2.toNat <<< 16) ||| (s3.toNat <<< 24)
         if isize = out.length % (1 <<< 32) then some out else none
@@ -911,7 +1091,7 @@ private def decodeZlib (bs : Bytes) : Option Bytes :=
     -- RFC 1950 §2.2: CM=8 (DEFLATE), FDICT=0, (CMF*256 + FLG) % 31 = 0.
     if cmf.toNat % 16 ≠ 8 ∨ (flg.toNat / 32) % 2 ≠ 0 ∨ ((cmf.toNat <<< 8) + flg.toNat) % 31 ≠ 0 then none
     else
-      match inflateStored rest with
+      match inflateDeflate rest with
       | some (out, [_, _, _, _]) => some out
       | _ => none
   | _ => none
