@@ -1626,7 +1626,7 @@ module RackProof
               border-color: var(--must);
             }
 
-            /* Interactive Oracle Explorer */
+            /* Oracle Verdict Viewer / Live Explorer */
             .oracle-panel {
               display: flex;
               flex-direction: column;
@@ -1635,6 +1635,64 @@ module RackProof
 
             .oracle-panel[hidden] {
               display: none;
+            }
+
+            .oracle-panel.is-static .oracle-live-only,
+            .oracle-panel.is-live .oracle-static-only {
+              display: none;
+            }
+
+            .oracle-bar-title {
+              font-size: 0.72rem;
+              font-weight: 500;
+              color: var(--muted);
+              font-variant-numeric: tabular-nums;
+            }
+
+            .oracle-wire-preview {
+              margin: 0;
+              padding: 0.65rem 0.75rem;
+              background: var(--bg);
+              color: var(--fg);
+              font-family: var(--font-mono);
+              font-size: 0.78rem;
+              line-height: 1.55;
+              white-space: pre-wrap;
+              word-break: break-all;
+              overflow-x: auto;
+            }
+
+            .oracle-static-resp {
+              font-size: 0.75rem;
+              color: var(--muted);
+              background: var(--surface);
+              border: 1px solid var(--border-subtle);
+              border-radius: 6px;
+              padding: 0.4rem 0.65rem;
+            }
+
+            .oracle-static-resp strong {
+              color: var(--fg);
+              font-weight: 600;
+            }
+
+            .oracle-static-footer {
+              margin: 0.25rem 0 0;
+              padding-top: 0.65rem;
+              border-top: 1px solid var(--border-subtle);
+              font-size: 0.73rem;
+              line-height: 1.5;
+              color: var(--muted);
+            }
+
+            .oracle-static-footer code {
+              font-family: var(--font-mono);
+              font-size: 0.7rem;
+              background: var(--surface);
+              border: 1px solid var(--border-subtle);
+              border-radius: 3px;
+              padding: 0.05rem 0.3rem;
+              color: var(--fg);
             }
 
             .oracle-preset-row {
@@ -2268,9 +2326,9 @@ module RackProof
               <div class="inspector-tabs">
                 <div class="tab-group" role="tablist" aria-label="Inspector mode">
                   <button type="button" role="tab" class="inspector-tab is-active" id="tab-rule" aria-selected="true" aria-controls="panel-rule">Rule</button>
-                  <button type="button" role="tab" class="inspector-tab" id="tab-oracle" aria-selected="false" aria-controls="panel-oracle">Oracle</button>
+                  <button type="button" role="tab" class="inspector-tab" id="tab-oracle" aria-selected="false" aria-controls="panel-oracle">Verdicts</button>
                 </div>
-                <span class="engine-status" id="oracle-engine-status" hidden></span>
+                <span class="engine-status" id="oracle-engine-status" title="Pre-computed Lean 4 oracle verdicts. Run bundle exec script/serve-spec-viewer locally for live evaluation.">Pre-computed</span>
               </div>
 
               <div class="inspector-scroll">
@@ -2281,7 +2339,7 @@ module RackProof
                   </div>
                 </div>
 
-                <div id="panel-oracle" class="oracle-panel" role="tabpanel" aria-labelledby="tab-oracle" hidden>
+                <div id="panel-oracle" class="oracle-panel is-static" role="tabpanel" aria-labelledby="tab-oracle" hidden>
                   <div class="oracle-preset-row">
                     <label class="oracle-label" for="oracle-preset">
                       <span>Preset</span>
@@ -2292,16 +2350,18 @@ module RackProof
 
                   <div class="oracle-editor-wrap">
                     <div class="oracle-editor-bar">
+                      <span class="oracle-bar-title oracle-static-only">Wire bytes &middot; <span id="oracle-static-byte-count">0 bytes</span></span>
                       <div class="oracle-tool-group">
-                        <button type="button" class="oracle-tool-btn" id="oracle-insert-crlf" title="Insert CRLF at cursor">+ CRLF</button>
-                        <button type="button" class="oracle-tool-btn" id="oracle-append-blank" title="Terminate request head with blank CRLF line">+ End head</button>
+                        <button type="button" class="oracle-tool-btn oracle-live-only" id="oracle-insert-crlf" title="Insert CRLF at cursor">+ CRLF</button>
+                        <button type="button" class="oracle-tool-btn oracle-live-only" id="oracle-append-blank" title="Terminate request head with blank CRLF line">+ End head</button>
                         <button type="button" class="oracle-tool-btn" id="oracle-toggle-hex" aria-pressed="false">Hex dump</button>
                       </div>
-                      <button type="button" class="oracle-run-btn" id="oracle-run-btn">Run</button>
+                      <button type="button" class="oracle-run-btn oracle-live-only" id="oracle-run-btn">Run</button>
                     </div>
-                    <textarea id="oracle-wire" class="oracle-wire-input" spellcheck="false" aria-label="Raw HTTP wire bytes"></textarea>
+                    <pre id="oracle-wire-preview" class="oracle-wire-preview oracle-static-only"></pre>
+                    <textarea id="oracle-wire" class="oracle-wire-input oracle-live-only" spellcheck="false" aria-label="Raw HTTP wire bytes"></textarea>
                     <pre id="oracle-hex-dump" class="oracle-hex-dump" hidden></pre>
-                    <div class="oracle-editor-footer">
+                    <div class="oracle-editor-footer oracle-live-only">
                       <label class="oracle-crlf-toggle" title="Encode line breaks as CRLF (\\r\\n); supports \\r, \\n, \\t, \\xNN escapes">
                         <input type="checkbox" id="oracle-crlf-mode" checked>
                         <span>CRLF line endings</span>
@@ -2310,7 +2370,9 @@ module RackProof
                     </div>
                   </div>
 
-                  <details class="oracle-app-config" id="oracle-app-config">
+                  <div id="oracle-static-resp" class="oracle-static-resp oracle-static-only" hidden></div>
+
+                  <details class="oracle-app-config oracle-live-only" id="oracle-app-config">
                     <summary>App response</summary>
                     <div class="oracle-app-grid">
                       <label for="oracle-resp-status">Status</label>
@@ -2325,6 +2387,8 @@ module RackProof
                   </details>
 
                   <div id="oracle-result"></div>
+
+                  <p class="oracle-static-footer oracle-static-only" id="oracle-static-footer"></p>
                 </div>
               </div>
             </aside>
@@ -2728,7 +2792,7 @@ module RackProof
                 <div class="inspector-section">
                   <div class="section-head-row">
                     <div class="section-title">HTTP request</div>
-                    <button type="button" class="try-oracle-btn" data-try-rule="${escapeHtml(rule.id)}">Try in Oracle</button>
+                    <button type="button" class="try-oracle-btn" data-try-rule="${escapeHtml(rule.id)}">${oracleLive ? "Try in Oracle" : "Inspect verdict"}</button>
                   </div>
                   <pre class="wire-box">${escapeHtml(rule.input)}</pre>
                   ${respondHtml}
@@ -3594,8 +3658,24 @@ module RackProof
               }
             }
 
+            function formatBytesDisplay(bytes) {
+              let out = "";
+              for (let i = 0; i < bytes.length; i++) {
+                const b = bytes[i];
+                if (b === 0x0d) out += "\\\\r";
+                else if (b === 0x0a) out += "\\\\n\\n";
+                else if (b === 0x09) out += "\\\\t";
+                else if (b >= 0x20 && b <= 0x7e) out += String.fromCharCode(b);
+                else out += "\\\\x" + b.toString(16).padStart(2, "0");
+              }
+              return out.replace(/\\n$/, "");
+            }
+
             function loadWireIntoOracle(inputHex, respondSpec, selectValue, descText) {
               const wireEl = document.getElementById("oracle-wire");
+              const previewEl = document.getElementById("oracle-wire-preview");
+              const staticCountEl = document.getElementById("oracle-static-byte-count");
+              const staticRespEl = document.getElementById("oracle-static-resp");
               const crlfEl = document.getElementById("oracle-crlf-mode");
               const presetEl = document.getElementById("oracle-preset");
               const descEl = document.getElementById("oracle-preset-desc");
@@ -3608,6 +3688,21 @@ module RackProof
               const bytes = hexToBytes(inputHex);
               const { text, crlfMode } = bytesToEditorText(bytes);
               wireEl.value = text;
+              if (previewEl) previewEl.textContent = formatBytesDisplay(bytes);
+              if (staticCountEl) staticCountEl.textContent = `${bytes.length} byte${bytes.length === 1 ? "" : "s"}`;
+              if (staticRespEl) {
+                if (respondSpec) {
+                  const parts = [];
+                  if (respondSpec.status) parts.push(`HTTP ${respondSpec.status}`);
+                  if (respondSpec.body !== undefined && respondSpec.body !== null) parts.push(`body ${JSON.stringify(String(respondSpec.body))}`);
+                  if (respondSpec.reads_body === false) parts.push("does not read body");
+                  staticRespEl.innerHTML = `<strong>App response:</strong> ${escapeHtml(parts.join(" · "))}`;
+                  staticRespEl.hidden = false;
+                } else {
+                  staticRespEl.hidden = true;
+                  staticRespEl.innerHTML = "";
+                }
+              }
               if (crlfEl) crlfEl.checked = crlfMode;
               if (presetEl && selectValue) presetEl.value = selectValue;
               if (descEl) descEl.textContent = descText || "";
@@ -3717,6 +3812,11 @@ module RackProof
                 if (!dump.hidden) renderHexDump(oracleLastBytes, oracleLastVerdict?.head_length ?? null);
               });
 
+              const staticFooter = document.getElementById("oracle-static-footer");
+              if (staticFooter) {
+                staticFooter.innerHTML = `Pre-computed Lean 4 verdicts for ${ORACLE_PRESETS.length} scenarios and ${RULE_ORDER.length} rule probes. Run <code>bundle exec script/serve-spec-viewer</code> locally to evaluate custom wire bytes live.`;
+              }
+
               // Load first curated preset by default
               if (ORACLE_PRESETS.length > 0) {
                 const first = ORACLE_PRESETS[0];
@@ -3730,12 +3830,20 @@ module RackProof
                   .then((info) => {
                     if (info && info.status === "ok") {
                       oracleLive = true;
+                      const panelEl = document.getElementById("panel-oracle");
+                      const tabOracle = document.getElementById("tab-oracle");
                       const statusEl = document.getElementById("oracle-engine-status");
+                      panelEl?.classList.remove("is-static");
+                      panelEl?.classList.add("is-live");
+                      if (tabOracle) tabOracle.textContent = "Live Oracle";
                       if (statusEl) {
                         statusEl.textContent = "Local oracle";
                         statusEl.title = `Connected to ${info.engine} (protocol ${info.protocol})`;
                         statusEl.hidden = false;
                       }
+                      document.querySelectorAll(".try-oracle-btn").forEach((btn) => {
+                        btn.textContent = "Try in Oracle";
+                      });
                       runOracle();
                     }
                   })
