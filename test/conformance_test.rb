@@ -233,7 +233,11 @@ class ConformanceTest < Minitest::Test
     "wrong-server-port" => "RACK-RFC3875-SERVER-PORT",
     "accept-multi-digit-version" => "HTTP-VERSION-SYNTAX",
     "206-multipart-no-boundary" => "HTTP-RESPONSE-206-MULTIPART",
-    "own-options-no-allow" => "HTTP-RESPONSE-OPTIONS-ALLOW"
+    "own-options-no-allow" => "HTTP-RESPONSE-OPTIONS-ALLOW",
+    "500-after-hijack" => "RACK-FULL-HIJACK",
+    "500-after-body-close" => "RACK-APP-INVOKED-ONCE",
+    "strip-gzip-te" => "RACK-INPUT-BODY",
+    "case-sensitive-expect" => "HTTP-EXPECT-CONTINUE"
   }.freeze
 
   def test_every_mutation_has_an_expected_requirement
