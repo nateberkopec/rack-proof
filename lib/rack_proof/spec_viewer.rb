@@ -418,6 +418,16 @@ module RackProof
       File.write(File.join(data_dir, "conformance.json"), JSON.generate(conformance_out))
 
       docs.each do |d|
+        gaps = {}
+        d[:toc].each do |t|
+          next unless t[:unmodeled] || t[:partial]
+
+          gaps[t[:anchor]] = {
+            kind: t[:unmodeled] ? "unmodeled" : "partial",
+            title: t[:title],
+            reason: t[:reason].to_s
+          }
+        end
         doc_payload = {
           id: d[:id],
           path: d[:path],
@@ -430,6 +440,7 @@ module RackProof
           unmodeled_sections: d[:unmodeled_sections],
           out_of_scope_sections: d[:out_of_scope_sections],
           toc: d[:toc],
+          gaps: gaps,
           html: d[:html]
         }
         File.write(File.join(docs_dir, "#{d[:id]}.json"), JSON.generate(doc_payload))
@@ -1236,11 +1247,10 @@ module RackProof
         return
       end
 
-      # Unmodeled section (in scope, not yet formalized — expanded with amber banner).
+      # Unmodeled section (in scope, not yet formalized — quiet inline link next to heading).
       if node.unmodeled?
         html << %(<section class="scope-unmodeled" data-scope="unmodeled">\n)
-        html << render_heading(node.level, node) if node.level.positive?
-        html << %(<div class="scope-unmodeled-banner"><span class="scope-unmodeled-badge">Unmodeled</span><span>#{render_inline_md(node.rationale)}</span></div>\n)
+        html << render_heading(node.level, node, gap: :unmodeled) if node.level.positive?
         html << body_html
         node.children.each do |child|
           render_section_node(child, html, toc, sentences_by_anchor, cross_section_sentences, oracle_reqs, matched_tracker,
@@ -1250,11 +1260,10 @@ module RackProof
         return
       end
 
-      # Partially modeled section (in scope with wired rules, plus explicit open gap).
+      # Partially modeled section (in scope with wired rules, plus quiet inline link next to heading).
       if node.partial?
         html << %(<section class="scope-partial" data-scope="partial">\n)
-        html << render_heading(node.level, node) if node.level.positive?
-        html << %(<div class="scope-partial-banner"><span class="scope-partial-badge">Partial</span><span>#{render_inline_md(node.rationale)}</span></div>\n)
+        html << render_heading(node.level, node, gap: :partial) if node.level.positive?
         html << body_html
         node.children.each do |child|
           render_section_node(child, html, toc, sentences_by_anchor, cross_section_sentences, oracle_reqs, matched_tracker,
@@ -1275,10 +1284,19 @@ module RackProof
       html << %(</section>\n)
     end
 
-    def render_heading(level, node)
+    def render_heading(level, node, gap: nil)
       anchor = CGI.escapeHTML(node.full_anchor)
       title_html = render_inline_md(node.title)
-      %(<h#{level} id="#{anchor}">#{title_html}<a class="heading-anchor" href="##{anchor}" data-section="#{anchor}" aria-label="Permalink">#</a></h#{level}>\n)
+      gap_html =
+        case gap
+        when :unmodeled
+          %(<button type="button" class="scope-gap-link" data-gap="#{anchor}">not modeled</button>)
+        when :partial
+          %(<button type="button" class="scope-gap-link" data-gap="#{anchor}">partially modeled</button>)
+        else
+          ""
+        end
+      %(<h#{level} id="#{anchor}">#{title_html}<a class="heading-anchor" href="##{anchor}" data-section="#{anchor}" aria-label="Permalink">#</a>#{gap_html}</h#{level}>\n)
     end
 
     def render_markdown_lines(lines, sentence_to_rules, oracle_reqs, matched_tracker, anchor = nil)
