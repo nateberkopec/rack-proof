@@ -92,7 +92,7 @@ class ConformanceTest < Minitest::Test
     "protocol-string" => "RACK-PROTOCOL",
     "uncallable-hijack" => "RACK-CALLABLES",
     "connect-length" => "HTTP-CONNECT-RESPONSE",
-    "deliver-asterisk" => "RACK-PATH-INFO-FORM",
+    "deliver-asterisk" => "HTTP-METHOD-SPECIFIC-TARGET-FORMS",
     "connect-any-port" => "HTTP-CONNECT-PORT",
     "expect-400" => "HTTP-EXPECT-UNKNOWN",
     "accept-empty-host" => "HTTP-URI-EMPTY-HOST",

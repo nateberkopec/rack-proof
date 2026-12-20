@@ -328,7 +328,7 @@ class SpecViewerTest < Minitest::Test
     scope_summary = RackProof::ScopeManifest.verify_all(RackProof::ROOT)
     assert_equal scope_summary[:unmodeled_sections], data[:documents].sum { |d| d[:unmodeled_sections].to_i }
     assert_equal scope_summary[:unmodeled_sections], data[:stats][:unmodeled_section_count]
-    assert_operator data[:stats][:unmodeled_section_count], :>, 0
+    assert_equal 0, data[:stats][:unmodeled_section_count]
     assert_equal scope_summary[:partial_sections], data[:stats][:partial_section_count]
     assert_equal scope_summary[:open_gaps].size, data[:stats][:open_gap_count]
     assert_operator data[:stats][:partial_section_count], :>, 0

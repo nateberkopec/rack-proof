@@ -2239,6 +2239,163 @@ module HttpSpecSteps
       ],
       lean: [["definition", "RackProof.Rack.decide"], ["definition", "RackProof.Rack.respond"]],
       input: "CONNECT example.com: HTTP/1.1\r\nHost: example.com\r\n\r\n"
+    ),
+
+    # RFC 9112 §3.2.1 — docs/http/rfc9112.md#321-origin-form
+    Rule.new(
+      id: "HTTP-ORIGIN-FORM-SYNTAX",
+      spec: "http/rfc9112.md#321-origin-form",
+      sentences: [
+        "The most common form of request-target is the \"origin-form\"."
+      ],
+      code_blocks: {
+        "http/rfc9112.md#321-origin-form" => [
+          { intro: "The most common form of request-target is the \"origin-form\".", code: "origin-form    = absolute-path [ \"?\" query ]" }
+        ]
+      },
+      lean: [["definition", "RackProof.Rack.originParts"], ["definition", "RackProof.Rack.decide"], ["theorem", "RackProof.Rack.originParts_sound"]],
+      input: "GET /bad%ZZ HTTP/1.1\r\nHost: example.com\r\n\r\n"
+    ),
+
+    # RFC 9112 §3.2.3 — docs/http/rfc9112.md#323-authority-form
+    Rule.new(
+      id: "HTTP-AUTHORITY-FORM-SYNTAX",
+      spec: "http/rfc9112.md#323-authority-form",
+      sentences: [
+        "The \"authority-form\" of request-target is only used for CONNECT requests (Section 9.3.6 of [HTTP])."
+      ],
+      code_blocks: {
+        "http/rfc9112.md#323-authority-form" => [
+          { intro: "It consists of only the uri-host and port number of the tunnel destination, separated by a colon (\":\").", code: "authority-form = uri-host \":\" port" }
+        ]
+      },
+      lean: [["definition", "RackProof.Rack.isAuthorityForm"], ["definition", "RackProof.Rack.decide"]],
+      input: "CONNECT /path HTTP/1.1\r\nHost: example.com\r\n\r\n"
+    ),
+
+    # RFC 9110 §5.6.5 — docs/http/rfc9110.md#565-comments
+    Rule.new(
+      id: "HTTP-FIELD-COMMENTS-SYNTAX",
+      spec: "http/rfc9110.md#565-comments",
+      sentences: [
+        "Comments are only allowed in fields containing \"comment\" as part of their field value definition."
+      ],
+      code_blocks: {
+        "http/rfc9110.md#565-comments" => [
+          { intro: "Comments are only allowed in fields containing \"comment\" as part of their field value definition.", code: "comment        = \"(\" *( ctext / quoted-pair / comment ) \")\"" }
+        ],
+        "http/rfc1945.md#22-basic-rules" => [
+          { intro: "Comments are only allowed in fields containing \"comment\" as part of their field value definition.", code: "comment        = \"(\" *( ctext | comment ) \")\"" }
+        ]
+      },
+      lean: [["definition", "RackProof.Rack.isComment"], ["definition", "RackProof.Rack.isServerHeader"], ["definition", "RackProof.Rack.judgeWritten"]],
+      input: "GET / HTTP/1.1\r\nHost: example.com\r\n\r\n"
+    ),
+
+    # RFC 9110 §7.1 — docs/http/rfc9110.md#71-determining-the-target-resource
+    Rule.new(
+      id: "HTTP-METHOD-SPECIFIC-TARGET-FORMS",
+      spec: "http/rfc9110.md#71-determining-the-target-resource",
+      sentences: [
+        "These forms MUST NOT be used with other methods."
+      ],
+      lean: [["definition", "RackProof.Rack.isMethodSpecificTarget"], ["definition", "RackProof.Rack.decide"]],
+      input: "GET example.com:80 HTTP/1.1\r\nHost: example.com\r\n\r\n"
+    ),
+
+    # RFC 9110 §9.3.1 — docs/http/rfc9110.md#931-get
+    Rule.new(
+      id: "HTTP-GET-CONTENT-FRAMING",
+      spec: "http/rfc9110.md#931-get",
+      sentences: [
+        "Although request message framing is independent of the method used, content received in a GET request has no generally defined semantics, cannot alter the meaning or target of the request, and might lead some implementations to reject the request and close the connection because of its potential as a request smuggling attack (Section 11.2 of [HTTP/1.1])."
+      ],
+      lean: [["definition", "RackProof.Rack.decide"]],
+      input: "GET / HTTP/1.1\r\nHost: example.com\r\nContent-Length: 5\r\n\r\nhello"
+    ),
+
+    # RFC 9110 §15 — docs/http/rfc9110.md#15-status-codes
+    Rule.new(
+      id: "HTTP-RESPONSE-STATUS-RANGE",
+      spec: "http/rfc9110.md#15-status-codes",
+      sentences: [
+        "All valid status codes are within the range of 100 to 599, inclusive.",
+        "Values outside the range 100..599 are invalid.",
+        "A single request can have multiple associated responses: zero or more \"interim\" (non-final) responses with status codes in the \"informational\" (1xx) range, followed by exactly one \"final\" response with a status code in one of the other ranges."
+      ],
+      lean: [["definition", "RackProof.Rack.judgeWritten"], ["definition", "RackProof.Rack.judgeResponse"]],
+      input: "GET / HTTP/1.1\r\nHost: example.com\r\n\r\n"
+    ),
+
+    # RFC 9110 §15.6.1 — docs/http/rfc9110.md#1561-500-internal-server-error
+    Rule.new(
+      id: "HTTP-RESPONSE-500-FALLBACK",
+      spec: "http/rfc9110.md#1561-500-internal-server-error",
+      sentences: [
+        "The 500 (Internal Server Error) status code indicates that the server encountered an unexpected condition that prevented it from fulfilling the request."
+      ],
+      lean: [["definition", "RackProof.Rack.respond"]],
+      input: "GET / HTTP/1.1\r\nHost: example.com\r\n\r\n",
+      respond: "The application raises an error."
+    ),
+
+    # RFC 1945 §4.1 — docs/http/rfc1945.md#41-message-types
+    Rule.new(
+      id: "HTTP-1.0-FULL-MESSAGE-FORMAT",
+      spec: "http/rfc1945.md#41-message-types",
+      sentences: [
+        "The entity body is separated from the headers by a null line (i.e., a line with nothing preceding the CRLF)."
+      ],
+      code_blocks: {
+        "http/rfc1945.md#41-message-types" => [
+          { intro: "The entity body is separated from the headers by a null line (i.e., a line with nothing preceding the CRLF).", code: "Full-Request   = Request-Line             ; Section 5.1" }
+        ]
+      },
+      lean: [["definition", "RackProof.Rack.judgeResponse"]],
+      input: "GET / HTTP/1.0\r\nHost: example.com\r\n\r\n"
+    ),
+
+    # RFC 1945 §5.1.2 — docs/http/rfc1945.md#512-request-uri
+    Rule.new(
+      id: "HTTP-1.0-REQUEST-URI-ORIGIN",
+      spec: "http/rfc1945.md#512-request-uri",
+      sentences: [
+        "The absoluteURI form is only allowed when the request is being made to a proxy."
+      ],
+      code_blocks: {
+        "http/rfc1945.md#512-request-uri" => [
+          { intro: "The Request-URI is a Uniform Resource Identifier (Section 3.2) and identifies the resource upon which to apply the request.", code: "Request-URI    = absoluteURI | abs_path" }
+        ]
+      },
+      lean: [["definition", "RackProof.Rack.decide"]],
+      input: "GET http://example.com/ HTTP/1.0\r\n\r\n"
+    ),
+
+    # RFC 1945 §6.1 — docs/http/rfc1945.md#61-status-line
+    Rule.new(
+      id: "HTTP-1.0-STATUS-LINE-FORMAT",
+      spec: "http/rfc1945.md#61-status-line",
+      sentences: [
+        "No CR or LF is allowed except in the final CRLF sequence."
+      ],
+      code_blocks: {
+        "http/rfc1945.md#61-status-line" => [
+          { intro: "No CR or LF is allowed except in the final CRLF sequence.", code: "Status-Line = HTTP-Version SP Status-Code SP Reason-Phrase CRLF" }
+        ]
+      },
+      lean: [["definition", "RackProof.Rack.parseStatusLine"], ["definition", "RackProof.Rack.judgeWritten"]],
+      input: "GET / HTTP/1.0\r\nHost: example.com\r\n\r\n"
+    ),
+
+    # RFC 1945 §6.1.1 — docs/http/rfc1945.md#611-status-code-and-reason-phrase
+    Rule.new(
+      id: "HTTP-1.0-STATUS-CODE-CLASSES",
+      spec: "http/rfc1945.md#611-status-code-and-reason-phrase",
+      sentences: [
+        "The Status-Code element is a 3-digit integer result code of the attempt to understand and satisfy the request."
+      ],
+      lean: [["definition", "RackProof.Rack.judgeWritten"]],
+      input: "GET / HTTP/1.0\r\nHost: example.com\r\n\r\n"
     )
   ].each_with_object({}) { |rule, map| map[rule.id] = rule }.freeze
 end

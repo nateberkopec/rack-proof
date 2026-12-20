@@ -442,7 +442,8 @@ answered with a 5xx, or the response is delivered without the field as given
 it reached the client). -/
 def writable (spec : ResponseSpec) (r : Request) (n : Nat) (a : Accept) : Outcome :=
   if spec.raiseError then .accept r n a
-  else if spec.invalidStatus then .accept r n (refusedResponse Req.secResponseStatusInvalid a)
+  else if spec.status < Status.validMin then .accept r n (refusedResponse Req.responseStatusInteger a)
+  else if spec.status > Status.validMax then .accept r n (refusedResponse Req.secResponseStatusInvalid a)
   else if spec.invalidFields ≠ [] then
     .choice Req.secResponseFieldInjection "the application returns a field that cannot be written as a field line"
       [.accept r n (refusedResponse Req.secResponseFieldInjection a), .accept r n a]
@@ -475,7 +476,7 @@ def respond (spec : ResponseSpec) : Outcome → Outcome
         { responseFor spec r after with
           status := Status.internalServerError
           content := .serverError
-          contentRequirement := Req.responseFinishedError
+          contentRequirement := if spec.responseFinished then Req.responseFinishedError else Req.resp500Fallback
           headers := []
           joinableHeaders := []
           multiHeaderRequirement := none
@@ -492,6 +493,7 @@ def respond (spec : ResponseSpec) : Outcome → Outcome
             else (responseFor spec r after).contentRequirement }
     let base : Accept := { a with
       response := resp
+      responseRequirement := if spec.raiseError ∧ ¬ spec.responseFinished then Req.resp500Fallback else a.responseRequirement
       body := if spec.readsBody then a.body else []
       after := after
       facts := a.facts ++ inputFacts spec a.body a.bodyWire ++ bodyFacts spec r ++ gateFacts spec r }

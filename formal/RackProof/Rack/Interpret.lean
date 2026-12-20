@@ -1444,6 +1444,7 @@ def environmentFacts (s : Shape) : List EnvExpect :=
    fact "rack.multipart.tempfile_factory.callable" "true" Req.envMultipartTempfileFactory .optional,
    fact "rack.multipart.tempfile_factory.writable" "true" Req.envMultipartTempfileFactory .optional,
    fact "cgi.strings" "true" Req.cgiStringValues,
+   fact "cgi.unique_case" "true" Req.rfc3875MetaVarCase .optional,
    ⟨"rack.keys", [], Req.rackPrefixReserved, .required, some rackKeysRegex⟩,
    -- An HTTP/1.0 server ignores Upgrade (RFC 9110 §7.8).
    -- An Upgrade field without Connection: upgrade is also ignored (RFC 9110 §7.8, §7.6.1).
@@ -1640,6 +1641,13 @@ def targetParts : Target → Option (List Bytes × Presence × Bytes × Option B
   | .absolute a p q _ => some ([p], .required, q, some a)
   | _ => none
 
+/-- Whether `t` is a method-specific request-target form (`authority-form` for
+non-`CONNECT` or `asterisk-form` for non-`OPTIONS`, RFC 9110 §7.1). -/
+def isMethodSpecificTarget (method : Bytes) : Target → Bool
+  | .authority => method != ascii "CONNECT"
+  | .asterisk => method != ascii "OPTIONS"
+  | _ => false
+
 /-- Decide what a server must do with a request head and the octets after it.
 Checks that make a request undeliverable come first; then the body is framed;
 then every latitude the standards give the server is recorded as a choice
@@ -1740,15 +1748,32 @@ def decide (req : Request) (rest : Bytes) : Decision :=
   else
   match parts with
   | none =>
-    if isConnect ∧ (stripHierarchicalScheme line.target).isNone ∧ hasBadPort line.target then
-      refuse Req.connectPort .errorOrClose "a CONNECT target with an empty or invalid port"
-        (afterRefusal Req.connectPort)
-    else if ¬ isConnect ∧ isOtherSchemeURI line.target then
+    if isConnect then
+      if (stripHierarchicalScheme line.target).isNone ∧ hasBadPort line.target then
+        refuse Req.connectPort .errorOrClose "a CONNECT target with an empty or invalid port"
+          (afterRefusal Req.connectPort)
+      else
+        refuseAdvising Req.authorityFormSyntax [Status.badRequest, Status.movedPermanently] Req.targetInvalid
+          "CONNECT requires an authority-form request-target (uri-host \":\" port)"
+          (afterRefusal Req.authorityFormSyntax)
+    else if isOtherSchemeURI line.target then
       -- An absolute-form target whose scheme is neither http nor https and
       -- cannot be parsed into a hierarchical authority + path cannot be
       -- delivered to a Rack application; refuse with a 4xx status.
       refuse Req.pathInfoForm .clientError
         "an absolute-form target whose scheme is neither http nor https" (afterRefusal Req.pathInfoForm)
+    else if isMethodSpecificTarget line.method target then
+      refuseAdvising Req.methodSpecificTargetForms [Status.badRequest, Status.movedPermanently] Req.targetInvalid
+        "authority-form is only for CONNECT and asterisk-form is only for OPTIONS"
+        (afterRefusal Req.methodSpecificTargetForms)
+    else if line.target.head? = some 47 then
+      refuseAdvising Req.originFormSyntax [Status.badRequest, Status.movedPermanently] Req.targetInvalid
+        "the request-target does not match origin-form"
+        (afterRefusal Req.originFormSyntax)
+    else if line.minor = 48 ∧ (stripHierarchicalScheme line.target).isNone then
+      refuseAdvising Req.http10RequestUriOrigin [Status.badRequest, Status.movedPermanently] Req.targetInvalid
+        "an HTTP/1.0 Request-URI must be abs_path or absoluteURI"
+        (afterRefusal Req.http10RequestUriOrigin)
     else
       refuseAdvising Req.pathInfoForm [Status.badRequest, Status.movedPermanently] Req.targetInvalid "the request-target is not valid for this method"
         (afterRefusal Req.pathInfoForm)
@@ -1814,6 +1839,7 @@ def decide (req : Request) (rest : Bytes) : Decision :=
         | none =>
           if hasExtensions then Req.chunkExtIgnored
           else if teEmptyElements then Req.listEmptyElements
+          else if line.method = ascii "GET" ∧ content ≠ [] then Req.getContentFraming
           else Req.inputBody,
       lengthRequirement :=
         if noBody then Req.contentLengthPresence
@@ -1890,6 +1916,15 @@ def decide (req : Request) (rest : Bytes) : Decision :=
        [mayReject Req.pathInfoForm .clientError
          "an absolute-form target whose scheme is neither http nor https" (afterRefusal Req.pathInfoForm)]
      else []) ++
+    (if line.minor == 48 && (match target with | .absolute _ _ _ _ => true | _ => false) then
+       [mayReject Req.http10RequestUriOrigin .status400
+         "an HTTP/1.0 request to an origin server with an absoluteURI Request-URI"
+         (afterRefusal Req.http10RequestUriOrigin)]
+     else []) ++
+    (if line.method = ascii "GET" ∧ content ≠ [] then
+       [mayReject Req.getContentFraming .errorOrClose
+         "a GET request carrying framed content" (.close Req.getContentFraming)]
+     else []) ++
     (if line.minor = 48 ∧ noBody then
        if line.method = ascii "POST" then
          [⟨Req.http10PostCl, "HTTP/1.0 POST without Content-Length",
@@ -1965,7 +2000,7 @@ def decideCorrecting (req : Request) (rest : Bytes) : Decision :=
   let corrected := autocorrectTarget line.target
   match decide req rest with
   | .refuse (.choice r d alts) =>
-    if r.id = Req.pathInfoForm.id ∧ line.method ≠ ascii "CONNECT" ∧
+    if (r.id = Req.pathInfoForm.id ∨ r.id = Req.originFormSyntax.id) ∧ line.method ≠ ascii "CONNECT" ∧
         (line.target.head? = some 47 ∨ (stripHierarchicalScheme line.target).isSome) ∧
         corrected ≠ line.target then
       let req' := { req with line := { line with target := corrected } }

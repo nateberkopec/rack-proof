@@ -278,7 +278,7 @@ module SecurityPolicySteps
       },
       lean: [["definition", "RackProof.Rack.ResponseSpec.invalidStatus"], ["definition", "RackProof.Rack.writable"]],
       input: "GET / HTTP/1.1\r\nHost: example.com\r\n\r\n",
-      respond: "The application answers with status 99 and no content."
+      respond: "The application answers with status 1000 and no content."
     ),
     Rule.new(
       id: "SEC-CLIENT-ABORT-STOPS-BODY",

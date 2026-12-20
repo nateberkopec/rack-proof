@@ -604,16 +604,31 @@ theorem decide_allAccepts_core (req : Request) (rest : Bytes)
       · rw [ite_eq_right_of_eq_false _ _ (eq_false hempty)]
         split
         · rename_i hparts
-          by_cases hbadp : req.line.method = ascii "CONNECT" ∧
-              (stripHierarchicalScheme req.line.target).isNone = true ∧ hasBadPort req.line.target = true
-          · rw [ite_eq_left_of_eq_true _ _ (eq_true hbadp)]
-            exact hrefuse _ _ _ _ _ (hdecl _)
-          · rw [ite_eq_right_of_eq_false _ _ (eq_false hbadp)]
-            by_cases hother : ¬ req.line.method = ascii "CONNECT" ∧ isOtherSchemeURI req.line.target = true
+          by_cases hconn : req.line.method = ascii "CONNECT"
+          · rw [ite_eq_left_of_eq_true _ _ (eq_true hconn)]
+            by_cases hbadp : (stripHierarchicalScheme req.line.target).isNone = true ∧ hasBadPort req.line.target = true
+            · rw [ite_eq_left_of_eq_true _ _ (eq_true hbadp)]
+              exact hrefuse _ _ _ _ _ (hdecl _)
+            · rw [ite_eq_right_of_eq_false _ _ (eq_false hbadp)]
+              exact hrefuseAdv _ _ _ _ _ _ [] (hdecl _) (by simp)
+          · rw [ite_eq_right_of_eq_false _ _ (eq_false hconn)]
+            by_cases hother : isOtherSchemeURI req.line.target = true
             · rw [ite_eq_left_of_eq_true _ _ (eq_true hother)]
               exact hrefuse _ _ _ _ _ (hdecl _)
             · rw [ite_eq_right_of_eq_false _ _ (eq_false hother)]
-              exact hrefuseAdv _ _ _ _ _ _ [] (hdecl _) (by simp)
+              by_cases hms : isMethodSpecificTarget req.line.method (classifyTarget req.line.target) = true
+              · rw [ite_eq_left_of_eq_true _ _ (eq_true hms)]
+                exact hrefuseAdv _ _ _ _ _ _ [] (hdecl _) (by simp)
+              · rw [ite_eq_right_of_eq_false _ _ (eq_false hms)]
+                by_cases hof : req.line.target.head? = some 47
+                · rw [ite_eq_left_of_eq_true _ _ (eq_true hof)]
+                  exact hrefuseAdv _ _ _ _ _ _ [] (hdecl _) (by simp)
+                · rw [ite_eq_right_of_eq_false _ _ (eq_false hof)]
+                  by_cases h10 : req.line.minor = 48 ∧ (stripHierarchicalScheme req.line.target).isNone = true
+                  · rw [ite_eq_left_of_eq_true _ _ (eq_true h10)]
+                    exact hrefuseAdv _ _ _ _ _ _ [] (hdecl _) (by simp)
+                  · rw [ite_eq_right_of_eq_false _ _ (eq_false h10)]
+                    exact hrefuseAdv _ _ _ _ _ _ [] (hdecl _) (by simp)
         · rename_i paths pathPresence query authority hparts
           have hpathReq : pathPresence = .required := by
             by_cases hconn : req.line.method = ascii "CONNECT"
@@ -783,7 +798,7 @@ theorem decide_allAccepts_core (req : Request) (rest : Bytes)
                       intro w hw o ho
                       rw [← hrev, List.mem_reverse] at hw
                       simp only [List.mem_append] at hw
-                      rcases hw with ((((((((((((hw | hw) | hw) | hw) | hw) | hw) | hw) | hw) | hw) | hw) | hw) | hw) | hw)
+                      rcases hw with ((((((((((((((hw | hw) | hw) | hw) | hw) | hw) | hw) | hw) | hw) | hw) | hw) | hw) | hw) | hw) | hw)
                       · -- underscoreWrappers
                         by_cases hu : (req.fields.filter fun f => f.name.contains 95) = []
                         · rw [ite_eq_left_of_eq_true _ _ (eq_true hu)] at hw; simp at hw
@@ -886,6 +901,14 @@ theorem decide_allAccepts_core (req : Request) (rest : Bytes)
                       · -- otherScheme
                         cases ht : classifyTarget req.line.target <;> rw [ht] at hw <;> simp at hw
                         rcases hw with ⟨_, rfl⟩; simp only [mayReject, List.mem_singleton] at ho; subst ho; simp
+                      · -- http10RequestUriOrigin
+                        cases ht : classifyTarget req.line.target <;> rw [ht] at hw <;> simp at hw
+                        rcases hw with ⟨_, rfl⟩; simp only [mayReject, List.mem_singleton] at ho; subst ho; simp
+                      · -- getContentFraming
+                        split at hw
+                        · simp only [List.mem_singleton] at hw; subst hw
+                          simp only [mayReject, List.mem_singleton] at ho; subst ho; simp
+                        · simp at hw
                       · -- http10PostCl / http10BodyCl
                         split at hw
                         · split at hw
@@ -2228,16 +2251,31 @@ private theorem decide_allAfter_le (req : Request) (rest : Bytes) :
         exact hrefuseAdv _ _ _ _ _ _ (hafterRef _) (hdecl _ (hafterRef _))
       · rw [ite_eq_right_of_eq_false _ _ (eq_false hempty)]
         split
-        · by_cases hbadp : req.line.method = ascii "CONNECT" ∧
-              (stripHierarchicalScheme req.line.target).isNone = true ∧ hasBadPort req.line.target = true
-          · rw [ite_eq_left_of_eq_true _ _ (eq_true hbadp)]
-            exact hrefuse _ _ _ _ _ (hafterRef _) (hdecl _ (hafterRef _))
-          · rw [ite_eq_right_of_eq_false _ _ (eq_false hbadp)]
-            by_cases hother : ¬ req.line.method = ascii "CONNECT" ∧ isOtherSchemeURI req.line.target = true
+        · by_cases hconn : req.line.method = ascii "CONNECT"
+          · rw [ite_eq_left_of_eq_true _ _ (eq_true hconn)]
+            by_cases hbadp : (stripHierarchicalScheme req.line.target).isNone = true ∧ hasBadPort req.line.target = true
+            · rw [ite_eq_left_of_eq_true _ _ (eq_true hbadp)]
+              exact hrefuse _ _ _ _ _ (hafterRef _) (hdecl _ (hafterRef _))
+            · rw [ite_eq_right_of_eq_false _ _ (eq_false hbadp)]
+              exact hrefuseAdv _ _ _ _ _ _ (hafterRef _) (hdecl _ (hafterRef _))
+          · rw [ite_eq_right_of_eq_false _ _ (eq_false hconn)]
+            by_cases hother : isOtherSchemeURI req.line.target = true
             · rw [ite_eq_left_of_eq_true _ _ (eq_true hother)]
               exact hrefuse _ _ _ _ _ (hafterRef _) (hdecl _ (hafterRef _))
             · rw [ite_eq_right_of_eq_false _ _ (eq_false hother)]
-              exact hrefuseAdv _ _ _ _ _ _ (hafterRef _) (hdecl _ (hafterRef _))
+              by_cases hms : isMethodSpecificTarget req.line.method (classifyTarget req.line.target) = true
+              · rw [ite_eq_left_of_eq_true _ _ (eq_true hms)]
+                exact hrefuseAdv _ _ _ _ _ _ (hafterRef _) (hdecl _ (hafterRef _))
+              · rw [ite_eq_right_of_eq_false _ _ (eq_false hms)]
+                by_cases hof : req.line.target.head? = some 47
+                · rw [ite_eq_left_of_eq_true _ _ (eq_true hof)]
+                  exact hrefuseAdv _ _ _ _ _ _ (hafterRef _) (hdecl _ (hafterRef _))
+                · rw [ite_eq_right_of_eq_false _ _ (eq_false hof)]
+                  by_cases h10 : req.line.minor = 48 ∧ (stripHierarchicalScheme req.line.target).isNone = true
+                  · rw [ite_eq_left_of_eq_true _ _ (eq_true h10)]
+                    exact hrefuseAdv _ _ _ _ _ _ (hafterRef _) (hdecl _ (hafterRef _))
+                  · rw [ite_eq_right_of_eq_false _ _ (eq_false h10)]
+                    exact hrefuseAdv _ _ _ _ _ _ (hafterRef _) (hdecl _ (hafterRef _))
         · rename_i paths pathPresence query authority _
           by_cases hdup : (fieldValues req.fields (ascii "host")).length > 1
           · rw [ite_eq_left_of_eq_true _ _ (eq_true hdup)]
@@ -2325,7 +2363,7 @@ private theorem decide_allAfter_le (req : Request) (rest : Bytes) :
                       intro w hw' o ho
                       rw [← hrev, List.mem_reverse] at hw'
                       simp only [List.mem_append] at hw'
-                      rcases hw' with ((((((((((((hw' | hw') | hw') | hw') | hw') | hw') | hw') | hw') | hw') | hw') | hw') | hw') | hw')
+                      rcases hw' with ((((((((((((((hw' | hw') | hw') | hw') | hw') | hw') | hw') | hw') | hw') | hw') | hw') | hw') | hw') | hw') | hw')
                       · by_cases hu : (req.fields.filter fun f => f.name.contains 95) = []
                         · rw [ite_eq_left_of_eq_true _ _ (eq_true hu)] at hw'; simp at hw'
                         · rw [ite_eq_right_of_eq_false _ _ (eq_false hu)] at hw'
@@ -2397,11 +2435,17 @@ private theorem decide_allAfter_le (req : Request) (rest : Bytes) :
                           simp only [List.mem_singleton] at ho; subst ho; simp only [Outcome.AllAfter]; exact hafterRefB _ _
                         · rw [ite_eq_right_of_eq_false _ _ (eq_false h8000)] at hw'; simp at hw'
                       · cases ht : classifyTarget req.line.target <;> rw [ht] at hw' <;> simp at hw'
-                        rcases hw' with ⟨_, rfl⟩; simp only [mayReject, List.mem_singleton] at ho; subst ho; simp only [Outcome.AllAfter]; exact hafterRefB _ _
+                        subst hw'; simp only [mayReject, List.mem_singleton] at ho; subst ho; simp only [Outcome.AllAfter]; exact hafterRefB _ _
                       · cases ht : classifyTarget req.line.target <;> rw [ht] at hw' <;> simp at hw'
                         rcases hw' with ⟨_, rfl⟩; simp only [mayReject, List.mem_singleton] at ho; subst ho; simp only [Outcome.AllAfter]; exact hafterRefB _ _
                       · cases ht : classifyTarget req.line.target <;> rw [ht] at hw' <;> simp at hw'
                         rcases hw' with ⟨_, rfl⟩; simp only [mayReject, List.mem_singleton] at ho; subst ho; simp only [Outcome.AllAfter]; exact hafterRefB _ _
+                      · cases ht : classifyTarget req.line.target <;> rw [ht] at hw' <;> simp at hw'
+                        rcases hw' with ⟨_, rfl⟩; simp only [mayReject, List.mem_singleton] at ho; subst ho; simp only [Outcome.AllAfter]; exact hafterRefB _ _
+                      · split at hw'
+                        · simp only [List.mem_singleton] at hw'; subst hw'
+                          simp only [mayReject, List.mem_singleton] at ho; subst ho; simp only [Outcome.AllAfter]; exact hP_close _
+                        · simp at hw'
                       · split at hw'
                         · split at hw'
                           · simp only [List.mem_singleton] at hw'; subst hw'
@@ -2784,12 +2828,7 @@ theorem writable_allAfter (P : After → Prop) (spec : ResponseSpec) (r : Reques
   · split
     · simpa only [Outcome.AllAfter, refusedResponse] using h
     · split
-      · simp only [Outcome.AllAfter]
-        intro o ho
-        simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
-        rcases ho with rfl | rfl
-        · simpa only [Outcome.AllAfter, refusedResponse] using h
-        · simpa only [Outcome.AllAfter] using h
+      · simpa only [Outcome.AllAfter, refusedResponse] using h
       · split
         · simp only [Outcome.AllAfter]
           intro o ho
@@ -2804,7 +2843,14 @@ theorem writable_allAfter (P : After → Prop) (spec : ResponseSpec) (r : Reques
             rcases ho with rfl | rfl
             · simpa only [Outcome.AllAfter, refusedResponse] using h
             · simpa only [Outcome.AllAfter] using h
-          · simpa only [Outcome.AllAfter] using h
+          · split
+            · simp only [Outcome.AllAfter]
+              intro o ho
+              simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
+              rcases ho with rfl | rfl
+              · simpa only [Outcome.AllAfter, refusedResponse] using h
+              · simpa only [Outcome.AllAfter] using h
+            · simpa only [Outcome.AllAfter] using h
 
 /-- **CONNECT never continues on the connection:** For any `CONNECT` request
 (including a `2xx CONNECT` tunnel), `respond` replaces `after` with `.stop`
@@ -3147,10 +3193,7 @@ private theorem writable_headersDisjointForbidden (spec : ResponseSpec) (r : Req
   · split
     · simpa only [Outcome.AllAccepts] using href _
     · split
-      · simp only [Outcome.AllAccepts, List.mem_cons, List.not_mem_nil, or_false]
-        rintro _ (rfl | rfl)
-        · simpa only [Outcome.AllAccepts] using href _
-        · simpa only [Outcome.AllAccepts] using h
+      · simpa only [Outcome.AllAccepts] using href _
       · split
         · simp only [Outcome.AllAccepts, List.mem_cons, List.not_mem_nil, or_false]
           rintro _ (rfl | rfl)
@@ -3161,7 +3204,12 @@ private theorem writable_headersDisjointForbidden (spec : ResponseSpec) (r : Req
             rintro _ (rfl | rfl)
             · simpa only [Outcome.AllAccepts] using href _
             · simpa only [Outcome.AllAccepts] using h
-          · simpa only [Outcome.AllAccepts] using h
+          · split
+            · simp only [Outcome.AllAccepts, List.mem_cons, List.not_mem_nil, or_false]
+              rintro _ (rfl | rfl)
+              · simpa only [Outcome.AllAccepts] using href _
+              · simpa only [Outcome.AllAccepts] using h
+            · simpa only [Outcome.AllAccepts] using h
 
 private theorem respond_headersDisjointForbidden (spec : ResponseSpec) :
     ∀ (o : Outcome), (respond spec o).AllAccepts (fun _ _ a => a.response.HeadersDisjointForbidden)
@@ -3190,7 +3238,7 @@ private theorem respond_headersDisjointForbidden (spec : ResponseSpec) :
         { responseFor spec r after with
           status := 500
           content := .serverError
-          contentRequirement := Req.responseFinishedError
+          contentRequirement := if spec.responseFinished then Req.responseFinishedError else Req.resp500Fallback
           headers := []
           joinableHeaders := []
           multiHeaderRequirement := none
@@ -3217,6 +3265,7 @@ private theorem respond_headersDisjointForbidden (spec : ResponseSpec) :
     cases hlm : lengthMismatched spec r n
         { a with
           response := resp
+          responseRequirement := if spec.raiseError ∧ ¬ spec.responseFinished then Req.resp500Fallback else a.responseRequirement
           body := if spec.readsBody then a.body else []
           after := after
           facts := a.facts ++ inputFacts spec a.body a.bodyWire ++ bodyFacts spec r ++ gateFacts spec r } with

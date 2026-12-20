@@ -212,7 +212,7 @@ module RackSpecSteps
         ]
       },
       lean: [["definition", "RackProof.Rack.decide"], ["definition", "RackProof.Rack.decideCorrecting"]],
-      input: "GET * HTTP/1.1\r\nHost: example.com\r\n\r\n"
+      input: "GET http://a@b@example.com/ HTTP/1.1\r\nHost: example.com\r\n\r\n"
     ),
 
     # #### `QUERY_STRING`
@@ -953,6 +953,27 @@ module RackSpecSteps
       },
       lean: [["definition", "RackProof.Rack.decide"], ["definition", "RackProof.Rack.singletonFields"]],
       input: "GET / HTTP/1.1\r\nHost: example.com\r\nUser-Agent: a\r\nUser-Agent: b\r\n\r\n"
+    ),
+    Rule.new(
+      id: "RACK-RESPONSE-STATUS-INTEGER",
+      spec: "rack/SPEC.md#the-status",
+      sentences: [
+        "This is an HTTP status.",
+        "It must be an Integer greater than or equal to 100."
+      ],
+      lean: [["definition", "RackProof.Rack.writable"]],
+      input: "GET / HTTP/1.1\r\nHost: example.com\r\n\r\n",
+      respond: "The application answers with status 99 and no content."
+    ),
+    Rule.new(
+      id: "RACK-RFC3875-META-VAR-CASE",
+      spec: "rack/rfc3875.md#41-request-meta-variables",
+      sentences: [
+        "Meta-variables are identified by case-insensitive names; there cannot be two different variables whose names differ in case only.",
+        "Meta-variable values MUST be considered case-sensitive except as noted otherwise."
+      ],
+      lean: [["definition", "RackProof.Rack.environmentFacts"], ["definition", "RackProof.Rack.expectations"]],
+      input: "GET / HTTP/1.1\r\nHost: example.com\r\n\r\n"
     ),
     Rule.new(
       id: "RACK-RFC3875-RESPONSE-CONTENT-TYPE-NOT-ADDED",

@@ -6,7 +6,7 @@
       "examples": []
     },
     "docs/http/README.md": {
-      "sourceHash": "fnv1a:c298d82b",
+      "sourceHash": "fnv1a:4c72aa66",
       "examples": []
     },
     "docs/http/rfc1945.md": {
@@ -69,12 +69,24 @@
           "line": 688
         },
         {
+          "name": "Full-Request and Full-Response use the generic message format of RFC 822 [7] for transferring entities. Both messages may include optional header fields (also known as \"headers\") and an entity body. The entity body is separated from the headers by a null line (i.e., a line with nothing preceding the CRLF)",
+          "line": 734
+        },
+        {
           "name": "Multiple HTTP-header fields with the same field-name may be present in a message if and only if the entire field-value for that header field is defined as a comma-separated list [i.e., #(values)]. It must be possible to combine the multiple header fields into one \"field-name: field-value\" pair, without changing the semantics of the message, by appending each subsequent field-value to the first, each separated by a comma",
           "line": 790
         },
         {
           "name": "The list of methods acceptable by a specific resource can change dynamically; the client is notified through the return code of the response if a method is not allowed on a resource. Servers should return the status code 501 (not implemented) if the method is unrecognized or not implemented",
           "line": 851
+        },
+        {
+          "name": "The Request-URI is a Uniform Resource Identifier (Section 3.2) and identifies the resource upon which to apply the request",
+          "line": 857
+        },
+        {
+          "name": "The absoluteURI form is only allowed when the request is being made to a proxy. The proxy is requested to forward the request and return the response. If the request is GET or HEAD and a prior response is cached, the proxy may use the cached message if it passes any restrictions in the Expires header field. Note that the proxy may forward the request on to another proxy or directly to the server specified by the absoluteURI. In order to avoid request loops, a proxy must be able to recognize all of its server names, including any aliases, local variations, and the numeric IP address. An example Request-Line would be:",
+          "line": 865
         },
         {
           "name": "The most common form of Request-URI is that used to identify a resource on an origin server or gateway. In this case, only the absolute path of the URI is transmitted (see Section 3.2.1, abs_path). For example, a client wishing to retrieve the resource above directly from the origin server would create a TCP connection to port 80 of the host \"www.w3.org\" and send the line:",
@@ -87,6 +99,14 @@
         {
           "name": "A Simple-Response should only be sent in response to an HTTP/0.9 Simple-Request or if the server only supports the more limited HTTP/0.9 protocol. If a client sends an HTTP/1.0 Full-Request and receives a response that does not begin with a Status-Line, it should assume that the response is a Simple-Response and parse it accordingly. Note that the Simple-Response consists only of the entity body and is terminated by the server closing the connection",
           "line": 916
+        },
+        {
+          "name": "The first line of a Full-Response message is the Status-Line, consisting of the protocol version followed by a numeric status code and its associated textual phrase, with each element separated by SP characters. No CR or LF is allowed except in the final CRLF sequence",
+          "line": 920
+        },
+        {
+          "name": "The Status-Code element is a 3-digit integer result code of the attempt to understand and satisfy the request. The Reason-Phrase is intended to give a short textual description of the Status-Code. The Status-Code is intended for use by automata and the Reason-Phrase is intended for the human user. The client is not required to examine or display the Reason-Phrase",
+          "line": 936
         },
         {
           "name": "HTTP status codes are extensible, but the above codes are the only ones generally recognized in current practice. HTTP applications are not required to understand the meaning of all registered status codes, though such understanding is obviously desirable. However, applications must understand the class of any status code, as indicated by the first digit, and treat any unrecognized response as being equivalent to the x00 status code of that class, with the exception that an unrecognized response must not be cached. For example, if an unrecognized status code of 431 is received by the client, it can safely assume that there was something wrong with its request and treat the response as if it had received a 400 status code. In such cases, user agents should present to the user the entity returned with the response, since that entity is likely to include human-readable information which will explain the unusual status",
@@ -953,6 +973,10 @@
           "line": 1006
         },
         {
+          "name": "Comments can be included in some HTTP fields by surrounding the comment text with parentheses. Comments are only allowed in fields containing \"comment\" as part of their field value definition",
+          "line": 1010
+        },
+        {
           "name": "Parameters are instances of name/value pairs; they are often used in field values as a common syntax for appending auxiliary information to an item. Each parameter is usually delimited by an immediately preceding semicolon",
           "line": 1019
         },
@@ -1047,6 +1071,10 @@
         {
           "name": "A sender that intends to generate one or more trailer fields in a message SHOULD generate a Trailer header field in the header section of that message to indicate which fields might be present in the trailers",
           "line": 1298
+        },
+        {
+          "name": "See the respective method definitions for details. These forms MUST NOT be used with other methods",
+          "line": 1320
         },
         {
           "name": "Upon receipt of a client's request, a server reconstructs the target URI from the received components in accordance with their local configuration and incoming connection context. This reconstruction is specific to each major protocol version. For example, Section 3.3 of [HTTP/1.1] defines how a server determines the target URI of an HTTP/1.1 request",
@@ -1271,6 +1299,10 @@
         {
           "name": "Some clients take a riskier approach and attempt to guess when an automatic retry is possible. For example, a client might automatically retry a POST request if the underlying transport connection closed before any part of a response is received, particularly if an idle persistent connection was used",
           "line": 2054
+        },
+        {
+          "name": "Although request message framing is independent of the method used, content received in a GET request has no generally defined semantics, cannot alter the meaning or target of the request, and might lead some implementations to reject the request and close the connection because of its potential as a request smuggling attack (Section 11.2 of [HTTP/1.1]). A client SHOULD NOT generate content in a GET request unless it is made directly to an origin server that has previously indicated, in or out of band, that such a request has a purpose and will be adequately supported. An origin server SHOULD NOT rely on private agreements to receive content, since participants in HTTP communication are often unaware of intermediaries along the request chain",
+          "line": 2078
         },
         {
           "name": "The HEAD method is identical to GET except that the server MUST NOT send content in the response. HEAD is used to obtain metadata about the selected representation without transferring its representation data, often for the sake of testing hypertext links or finding recent modifications",
@@ -1525,8 +1557,16 @@
           "line": 3449
         },
         {
+          "name": "The status code of a response is a three-digit integer code that describes the result of the request and the semantics of the response, including whether the request was successful and what content is enclosed (if any). All valid status codes are within the range of 100 to 599, inclusive",
+          "line": 3659
+        },
+        {
           "name": "For example, if a client receives an unrecognized status code of 471, it can see from the first digit that there was something wrong with its request and treat the response as if it had received a 400 (Bad Request) status code. The response message will usually contain a representation that explains the status",
           "line": 3675
+        },
+        {
+          "name": "A single request can have multiple associated responses: zero or more \"interim\" (non-final) responses with status codes in the \"informational\" (1xx) range, followed by exactly one \"final\" response with a status code in one of the other ranges",
+          "line": 3679
         },
         {
           "name": "The 1xx (Informational) class of status code indicates an interim response for communicating connection status or request progress prior to completing the requested action and sending a final response. Since HTTP/1.0 did not define any 1xx status codes, a server MUST NOT send a 1xx response to an HTTP/1.0 client",
@@ -1679,6 +1719,10 @@
         {
           "name": "The 5xx (Server Error) class of status code indicates that the server is aware that it has erred or is incapable of performing the requested method. Except when responding to a HEAD request, the server SHOULD send a representation containing an explanation of the error situation, and whether it is a temporary or permanent condition. A user agent SHOULD display any included representation to the user. These status codes are applicable to any request method",
           "line": 4131
+        },
+        {
+          "name": "The 500 (Internal Server Error) status code indicates that the server encountered an unexpected condition that prevented it from fulfilling the request",
+          "line": 4135
         },
         {
           "name": "The 501 (Not Implemented) status code indicates that the server does not support the functionality required to fulfill the request. This is the appropriate response when the server does not recognize the request method and is not capable of supporting it for any resource",
@@ -1847,6 +1891,10 @@
           "line": 273
         },
         {
+          "name": "The most common form of request-target is the \"origin-form\"",
+          "line": 277
+        },
+        {
           "name": "For example, a client wishing to retrieve a representation of the resource identified as",
           "line": 285
         },
@@ -1857,6 +1905,10 @@
         {
           "name": "A server MUST accept the absolute-form in requests even though most HTTP/1.1 clients will only send the absolute-form to a proxy",
           "line": 322
+        },
+        {
+          "name": "The \"authority-form\" of request-target is only used for CONNECT requests (Section 9.3.6 of [HTTP]). It consists of only the uri-host and port number of the tunnel destination, separated by a colon (\":\")",
+          "line": 326
         },
         {
           "name": "When making a CONNECT request to establish a tunnel through one or more proxies, a client MUST send only the host and port of the tunnel destination as the request-target. The client obtains the host and port from the target URI's authority component, except that it sends the scheme's default port if the target URI elides the port. For example, a CONNECT request to \"http://www.example.com\" looks like the following:",
@@ -2118,7 +2170,7 @@
       ]
     },
     "docs/rack/README.md": {
-      "sourceHash": "fnv1a:fff40b18",
+      "sourceHash": "fnv1a:c09dd194",
       "examples": []
     },
     "docs/rack/SPEC.md": {
@@ -2373,6 +2425,10 @@
           "line": 197
         },
         {
+          "name": "This is an HTTP status. It must be an Integer greater than or equal to 100",
+          "line": 201
+        },
+        {
           "name": "The headers must be an unfrozen `Hash`. The header keys must be `String` values. Special headers starting `rack.` are for communicating with the server, and must not be sent back to the client",
           "line": 205
         },
@@ -2430,8 +2486,16 @@
           "line": 290
         },
         {
+          "name": "Meta-variables contain data about the request passed from the server to the script, and are accessed by the script in a system-defined manner. Meta-variables are identified by case-insensitive names; there cannot be two different variables whose names differ in case only. Here they are shown using a canonical representation of capitals plus underscore (\"_\"). A particular system can define a different representation",
+          "line": 306
+        },
+        {
           "name": "This specification does not distinguish between zero-length (NULL) values and missing values. For example, a script cannot distinguish between the two requests http://host/script and http://host/script? as in both cases the QUERY_STRING meta-variable would be NULL",
           "line": 329
+        },
+        {
+          "name": "An optional meta-variable may be omitted (left unset) if its value is NULL. Meta-variable values MUST be considered case-sensitive except as noted otherwise. The representation of the characters in the meta-variables is system-defined; the server MUST convert values to that representation",
+          "line": 335
         },
         {
           "name": "The CONTENT_LENGTH variable contains the size of the message-body attached to the request, if any, in decimal number of octets. If no data is attached, then NULL (or unset)",
@@ -2548,7 +2612,7 @@
       ]
     },
     "docs/scope.md": {
-      "sourceHash": "fnv1a:ab304cbd",
+      "sourceHash": "fnv1a:45047512",
       "examples": [
         {
           "name": "Every imported specification in docs/sources.json has a scope table in this manifest",
