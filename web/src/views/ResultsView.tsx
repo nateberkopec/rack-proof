@@ -9,6 +9,7 @@ interface ResultsViewProps {
   manifest: Manifest;
   rules: RulesMap;
   onNavigate: (next: RouteState, opts?: { replace?: boolean }) => void;
+  onOpenPalette?: () => void;
 }
 
 const CATEGORY_LABELS: Record<"http" | "rack" | "security", string> = {
@@ -47,7 +48,7 @@ function renderCategoryBadge(s: ServerSummary, cat: "http" | "rack" | "security"
   );
 }
 
-export function ResultsView({ route, manifest, rules, onNavigate }: ResultsViewProps) {
+export function ResultsView({ route, manifest, rules, onNavigate, onOpenPalette }: ResultsViewProps) {
   const [data, setData] = useState<ConformanceData | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -169,7 +170,7 @@ export function ResultsView({ route, manifest, rules, onNavigate }: ResultsViewP
 
   return (
     <div class="app-shell is-scroll">
-      <SiteNav active="results" onNavigate={onNavigate} />
+      <SiteNav active="results" onNavigate={onNavigate} onOpenPalette={onOpenPalette} />
 
       <main class="results-page">
         <div class="results-header">
