@@ -71,14 +71,14 @@ module SpecRules
     return if @verified[id]
 
     rule = rules.fetch(id)
-    raise "the Lean registry has no requirement #{id}" unless DocSteps.oracle.requirements.key?(id)
+    raise "the Lean registry has no requirement #{id}" unless RackProofTest::ORACLE.requirements.key?(id)
 
     rule.lean.each do |kind, decl|
       actual = RackProofTest::Formal.kind(decl)
       raise "Lean #{kind} #{decl} missing (got #{actual.inspect})" unless actual == kind
     end
 
-    verdict = DocSteps.oracle.judge(rule.input, respond: response_for(rule.respond))
+    verdict = RackProofTest::ORACLE.judge(rule.input, respond: response_for(rule.respond))
     unless JSON.generate(verdict.raw).include?("\"#{id}\"")
       raise "the oracle's #{verdict.kind} verdict does not cite #{id}"
     end

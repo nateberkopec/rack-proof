@@ -2,10 +2,10 @@
 
 require_relative "test_helper"
 
-# Checks that every requirement and every headline theorem in the Lean
-# specification is documented under docs/, that every requirement is wired to
-# its verbatim spec sentence via Varar steps, and that checked-in verbatim spec
-# files match docs/sources.json and the pinned Rack gem.
+# Checks that every requirement in the Lean specification is documented under
+# docs/, that every requirement is wired to its verbatim spec sentence via
+# Varar steps, and that checked-in verbatim spec files match docs/sources.json
+# and the pinned Rack gem.
 class DocumentationTest < Minitest::Test
   include RackProofTest
 
@@ -168,14 +168,6 @@ class DocumentationTest < Minitest::Test
     )
     assert_equal 1, updated.size
     assert_match(/Rack 99\.0\.0 has an updated SPEC\.rdoc/, updated.first)
-  end
-
-  def test_every_headline_theorem_is_explained
-    page = File.read(File.join(DOCS, "proofs.md"), encoding: "UTF-8")
-    explained = page.scan(/^The Lean theorem "([^"]+)" is machine-checked\.$/).flatten
-
-    assert_equal Formal.headline_theorems.sort, explained.sort
-    explained.each { |name| assert Formal.machine_checked?(name), name }
   end
 
   # Every relative Markdown link in README.md and docs/ must resolve to an

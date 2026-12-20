@@ -14,6 +14,26 @@ Conformance results for Puma, Falcon, Pitchfork, Raptor, Node.js, Go, Hyper, and
 
 Use `mise install` to set up the toolchains and NGINX sources, and `mise upgrade` to refresh their `latest` versions.
 
+## How it works
+
+Given raw wire bytes, the Lean oracle returns one of five verdicts:
+
+- `accept`: the exact request head length and every Rack environment variable and body the application must observe.
+- `reject`: the application must not be invoked, citing the requirement ID (e.g. `HTTP-HOST-MISSING`, `SEC-REQUEST-LINE-SYNTAX`) that forbids delivery.
+- `choice`: the RFCs permit multiple outcomes (e.g. rejecting or accepting a discouraged form); a server conforms if it satisfies any listed alternative.
+- `incomplete`: the request head or declared body is not yet complete; the application must not complete and any response is an error.
+- `unsupported`: the input is outside the modeled domain and is never counted as passing.
+
+The Ruby harness starts an unmodified server, sends wire bytes (including fragmented writes and multi-request connections), and compares what the client and Rack application observe against the oracle. A built-in `toy` server with switchable defects verifies that the suite actually catches bugs (`test/conformance_test.rb`).
+
+## Formal proofs
+
+The Lean specification in `formal/` is accompanied by machine-checked proofs verified without `sorry` using only Lean's three standard axioms (`formal/Audit.lean`, checked by `rake proofs`). These proofs cover:
+
+- **Wire framing and fragmentation**: soundness, completeness, uniqueness, stability, and TCP fragmentation independence for HTTP/1.x request heads and chunked bodies.
+- **Grammar and sub-parsers**: equivalence of ABNF byte classifiers, URI/host/IPv4/IPv6/decimal sub-parsers, dot-segment removal, target autocorrection, and response/date/media-type parsers to their RFC rules, plus strict/lenient parser agreement.
+- **Safety and Rack 3 invariants**: anti-smuggling guarantees (no conflicting `Content-Length`, `Transfer-Encoding` + `Content-Length` framing and close, `Host` uniqueness/presence), Rack 3 core env keys and disjointness, trailer isolation, input bounds, connection progress, cross-request rules, response header filtering/realizability, and conformance checker soundness.
+
 ## Design Principles
 
 - **Lean for formalization, Ruby for runtime.** Every normative requirement, permitted value, and citation lives in `formal/`. Ruby only orchestrates servers, observes behavior, and reports findings.
