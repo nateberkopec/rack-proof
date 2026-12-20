@@ -1,15 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { InlineOracleDrawer } from "../components/InlineOracleDrawer";
 import { handleSpaClick, SiteNav } from "../components/SiteNav";
 import { loadDoc } from "../data";
 import { highlightLean } from "../lib/leanHighlight";
 import { buildUrl, type RouteState, type SpecRoute } from "../router";
-import type { DocContent, DocSummary, FailureSample, Manifest, Rule, RulesMap } from "../types";
+import type { DocContent, DocSummary, FailureSample, LeanDecl, Manifest, Rule, RulesMap } from "../types";
 
 interface SpecViewProps {
   route: SpecRoute;
   manifest: Manifest;
   rules: RulesMap;
   onNavigate: (next: RouteState, opts?: { replace?: boolean }) => void;
+  onOpenPalette?: () => void;
 }
 
 function shortAnchor(fullAnchor: string, docId: string): string {
@@ -64,7 +66,7 @@ function revealSectionTarget(el: HTMLElement | null) {
   }
 }
 
-export function SpecView({ route, manifest, rules, onNavigate }: SpecViewProps) {
+export function SpecView({ route, manifest, rules, onNavigate, onOpenPalette }: SpecViewProps) {
   const docsById = useMemo(() => {
     const map: Record<string, DocSummary> = {};
     for (const g of manifest.groups) {
@@ -72,6 +74,24 @@ export function SpecView({ route, manifest, rules, onNavigate }: SpecViewProps) 
     }
     return map;
   }, [manifest]);
+
+  // Reverse index: Lean symbol name -> { decl, ruleIds }
+  const leanReverseIndex = useMemo(() => {
+    const map = new Map<string, { decl: LeanDecl; ruleIds: string[] }>();
+    for (const id of manifest.rule_order) {
+      const r = rules[id];
+      if (!r) continue;
+      for (const d of r.lean) {
+        const entry = map.get(d.name);
+        if (entry) {
+          if (!entry.ruleIds.includes(id)) entry.ruleIds.push(id);
+        } else {
+          map.set(d.name, { decl: d, ruleIds: [id] });
+        }
+      }
+    }
+    return map;
+  }, [manifest.rule_order, rules]);
 
   const firstDocId = manifest.groups[0]?.docs[0]?.id || "";
   const activeRule = route.rule && rules[route.rule] ? rules[route.rule] : null;
@@ -134,10 +154,19 @@ export function SpecView({ route, manifest, rules, onNavigate }: SpecViewProps) 
     const container = articleRef.current;
     if (!container || !docContent || docContent.id !== activeDocId) return;
 
-    // 1. Sync selected sentence highlight + derive multi-rule group chips
+    // 1. Sync selected sentence highlight, conformance overlay classes, and derive multi-rule group chips
     let firstMatchedSentence: HTMLElement | null = null;
     let derivedGroup: string[] = [];
     const sentenceEls = container.querySelectorAll<HTMLElement>(".spec-sentence");
+    const overlayClasses = [
+      "overlay-fail",
+      "overlay-warn",
+      "overlay-pass",
+      "overlay-na",
+      "overlay-diff-a",
+      "overlay-diff-b",
+      "overlay-diff-same",
+    ];
     sentenceEls.forEach((el) => {
       const ids = (el.dataset.rules || "").split(",").filter(Boolean);
       const isSelected = Boolean(activeRule && ids.includes(activeRule.id));
@@ -145,6 +174,40 @@ export function SpecView({ route, manifest, rules, onNavigate }: SpecViewProps) 
       if (isSelected && !firstMatchedSentence) {
         firstMatchedSentence = el;
         derivedGroup = ids;
+      }
+
+      el.classList.remove(...overlayClasses);
+      if (route.server) {
+        const boundRules = ids.map((id) => rules[id]).filter(Boolean);
+        if (route.server === "all-fail") {
+          if (boundRules.some((r) => r.unanimous_fail)) el.classList.add("overlay-fail");
+          else el.classList.add("overlay-diff-same");
+        } else if (route.compare && route.compare !== route.server) {
+          const statusOf = (srv: string) => {
+            const statuses = boundRules.map((r) => r.conformance?.[srv]?.status).filter(Boolean);
+            if (statuses.includes("fail")) return "fail";
+            if (statuses.includes("warn")) return "warn";
+            if (statuses.includes("pass")) return "pass";
+            return "na";
+          };
+          const sA = statusOf(route.server);
+          const sB = statusOf(route.compare);
+          if (sA === sB) {
+            el.classList.add("overlay-diff-same");
+          } else if (sA === "fail" || (sA === "warn" && sB === "pass")) {
+            el.classList.add("overlay-diff-a");
+          } else if (sB === "fail" || (sB === "warn" && sA === "pass")) {
+            el.classList.add("overlay-diff-b");
+          } else {
+            el.classList.add("overlay-diff-same");
+          }
+        } else {
+          const statuses = boundRules.map((r) => r.conformance?.[route.server!]?.status).filter(Boolean);
+          if (statuses.includes("fail")) el.classList.add("overlay-fail");
+          else if (statuses.includes("warn")) el.classList.add("overlay-warn");
+          else if (statuses.includes("pass")) el.classList.add("overlay-pass");
+          else if (statuses.includes("na")) el.classList.add("overlay-na");
+        }
       }
     });
     setRuleGroupIds(derivedGroup.length > 1 ? derivedGroup : activeRule ? [activeRule.id] : []);
@@ -172,7 +235,7 @@ export function SpecView({ route, manifest, rules, onNavigate }: SpecViewProps) 
     } else if (firstMatchedSentence) {
       (firstMatchedSentence as HTMLElement).scrollIntoView({ behavior: "smooth", block: "center" });
     }
-  }, [docContent, activeDocId, activeRule?.id, route.section, route.open?.join(",")]);
+  }, [docContent, activeDocId, activeRule?.id, route.section, route.open?.join(","), route.server, route.compare, rules]);
 
   // Event delegation on rendered spec HTML (.spec-sentence, .heading-anchor, details.scope-out)
   useEffect(() => {
@@ -194,6 +257,7 @@ export function SpecView({ route, manifest, rules, onNavigate }: SpecViewProps) 
             doc: activeDocId,
             rule: ids[0],
             expand: undefined,
+            oracle: route.oracle ? "1" : undefined,
           };
           onNavigate(next);
         }
@@ -547,6 +611,7 @@ export function SpecView({ route, manifest, rules, onNavigate }: SpecViewProps) 
       <SiteNav
         active="spec"
         onNavigate={onNavigate}
+        onOpenPalette={onOpenPalette}
         leading={mobileLeading}
         trailing={searchTrailing}
       />
@@ -560,6 +625,8 @@ export function SpecView({ route, manifest, rules, onNavigate }: SpecViewProps) 
                   view: "spec",
                   doc: d.id,
                   rule: activeRule ? activeRule.id : undefined,
+                  server: route.server,
+                  compare: route.compare,
                 };
                 return (
                   <a
@@ -751,6 +818,99 @@ export function SpecView({ route, manifest, rules, onNavigate }: SpecViewProps) 
                   </>
                 )}
               </div>
+              {manifest.servers.length > 0 && (
+                <div class="overlay-bar">
+                  <label class="overlay-label" for="spec-overlay-server">
+                    Conformance overlay
+                  </label>
+                  <select
+                    id="spec-overlay-server"
+                    class="filter-select"
+                    value={route.server || ""}
+                    onChange={(e) => {
+                      const val = (e.currentTarget as HTMLSelectElement).value || undefined;
+                      onNavigate({
+                        ...route,
+                        view: "spec",
+                        doc: activeDocId,
+                        server: val,
+                        compare: val && val !== "all-fail" && route.compare !== val ? route.compare : undefined,
+                      });
+                    }}
+                  >
+                    <option value="">Off</option>
+                    <option value="all-fail">All servers fail</option>
+                    {manifest.servers.map((s) => (
+                      <option key={s} value={s}>
+                        {s}
+                      </option>
+                    ))}
+                  </select>
+                  {route.server && route.server !== "all-fail" && manifest.servers.length > 1 && (
+                    <>
+                      <span class="overlay-vs">vs</span>
+                      <select
+                        class="filter-select"
+                        aria-label="Compare against server"
+                        value={route.compare || ""}
+                        onChange={(e) => {
+                          const val = (e.currentTarget as HTMLSelectElement).value || undefined;
+                          onNavigate({
+                            ...route,
+                            view: "spec",
+                            doc: activeDocId,
+                            compare: val,
+                          });
+                        }}
+                      >
+                        <option value="">None (single server)</option>
+                        {manifest.servers
+                          .filter((s) => s !== route.server)
+                          .map((s) => (
+                            <option key={s} value={s}>
+                              {s}
+                            </option>
+                          ))}
+                      </select>
+                    </>
+                  )}
+                  {route.server && (() => {
+                    const docRules = manifest.rule_order
+                      .map((id) => rules[id])
+                      .filter((r) => r && r.doc_id === activeDocId);
+                    if (route.server === "all-fail") {
+                      const count = docRules.filter((r) => r.unanimous_fail).length;
+                      return <span class="overlay-stat">{count} unanimous in this doc</span>;
+                    }
+                    if (route.compare) {
+                      const diffA = docRules.filter(
+                        (r) =>
+                          r.conformance?.[route.server!]?.status === "fail" &&
+                          r.conformance?.[route.compare!]?.status !== "fail",
+                      ).length;
+                      const diffB = docRules.filter(
+                        (r) =>
+                          r.conformance?.[route.compare!]?.status === "fail" &&
+                          r.conformance?.[route.server!]?.status !== "fail",
+                      ).length;
+                      return (
+                        <span class="overlay-stat">
+                          <span class="overlay-dot-a">{route.server} only: {diffA}</span>
+                          {" · "}
+                          <span class="overlay-dot-b">{route.compare} only: {diffB}</span>
+                        </span>
+                      );
+                    }
+                    const fails = docRules.filter((r) => r.conformance?.[route.server!]?.status === "fail").length;
+                    const warns = docRules.filter((r) => r.conformance?.[route.server!]?.status === "warn").length;
+                    return (
+                      <span class="overlay-stat">
+                        {fails} failed{warns > 0 ? `, ${warns} warn` : ""} in this doc
+                      </span>
+                    );
+                  })()}
+                </div>
+              )}
               <div ref={articleRef} dangerouslySetInnerHTML={{ __html: docContent.html }} />
             </article>
           )}
@@ -767,6 +927,62 @@ export function SpecView({ route, manifest, rules, onNavigate }: SpecViewProps) 
         />
 
         <aside class="inspector" id="inspector" aria-live="polite">
+          {route.lean && leanReverseIndex.has(route.lean) && (() => {
+            const info = leanReverseIndex.get(route.lean)!;
+            return (
+              <div class="lean-xref-box">
+                <div class="lean-xref-head">
+                  <span class="lean-xref-title">
+                    Lean symbol: <code>{info.decl.name}</code>
+                  </span>
+                  <button
+                    type="button"
+                    class="oracle-tool-btn"
+                    onClick={() =>
+                      onNavigate({ ...route, view: "spec", doc: activeDocId, lean: undefined }, { replace: true })
+                    }
+                  >
+                    Close
+                  </button>
+                </div>
+                <p class="lean-xref-sub">
+                  Cited by {info.ruleIds.length} requirement{info.ruleIds.length === 1 ? "" : "s"}
+                  {info.decl.url && (
+                    <>
+                      {" · "}
+                      <a href={info.decl.url} target="_blank" rel="noopener">
+                        {info.decl.file?.replace("formal/", "")}:{info.decl.start_line}
+                      </a>
+                    </>
+                  )}
+                </p>
+                <div class="lean-xref-list">
+                  {info.ruleIds.map((id) => {
+                    const r = rules[id];
+                    if (!r) return null;
+                    const target: SpecRoute = {
+                      ...route,
+                      view: "spec",
+                      doc: r.doc_id || activeDocId,
+                      rule: r.id,
+                    };
+                    return (
+                      <a
+                        key={id}
+                        class={`lean-xref-item${activeRule?.id === id ? " is-active" : ""}`}
+                        href={buildUrl(target)}
+                        onClick={(e) => handleSpaClick(e, target, onNavigate)}
+                      >
+                        <code>{r.id}</code>
+                        <span>{r.doc_title}</span>
+                      </a>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })()}
+
           {!activeRule ? (
             <div class="inspector-empty">
               <h2>Select an underlined sentence</h2>
@@ -983,13 +1199,27 @@ export function SpecView({ route, manifest, rules, onNavigate }: SpecViewProps) 
                 {activeRule.lean.map((d) => {
                   const loc = d.file ? `${d.file.replace("formal/", "")}:${d.start_line}` : "";
                   const kindLabel = d.kind === "theorem" ? "theorem" : "def";
+                  const citeCount = leanReverseIndex.get(d.name)?.ruleIds.length || 1;
                   return (
                     <div key={d.name} class="lean-decl">
                       <div class="lean-decl-head">
-                        <span class="lean-symbol">
+                        <button
+                          type="button"
+                          class={`lean-symbol-btn${route.lean === d.name ? " is-active" : ""}`}
+                          title="Find all requirements citing this Lean declaration"
+                          onClick={() =>
+                            onNavigate({
+                              ...route,
+                              view: "spec",
+                              doc: activeDocId,
+                              lean: route.lean === d.name ? undefined : d.name,
+                            })
+                          }
+                        >
                           <span class="lean-kind">{kindLabel}</span>
                           {d.name}
-                        </span>
+                          {citeCount > 1 && <span class="lean-cite-count">{citeCount}</span>}
+                        </button>
                         {d.url && (
                           <a class="lean-link" href={d.url} target="_blank" rel="noopener">
                             {loc}
@@ -1007,15 +1237,31 @@ export function SpecView({ route, manifest, rules, onNavigate }: SpecViewProps) 
               <div class="inspector-section">
                 <div class="section-head-row">
                   <div class="section-title">HTTP request</div>
-                  <a
-                    class="open-oracle-link"
-                    href={buildUrl({ view: "oracle", rule: activeRule.id })}
-                    onClick={(e) =>
-                      handleSpaClick(e, { view: "oracle", rule: activeRule.id }, onNavigate)
-                    }
-                  >
-                    Open in Oracle
-                  </a>
+                  <span class="inline-oracle-actions">
+                    <button
+                      type="button"
+                      class={`oracle-tool-btn${route.oracle ? " is-active" : ""}`}
+                      onClick={() =>
+                        onNavigate({
+                          ...route,
+                          view: "spec",
+                          doc: activeDocId,
+                          oracle: route.oracle ? undefined : "1",
+                        })
+                      }
+                    >
+                      {route.oracle ? "Hide inline" : "Try inline"}
+                    </button>
+                    <a
+                      class="open-oracle-link"
+                      href={buildUrl({ view: "oracle", rule: activeRule.id })}
+                      onClick={(e) =>
+                        handleSpaClick(e, { view: "oracle", rule: activeRule.id }, onNavigate)
+                      }
+                    >
+                      Open in Oracle
+                    </a>
+                  </span>
                 </div>
                 <pre class="wire-box">{activeRule.input}</pre>
                 {activeRule.respond && <p class="respond-note">App returns: {activeRule.respond}</p>}
@@ -1023,6 +1269,26 @@ export function SpecView({ route, manifest, rules, onNavigate }: SpecViewProps) 
                   <p class="verdict-note">
                     <strong>Oracle:</strong> {activeRule.verdict}
                   </p>
+                )}
+
+                {route.oracle && (
+                  <InlineOracleDrawer
+                    rule={activeRule}
+                    oracleParam={route.oracle}
+                    onUpdateHex={(nextParam) =>
+                      onNavigate(
+                        { ...route, view: "spec", doc: activeDocId, oracle: nextParam },
+                        { replace: true },
+                      )
+                    }
+                    onClose={() =>
+                      onNavigate(
+                        { ...route, view: "spec", doc: activeDocId, oracle: undefined },
+                        { replace: true },
+                      )
+                    }
+                    onNavigate={onNavigate}
+                  />
                 )}
 
                 {activeRule.examples.length > 0 && (

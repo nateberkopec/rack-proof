@@ -24,6 +24,7 @@ interface OracleViewProps {
   manifest: Manifest;
   rules: RulesMap;
   onNavigate: (next: RouteState, opts?: { replace?: boolean }) => void;
+  onOpenPalette?: () => void;
 }
 
 function verdictClass(kind: string): string {
@@ -114,7 +115,7 @@ function renderHexLines(bytes: Uint8Array, headLength: number | null) {
   return lines;
 }
 
-export function OracleView({ route, manifest, rules, onNavigate }: OracleViewProps) {
+export function OracleView({ route, manifest, rules, onNavigate, onOpenPalette }: OracleViewProps) {
   const [oracleData, setOracleData] = useState<OracleData | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [liveInfo, setLiveInfo] = useState<{ engine: string; protocol: number } | null>(null);
@@ -557,7 +558,7 @@ export function OracleView({ route, manifest, rules, onNavigate }: OracleViewPro
 
   return (
     <div class="app-shell">
-      <SiteNav active="oracle" onNavigate={onNavigate} trailing={engineTrailing} />
+      <SiteNav active="oracle" onNavigate={onNavigate} onOpenPalette={onOpenPalette} trailing={engineTrailing} />
 
       {loadError && <div class="error-state">{loadError}</div>}
       {!loadError && !oracleData && <div class="loading-state">Loading oracle presets…</div>}

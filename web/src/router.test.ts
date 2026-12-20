@@ -98,4 +98,31 @@ describe("path-based URL router", () => {
       rule: "SEC-OBS-FOLD",
     });
   });
+
+  it("round-trips Phase 4 spec URL states (server overlay, compare, inline oracle, lean symbol)", () => {
+    const state: RouteState = {
+      view: "spec",
+      doc: "http-rfc9112",
+      rule: "HTTP-HOST-DUPLICATE",
+      server: "puma",
+      compare: "falcon",
+      oracle: "474554202f20485454502f312e310d0a0d0a",
+      lean: "RackProof.HTTP.parseHost",
+    };
+    const url = buildUrl(state, "/");
+    expect(parseUrl(url, "/")).toEqual(state);
+
+    expect(parseUrl("/spec/http-rfc9112?rule=HTTP-HOST-DUPLICATE&oracle=1", "/")).toEqual({
+      view: "spec",
+      doc: "http-rfc9112",
+      rule: "HTTP-HOST-DUPLICATE",
+      oracle: "1",
+    });
+
+    // compare without server is ignored
+    expect(parseUrl("/spec/http-rfc9112?compare=falcon", "/")).toEqual({
+      view: "spec",
+      doc: "http-rfc9112",
+    });
+  });
 });

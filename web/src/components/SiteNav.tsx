@@ -4,6 +4,7 @@ import { buildUrl, type RouteState } from "../router";
 interface SiteNavProps {
   active: "results" | "spec" | "oracle";
   onNavigate: (next: RouteState) => void;
+  onOpenPalette?: () => void;
   leading?: ComponentChildren;
   trailing?: ComponentChildren;
 }
@@ -24,7 +25,7 @@ export function handleSpaClick(
   onNavigate(target);
 }
 
-export function SiteNav({ active, onNavigate, leading, trailing }: SiteNavProps) {
+export function SiteNav({ active, onNavigate, onOpenPalette, leading, trailing }: SiteNavProps) {
   return (
     <header class="site-topbar">
       {leading}
@@ -51,7 +52,19 @@ export function SiteNav({ active, onNavigate, leading, trailing }: SiteNavProps)
           );
         })}
       </nav>
-      {trailing && <div class="site-topbar-right">{trailing}</div>}
+      <div class="site-topbar-right">
+        {trailing}
+        {onOpenPalette && (
+          <button
+            type="button"
+            class="palette-trigger"
+            title="Command palette (Cmd+K / Ctrl+K)"
+            onClick={onOpenPalette}
+          >
+            <kbd>⌘K</kbd>
+          </button>
+        )}
+      </div>
     </header>
   );
 }

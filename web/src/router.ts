@@ -16,6 +16,10 @@ export interface SpecRoute {
   q?: string;
   open?: string[];
   expand?: string[];
+  server?: string;
+  compare?: string;
+  oracle?: string;
+  lean?: string;
 }
 
 export interface OracleRoute {
@@ -91,6 +95,16 @@ export function parseUrl(input: string, base?: string): RouteState {
     const q = params.get("q") || undefined;
     const open = splitCsv(params.get("open"));
     const expand = splitCsv(params.get("expand"));
+    const server = params.get("server") || undefined;
+    const compare = params.get("compare") || undefined;
+    const oracleRaw = params.get("oracle");
+    const oracle =
+      oracleRaw === "1" || oracleRaw === "true"
+        ? "1"
+        : oracleRaw && /^[0-9a-fA-F]+$/.test(oracleRaw) && oracleRaw.length % 2 === 0
+          ? oracleRaw.toLowerCase()
+          : undefined;
+    const lean = params.get("lean") || undefined;
 
     const route: SpecRoute = { view: "spec" };
     if (doc) route.doc = doc;
@@ -99,6 +113,10 @@ export function parseUrl(input: string, base?: string): RouteState {
     if (q) route.q = q;
     if (open) route.open = open;
     if (expand) route.expand = expand;
+    if (server) route.server = server;
+    if (compare && server) route.compare = compare;
+    if (oracle) route.oracle = oracle;
+    if (lean) route.lean = lean;
     return route;
   }
 
@@ -170,6 +188,10 @@ export function buildUrl(state: RouteState, base?: string): string {
     if (state.q) params.set("q", state.q);
     if (state.open && state.open.length > 0) params.set("open", state.open.join(","));
     if (state.expand && state.expand.length > 0) params.set("expand", state.expand.join(","));
+    if (state.server) params.set("server", state.server);
+    if (state.compare && state.server) params.set("compare", state.compare);
+    if (state.oracle) params.set("oracle", state.oracle);
+    if (state.lean) params.set("lean", state.lean);
     if (state.section) hash = `#${encodeURIComponent(state.section)}`;
   } else if (state.view === "oracle") {
     path = `${prefix}/oracle`;
