@@ -2,7 +2,7 @@
 
 A formal model of a HTTP 1.x Rack application server for Ruby in Lean.
 
-[Conformance report](https://nateberkopec.github.io/rack-proof/) · [JSON results](https://nateberkopec.github.io/rack-proof/results.json) · [Annotated specs](https://nateberkopec.github.io/rack-proof/spec.html#RACK-APP-INVOKED-ONCE)
+[Conformance report](https://nateberkopec.github.io/rack-proof/) · [Annotated specs](https://nateberkopec.github.io/rack-proof/spec.html#RACK-APP-INVOKED-ONCE) · [Oracle](https://nateberkopec.github.io/rack-proof/oracle.html)
 
 The Rack specification is a set of rules about how bytes on a wire get turned into a Ruby object:
 

@@ -189,7 +189,10 @@ class ReportTest < Minitest::Test
     )
 
     assert_includes html, "<!DOCTYPE html>"
-    assert_includes html, '<a href="spec.html">Spec viewer</a>'
+    assert_includes html, '<nav class="site-nav" aria-label="Primary">'
+    assert_includes html, '<a class="site-nav-link is-active" href="index.html" aria-current="page">Results</a>'
+    assert_includes html, '<a class="site-nav-link" href="spec.html">Spec</a>'
+    assert_includes html, '<a class="site-nav-link" href="oracle.html">Oracle</a>'
     assert_includes html, '<a href="RESULTS.md">RESULTS.md</a>'
     assert_includes html, '<a href="results.json">results.json</a>'
     assert_includes html, '<a href="reports/puma.json">puma.json</a>'
@@ -198,11 +201,13 @@ class ReportTest < Minitest::Test
     assert_includes html, "<strong>98 / 100</strong>"
     assert_includes html, '<span class="badge fail" title="1 of 60 HTTP requirements violated">59 / 60</span>'
     assert_includes html, '<span class="badge pass">30 / 30</span>'
+    assert_includes html, '<tr id="req-HTTP-HOST-DUPLICATE">'
     assert_includes html, '<a href="spec.html#HTTP-HOST-DUPLICATE"><code>HTTP-HOST-DUPLICATE</code></a>'
     assert_includes html, '<a href="spec.html#RACK-ENV-PATH-INFO"><code>RACK-ENV-PATH-INFO</code></a>'
     assert_includes html, '<a href="spec.html#SEC-OBS-FOLD"><code>SEC-OBS-FOLD</code></a>'
     assert_includes html, "Recommendations not followed"
     assert_includes html, "<th>Recommendation</th>"
+    assert_includes html, '<tr id="req-HTTP-DATE-ORIGIN">'
     assert_includes html, '<a href="spec.html#HTTP-DATE-ORIGIN"><code>HTTP-DATE-ORIGIN</code></a>'
     refute_includes html, "<ul>"
     assert_includes html, "8.1.4 &lt;beta&amp;1&gt;"
@@ -558,7 +563,7 @@ class ReportTest < Minitest::Test
     assert_includes md, "`n/a` indicates Rack requirements that do not apply to HTTP-only servers."
 
     html = RackProof::Report.comparison_html(summaries, versions: versions, seed: 42, commit: "abc1234")
-    assert_match(%r{<tr><td><a href="spec\.html#RACK-ENV-PATH-INFO"><code>RACK-ENV-PATH-INFO</code></a></td><td>Rack</td><td class="num zero">0</td><td class="num nonzero">2</td><td class="num na" title="HTTP-only server \(Rack requirements do not apply\)">n/a</td></tr>}, html)
+    assert_match(%r{<tr id="req-RACK-ENV-PATH-INFO"><td><a href="spec\.html#RACK-ENV-PATH-INFO"><code>RACK-ENV-PATH-INFO</code></a></td><td>Rack</td><td class="num zero">0</td><td class="num nonzero">2</td><td class="num na" title="HTTP-only server \(Rack requirements do not apply\)">n/a</td></tr>}, html)
     assert_includes html, "<code>n/a</code> indicates Rack requirements that do not apply to HTTP-only servers."
 
     json = JSON.parse(RackProof::Report.comparison_json(summaries, versions: versions, seed: 42, commit: "abc1234"))

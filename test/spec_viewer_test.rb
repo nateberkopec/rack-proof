@@ -147,7 +147,10 @@ class SpecViewerTest < Minitest::Test
       assert_equal({ status: "pass", count: 0 }, rec_conf["falcon"])
 
       html = v.render_html(data)
-      assert_includes html, '<a class="results-link" href="index.html">Conformance results</a>'
+      assert_includes html, '<a class="site-nav-link" href="index.html">Results</a>'
+      assert_includes html, '<a class="site-nav-link is-active" href="spec.html" aria-current="page">Spec</a>'
+      assert_includes html, '<a class="site-nav-link" href="oracle.html">Oracle</a>'
+      assert_includes html, "View in Results"
       assert_includes html, '"servers":["puma","falcon"]'
     end
   end
@@ -171,7 +174,11 @@ class SpecViewerTest < Minitest::Test
       assert_includes html, "HTTP-HOST-DUPLICATE"
       assert_includes html, "RACK-ENV-PATH-INFO"
       assert_includes html, "SEC-OBS-FOLD"
-      refute_includes html, 'class="results-link"'
+      assert_includes html, '<nav class="site-nav" aria-label="Primary">'
+      assert_includes html, "oracle.html?rule="
+      refute_includes html, 'id="panel-oracle"'
+      refute_includes html, 'id="tab-oracle"'
+      refute_includes html, "const ORACLE_PRESETS ="
       assert_equal 0, data[:stats][:server_count]
     end
   end
@@ -382,18 +389,26 @@ class SpecViewerTest < Minitest::Test
     refute_empty dup_host[:quotes]
     assert_equal "reject", dup_host.dig(:verdict_raw, "verdict")
 
-    html = viewer.render_html(data)
-    assert_includes html, "const ORACLE_PRESETS ="
-    assert_includes html, 'id="panel-oracle" class="oracle-panel is-static"'
-    assert_includes html, 'id="tab-oracle" aria-selected="false" aria-controls="panel-oracle">Verdicts<'
-    assert_includes html, 'id="oracle-engine-status"'
-    assert_includes html, ">Pre-computed<"
-    assert_includes html, 'id="oracle-wire-preview"'
-    assert_includes html, 'id="oracle-wire"'
-    assert_includes html, "Inspect verdict"
-    assert_includes html, "Try in Oracle"
-    assert_includes html, "function initOracleExplorer("
-    assert_includes html, "function renderVerdict("
+    oracle_html = RackProof::OracleViewer.new(oracle: oracle).render_html(data)
+    assert_includes oracle_html, "<title>Rack Proof — Oracle</title>"
+    assert_includes oracle_html, '<a class="site-nav-link" href="index.html">Results</a>'
+    assert_includes oracle_html, '<a class="site-nav-link" href="spec.html">Spec</a>'
+    assert_includes oracle_html, '<a class="site-nav-link is-active" href="oracle.html" aria-current="page">Oracle</a>'
+    assert_includes oracle_html, "const ORACLE_PRESETS ="
+    assert_includes oracle_html, 'id="oracle-wire"'
+    assert_includes oracle_html, 'id="oracle-resp-status"'
+    assert_includes oracle_html, 'id="oracle-resp-headers"'
+    assert_includes oracle_html, 'id="oracle-resp-body"'
+    assert_includes oracle_html, "function initOracleExplorer("
+    assert_includes oracle_html, "function renderVerdict("
+    assert_includes oracle_html, 'href="spec.html#'
+    assert_includes oracle_html, 'params.get("rule")'
+    assert_includes oracle_html, 'params.get("input")'
+
+    spec_html = viewer.render_html(data)
+    assert_includes spec_html, "Open in Oracle"
+    assert_includes spec_html, "oracle.html?rule="
+    refute_includes spec_html, 'id="panel-oracle"'
   end
 
   def test_oracle_server_serves_spec_and_live_lean_verdicts

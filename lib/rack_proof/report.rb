@@ -6,6 +6,7 @@ require "time"
 require_relative "bytes"
 require_relative "interpretations"
 require_relative "scope_manifest"
+require_relative "site_nav"
 require_relative "version"
 
 module RackProof
@@ -445,7 +446,6 @@ module RackProof
       meta_parts << "generated #{h.call(timestamp)}"
 
       report_links = [
-        '<a href="spec.html">Spec viewer</a>',
         '<a href="RESULTS.md">RESULTS.md</a>',
         '<a href="results.json">results.json</a>'
       ] + summaries.map do |s|
@@ -493,7 +493,7 @@ module RackProof
             "<td class=\"#{cls}\">#{h.call(count)}</td>"
           end
         end.join
-        "<tr><td>#{html_req.call(id)}#{tag}#{interp_tag.call(id)}</td><td>#{h.call(CATEGORIES.fetch(category))}</td>#{cells}</tr>"
+        "<tr id=\"req-#{h.call(id)}\"><td>#{html_req.call(id)}#{tag}#{interp_tag.call(id)}</td><td>#{h.call(CATEGORIES.fetch(category))}</td>#{cells}</tr>"
       end.join("\n")
 
       recommendations_html =
@@ -514,7 +514,7 @@ module RackProof
                 "<td class=\"#{cls}\">#{h.call(count)}</td>"
               end
             end.join
-            "<tr><td>#{html_req.call(id)}#{tag}#{interp_tag.call(id)}</td>#{cells}</tr>"
+            "<tr id=\"req-#{h.call(id)}\"><td>#{html_req.call(id)}#{tag}#{interp_tag.call(id)}</td>#{cells}</tr>"
           end.join("\n")
           <<~HTML
             <section>
@@ -557,6 +557,7 @@ module RackProof
               --fail-bg: #ffebe9;
               --fail-fg: #82071e;
               --link: #0969da;
+              --target-bg: #ddf4ff;
             }
             @media (prefers-color-scheme: dark) {
               :root {
@@ -570,6 +571,7 @@ module RackProof
                 --fail-bg: #2c1619;
                 --fail-fg: #f85149;
                 --link: #58a6ff;
+                --target-bg: rgba(56, 139, 253, 0.16);
               }
             }
             * { box-sizing: border-box; }
@@ -578,10 +580,17 @@ module RackProof
               line-height: 1.5;
               color: var(--fg);
               background: var(--bg);
+              margin: 0;
+              padding: 0;
+            }
+            #{SiteNav.css}
+            .page {
               max-width: 1040px;
               margin: 0 auto;
               padding: 2rem 1.25rem 4rem;
             }
+            tr[id] { scroll-margin-top: 1.5rem; }
+            tr:target td { background: var(--target-bg); }
             h1, h2 { margin-top: 2rem; margin-bottom: 0.75rem; }
             h1 { margin-top: 0; font-size: 1.75rem; }
             h2 { font-size: 1.25rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
@@ -662,6 +671,8 @@ module RackProof
           </style>
         </head>
         <body>
+          #{SiteNav.render(active: :results)}
+          <main class="page">
           <header>
             <h1>Rack Proof conformance results</h1>
             <div class="meta">#{meta_parts.map { |p| "<span>#{p}</span>" }.join}</div>
@@ -714,6 +725,7 @@ module RackProof
           </section>
 
           #{recommendations_html}
+          </main>
         </body>
         </html>
       HTML

@@ -3,6 +3,7 @@
 require "cgi"
 require "fileutils"
 require "json"
+require_relative "site_nav"
 
 module RackProof
   # Generates a self-contained static HTML workbench (tmp/site/spec.html)
@@ -315,7 +316,6 @@ module RackProof
       docs = data[:documents]
       groups = data[:groups]
       rules_payload = data[:rules]
-      oracle_presets = data[:oracle_presets] || []
       conformance = data[:conformance]
 
       first_doc_id = docs.first ? docs.first[:id] : ""
@@ -323,15 +323,8 @@ module RackProof
       toc_panels_html = render_toc_panels(docs, first_doc_id)
       doc_panels_html = render_doc_panels(docs, first_doc_id)
 
-      results_link_html =
-        if conformance[:servers].empty?
-          ""
-        else
-          '<a class="results-link" href="index.html">Conformance results</a>'
-        end
-
-      rules_json = safe_json_for_script(rules_payload)
-      presets_json = safe_json_for_script(oracle_presets)
+      spec_rules_payload = rules_payload.transform_values { |r| r.reject { |k, _| k == :verdict_raw } }
+      rules_json = safe_json_for_script(spec_rules_payload)
       docs_meta_json = safe_json_for_script(
         docs.each_with_object({}) do |d, h|
           h[d[:id]] = {
@@ -450,35 +443,7 @@ module RackProof
               overflow: hidden;
             }
 
-            /* Top bar */
-            .topbar {
-              display: flex;
-              align-items: center;
-              gap: 1rem;
-              padding: 0.6rem 1.15rem;
-              background: var(--bg);
-              border-bottom: 1px solid var(--border);
-              flex-wrap: wrap;
-              z-index: 20;
-            }
-
-            .brand {
-              display: flex;
-              align-items: baseline;
-              gap: 0.5rem;
-              flex-shrink: 0;
-            }
-
-            .brand-name {
-              font-weight: 600;
-              font-size: 0.95rem;
-              color: var(--fg);
-            }
-
-            .brand-sub {
-              font-size: 0.82rem;
-              color: var(--muted);
-            }
+            #{SiteNav.css}
 
             .mobile-nav-btn {
               display: none;
@@ -492,24 +457,6 @@ module RackProof
               padding: 0.28rem 0.6rem;
               border-radius: 5px;
               cursor: pointer;
-            }
-
-            .results-link {
-              font-size: 0.82rem;
-              color: var(--must);
-              text-decoration: none;
-              white-space: nowrap;
-            }
-
-            .results-link:hover {
-              text-decoration: underline;
-            }
-
-            .topbar-right {
-              margin-left: auto;
-              display: flex;
-              align-items: center;
-              gap: 0.75rem;
             }
 
             .search-box {
@@ -1577,68 +1524,6 @@ module RackProof
               font-size: 0.72rem;
             }
 
-            /* Inspector pane shell with pinned Rule / Oracle tabs */
-            .inspector {
-              display: flex;
-              flex-direction: column;
-              padding: 0;
-              overflow: hidden;
-            }
-
-            .inspector-tabs {
-              display: flex;
-              align-items: center;
-              justify-content: space-between;
-              gap: 0.5rem;
-              padding: 0 1.25rem;
-              background: var(--bg);
-              border-bottom: 1px solid var(--border);
-              flex-shrink: 0;
-            }
-
-            .tab-group {
-              display: inline-flex;
-              gap: 1.1rem;
-            }
-
-            .inspector-tab {
-              appearance: none;
-              border: 0;
-              border-bottom: 2px solid transparent;
-              background: transparent;
-              color: var(--muted);
-              font-family: var(--font-sans);
-              font-size: 0.82rem;
-              font-weight: 500;
-              padding: 0.55rem 0.1rem;
-              margin-bottom: -1px;
-              cursor: pointer;
-            }
-
-            .inspector-tab:hover {
-              color: var(--fg);
-            }
-
-            .inspector-tab.is-active {
-              color: var(--fg);
-              font-weight: 600;
-              border-bottom-color: var(--must);
-            }
-
-            .engine-status {
-              font-size: 0.74rem;
-              color: var(--pass-fg);
-              font-weight: 500;
-              white-space: nowrap;
-            }
-
-            .inspector-scroll {
-              flex: 1 1 auto;
-              min-height: 0;
-              overflow-y: auto;
-              padding: 1.15rem 1.3rem 3rem;
-            }
-
             .section-head-row {
               display: flex;
               align-items: center;
@@ -1651,8 +1536,10 @@ module RackProof
               margin: 0;
             }
 
-            .try-oracle-btn {
-              appearance: none;
+            .open-oracle-link {
+              display: inline-flex;
+              align-items: center;
+              gap: 0.25rem;
               border: 1px solid var(--border);
               background: var(--bg);
               color: var(--must);
@@ -1661,637 +1548,42 @@ module RackProof
               font-weight: 500;
               padding: 0.2rem 0.55rem;
               border-radius: 4px;
-              cursor: pointer;
+              text-decoration: none;
+              white-space: nowrap;
             }
 
-            .try-oracle-btn:hover {
+            .open-oracle-link:hover {
               background: var(--must-bg);
               border-color: var(--must);
             }
 
-            /* Oracle Verdict Viewer / Live Explorer */
-            .oracle-panel {
-              display: flex;
-              flex-direction: column;
-              gap: 0.9rem;
-            }
-
-            .oracle-panel[hidden] {
-              display: none;
-            }
-
-            .oracle-panel.is-static .oracle-live-only,
-            .oracle-panel.is-live .oracle-static-only {
-              display: none;
-            }
-
-            .oracle-bar-title {
-              font-size: 0.72rem;
-              font-weight: 500;
-              color: var(--muted);
-              font-variant-numeric: tabular-nums;
-            }
-
-            .oracle-wire-preview {
-              margin: 0;
-              padding: 0.65rem 0.75rem;
-              background: var(--bg);
-              color: var(--fg);
-              font-family: var(--font-mono);
-              font-size: 0.78rem;
-              line-height: 1.55;
-              white-space: pre-wrap;
-              word-break: break-all;
-              overflow-x: auto;
-            }
-
-            .oracle-static-resp {
-              font-size: 0.75rem;
-              color: var(--muted);
-              background: var(--surface);
-              border: 1px solid var(--border-subtle);
-              border-radius: 6px;
-              padding: 0.4rem 0.65rem;
-            }
-
-            .oracle-static-resp strong {
-              color: var(--fg);
-              font-weight: 600;
-            }
-
-            .oracle-static-footer {
-              margin: 0.25rem 0 0;
-              padding-top: 0.65rem;
-              border-top: 1px solid var(--border-subtle);
-              font-size: 0.73rem;
-              line-height: 1.5;
-              color: var(--muted);
-            }
-
-            .oracle-static-footer code {
-              font-family: var(--font-mono);
-              font-size: 0.7rem;
-              background: var(--surface);
-              border: 1px solid var(--border-subtle);
-              border-radius: 3px;
-              padding: 0.05rem 0.3rem;
-              color: var(--fg);
-            }
-
-            .oracle-preset-row {
-              display: flex;
-              flex-direction: column;
-              gap: 0.45rem;
-            }
-
-            .oracle-label {
-              font-size: 0.76rem;
-              font-weight: 600;
-              color: var(--fg);
-              display: flex;
-              align-items: center;
-              justify-content: space-between;
-              gap: 0.5rem;
-            }
-
-            .oracle-label-hint {
-              font-weight: 400;
-              color: var(--muted);
-              font-size: 0.72rem;
-            }
-
-            .oracle-select {
-              width: 100%;
-              font-family: var(--font-sans);
-              font-size: 0.8rem;
-              padding: 0.38rem 0.55rem;
-              border: 1px solid var(--border);
-              border-radius: 5px;
-              background: var(--bg);
-              color: var(--fg);
-            }
-
-            .oracle-select:focus {
-              outline: 2px solid var(--must);
-              outline-offset: -1px;
-              border-color: var(--must);
-            }
-
-            .oracle-editor-wrap {
-              border: 1px solid var(--border);
-              border-radius: 6px;
-              overflow: hidden;
-              background: var(--bg);
-            }
-
-            .oracle-editor-bar {
-              display: flex;
-              align-items: center;
-              justify-content: space-between;
-              flex-wrap: wrap;
-              gap: 0.35rem;
-              padding: 0.35rem 0.55rem;
-              background: var(--surface);
-              border-bottom: 1px solid var(--border-subtle);
-            }
-
-            .oracle-tool-group {
-              display: inline-flex;
-              align-items: center;
-              flex-wrap: wrap;
-              gap: 0.3rem;
-            }
-
-            .oracle-tool-btn {
-              appearance: none;
-              border: 1px solid var(--border);
-              background: var(--bg);
-              color: var(--fg);
-              font-family: var(--font-sans);
-              font-size: 0.72rem;
-              padding: 0.18rem 0.48rem;
-              border-radius: 4px;
-              cursor: pointer;
-            }
-
-            .oracle-tool-btn:hover {
-              border-color: var(--must);
+            .results-section-link {
+              font-size: 0.74rem;
               color: var(--must);
-            }
-
-            .oracle-tool-btn.is-active {
-              background: var(--must-bg);
-              border-color: var(--must);
-              color: var(--must);
-            }
-
-            .oracle-run-btn {
-              appearance: none;
-              border: 1px solid var(--must);
-              background: var(--must);
-              color: #ffffff;
-              font-family: var(--font-sans);
-              font-size: 0.74rem;
-              font-weight: 600;
-              padding: 0.22rem 0.65rem;
-              border-radius: 4px;
-              cursor: pointer;
-            }
-
-            .oracle-run-btn:hover {
-              filter: brightness(1.06);
-            }
-
-            .oracle-run-btn:disabled {
-              opacity: 0.55;
-              cursor: wait;
-            }
-
-            .oracle-wire-input {
-              display: block;
-              width: 100%;
-              min-height: 112px;
-              resize: vertical;
-              border: 0;
-              padding: 0.65rem 0.75rem;
-              background: var(--bg);
-              color: var(--fg);
-              font-family: var(--font-mono);
-              font-size: 0.78rem;
-              line-height: 1.55;
-              tab-size: 4;
-            }
-
-            .oracle-wire-input:focus {
-              outline: none;
-            }
-
-            .oracle-editor-footer {
-              display: flex;
-              align-items: center;
-              justify-content: space-between;
-              gap: 0.5rem;
-              padding: 0.3rem 0.6rem;
-              background: var(--surface);
-              border-top: 1px solid var(--border-subtle);
-              font-size: 0.72rem;
-              color: var(--muted);
-              font-variant-numeric: tabular-nums;
-            }
-
-            .oracle-crlf-toggle {
-              display: inline-flex;
-              align-items: center;
-              gap: 0.3rem;
-              cursor: pointer;
-              user-select: none;
-            }
-
-            /* Hex dump view */
-            .oracle-hex-dump {
-              margin: 0;
-              padding: 0.55rem 0.7rem;
-              background: var(--surface);
-              border-top: 1px solid var(--border-subtle);
-              font-family: var(--font-mono);
-              font-size: 0.69rem;
-              line-height: 1.5;
-              white-space: pre;
-              overflow-x: auto;
-              font-variant-numeric: tabular-nums;
-            }
-
-            .hex-off { color: var(--faint); margin-right: 0.6rem; }
-            .hex-head { color: var(--must); }
-            .hex-body { color: var(--pass-fg); }
-            .hex-crlf { font-weight: 600; text-decoration: underline; }
-            .hex-ascii { color: var(--muted); margin-left: 0.75rem; }
-
-            /* App response config */
-            .oracle-app-config {
-              border-top: 1px solid var(--border-subtle);
-              padding-top: 0.35rem;
-            }
-
-            .oracle-app-config > summary {
-              cursor: pointer;
-              padding: 0.2rem 0;
-              font-size: 0.78rem;
-              font-weight: 500;
-              color: var(--muted);
-              user-select: none;
-            }
-
-            .oracle-app-config[open] > summary {
-              color: var(--fg);
-              margin-bottom: 0.35rem;
-            }
-
-            .oracle-app-grid {
-              display: grid;
-              grid-template-columns: 110px 1fr;
-              gap: 0.45rem 0.65rem;
-              padding: 0.35rem 0 0.25rem;
-              font-size: 0.76rem;
-              align-items: center;
-            }
-
-            .oracle-app-grid label {
-              color: var(--muted);
-            }
-
-            .oracle-app-grid input[type="number"],
-            .oracle-app-grid input[type="text"] {
-              width: 100%;
-              font-family: var(--font-mono);
-              font-size: 0.75rem;
-              padding: 0.25rem 0.45rem;
-              border: 1px solid var(--border);
-              border-radius: 4px;
-              background: var(--bg);
-              color: var(--fg);
-            }
-
-            /* Verdict presentation */
-            .oracle-notice {
-              padding: 0.55rem 0.75rem;
-              font-size: 0.79rem;
-              line-height: 1.5;
-              border-left: 3px solid var(--border);
-              background: var(--surface);
-              color: var(--muted);
-            }
-
-            .oracle-notice code {
-              font-family: var(--font-mono);
-              font-size: 0.74rem;
-              color: var(--fg);
-            }
-
-            .verdict-banner {
-              padding: 0.55rem 0.8rem;
-              border-left: 3px solid var(--border);
-              background: var(--surface);
-            }
-
-            .verdict-banner.v-accept {
-              border-left-color: var(--pass-fg);
-            }
-
-            .verdict-banner.v-reject {
-              border-left-color: var(--fail-fg);
-            }
-
-            .verdict-banner.v-choice {
-              border-left-color: var(--must);
-            }
-
-            .verdict-banner.v-discouraged,
-            .verdict-banner.v-incomplete {
-              border-left-color: var(--warn-fg);
-            }
-
-            .verdict-banner-top {
-              display: flex;
-              align-items: baseline;
-              justify-content: space-between;
-              flex-wrap: wrap;
-              gap: 0.45rem;
-            }
-
-            .verdict-badge {
-              display: inline-flex;
-              align-items: center;
-              font-family: var(--font-mono);
-              font-size: 0.8rem;
-              font-weight: 600;
-            }
-
-            .verdict-badge.v-accept { color: var(--pass-fg); }
-            .verdict-badge.v-reject { color: var(--fail-fg); }
-            .verdict-badge.v-choice { color: var(--must); }
-            .verdict-badge.v-discouraged,
-            .verdict-badge.v-incomplete { color: var(--warn-fg); }
-            .verdict-badge.v-unsupported { color: var(--muted); }
-
-            .verdict-metrics {
-              display: flex;
-              flex-wrap: wrap;
-              gap: 0.35rem 0.8rem;
-              font-size: 0.75rem;
-              color: var(--muted);
-              font-variant-numeric: tabular-nums;
-            }
-
-            .verdict-metrics strong {
-              color: var(--fg);
-              font-weight: 600;
-            }
-
-            .verdict-headline {
-              margin: 0.42rem 0 0;
-              font-size: 0.82rem;
-              line-height: 1.45;
-              color: var(--fg);
-            }
-
-            .oracle-block {
-              border-top: 1px solid var(--border-subtle);
-              padding-top: 0.8rem;
-            }
-
-            .oracle-block-title {
-              font-size: 0.78rem;
-              font-weight: 600;
-              color: var(--fg);
-              margin: 0 0 0.48rem;
-              display: flex;
-              align-items: center;
-              justify-content: space-between;
-              gap: 0.4rem;
-            }
-
-            .oracle-block-count {
-              font-weight: 400;
-              color: var(--muted);
-              font-size: 0.73rem;
-              font-variant-numeric: tabular-nums;
-            }
-
-            .env-table {
-              width: 100%;
-              border-collapse: collapse;
-              font-size: 0.74rem;
-              font-variant-numeric: tabular-nums;
-            }
-
-            .env-table th {
-              text-align: left;
-              font-weight: 600;
-              color: var(--muted);
-              padding: 0.32rem 0.45rem;
-              border-bottom: 1px solid var(--border);
-              background: var(--surface);
-            }
-
-            .env-table td {
-              padding: 0.34rem 0.45rem;
-              border-bottom: 1px solid var(--border-subtle);
-              vertical-align: top;
-              word-break: break-word;
-            }
-
-            .env-table td:last-child {
+              text-decoration: none;
               white-space: nowrap;
             }
 
-            .env-key {
-              font-family: var(--font-mono);
-              font-weight: 600;
-              color: var(--fg);
-              white-space: nowrap;
-            }
-
-            .env-val {
-              font-family: var(--font-mono);
-              color: var(--fg);
-            }
-
-            .env-presence {
-              font-size: 0.72rem;
-              color: var(--muted);
-              white-space: nowrap;
-            }
-
-            .env-presence.is-required {
-              color: var(--fg);
-              font-weight: 500;
-            }
-
-            .env-presence.is-recommended {
-              color: var(--should);
-            }
-
-            .absent-list {
-              display: flex;
-              flex-wrap: wrap;
-              gap: 0.4rem 0.9rem;
-            }
-
-            .absent-pill {
-              display: inline-flex;
-              align-items: baseline;
-              gap: 0.35rem;
-              font-family: var(--font-mono);
-              font-size: 0.73rem;
-              color: var(--fg);
-            }
-
-            .rule-link-btn {
-              appearance: none;
-              border: 0;
-              background: transparent;
-              padding: 0;
-              color: var(--must);
-              font-family: var(--font-mono);
-              font-size: 0.71rem;
-              cursor: pointer;
-              text-align: left;
-            }
-
-            .rule-link-btn:hover {
+            .results-section-link:hover {
               text-decoration: underline;
             }
 
-            /* Choice alternatives */
-            .alt-list {
-              display: flex;
-              flex-direction: column;
-              gap: 0.75rem;
-            }
-
-            .alt-card {
-              border-left: 2px solid var(--border);
-              padding: 0.15rem 0 0.15rem 0.75rem;
-            }
-
-            .alt-card .alt-card {
-              margin-top: 0.45rem;
-              border-left-color: var(--border-subtle);
-            }
-
-            .alt-card-head {
+            .example-head {
               display: flex;
               align-items: center;
-              gap: 0.45rem;
-              flex-wrap: wrap;
-              margin-bottom: 0.32rem;
-            }
-
-            .alt-index {
-              font-size: 0.72rem;
-              font-weight: 600;
-              color: var(--muted);
-            }
-
-            .alt-detail {
-              font-size: 0.78rem;
-              color: var(--fg);
-              margin: 0.25rem 0 0;
-              line-height: 1.45;
-            }
-
-            .alt-nested-details {
-              margin-top: 0.45rem;
-            }
-
-            .alt-nested-details > summary {
-              cursor: pointer;
-              font-size: 0.74rem;
-              color: var(--must);
-              user-select: none;
-            }
-
-            /* Cited requirements with verbatim quotes */
-            .cited-list {
-              display: flex;
-              flex-direction: column;
-              gap: 0.65rem;
-            }
-
-            .cited-card {
-              border-left: 3px solid var(--must);
-              padding: 0.2rem 0 0.2rem 0.72rem;
-            }
-
-            .cited-card.level-should {
-              border-left-color: var(--should);
-            }
-
-            .cited-head {
-              display: flex;
-              align-items: baseline;
               justify-content: space-between;
-              flex-wrap: wrap;
-              gap: 0.35rem 0.6rem;
-              margin-bottom: 0.25rem;
-            }
-
-            .cited-actions {
-              display: inline-flex;
-              align-items: center;
               gap: 0.5rem;
             }
 
-            .cited-action-btn {
-              appearance: none;
-              border: 1px solid var(--border);
-              background: var(--surface);
-              color: var(--fg);
-              font-family: var(--font-sans);
-              font-size: 0.7rem;
-              padding: 0.12rem 0.42rem;
-              border-radius: 4px;
-              cursor: pointer;
-            }
-
-            .cited-action-btn:hover {
-              border-color: var(--must);
+            .example-oracle-link {
+              font-size: 0.72rem;
               color: var(--must);
+              text-decoration: none;
+              white-space: nowrap;
             }
 
-            .cited-text {
-              margin: 0 0 0.35rem;
-              font-size: 0.79rem;
-              line-height: 1.48;
-              color: var(--fg);
-            }
-
-            .cited-quote {
-              margin: 0.32rem 0;
-              padding: 0.38rem 0.6rem;
-              background: var(--surface);
-              border-left: 2px solid var(--border);
-              border-radius: 0 4px 4px 0;
-              font-size: 0.75rem;
-              line-height: 1.48;
-              color: var(--muted);
-            }
-
-            .cited-quote-src {
-              display: block;
-              font-size: 0.7rem;
-              font-weight: 600;
-              color: var(--fg);
-              margin-bottom: 0.18rem;
-            }
-
-            .cited-conformance {
-              margin-top: 0.4rem;
-              display: flex;
-              flex-wrap: wrap;
-              gap: 0.32rem 0.65rem;
-              font-size: 0.74rem;
-            }
-
-            .parsed-kv {
-              display: grid;
-              grid-template-columns: auto 1fr;
-              gap: 0.25rem 0.7rem;
-              font-size: 0.76rem;
-              margin: 0;
-            }
-
-            .parsed-kv dt {
-              color: var(--muted);
-              font-weight: 500;
-            }
-
-            .parsed-kv dd {
-              margin: 0;
-              font-family: var(--font-mono);
-              color: var(--fg);
-              word-break: break-word;
+            .example-oracle-link:hover {
+              text-decoration: underline;
             }
 
             @media (max-width: 1160px) {
@@ -2329,23 +1621,16 @@ module RackProof
           </style>
         </head>
         <body>
-          <header class="topbar">
-            <button type="button" class="mobile-nav-btn" id="toggle-outline" aria-expanded="false" aria-controls="outline">Specs</button>
-
-            <div class="brand">
-              <span class="brand-name">Rack Proof</span>
-              <span class="brand-sub">Specification</span>
-            </div>
-
-            #{results_link_html}
-
-            <div class="topbar-right">
+          #{SiteNav.render(
+            active: :spec,
+            leading_html: '<button type="button" class="mobile-nav-btn" id="toggle-outline" aria-expanded="false" aria-controls="outline">Specs</button>',
+            trailing_html: <<~HTML.chomp
               <div class="search-box">
                 <input type="search" id="rule-search" class="search-input" placeholder="Search (/)" autocomplete="off">
                 <div id="search-results" class="search-results" hidden></div>
               </div>
-            </div>
-          </header>
+            HTML
+          )}
 
           <div class="workbench">
             <aside class="outline" id="outline" aria-label="Specification documents">
@@ -2366,72 +1651,10 @@ module RackProof
             <div class="splitter" id="splitter" role="separator" aria-orientation="vertical" aria-label="Resize inspector" title="Drag to resize (double-click to reset)"></div>
 
             <aside class="inspector" id="inspector" aria-live="polite">
-              <div class="inspector-tabs">
-                <div class="tab-group" role="tablist" aria-label="Inspector mode">
-                  <button type="button" role="tab" class="inspector-tab is-active" id="tab-rule" aria-selected="true" aria-controls="panel-rule">Rule</button>
-                  <button type="button" role="tab" class="inspector-tab" id="tab-oracle" aria-selected="false" aria-controls="panel-oracle">Verdicts</button>
-                </div>
-                <span class="engine-status" id="oracle-engine-status" title="Pre-computed Lean 4 oracle verdicts. Run bundle exec script/serve-spec-viewer locally for live evaluation.">Pre-computed</span>
-              </div>
-
-              <div class="inspector-scroll">
-                <div id="panel-rule" role="tabpanel" aria-labelledby="tab-rule">
-                  <div class="inspector-empty">
-                    <h2>Select an underlined sentence</h2>
-                    <p>Click any underlined sentence in the specification to see its Lean 4 definition and test request.</p>
-                  </div>
-                </div>
-
-                <div id="panel-oracle" class="oracle-panel is-static" role="tabpanel" aria-labelledby="tab-oracle" hidden>
-                  <div class="oracle-preset-row">
-                    <label class="oracle-label" for="oracle-preset">
-                      <span>Preset</span>
-                      <span class="oracle-label-hint" id="oracle-preset-desc"></span>
-                    </label>
-                    <select id="oracle-preset" class="oracle-select"></select>
-                  </div>
-
-                  <div class="oracle-editor-wrap">
-                    <div class="oracle-editor-bar">
-                      <span class="oracle-bar-title oracle-static-only">Wire bytes &middot; <span id="oracle-static-byte-count">0 bytes</span></span>
-                      <div class="oracle-tool-group">
-                        <button type="button" class="oracle-tool-btn oracle-live-only" id="oracle-insert-crlf" title="Insert CRLF at cursor">+ CRLF</button>
-                        <button type="button" class="oracle-tool-btn oracle-live-only" id="oracle-append-blank" title="Terminate request head with blank CRLF line">+ End head</button>
-                        <button type="button" class="oracle-tool-btn" id="oracle-toggle-hex" aria-pressed="false">Hex dump</button>
-                      </div>
-                      <button type="button" class="oracle-run-btn oracle-live-only" id="oracle-run-btn">Run</button>
-                    </div>
-                    <pre id="oracle-wire-preview" class="oracle-wire-preview oracle-static-only"></pre>
-                    <textarea id="oracle-wire" class="oracle-wire-input oracle-live-only" spellcheck="false" aria-label="Raw HTTP wire bytes"></textarea>
-                    <pre id="oracle-hex-dump" class="oracle-hex-dump" hidden></pre>
-                    <div class="oracle-editor-footer oracle-live-only">
-                      <label class="oracle-crlf-toggle" title="Encode line breaks as CRLF (\\r\\n); supports \\r, \\n, \\t, \\xNN escapes">
-                        <input type="checkbox" id="oracle-crlf-mode" checked>
-                        <span>CRLF line endings</span>
-                      </label>
-                      <span id="oracle-byte-count">0 bytes</span>
-                    </div>
-                  </div>
-
-                  <div id="oracle-static-resp" class="oracle-static-resp oracle-static-only" hidden></div>
-
-                  <details class="oracle-app-config oracle-live-only" id="oracle-app-config">
-                    <summary>App response</summary>
-                    <div class="oracle-app-grid">
-                      <label for="oracle-resp-status">Status</label>
-                      <input type="number" id="oracle-resp-status" min="100" max="599" placeholder="200 (default)">
-                      <label for="oracle-resp-body">Body</label>
-                      <input type="text" id="oracle-resp-body" placeholder="Probe default body">
-                      <label for="oracle-resp-header">Header</label>
-                      <input type="text" id="oracle-resp-header" placeholder="e.g. content-type: text/plain">
-                      <label for="oracle-resp-reads">Reads body</label>
-                      <input type="checkbox" id="oracle-resp-reads" checked>
-                    </div>
-                  </details>
-
-                  <div id="oracle-result"></div>
-
-                  <p class="oracle-static-footer oracle-static-only" id="oracle-static-footer"></p>
+              <div id="panel-rule">
+                <div class="inspector-empty">
+                  <h2>Select an underlined sentence</h2>
+                  <p>Click any underlined sentence in the specification to see its Lean 4 definition and test request.</p>
                 </div>
               </div>
             </aside>
@@ -2439,7 +1662,6 @@ module RackProof
 
           <script>
             const RULES = #{rules_json};
-            const ORACLE_PRESETS = #{presets_json};
             const DOCS = #{docs_meta_json};
             const CONFORMANCE = #{conformance_json};
             const REPO_URL = #{repo_url_json};
@@ -2447,11 +1669,6 @@ module RackProof
 
             let activeDoc = #{safe_json_for_script(first_doc_id)};
             let activeRuleId = null;
-            let activeInspectorTab = "rule";
-            let oracleLive = false;
-            let oracleLastVerdict = null;
-            let oracleLastBytes = new Uint8Array(0);
-            let oracleDebounce = null;
             let searchFocusIdx = -1;
 
             function escapeHtml(str) {
@@ -2750,9 +1967,20 @@ module RackProof
                 `;
               }).filter(Boolean).join("");
 
+              const hasRowInResults = CONFORMANCE.servers.some((server) => {
+                const res = rule.conformance[server];
+                return res && res.status !== "pass" && res.status !== "na";
+              });
+              const resultsHref = hasRowInResults
+                ? `index.html#req-${encodeURIComponent(rule.id)}`
+                : "index.html";
+
               return `
                 <div class="inspector-section">
-                  <div class="section-title">Conformance</div>
+                  <div class="section-head-row">
+                    <div class="section-title">Conformance</div>
+                    <a class="results-section-link" href="${escapeHtml(resultsHref)}">View in Results</a>
+                  </div>
                   <div class="conformance-list">${items}</div>
                   ${naNoteHtml}
                   ${samples ? `<div class="failure-samples">${samples}</div>` : ""}
@@ -2804,7 +2032,10 @@ module RackProof
                     <summary>Boundary examples (${rule.examples.length})</summary>
                     <div class="example-list">${rule.examples.map((ex) => `
                       <div class="example-item">
-                        <div class="example-head"><a href="${escapeHtml(ex.url)}" target="_blank" rel="noopener">${escapeHtml(ex.id)}</a></div>
+                        <div class="example-head">
+                          <a href="${escapeHtml(ex.url)}" target="_blank" rel="noopener">${escapeHtml(ex.id)}</a>
+                          ${ex.input_hex ? `<a class="example-oracle-link" href="oracle.html?input=${encodeURIComponent(ex.input_hex)}">Open in Oracle</a>` : ""}
+                        </div>
                         ${ex.description ? `<p class="example-desc">${escapeHtml(ex.description)}</p>` : ""}
                         <pre class="wire-box">${escapeHtml(ex.input)}</pre>
                         <p class="example-verdict"><strong>Oracle:</strong> ${escapeHtml(ex.verdict)}</p>
@@ -2850,7 +2081,7 @@ module RackProof
                 <div class="inspector-section">
                   <div class="section-head-row">
                     <div class="section-title">HTTP request</div>
-                    <button type="button" class="try-oracle-btn" data-try-rule="${escapeHtml(rule.id)}">${oracleLive ? "Try in Oracle" : "Inspect verdict"}</button>
+                    <a class="open-oracle-link" href="oracle.html?rule=${encodeURIComponent(rule.id)}">Open in Oracle</a>
                   </div>
                   <pre class="wire-box">${escapeHtml(rule.input)}</pre>
                   ${respondHtml}
@@ -2861,9 +2092,6 @@ module RackProof
 
               document.querySelectorAll("[data-pick-rule]").forEach((btn) => {
                 btn.addEventListener("click", () => selectRule(btn.dataset.pickRule, ids, false));
-              });
-              document.querySelectorAll("[data-try-rule]").forEach((btn) => {
-                btn.addEventListener("click", () => openRuleInOracle(btn.dataset.tryRule));
               });
 
               if (window.location.hash !== `#${ruleId}`) {
@@ -2900,7 +2128,6 @@ module RackProof
             document.querySelectorAll(".spec-sentence").forEach((el) => {
               el.addEventListener("click", () => {
                 const ids = el.dataset.rules.split(",");
-                setInspectorTab("rule");
                 renderInspector(ids[0], ids);
               });
             });
@@ -3127,789 +2354,6 @@ module RackProof
               });
             }
 
-            // ---- Interactive Live Lean 4 Oracle Explorer ----
-            const STATIC_VERDICTS = new Map();
-            ORACLE_PRESETS.forEach((p) => {
-              if (p.input_hex && p.verdict_raw && !p.respond) {
-                STATIC_VERDICTS.set(p.input_hex.toLowerCase(), p.verdict_raw);
-              }
-            });
-            RULE_ORDER.forEach((id) => {
-              const r = RULES[id];
-              if (r && r.input_hex && r.verdict_raw && !r.respond && !STATIC_VERDICTS.has(r.input_hex.toLowerCase())) {
-                STATIC_VERDICTS.set(r.input_hex.toLowerCase(), r.verdict_raw);
-              }
-            });
-
-            function setInspectorTab(tab) {
-              activeInspectorTab = tab === "oracle" ? "oracle" : "rule";
-              const isOracle = activeInspectorTab === "oracle";
-              const tabRule = document.getElementById("tab-rule");
-              const tabOracle = document.getElementById("tab-oracle");
-              const panelRule = document.getElementById("panel-rule");
-              const panelOracle = document.getElementById("panel-oracle");
-              if (tabRule) {
-                tabRule.classList.toggle("is-active", !isOracle);
-                tabRule.setAttribute("aria-selected", String(!isOracle));
-              }
-              if (tabOracle) {
-                tabOracle.classList.toggle("is-active", isOracle);
-                tabOracle.setAttribute("aria-selected", String(isOracle));
-              }
-              if (panelRule) panelRule.hidden = isOracle;
-              if (panelOracle) panelOracle.hidden = !isOracle;
-            }
-
-            function hexToBytes(hex) {
-              const clean = String(hex || "").replace(/[^0-9a-fA-F]/g, "");
-              const out = new Uint8Array(Math.floor(clean.length / 2));
-              for (let i = 0; i < out.length; i++) {
-                out[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
-              }
-              return out;
-            }
-
-            function bytesToHex(bytes) {
-              let out = "";
-              for (let i = 0; i < bytes.length; i++) {
-                out += bytes[i].toString(16).padStart(2, "0");
-              }
-              return out;
-            }
-
-            function decodeHexUtf8(hex) {
-              const bytes = hexToBytes(hex);
-              let out = "";
-              for (let i = 0; i < bytes.length; i++) {
-                const b = bytes[i];
-                if (b === 0x0d) out += "\\\\r";
-                else if (b === 0x0a) out += "\\\\n";
-                else if (b === 0x09) out += "\\\\t";
-                else if (b >= 0x20 && b <= 0x7e) out += String.fromCharCode(b);
-                else out += "\\\\x" + b.toString(16).padStart(2, "0");
-              }
-              return out;
-            }
-
-            function bytesToEditorText(bytes) {
-              let usesBareLf = false;
-              for (let i = 0; i < bytes.length; i++) {
-                if (bytes[i] === 0x0a && (i === 0 || bytes[i - 1] !== 0x0d)) {
-                  usesBareLf = true;
-                  break;
-                }
-              }
-              let text = "";
-              for (let i = 0; i < bytes.length; i++) {
-                const b = bytes[i];
-                if (b === 0x0d && i + 1 < bytes.length && bytes[i + 1] === 0x0a) {
-                  text += usesBareLf ? "\\\\r\\\\n\\n" : "\\n";
-                  i++;
-                } else if (b === 0x0d) {
-                  text += "\\\\r";
-                } else if (b === 0x0a) {
-                  text += "\\n";
-                } else if (b === 0x09) {
-                  text += "\\\\t";
-                } else if (b === 0x5c) {
-                  text += "\\\\\\\\";
-                } else if (b >= 0x20 && b <= 0x7e) {
-                  text += String.fromCharCode(b);
-                } else {
-                  text += "\\\\x" + b.toString(16).padStart(2, "0");
-                }
-              }
-              return { text, crlfMode: !usesBareLf };
-            }
-
-            function encodeWireInput(text, crlfMode) {
-              const bytes = [];
-              const s = String(text || "");
-              for (let i = 0; i < s.length; i++) {
-                const ch = s[i];
-                if (ch === "\\\\" && i + 1 < s.length) {
-                  const nxt = s[i + 1];
-                  if (nxt === "r") { bytes.push(0x0d); i++; continue; }
-                  if (nxt === "n") { bytes.push(0x0a); i++; continue; }
-                  if (nxt === "t") { bytes.push(0x09); i++; continue; }
-                  if (nxt === "\\\\") { bytes.push(0x5c); i++; continue; }
-                  if (nxt === "x" && i + 3 < s.length && /^[0-9a-fA-F]{2}$/.test(s.slice(i + 2, i + 4))) {
-                    bytes.push(parseInt(s.slice(i + 2, i + 4), 16));
-                    i += 3;
-                    continue;
-                  }
-                }
-                if (ch === "\\r") {
-                  bytes.push(0x0d);
-                } else if (ch === "\\n") {
-                  if (crlfMode) bytes.push(0x0d, 0x0a);
-                  else bytes.push(0x0a);
-                } else {
-                  const enc = new TextEncoder().encode(ch);
-                  for (let j = 0; j < enc.length; j++) bytes.push(enc[j]);
-                }
-              }
-              return new Uint8Array(bytes);
-            }
-
-            function renderHexDump(bytes, headLength) {
-              const dump = document.getElementById("oracle-hex-dump");
-              if (!dump) return;
-              if (bytes.length === 0) {
-                dump.innerHTML = `<span class="hex-off">0000</span> (empty)`;
-                return;
-              }
-              const lines = [];
-              const cols = 12;
-              for (let off = 0; off < bytes.length; off += cols) {
-                const offHex = off.toString(16).padStart(4, "0");
-                let hexParts = "";
-                let asciiPart = "";
-                for (let j = 0; j < cols; j++) {
-                  const idx = off + j;
-                  if (idx < bytes.length) {
-                    const b = bytes[idx];
-                    const bHex = b.toString(16).padStart(2, "0");
-                    const regionCls = typeof headLength === "number"
-                      ? (idx < headLength ? "hex-head" : "hex-body")
-                      : "";
-                    const crlfCls = (b === 0x0d || b === 0x0a) ? " hex-crlf" : "";
-                    hexParts += `<span class="${regionCls}${crlfCls}">${bHex}</span> `;
-                    asciiPart += (b >= 0x20 && b <= 0x7e) ? escapeHtml(String.fromCharCode(b)) : ".";
-                  } else {
-                    hexParts += "   ";
-                  }
-                }
-                lines.push(`<span class="hex-off">${offHex}</span>${hexParts}<span class="hex-ascii">${asciiPart}</span>`);
-              }
-              dump.innerHTML = lines.join("\\n");
-            }
-
-            function formatResponseKind(verdict) {
-              const resp = verdict.response;
-              if (resp === "status-400") return "400 Bad Request";
-              if (resp === "statuses" && verdict.statuses && verdict.statuses.length > 0) {
-                return verdict.statuses.join(" or ");
-              }
-              if (resp === "client-error") return "4xx client error";
-              if (resp === "error-or-close") return "4xx/5xx or close";
-              if (resp === "any-response") return "server error response (app not invoked)";
-              return String(resp || "reject");
-            }
-
-            function formatAfter(after) {
-              if (!after) return "";
-              if (after.kind === "next") return `Keep-alive (next request at byte ${after.offset})`;
-              if (after.kind === "close") return "Close connection";
-              if (after.kind === "stop") return "Stop reading further requests";
-              return String(after.kind);
-            }
-
-            function formatPermitted(envItem) {
-              const vals = (envItem.permitted || []).map((pat) =>
-                pat.map((segHex) => decodeHexUtf8(segHex)).join(" ")
-              );
-              if (envItem.regex) vals.push(`/${envItem.regex}/`);
-              if (vals.length === 0) return "(empty)";
-              return vals.map((v) => v === "" ? '""' : v).join(" or ");
-            }
-
-            function collectCitedRequirements(node, set = new Set()) {
-              if (!node || typeof node !== "object") return set;
-              const push = (id) => { if (id && typeof id === "string") set.add(id); };
-              push(node.requirement);
-              push(node.invoke_requirement);
-              push(node.response_requirement);
-              push(node.body_requirement);
-              push(node.http_keys_requirement);
-              push(node.close_on_eof);
-              push(node.announce_close);
-              if (node.after) {
-                push(node.after.requirement);
-              }
-              if (node.response) {
-                push(node.response.content_requirement);
-                push(node.response.headers_requirement);
-                push(node.response.no_interim);
-                push(node.response.announce_close);
-                (node.response.forbidden || []).forEach((f) => push(f.requirement));
-              }
-              (node.env || []).forEach((e) => {
-                push(e.requirement);
-                push(e.presence_requirement);
-              });
-              (node.absent || []).forEach((a) => push(a.requirement));
-              (node.alternatives || []).forEach((alt) => collectCitedRequirements(alt, set));
-              if (node.outcome) collectCitedRequirements(node.outcome, set);
-              (node.continuations || []).forEach((c) => collectCitedRequirements(c.next, set));
-              return set;
-            }
-
-            function ruleButtonHtml(reqId) {
-              if (!reqId) return "";
-              return `<button type="button" class="rule-link-btn" data-jump-spec="${escapeHtml(reqId)}" title="Jump to this requirement in the specification">${escapeHtml(reqId)}</button>`;
-            }
-
-            function renderAcceptDetails(v, compact = false) {
-              const req = v.request || {};
-              const method = decodeHexUtf8(req.method || "");
-              const target = decodeHexUtf8(req.target || "");
-              const version = req.version || "";
-              const bodyBytes = hexToBytes(v.body || "");
-              const bodyPreview = bodyBytes.length > 0 ? decodeHexUtf8(v.body) : "(empty)";
-              const resp = v.response || {};
-
-              const envRows = (v.env || []).map((e) => {
-                const presCls = e.presence === "required" ? "is-required" : (e.presence === "recommended" ? "is-recommended" : "");
-                return `
-                  <tr>
-                    <td class="env-key">${escapeHtml(e.key)}</td>
-                    <td class="env-val">${escapeHtml(formatPermitted(e))}</td>
-                    <td><span class="env-presence ${presCls}">${escapeHtml(e.presence || "required")}</span></td>
-                    <td>${ruleButtonHtml(e.requirement)}</td>
-                  </tr>
-                `;
-              }).join("");
-
-              const absentHtml = (v.absent && v.absent.length > 0)
-                ? `<div class="oracle-block">
-                    <div class="oracle-block-title">Absent Rack keys <span class="oracle-block-count">${v.absent.length}</span></div>
-                    <div class="absent-list">${v.absent.map((a) =>
-                      `<span class="absent-pill"><span>${escapeHtml(a.key)}</span>${ruleButtonHtml(a.requirement)}</span>`
-                    ).join("")}</div>
-                  </div>`
-                : "";
-
-              const envTableHtml = `
-                <div class="oracle-block">
-                  <div class="oracle-block-title">Prescribed Rack env <span class="oracle-block-count">${(v.env || []).length} keys</span></div>
-                  <table class="env-table">
-                    <thead><tr><th>Key</th><th>Permitted</th><th>Mode</th><th>Rule</th></tr></thead>
-                    <tbody>${envRows}</tbody>
-                  </table>
-                </div>
-              `;
-
-              if (compact) {
-                return `
-                  <dl class="parsed-kv">
-                    <dt>Request</dt><dd>${escapeHtml(method)} ${escapeHtml(target)} ${escapeHtml(version)}</dd>
-                    <dt>Head</dt><dd>${v.head_length} bytes (consumed ${v.consumed})</dd>
-                    <dt>Body</dt><dd>${bodyBytes.length} bytes: ${escapeHtml(bodyPreview)}</dd>
-                    <dt>After</dt><dd>${escapeHtml(formatAfter(v.after))}</dd>
-                  </dl>
-                  <details class="alt-nested-details">
-                    <summary>Inspect prescribed Rack env (${(v.env || []).length} keys${v.absent && v.absent.length ? `, ${v.absent.length} absent` : ""})</summary>
-                    ${envTableHtml}
-                    ${absentHtml}
-                  </details>
-                `;
-              }
-
-              return `
-                <div class="oracle-block">
-                  <div class="oracle-block-title">Parsed request</div>
-                  <dl class="parsed-kv">
-                    <dt>Request</dt><dd>${escapeHtml(method)} ${escapeHtml(target)} ${escapeHtml(version)}</dd>
-                    <dt>Head length</dt><dd>${v.head_length} bytes (total consumed: ${v.consumed} bytes)</dd>
-                    <dt>Request body</dt><dd>${bodyBytes.length} bytes${bodyBytes.length ? ` — ${escapeHtml(bodyPreview)}` : ""}</dd>
-                    <dt>Connection</dt><dd>${escapeHtml(formatAfter(v.after))}</dd>
-                    <dt>App response</dt><dd>HTTP ${resp.status || 200}, body: ${escapeHtml(resp.content || "application")}</dd>
-                  </dl>
-                </div>
-                ${envTableHtml}
-                ${absentHtml}
-              `;
-            }
-
-            function renderOutcomeBranch(o, label) {
-              const kind = o.verdict || "unknown";
-              let body = "";
-              if (kind === "reject") {
-                body = `<p class="alt-detail">Respond with <strong>${escapeHtml(formatResponseKind(o))}</strong>${o.after ? ` &middot; ${escapeHtml(formatAfter(o.after))}` : ""}${o.detail ? ` — ${escapeHtml(o.detail)}` : ""}</p>`;
-              } else if (kind === "accept") {
-                body = renderAcceptDetails(o, true);
-              } else if (kind === "discouraged") {
-                body = `
-                  <p class="alt-detail">Discouraged (${ruleButtonHtml(o.requirement)}): ${escapeHtml(o.detail || "permitted, against recommendation")}</p>
-                  ${o.outcome ? renderOutcomeBranch(o.outcome, "Permitted outcome") : ""}
-                `;
-              } else if (kind === "choice") {
-                body = `
-                  <p class="alt-detail">${escapeHtml(o.detail || "")}</p>
-                  <div class="alt-list">${(o.alternatives || []).map((sub, i) => renderOutcomeBranch(sub, `Option ${i + 1}`)).join("")}</div>
-                `;
-              } else if (kind === "incomplete") {
-                body = `<p class="alt-detail">Wait for more bytes, return error, or close (${ruleButtonHtml(o.requirement)}).</p>`;
-              } else if (kind === "unsupported") {
-                body = `<p class="alt-detail">${escapeHtml(o.reason || "Outside oracle scope")}</p>`;
-              }
-
-              return `
-                <div class="alt-card">
-                  <div class="alt-card-head">
-                    <span class="alt-index">${escapeHtml(label)}</span>
-                    <span class="verdict-badge v-${escapeHtml(kind)}">${escapeHtml(kind)}</span>
-                    ${o.requirement ? ruleButtonHtml(o.requirement) : ""}
-                  </div>
-                  ${body}
-                </div>
-              `;
-            }
-
-            function renderCitedRequirementsHtml(reqIds) {
-              const known = Array.from(reqIds).filter((id) => RULES[id]);
-              if (known.length === 0) return "";
-              const cards = known.map((id) => {
-                const r = RULES[id];
-                const quotesHtml = (r.quotes || []).map((q) => `
-                  <blockquote class="cited-quote">
-                    <span class="cited-quote-src">${escapeHtml(q.document)}${q.section ? ` §${escapeHtml(q.section)}` : ""}</span>
-                    ${escapeHtml(q.text)}
-                  </blockquote>
-                `).join("");
-
-                let confHtml = "";
-                if (CONFORMANCE.servers && CONFORMANCE.servers.length > 0 && r.conformance) {
-                  const items = CONFORMANCE.servers.map((srv) => {
-                    const res = r.conformance[srv];
-                    if (!res) return "";
-                    const lbl = res.status === "pass" ? "pass" : (res.status === "fail" ? `${res.count} fail` : `${res.count} warn`);
-                    return `<span class="server-result"><span class="server-name">${escapeHtml(srv)}</span><span class="server-status ${escapeHtml(res.status)}">${escapeHtml(lbl)}</span></span>`;
-                  }).join("");
-                  if (items) confHtml = `<div class="cited-conformance">${items}</div>`;
-                }
-
-                return `
-                  <div class="cited-card level-${escapeHtml(r.level)}">
-                    <div class="cited-head">
-                      <span>${ruleButtonHtml(r.id)} <span class="level-tag ${escapeHtml(r.level)}">${r.level === "must" ? "Must" : "Should"}</span></span>
-                      <span class="cited-actions">
-                        <button type="button" class="cited-action-btn" data-jump-spec="${escapeHtml(r.id)}">Jump to spec</button>
-                        <button type="button" class="cited-action-btn" data-open-rule="${escapeHtml(r.id)}">Lean 4</button>
-                      </span>
-                    </div>
-                    <p class="cited-text">${escapeHtml(r.text)}</p>
-                    ${quotesHtml}
-                    ${confHtml}
-                  </div>
-                `;
-              }).join("");
-
-              return `
-                <div class="oracle-block">
-                  <div class="oracle-block-title">Cited requirements <span class="oracle-block-count">${known.length}</span></div>
-                  <div class="cited-list">${cards}</div>
-                </div>
-              `;
-            }
-
-            function renderVerdict(v) {
-              oracleLastVerdict = v;
-              const container = document.getElementById("oracle-result");
-              if (!container) return;
-
-              const kind = v.verdict || "unknown";
-              const headLen = typeof v.head_length === "number" ? v.head_length : null;
-              renderHexDump(oracleLastBytes, headLen);
-
-              const metrics = [];
-              if (headLen !== null) metrics.push(`<span>Head <strong>${headLen} B</strong></span>`);
-              if (typeof v.consumed === "number") metrics.push(`<span>Consumed <strong>${v.consumed} B</strong></span>`);
-              if (v.verdict === "accept") {
-                const bodyLen = hexToBytes(v.body || "").length;
-                metrics.push(`<span>Body <strong>${bodyLen} B</strong></span>`);
-              }
-              if (v.verdict === "reject") {
-                metrics.push(`<span>Response <strong>${escapeHtml(formatResponseKind(v))}</strong></span>`);
-              }
-              if (v.verdict === "choice") {
-                metrics.push(`<span><strong>${(v.alternatives || []).length}</strong> permitted paths</span>`);
-              }
-
-              let headline = "";
-              if (kind === "accept") {
-                const req = v.request || {};
-                headline = `Deliver ${decodeHexUtf8(req.method || "")} ${decodeHexUtf8(req.target || "")} (${req.version || "HTTP/1.1"}) to the application.`;
-              } else if (kind === "reject") {
-                headline = `Reject with ${formatResponseKind(v)}${v.after ? ` (${formatAfter(v.after)})` : ""}${v.detail ? ` — ${v.detail}` : ""}.`;
-              } else if (kind === "choice") {
-                headline = `Server may choose among ${(v.alternatives || []).length} conforming outcomes${v.detail ? ` (${v.detail})` : ""}.`;
-              } else if (kind === "discouraged") {
-                headline = `Permitted, but against recommendation${v.detail ? ` (${v.detail})` : ""}.`;
-              } else if (kind === "incomplete") {
-                headline = "Request is incomplete: wait for more bytes, return an error, or close the connection.";
-              } else if (kind === "unsupported") {
-                headline = v.reason || "Outside the oracle's modeled scope.";
-              }
-
-              let detailHtml = "";
-              if (kind === "accept") {
-                detailHtml = renderAcceptDetails(v, false);
-              } else if (kind === "reject") {
-                detailHtml = `
-                  <div class="oracle-block">
-                    <div class="oracle-block-title">Rejection contract</div>
-                    <dl class="parsed-kv">
-                      <dt>Requirement</dt><dd>${ruleButtonHtml(v.requirement)}</dd>
-                      <dt>HTTP response</dt><dd>${escapeHtml(formatResponseKind(v))}</dd>
-                      <dt>After</dt><dd>${escapeHtml(formatAfter(v.after))}</dd>
-                      ${v.detail ? `<dt>Reason</dt><dd>${escapeHtml(v.detail)}</dd>` : ""}
-                    </dl>
-                  </div>
-                `;
-              } else if (kind === "choice") {
-                detailHtml = `
-                  <div class="oracle-block">
-                    <div class="oracle-block-title">Permitted alternatives <span class="oracle-block-count">${(v.alternatives || []).length}</span></div>
-                    <div class="alt-list">${(v.alternatives || []).map((alt, i) => renderOutcomeBranch(alt, `Alternative ${i + 1}`)).join("")}</div>
-                  </div>
-                `;
-              } else if (kind === "discouraged" && v.outcome) {
-                detailHtml = `
-                  <div class="oracle-block">
-                    <div class="oracle-block-title">Discouraged outcome</div>
-                    ${renderOutcomeBranch(v.outcome, "Outcome")}
-                  </div>
-                `;
-              } else if (kind === "incomplete") {
-                detailHtml = `
-                  <div class="oracle-block">
-                    <div class="oracle-block-title">Incomplete stream contract</div>
-                    <dl class="parsed-kv">
-                      <dt>Requirement</dt><dd>${ruleButtonHtml(v.requirement)}</dd>
-                      ${v.close_on_eof ? `<dt>On client EOF</dt><dd>Must close connection (${ruleButtonHtml(v.close_on_eof)})</dd>` : ""}
-                    </dl>
-                  </div>
-                `;
-              }
-
-              let contHtml = "";
-              const realConts = (v.continuations || []).filter((c) => c.offset < oracleLastBytes.length);
-              if (realConts.length > 0) {
-                contHtml = `
-                  <div class="oracle-block">
-                    <div class="oracle-block-title">Pipelined continuations <span class="oracle-block-count">${realConts.length}</span></div>
-                    <div class="alt-list">${realConts.map((c) => renderOutcomeBranch(c.next, `Next at byte ${c.offset}`)).join("")}</div>
-                  </div>
-                `;
-              }
-
-              const citedIds = collectCitedRequirements(v);
-              const citedHtml = renderCitedRequirementsHtml(citedIds);
-
-              container.innerHTML = `
-                <div class="verdict-banner v-${escapeHtml(kind)}">
-                  <div class="verdict-banner-top">
-                    <span class="verdict-badge v-${escapeHtml(kind)}">${escapeHtml(kind)}</span>
-                    <div class="verdict-metrics">${metrics.join("")}</div>
-                  </div>
-                  <p class="verdict-headline">${escapeHtml(headline)}</p>
-                </div>
-                ${detailHtml}
-                ${contHtml}
-                ${citedHtml}
-              `;
-
-              container.querySelectorAll("[data-jump-spec]").forEach((btn) => {
-                btn.addEventListener("click", () => {
-                  const id = btn.dataset.jumpSpec;
-                  const rule = RULES[id];
-                  if (!rule || !rule.doc_id) return;
-                  if (activeDoc !== rule.doc_id) switchDoc(rule.doc_id, false);
-                  document.querySelectorAll(".spec-sentence").forEach((el) => {
-                    el.classList.toggle("is-selected", el.dataset.rules.split(",").includes(id));
-                  });
-                  const first = findSentenceForRule(rule.doc_id, id);
-                  if (first) first.scrollIntoView({ behavior: "smooth", block: "center" });
-                });
-              });
-
-              container.querySelectorAll("[data-open-rule]").forEach((btn) => {
-                btn.addEventListener("click", () => {
-                  setInspectorTab("rule");
-                  selectRule(btn.dataset.openRule, null, true);
-                });
-              });
-            }
-
-            function readAppResponseConfig() {
-              const statusRaw = (document.getElementById("oracle-resp-status")?.value || "").trim();
-              const bodyRaw = document.getElementById("oracle-resp-body")?.value || "";
-              const headerRaw = (document.getElementById("oracle-resp-header")?.value || "").trim();
-              const readsBody = document.getElementById("oracle-resp-reads")?.checked !== false;
-              if (!statusRaw && !bodyRaw && !headerRaw && readsBody) return null;
-
-              const resp = { reads_body: readsBody };
-              if (statusRaw) resp.status = parseInt(statusRaw, 10) || 200;
-              if (bodyRaw) resp.body = bodyRaw;
-              if (headerRaw && headerRaw.includes(":")) {
-                const idx = headerRaw.indexOf(":");
-                resp.headers = [[headerRaw.slice(0, idx).trim(), headerRaw.slice(idx + 1).trim()]];
-              }
-              return resp;
-            }
-
-            async function runOracle() {
-              const wireEl = document.getElementById("oracle-wire");
-              const crlfEl = document.getElementById("oracle-crlf-mode");
-              const countEl = document.getElementById("oracle-byte-count");
-              const runBtn = document.getElementById("oracle-run-btn");
-              const resultEl = document.getElementById("oracle-result");
-              if (!wireEl || !resultEl) return;
-
-              const bytes = encodeWireInput(wireEl.value, crlfEl ? crlfEl.checked : true);
-              oracleLastBytes = bytes;
-              const inputHex = bytesToHex(bytes);
-              if (countEl) countEl.textContent = `${bytes.length} byte${bytes.length === 1 ? "" : "s"}`;
-
-              const respond = readAppResponseConfig();
-
-              if (oracleLive) {
-                if (runBtn) runBtn.disabled = true;
-                try {
-                  const res = await fetch("/api/oracle/judge", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(respond ? { input_hex: inputHex, respond } : { input_hex: inputHex })
-                  });
-                  const data = await res.json();
-                  if (!res.ok || data.error) {
-                    renderHexDump(bytes, null);
-                    resultEl.innerHTML = `<div class="oracle-notice">${escapeHtml(data.error || "Oracle request failed")}</div>`;
-                  } else {
-                    renderVerdict(data);
-                  }
-                } catch (err) {
-                  renderHexDump(bytes, null);
-                  resultEl.innerHTML = `<div class="oracle-notice">Could not reach local Lean 4 oracle server: ${escapeHtml(err.message)}</div>`;
-                } finally {
-                  if (runBtn) runBtn.disabled = false;
-                }
-                return;
-              }
-
-              // Static preset fallback when opened without script/serve-spec-viewer
-              const presetVal = document.getElementById("oracle-preset")?.value || "";
-              let staticVerdict = null;
-              if (presetVal.startsWith("preset:")) {
-                const p = ORACLE_PRESETS.find((x) => x.id === presetVal.slice(7));
-                if (p && p.input_hex && p.input_hex.toLowerCase() === inputHex) staticVerdict = p.verdict_raw;
-              } else if (presetVal.startsWith("rule:")) {
-                const r = RULES[presetVal.slice(5)];
-                if (r && r.input_hex && r.input_hex.toLowerCase() === inputHex) staticVerdict = r.verdict_raw;
-              }
-              if (!staticVerdict && !respond) {
-                staticVerdict = STATIC_VERDICTS.get(inputHex) || null;
-              }
-
-              if (staticVerdict) {
-                renderVerdict(staticVerdict);
-              } else {
-                renderHexDump(bytes, null);
-                resultEl.innerHTML = `
-                  <div class="oracle-notice">
-                    Evaluating custom input requires the local server: run <code>bundle exec script/serve-spec-viewer</code>.
-                    Choose a preset above to inspect pre-computed verdicts.
-                  </div>
-                `;
-              }
-            }
-
-            function formatBytesDisplay(bytes) {
-              let out = "";
-              for (let i = 0; i < bytes.length; i++) {
-                const b = bytes[i];
-                if (b === 0x0d) out += "\\\\r";
-                else if (b === 0x0a) out += "\\\\n\\n";
-                else if (b === 0x09) out += "\\\\t";
-                else if (b >= 0x20 && b <= 0x7e) out += String.fromCharCode(b);
-                else out += "\\\\x" + b.toString(16).padStart(2, "0");
-              }
-              return out.replace(/\\n$/, "");
-            }
-
-            function loadWireIntoOracle(inputHex, respondSpec, selectValue, descText) {
-              const wireEl = document.getElementById("oracle-wire");
-              const previewEl = document.getElementById("oracle-wire-preview");
-              const staticCountEl = document.getElementById("oracle-static-byte-count");
-              const staticRespEl = document.getElementById("oracle-static-resp");
-              const crlfEl = document.getElementById("oracle-crlf-mode");
-              const presetEl = document.getElementById("oracle-preset");
-              const descEl = document.getElementById("oracle-preset-desc");
-              const statusEl = document.getElementById("oracle-resp-status");
-              const bodyEl = document.getElementById("oracle-resp-body");
-              const headerEl = document.getElementById("oracle-resp-header");
-              const readsEl = document.getElementById("oracle-resp-reads");
-              if (!wireEl) return;
-
-              const bytes = hexToBytes(inputHex);
-              const { text, crlfMode } = bytesToEditorText(bytes);
-              wireEl.value = text;
-              if (previewEl) previewEl.textContent = formatBytesDisplay(bytes);
-              if (staticCountEl) staticCountEl.textContent = `${bytes.length} byte${bytes.length === 1 ? "" : "s"}`;
-              if (staticRespEl) {
-                if (respondSpec) {
-                  const parts = [];
-                  if (respondSpec.status) parts.push(`HTTP ${respondSpec.status}`);
-                  if (respondSpec.body !== undefined && respondSpec.body !== null) parts.push(`body ${JSON.stringify(String(respondSpec.body))}`);
-                  if (respondSpec.reads_body === false) parts.push("does not read body");
-                  staticRespEl.innerHTML = `<strong>App response:</strong> ${escapeHtml(parts.join(" · "))}`;
-                  staticRespEl.hidden = false;
-                } else {
-                  staticRespEl.hidden = true;
-                  staticRespEl.innerHTML = "";
-                }
-              }
-              if (crlfEl) crlfEl.checked = crlfMode;
-              if (presetEl && selectValue) presetEl.value = selectValue;
-              if (descEl) descEl.textContent = descText || "";
-
-              if (statusEl) statusEl.value = (respondSpec && respondSpec.status) ? String(respondSpec.status) : "";
-              if (bodyEl) bodyEl.value = (respondSpec && respondSpec.body) ? String(respondSpec.body) : "";
-              if (headerEl) headerEl.value = "";
-              if (readsEl) readsEl.checked = respondSpec && respondSpec.reads_body === false ? false : true;
-
-              runOracle();
-            }
-
-            function openRuleInOracle(ruleId) {
-              const rule = RULES[ruleId];
-              if (!rule || !rule.input_hex) return;
-              setInspectorTab("oracle");
-              loadWireIntoOracle(rule.input_hex, null, `rule:${rule.id}`, rule.doc_title);
-            }
-
-            function initOracleExplorer() {
-              const presetSelect = document.getElementById("oracle-preset");
-              if (!presetSelect) return;
-
-              const curatedGroup = document.createElement("optgroup");
-              curatedGroup.label = "Curated scenarios";
-              ORACLE_PRESETS.forEach((p) => {
-                const opt = document.createElement("option");
-                opt.value = `preset:${p.id}`;
-                opt.textContent = `[${p.verdict_kind}] ${p.label}`;
-                curatedGroup.appendChild(opt);
-              });
-              presetSelect.appendChild(curatedGroup);
-
-              const rulesGroup = document.createElement("optgroup");
-              rulesGroup.label = `Rule probes (${RULE_ORDER.length})`;
-              RULE_ORDER.forEach((id) => {
-                const r = RULES[id];
-                const opt = document.createElement("option");
-                opt.value = `rule:${id}`;
-                opt.textContent = `${id} — ${r.doc_title}`;
-                rulesGroup.appendChild(opt);
-              });
-              presetSelect.appendChild(rulesGroup);
-
-              presetSelect.addEventListener("change", () => {
-                const val = presetSelect.value;
-                if (val.startsWith("preset:")) {
-                  const p = ORACLE_PRESETS.find((x) => x.id === val.slice(7));
-                  if (p) loadWireIntoOracle(p.input_hex, p.respond, val, p.description);
-                } else if (val.startsWith("rule:")) {
-                  const r = RULES[val.slice(5)];
-                  if (r) loadWireIntoOracle(r.input_hex, null, val, r.doc_title);
-                }
-              });
-
-              document.getElementById("tab-rule")?.addEventListener("click", () => setInspectorTab("rule"));
-              document.getElementById("tab-oracle")?.addEventListener("click", () => setInspectorTab("oracle"));
-
-              const wireEl = document.getElementById("oracle-wire");
-              const scheduleRun = () => {
-                clearTimeout(oracleDebounce);
-                oracleDebounce = setTimeout(runOracle, 220);
-              };
-              wireEl?.addEventListener("input", scheduleRun);
-              wireEl?.addEventListener("keydown", (e) => {
-                if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
-                  e.preventDefault();
-                  runOracle();
-                }
-              });
-              document.getElementById("oracle-crlf-mode")?.addEventListener("change", runOracle);
-              document.getElementById("oracle-run-btn")?.addEventListener("click", runOracle);
-              ["oracle-resp-status", "oracle-resp-body", "oracle-resp-header", "oracle-resp-reads"].forEach((id) => {
-                document.getElementById(id)?.addEventListener("change", runOracle);
-              });
-
-              document.getElementById("oracle-insert-crlf")?.addEventListener("click", () => {
-                if (!wireEl) return;
-                const s = wireEl.selectionStart;
-                const e = wireEl.selectionEnd;
-                const ins = document.getElementById("oracle-crlf-mode")?.checked ? "\\n" : "\\\\r\\\\n";
-                wireEl.setRangeText(ins, s, e, "end");
-                wireEl.focus();
-                runOracle();
-              });
-
-              document.getElementById("oracle-append-blank")?.addEventListener("click", () => {
-                if (!wireEl) return;
-                const crlf = document.getElementById("oracle-crlf-mode")?.checked;
-                if (crlf) {
-                  if (!wireEl.value.endsWith("\\n\\n")) {
-                    wireEl.value += wireEl.value.endsWith("\\n") ? "\\n" : "\\n\\n";
-                  }
-                } else if (!wireEl.value.endsWith("\\\\r\\\\n\\\\r\\\\n")) {
-                  wireEl.value += "\\\\r\\\\n\\\\r\\\\n";
-                }
-                wireEl.focus();
-                runOracle();
-              });
-
-              document.getElementById("oracle-toggle-hex")?.addEventListener("click", (e) => {
-                const dump = document.getElementById("oracle-hex-dump");
-                if (!dump) return;
-                dump.hidden = !dump.hidden;
-                e.currentTarget.classList.toggle("is-active", !dump.hidden);
-                e.currentTarget.setAttribute("aria-pressed", String(!dump.hidden));
-                if (!dump.hidden) renderHexDump(oracleLastBytes, oracleLastVerdict?.head_length ?? null);
-              });
-
-              const staticFooter = document.getElementById("oracle-static-footer");
-              if (staticFooter) {
-                staticFooter.innerHTML = `Pre-computed Lean 4 verdicts for ${ORACLE_PRESETS.length} scenarios and ${RULE_ORDER.length} rule probes. Run <code>bundle exec script/serve-spec-viewer</code> locally to evaluate custom wire bytes live.`;
-              }
-
-              // Load first curated preset by default
-              if (ORACLE_PRESETS.length > 0) {
-                const first = ORACLE_PRESETS[0];
-                loadWireIntoOracle(first.input_hex, first.respond, `preset:${first.id}`, first.description);
-              }
-
-              // Probe local live Lean 4 oracle server if served over HTTP
-              if (window.location.protocol === "http:" || window.location.protocol === "https:") {
-                fetch("/api/oracle/health", { cache: "no-store" })
-                  .then((r) => r.ok ? r.json() : null)
-                  .then((info) => {
-                    if (info && info.status === "ok") {
-                      oracleLive = true;
-                      const panelEl = document.getElementById("panel-oracle");
-                      const tabOracle = document.getElementById("tab-oracle");
-                      const statusEl = document.getElementById("oracle-engine-status");
-                      panelEl?.classList.remove("is-static");
-                      panelEl?.classList.add("is-live");
-                      if (tabOracle) tabOracle.textContent = "Live Oracle";
-                      if (statusEl) {
-                        statusEl.textContent = "Local oracle";
-                        statusEl.title = `Connected to ${info.engine} (protocol ${info.protocol})`;
-                        statusEl.hidden = false;
-                      }
-                      document.querySelectorAll(".try-oracle-btn").forEach((btn) => {
-                        btn.textContent = "Try in Oracle";
-                      });
-                      runOracle();
-                    }
-                  })
-                  .catch(() => {});
-              }
-            }
-
-            initOracleExplorer();
 
             // Initial selection: URL hash or first rule
             if (!applyHash(true)) {
@@ -4359,6 +2803,7 @@ module RackProof
             url: sc[:url],
             description: sc[:description],
             input: formatted_input,
+            input_hex: RackProof::Bytes.hex(sc[:raw_input]),
             verdict: summary,
             kind: verdict.kind.to_s
           }.compact

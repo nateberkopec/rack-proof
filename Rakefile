@@ -219,23 +219,38 @@ namespace :audit do
 end
 
 namespace :site do
-  desc "Build tmp/site/spec.html (interactive verbatim spec to Lean 4 viewer)"
+  desc "Build tmp/site/spec.html and tmp/site/oracle.html"
   task spec: :oracle do
     $LOAD_PATH.unshift(File.expand_path("lib", __dir__))
     require "rack_proof"
 
     ref = ENV["GITHUB_SHA"]
     ref = "main" if ref.nil? || ref.empty?
-    out_path = File.join(RackProof::ROOT, RackProof::SpecViewer::DEFAULT_OUT_REL)
-    data = RackProof::SpecViewer.new(ref: ref).write(out_path)
+    spec_path = File.join(RackProof::ROOT, RackProof::SpecViewer::DEFAULT_OUT_REL)
+    oracle_path = File.join(RackProof::ROOT, RackProof::OracleViewer::DEFAULT_OUT_REL)
+    data = RackProof::SpecViewer.new(ref: ref).write(spec_path)
+    RackProof::OracleViewer.new(ref: ref).write(oracle_path, data: data)
     stats = data[:stats]
-    puts "site:spec wrote #{out_path} (#{stats[:rule_count]} requirements, #{stats[:document_count]} documents, " \
+    puts "site:spec wrote #{spec_path} and #{oracle_path} (#{stats[:rule_count]} requirements, #{stats[:document_count]} documents, " \
          "#{stats[:lean_symbol_count] - stats[:missing_lean_symbols].size}/#{stats[:lean_symbol_count]} Lean symbols" \
          "#{", #{stats[:server_count]} servers" if stats[:server_count].positive?})"
   end
+
+  desc "Build tmp/site/oracle.html (standalone Lean 4 oracle explorer)"
+  task oracle: :oracle do
+    $LOAD_PATH.unshift(File.expand_path("lib", __dir__))
+    require "rack_proof"
+
+    ref = ENV["GITHUB_SHA"]
+    ref = "main" if ref.nil? || ref.empty?
+    oracle_path = File.join(RackProof::ROOT, RackProof::OracleViewer::DEFAULT_OUT_REL)
+    data = RackProof::OracleViewer.new(ref: ref).write(oracle_path)
+    stats = data[:stats]
+    puts "site:oracle wrote #{oracle_path} (#{stats[:rule_count]} requirements, #{data[:oracle_presets].size} presets)"
+  end
 end
 
-desc "Build tmp/site/ (RESULTS.md, results.json, index.html, spec.html, reports/) from tmp/reports/"
+desc "Build tmp/site/ (RESULTS.md, results.json, index.html, spec.html, oracle.html, reports/) from tmp/reports/"
 task :results do
   reports = SERVERS.map { |server| "tmp/reports/#{server}.json" }
   missing = reports.reject { |report| File.exist?(report) }

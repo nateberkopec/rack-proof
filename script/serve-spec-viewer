@@ -24,17 +24,22 @@ OptionParser.new do |opts|
 end.parse!
 
 spec_path = File.join(site_dir, "spec.html")
-if build || !File.exist?(spec_path)
+oracle_path = File.join(site_dir, "oracle.html")
+if build || !File.exist?(spec_path) || !File.exist?(oracle_path)
   viewer = RackProof::SpecViewer.new(reports_dir: reports_dir, ref: ref)
   data = viewer.write(spec_path)
+  RackProof::OracleViewer.new(reports_dir: reports_dir, ref: ref).write(oracle_path, data: data)
   stats = data[:stats]
-  puts "Built #{spec_path} (#{stats[:rule_count]} requirements, #{stats[:document_count]} documents" \
+  puts "Built #{spec_path} and #{oracle_path} (#{stats[:rule_count]} requirements, #{stats[:document_count]} documents" \
        "#{", #{stats[:server_count]} servers" if stats[:server_count].positive?})"
 end
 
 server = RackProof::OracleServer.new(site_dir: site_dir, host: host, port: port)
 server.start
-puts "Serving live Lean 4 oracle explorer at #{server.url}"
+puts "Serving Rack Proof web workbench:"
+puts "  Spec:   #{server.url}"
+puts "  Oracle: #{server.oracle_url}"
+puts "  Results: http://#{server.host}:#{server.port}/index.html" if File.exist?(File.join(site_dir, "index.html"))
 puts "Press Ctrl-C to stop."
 
 %w[INT TERM].each do |sig|
