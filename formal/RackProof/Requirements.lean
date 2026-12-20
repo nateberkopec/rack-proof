@@ -1537,6 +1537,93 @@ def http10PostCl : Requirement :=
       [Quote.mk "RFC 1945" "8.3" "A valid Content-Length is required on all HTTP/1.0 POST requests. An HTTP/1.0 server should respond with a 400 (bad request) message if it cannot determine the length of the request message's content."],
     text := "An HTTP/1.0 POST request without Content-Length is answered with 400 (or 411) and closed; delivering it with an empty body is permitted but goes against the recommendation." }
 
+def responseStatusInteger : Requirement :=
+  { id := "RACK-RESPONSE-STATUS-INTEGER", category := .rack, level := .must,
+    quotes :=
+      [Quote.mk "Rack SPEC" "The Status" "This is an HTTP status. It must be an Integer greater than or equal to 100."],
+    text := "When the application returns a status below 100, the server does not write it as a status line and answers with a 5xx status instead." }
+
+def rfc3875MetaVarCase : Requirement :=
+  { id := "RACK-RFC3875-META-VAR-CASE", category := .rack, level := .must,
+    quotes :=
+      [Quote.mk "RFC 3875" "4.1" "Meta-variables are identified by case-insensitive names; there cannot be two different variables whose names differ in case only.",
+       Quote.mk "RFC 3875" "4.1" "Meta-variable values MUST be considered case-sensitive except as noted otherwise."],
+    text := "The Rack environment contains no two CGI meta-variables whose names differ only in case, and meta-variable values preserve their exact case." }
+
+def originFormSyntax : Requirement :=
+  { id := "HTTP-ORIGIN-FORM-SYNTAX", category := .http, level := .must,
+    quotes :=
+      [Quote.mk "RFC 9112" "3.2.1" "The most common form of request-target is the \"origin-form\".",
+       Quote.mk "RFC 9112" "3.2.1" "origin-form    = absolute-path [ \"?\" query ]"],
+    text := "A request whose target starts with '/' but does not match origin-form (absolute-path [ \"?\" query ]) is rejected and not delivered as given." }
+
+def authorityFormSyntax : Requirement :=
+  { id := "HTTP-AUTHORITY-FORM-SYNTAX", category := .http, level := .must,
+    quotes :=
+      [Quote.mk "RFC 9112" "3.2.3" "The \"authority-form\" of request-target is only used for CONNECT requests (Section 9.3.6 of [HTTP]).",
+       Quote.mk "RFC 9112" "3.2.3" "authority-form = uri-host \":\" port"],
+    text := "A CONNECT request whose target is not in authority-form (uri-host \":\" port) is not delivered to the application." }
+
+def fieldCommentsSyntax : Requirement :=
+  { id := "HTTP-FIELD-COMMENTS-SYNTAX", category := .http, level := .must,
+    quotes :=
+      [Quote.mk "RFC 9110" "5.6.5" "Comments are only allowed in fields containing \"comment\" as part of their field value definition.",
+       Quote.mk "RFC 9110" "5.6.5" "comment        = \"(\" *( ctext / quoted-pair / comment ) \")\""],
+    text := "Server-generated fields that permit comments (such as Server) use valid balanced comment syntax, and server-generated token/list fields whose grammar excludes comments do not contain comments." }
+
+def methodSpecificTargetForms : Requirement :=
+  { id := "HTTP-METHOD-SPECIFIC-TARGET-FORMS", category := .http, level := .must,
+    quotes :=
+      [Quote.mk "RFC 9110" "7.1" "These forms MUST NOT be used with other methods."],
+    text := "A request using authority-form with a method other than CONNECT, or asterisk-form with a method other than OPTIONS, is not delivered to the application." }
+
+def getContentFraming : Requirement :=
+  { id := "HTTP-GET-CONTENT-FRAMING", category := .http, level := .should,
+    quotes :=
+      [Quote.mk "RFC 9110" "9.3.1" "Although request message framing is independent of the method used, content received in a GET request has no generally defined semantics, cannot alter the meaning or target of the request, and might lead some implementations to reject the request and close the connection because of its potential as a request smuggling attack (Section 11.2 of [HTTP/1.1])."],
+    text := "A GET request carrying framed content is either delivered with its framed body intact, or rejected and the connection closed." }
+
+def respStatusRange : Requirement :=
+  { id := "HTTP-RESPONSE-STATUS-RANGE", category := .http, level := .must,
+    quotes :=
+      [Quote.mk "RFC 9110" "15" "All valid status codes are within the range of 100 to 599, inclusive.",
+       Quote.mk "RFC 9110" "15" "Values outside the range 100..599 are invalid.",
+       Quote.mk "RFC 9110" "15" "A single request can have multiple associated responses: zero or more \"interim\" (non-final) responses with status codes in the \"informational\" (1xx) range, followed by exactly one \"final\" response with a status code in one of the other ranges."],
+    text := "Every response status code written by the server is within 100..599, and any interim 1xx responses are followed by a final response." }
+
+def resp500Fallback : Requirement :=
+  { id := "HTTP-RESPONSE-500-FALLBACK", category := .http, level := .must,
+    quotes :=
+      [Quote.mk "RFC 9110" "15.6.1" "The 500 (Internal Server Error) status code indicates that the server encountered an unexpected condition that prevented it from fulfilling the request."],
+    text := "When the application raises an unhandled exception before a response is sent, the server answers with a 5xx (500 Internal Server Error) response." }
+
+def http10FullMessageFormat : Requirement :=
+  { id := "HTTP-1.0-FULL-MESSAGE-FORMAT", category := .http, level := .must,
+    quotes :=
+      [Quote.mk "RFC 1945" "4.1" "The entity body is separated from the headers by a null line (i.e., a line with nothing preceding the CRLF).",
+       Quote.mk "RFC 1945" "4.1" "Full-Request   = Request-Line             ; Section 5.1"],
+    text := "An HTTP/1.0 full response separates its header section from the entity body with a null CRLF line." }
+
+def http10RequestUriOrigin : Requirement :=
+  { id := "HTTP-1.0-REQUEST-URI-ORIGIN", category := .http, level := .must,
+    quotes :=
+      [Quote.mk "RFC 1945" "5.1.2" "The absoluteURI form is only allowed when the request is being made to a proxy.",
+       Quote.mk "RFC 1945" "5.1.2" "Request-URI    = absoluteURI | abs_path"],
+    text := "An HTTP/1.0 request whose Request-URI is neither abs_path nor absoluteURI is rejected, and an HTTP/1.0 origin server may reject an absoluteURI Request-URI." }
+
+def http10StatusLineFormat : Requirement :=
+  { id := "HTTP-1.0-STATUS-LINE-FORMAT", category := .http, level := .must,
+    quotes :=
+      [Quote.mk "RFC 1945" "6.1" "No CR or LF is allowed except in the final CRLF sequence.",
+       Quote.mk "RFC 1945" "6.1" "Status-Line = HTTP-Version SP Status-Code SP Reason-Phrase CRLF"],
+    text := "The status line of a response to an HTTP/1.0 request matches HTTP-Version SP Status-Code SP Reason-Phrase CRLF with no embedded CR or LF." }
+
+def http10StatusCodeClasses : Requirement :=
+  { id := "HTTP-1.0-STATUS-CODE-CLASSES", category := .http, level := .must,
+    quotes :=
+      [Quote.mk "RFC 1945" "6.1.1" "The Status-Code element is a 3-digit integer result code of the attempt to understand and satisfy the request."],
+    text := "The Status-Code of a response to an HTTP/1.0 request is a valid 3-digit integer in the valid 1xx through 5xx status-code classes." }
+
 /-- Every requirement the oracle can cite. -/
 def all : List Requirement :=
   [fieldWsBeforeColon,
@@ -1728,6 +1815,19 @@ def all : List Requirement :=
    resp206Multipart,
    http10BodyCl,
    http10PostCl,
+   responseStatusInteger,
+   rfc3875MetaVarCase,
+   originFormSyntax,
+   authorityFormSyntax,
+   fieldCommentsSyntax,
+   methodSpecificTargetForms,
+   getContentFraming,
+   respStatusRange,
+   resp500Fallback,
+   http10FullMessageFormat,
+   http10RequestUriOrigin,
+   http10StatusLineFormat,
+   http10StatusCodeClasses,
    secVersionMajor,
    secObsFold,
    secFieldValueControl,

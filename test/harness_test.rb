@@ -1450,7 +1450,7 @@ class HarnessTest < Minitest::Test
     raw = dated("HTTP/1.1 99 OK\r\ncontent-type: text/plain\r\ncontent-length: 2\r\n\r\nok")
 
     assert_empty check_written(REQUEST, error, [good], closed: false, respond: respond)
-    assert_includes check_written(REQUEST, raw, [good], closed: false, respond: respond), "SEC-RESPONSE-STATUS-INVALID"
+    assert_includes check_written(REQUEST, raw, [good], closed: false, respond: respond), "RACK-RESPONSE-STATUS-INTEGER"
   end
 
   ENDLESS = RackProof::Response.new(status: 200, headers: [%w[content-type text/plain]], body_kind: "endless")

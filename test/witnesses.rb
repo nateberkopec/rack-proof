@@ -1300,11 +1300,103 @@ module RackProofTest
       }
 
       # RACK-PATH-INFO-FORM
-      get_star_in = "GET * HTTP/1.1\r\nHost: h\r\n\r\n"
-      get_star_rec = rec(GOOD_ENV.merge("PATH_INFO" => "*"))
+      bad_ui_in = "GET http://a@b@example.com/ HTTP/1.1\r\nHost: h\r\n\r\n"
+      bad_ui_rec = rec(GOOD_ENV.merge("PATH_INFO" => "/"))
       direct["RACK-PATH-INFO-FORM"] = {
-        pass: tx(get_star_in, bad400),
-        fail: tx(get_star_in, dated(200, get_star_rec), [get_star_rec])
+        pass: tx(bad_ui_in, bad400),
+        fail: tx(bad_ui_in, dated(200, bad_ui_rec), [bad_ui_rec])
+      }
+
+      # RACK-RESPONSE-STATUS-INTEGER
+      low_st_resp = Response.new(status: 99, headers: [%w[content-type text/plain]], body: "ok")
+      direct["RACK-RESPONSE-STATUS-INTEGER"] = {
+        pass: tx(get, err500, [good], respond: low_st_resp),
+        fail: tx(get, dated(99, "ok", { "content-type" => "text/plain" }), [good], respond: low_st_resp)
+      }
+
+      # RACK-RFC3875-META-VAR-CASE
+      uc_ok = rec(GOOD_ENV, "", facts: GOOD_FACTS.merge("cgi.unique_case" => "true"))
+      uc_bad = rec(GOOD_ENV, "", facts: GOOD_FACTS.merge("cgi.unique_case" => "false"))
+      direct["RACK-RFC3875-META-VAR-CASE"] = {
+        pass: tx(get, dated(200, uc_ok), [uc_ok]),
+        fail: tx(get, dated(200, uc_bad), [uc_bad])
+      }
+
+      # HTTP-ORIGIN-FORM-SYNTAX
+      bad_of_in = "GET /bad%ZZ HTTP/1.1\r\nHost: h\r\n\r\n"
+      direct["HTTP-ORIGIN-FORM-SYNTAX"] = {
+        pass: tx(bad_of_in, bad400),
+        fail: tx(bad_of_in, ok_plain)
+      }
+
+      # HTTP-AUTHORITY-FORM-SYNTAX
+      bad_conn_in = "CONNECT /path HTTP/1.1\r\nHost: h\r\n\r\n"
+      bad_conn_rec = rec(GOOD_ENV.merge("REQUEST_METHOD" => "CONNECT", "PATH_INFO" => "/path"))
+      direct["HTTP-AUTHORITY-FORM-SYNTAX"] = {
+        pass: tx(bad_conn_in, bad400),
+        fail: tx(bad_conn_in, dated(200, bad_conn_rec), [bad_conn_rec])
+      }
+
+      # HTTP-FIELD-COMMENTS-SYNTAX
+      direct["HTTP-FIELD-COMMENTS-SYNTAX"] = {
+        pass: tx(get, dated(200, good, { "content-type" => "application/json", "server" => "rack-proof/1.0 (ok)" }), [good]),
+        fail: tx(get, dated(200, good, { "content-type" => "application/json", "server" => "rack-proof/1.0 (unclosed" }), [good])
+      }
+
+      # HTTP-METHOD-SPECIFIC-TARGET-FORMS
+      get_auth_in = "GET example.com:80 HTTP/1.1\r\nHost: h\r\n\r\n"
+      get_auth_rec = rec(GOOD_ENV.merge("PATH_INFO" => "example.com:80"))
+      direct["HTTP-METHOD-SPECIFIC-TARGET-FORMS"] = {
+        pass: tx(get_auth_in, bad400),
+        fail: tx(get_auth_in, dated(200, get_auth_rec), [get_auth_rec])
+      }
+
+      # HTTP-GET-CONTENT-FRAMING
+      get_body_in = "GET / HTTP/1.1\r\nHost: h\r\nContent-Length: 5\r\n\r\nhello"
+      get_body_ok = rec(GOOD_ENV.merge("CONTENT_LENGTH" => "5"), "hello")
+      get_body_bad = rec(GOOD_ENV.merge("CONTENT_LENGTH" => "5"), "")
+      direct["HTTP-GET-CONTENT-FRAMING"] = {
+        pass: tx(get_body_in, dated(200, get_body_ok), [get_body_ok]),
+        fail: tx(get_body_in, dated(200, get_body_bad), [get_body_bad])
+      }
+
+      # HTTP-RESPONSE-STATUS-RANGE
+      direct["HTTP-RESPONSE-STATUS-RANGE"] = {
+        pass: tx(get, ok, [good]),
+        fail: tx(get, dated(600, good, reason: "Invalid"), [good])
+      }
+
+      # HTTP-RESPONSE-500-FALLBACK
+      raise_resp = Response.new(status: 200, headers: [%w[content-type text/plain]], body: "ok", raise_error: true)
+      direct["HTTP-RESPONSE-500-FALLBACK"] = {
+        pass: tx(get, err500, [good], respond: raise_resp),
+        fail: tx(get, ok_plain, [good], respond: raise_resp)
+      }
+
+      # HTTP-1.0-FULL-MESSAGE-FORMAT
+      direct["HTTP-1.0-FULL-MESSAGE-FORMAT"] = {
+        pass: tx(get10_in, dated(200, r10), [r10], closed: true),
+        fail: tx(get10_in, "HTTP/1.0 200 OK\r\ncontent-type: application/json\r\n", [r10], closed: true)
+      }
+
+      # HTTP-1.0-REQUEST-URI-ORIGIN
+      bad_uri10_in = "GET foo HTTP/1.0\r\n\r\n"
+      bad_uri10_rec = rec(GOOD_ENV.merge("PATH_INFO" => "foo", "SERVER_PROTOCOL" => "HTTP/1.0"))
+      direct["HTTP-1.0-REQUEST-URI-ORIGIN"] = {
+        pass: tx(bad_uri10_in, bad400),
+        fail: tx(bad_uri10_in, dated(200, bad_uri10_rec), [bad_uri10_rec])
+      }
+
+      # HTTP-1.0-STATUS-LINE-FORMAT
+      direct["HTTP-1.0-STATUS-LINE-FORMAT"] = {
+        pass: tx(get10_in, dated(200, r10), [r10], closed: true),
+        fail: tx(get10_in, "HTTP/1.0 200\r\ndate: #{HTTP_DATE}\r\ncontent-type: application/json\r\ncontent-length: #{r10.bytesize}\r\n\r\n#{r10}", [r10], closed: true)
+      }
+
+      # HTTP-1.0-STATUS-CODE-CLASSES
+      direct["HTTP-1.0-STATUS-CODE-CLASSES"] = {
+        pass: tx(get10_in, dated(200, r10), [r10], closed: true),
+        fail: tx(get10_in, dated(600, r10, version: "HTTP/1.0", reason: "Invalid"), [r10], closed: true)
       }
 
       # RACK-PROTOCOL
@@ -1537,10 +1629,10 @@ module RackProofTest
       }
 
       # SEC-RESPONSE-STATUS-INVALID
-      inv_st_resp = Response.new(status: 99, headers: [%w[content-type text/plain]], body: "ok")
+      inv_st_resp = Response.new(status: 1000, headers: [%w[content-type text/plain]], body: "ok")
       direct["SEC-RESPONSE-STATUS-INVALID"] = {
         pass: tx(get, err500, [good], respond: inv_st_resp),
-        fail: tx(get, dated(99, "ok", { "content-type" => "text/plain" }), [good], respond: inv_st_resp)
+        fail: tx(get, dated(1000, "ok", { "content-type" => "text/plain" }), [good], respond: inv_st_resp)
       }
 
       # SEC-SIZE-LIMITS

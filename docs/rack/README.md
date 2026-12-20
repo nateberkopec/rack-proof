@@ -71,4 +71,6 @@ Rather than pulling quotes out of context, individual sentences in those documen
 | `RACK-RFC3875-PATH-INFO-RESTRICTED` | [RFC 3875 §4.1.5](rfc3875.md#415-path_info) | `RackProof.Rack.objectionablePath`, `RackProof.Rack.decide` |
 | `RACK-RFC3875-SERVER-PORT` | [RFC 3875 §4.1.15](rfc3875.md#4115-server_port) | `RackProof.Rack.authorityPort`, `RackProof.Rack.expectations`, `RackProof.Rack.environmentFacts`, `RackProof.Rack.authorityPort_digits`, `RackProof.Rack.judge_server_port_required` |
 | `RACK-RFC3875-FIELD-REPEATED-SINGLETON` | [RFC 3875 §4.1.18](rfc3875.md#4118-protocol-specific-meta-variables) | `RackProof.Rack.decide`, `RackProof.Rack.singletonFields` |
+| `RACK-RESPONSE-STATUS-INTEGER` | [The Status](SPEC.md#the-status) | `RackProof.Rack.writable` |
+| `RACK-RFC3875-META-VAR-CASE` | [RFC 3875 §4.1](rfc3875.md#41-request-meta-variables) | `RackProof.Rack.environmentFacts`, `RackProof.Rack.expectations` |
 | `RACK-RFC3875-RESPONSE-CONTENT-TYPE-NOT-ADDED` | [RFC 3875 §6.3.1](rfc3875.md#631-content-type) | `RackProof.Rack.judgeWritten` |

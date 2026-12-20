@@ -152,6 +152,17 @@ Rather than pulling quotes out of context, individual sentences in those verbati
 | `HTTP-CONNECTION-CLOSE` | [RFC 9112 §9.6 — Tear-down](rfc9112.md#96-tear-down) | `RackProof.Rack.decide`, `RackProof.Rack.judgeConnection` |
 | `HTTP-CONNECTION-CLOSE-ANNOUNCED` | [RFC 9112 §9.6 — Tear-down](rfc9112.md#96-tear-down) | `RackProof.Rack.responseFor` |
 | `HTTP-CONNECT-REJECT-CLOSE` | [RFC 9931 §8 — Requirements for HTTP CONNECT](rfc9931.md#8-requirements-for-http-connect) | `RackProof.Rack.decide`, `RackProof.Rack.respond` |
+| `HTTP-ORIGIN-FORM-SYNTAX` | [RFC 9112 §3.2.1 — origin-form](rfc9112.md#321-origin-form) | `RackProof.Rack.originParts`, `RackProof.Rack.decide`, `RackProof.Rack.originParts_sound` |
+| `HTTP-AUTHORITY-FORM-SYNTAX` | [RFC 9112 §3.2.3 — authority-form](rfc9112.md#323-authority-form) | `RackProof.Rack.isAuthorityForm`, `RackProof.Rack.decide` |
+| `HTTP-FIELD-COMMENTS-SYNTAX` | [RFC 9110 §5.6.5 — Comments](rfc9110.md#565-comments) | `RackProof.Rack.isComment`, `RackProof.Rack.isServerHeader`, `RackProof.Rack.judgeWritten` |
+| `HTTP-METHOD-SPECIFIC-TARGET-FORMS` | [RFC 9110 §7.1 — Determining the Target Resource](rfc9110.md#71-determining-the-target-resource) | `RackProof.Rack.isMethodSpecificTarget`, `RackProof.Rack.decide` |
+| `HTTP-GET-CONTENT-FRAMING` | [RFC 9110 §9.3.1 — GET](rfc9110.md#931-get) | `RackProof.Rack.decide` |
+| `HTTP-RESPONSE-STATUS-RANGE` | [RFC 9110 §15 — Status Codes](rfc9110.md#15-status-codes) | `RackProof.Rack.judgeWritten`, `RackProof.Rack.judgeResponse` |
+| `HTTP-RESPONSE-500-FALLBACK` | [RFC 9110 §15.6.1 — 500 Internal Server Error](rfc9110.md#1561-500-internal-server-error) | `RackProof.Rack.respond` |
+| `HTTP-1.0-FULL-MESSAGE-FORMAT` | [RFC 1945 §4.1 — Message Types](rfc1945.md#41-message-types) | `RackProof.Rack.judgeResponse` |
+| `HTTP-1.0-REQUEST-URI-ORIGIN` | [RFC 1945 §5.1.2 — Request-URI](rfc1945.md#512-request-uri) | `RackProof.Rack.decide` |
+| `HTTP-1.0-STATUS-LINE-FORMAT` | [RFC 1945 §6.1 — Status-Line](rfc1945.md#61-status-line) | `RackProof.Rack.parseStatusLine`, `RackProof.Rack.judgeWritten` |
+| `HTTP-1.0-STATUS-CODE-CLASSES` | [RFC 1945 §6.1.1 — Status Code and Reason Phrase](rfc1945.md#611-status-code-and-reason-phrase) | `RackProof.Rack.judgeWritten` |
 
 ## Scope & Boundaries
 

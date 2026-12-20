@@ -633,6 +633,10 @@ module RackProof
         "env.string_keys" => env.keys.all?(String).to_s,
         "cgi.binary" => env.all? { |k, v| !cgi_key?(k) || !v.is_a?(String) || v.ascii_only? || v.encoding == Encoding::BINARY }.to_s,
         "cgi.strings" => env.all? { |k, v| !cgi_key?(k) || v.is_a?(String) }.to_s,
+        "cgi.unique_case" => begin
+          meta_keys = env.keys.select { |k| k.is_a?(String) && (CGI_VARIABLES.include?(k.upcase) || k.upcase.match?(/\AHTTP_[A-Z0-9_]+\z/)) }
+          (meta_keys.map(&:downcase).uniq.length == meta_keys.length).to_s
+        end,
         "rack.keys" => env.keys.select { |k| k.is_a?(String) && k.start_with?("rack.") }.sort.join(",")
       }
       if (input = env["rack.input"])

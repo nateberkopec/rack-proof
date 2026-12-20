@@ -1000,7 +1000,15 @@ class OracleTest < Minitest::Test
   end
 
   def test_an_invalid_status_is_answered_with_a_server_error
-    [0, 99, 1000, 20_000].each do |status|
+    [0, 99].each do |status|
+      verdict = oracle.judge(REQ, respond: RackProof::Response.new(status: status, headers: [], body: "ok"))
+
+      assert_predicate verdict, :accept?, status.to_s
+      assert_equal :server_error, verdict.expected_response.content
+      assert_equal "RACK-RESPONSE-STATUS-INTEGER", verdict.response_requirement
+      assert_empty verdict.expected_response.forbidden
+    end
+    [1000, 20_000].each do |status|
       verdict = oracle.judge(REQ, respond: RackProof::Response.new(status: status, headers: [], body: "ok"))
 
       assert_predicate verdict, :accept?, status.to_s
@@ -1182,7 +1190,7 @@ class OracleTest < Minitest::Test
       verdict = oracle.judge(crlf("CONNECT #{target} HTTP/1.1\nHost: example.com\n\n"))
 
       assert verdict.leaves.none?(&:accept?), "expected CONNECT #{target} not to be deliverable"
-      assert_equal "RACK-PATH-INFO-FORM", verdict.requirement, target
+      assert_equal "HTTP-AUTHORITY-FORM-SYNTAX", verdict.requirement, target
       assert verdict.alternatives.any? { |v| v.reject? && v.raw["statuses"] == [400, 301] },
              "expected 400 to be permitted without discouragement for CONNECT #{target}"
       assert verdict.alternatives.any? { |v| v.reject? && v.raw["statuses"] == [501, 405] },

@@ -994,8 +994,24 @@ private theorem judgeWritten_registered (ctx : ResponseContext) (interim : List 
     · intro v hv; simp only [List.mem_map] at hv; rcases hv with ⟨_, _, rfl⟩; simp [violation, responseRules]
     · intro v hv; simp only [List.mem_filterMap] at hv
       rcases hv with ⟨_, _, hv⟩; split at hv <;> cases hv; simp [violation, responseRules]
-  -- 25: interimTo10
-  · apply forall_mem_ite_nil; intro _; exact reg _ _ _ _ (by simp [responseRules])
+  -- 25: interimTo10 ++ statusRange ++ comments
+  · repeat apply forall_mem_append
+    · apply forall_mem_ite_nil; intro _; exact reg _ _ _ _ (by simp [responseRules])
+    · apply forall_mem_append
+      · cases w.line with
+        | none =>
+          apply forall_mem_ite_nil; intro _; exact reg _ _ _ _ (by simp [responseRules])
+        | some _ =>
+          apply forall_mem_ite_nil; intro _
+          apply forall_mem_append
+          · exact reg _ _ _ _ (by simp [responseRules])
+          · apply forall_mem_ite_nil; intro _; exact reg _ _ _ _ (by simp [responseRules])
+      · apply forall_mem_ite_nil; intro _; exact reg _ _ _ _ (by simp [responseRules])
+    · apply forall_mem_append
+      · intro v hv; simp only [List.mem_filterMap] at hv
+        rcases hv with ⟨_, _, hv⟩; split at hv <;> cases hv; simp [violation, responseRules]
+      · intro v hv; simp only [List.mem_filterMap] at hv
+        rcases hv with ⟨_, _, hv⟩; split at hv <;> cases hv; simp [violation, responseRules]
 
 private theorem judgeResponse_go_registered (ctx : ResponseContext) (interim : List Written) (bs : Bytes)
     {v : Violation} (hv : v ∈ judgeResponse.go ctx interim bs) :
@@ -1003,9 +1019,15 @@ private theorem judgeResponse_go_registered (ctx : ResponseContext) (interim : L
   rw [judgeResponse.go.eq_def] at hv
   split at hv
   · simp only [List.mem_append, List.mem_singleton] at hv
-    rcases hv with hv | rfl
+    rcases hv with ((hv | rfl) | hv) | hv
     · exact injectionViolations_registered ctx bs bs hv
     · simp [violation, responseRules]
+    · split at hv
+      · simp only [List.mem_singleton] at hv; subst hv; simp [violation, responseRules]
+      · cases hv
+    · split at hv
+      · simp only [List.mem_singleton] at hv; subst hv; simp [violation, responseRules]
+      · cases hv
   · rename_i w hw
     split at hv
     · exact judgeResponse_go_registered ctx (interim ++ [w]) (bs.drop w.headLength) hv
@@ -1032,7 +1054,8 @@ theorem responseRules_subset_all {r : Requirement} (hr : r ∈ responseRules) :
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+    rfl | rfl | rfl | rfl | rfl <;>
     (unfold Req.all; repeat (first | exact List.mem_cons_self | apply List.mem_cons_of_mem))
 
 /-! ## Realizability (`canonical200` and `canonical204`) -/
@@ -1380,6 +1403,21 @@ private theorem cl_not_mem_listResponseFields :
   intro hm
   exact Bool.false_ne_true (h.symm.trans (List.elem_eq_true_of_mem hm))
 
+private theorem ascii_server : ascii "server" = [115, 101, 114, 118, 101, 114] :=
+  ascii_eval _ ['s','e','r','v','e','r'] _ rfl (by decide) rfl
+
+private theorem commentDisallowedFields_bytes : commentDisallowedFields =
+    [[99,111,110,110,101,99,116,105,111,110],
+     [116,114,97,110,115,102,101,114,45,101,110,99,111,100,105,110,103],
+     [117,112,103,114,97,100,101],
+     [97,108,108,111,119]] := by
+  unfold commentDisallowedFields
+  simp only [List.map_cons, List.map_nil]
+  congr 1; exact ascii_eval _ ['c','o','n','n','e','c','t','i','o','n'] _ rfl (by decide) rfl
+  congr 1; exact ascii_eval _ ['t','r','a','n','s','f','e','r','-','e','n','c','o','d','i','n','g'] _ rfl (by decide) rfl
+  congr 1; exact ascii_eval _ ['u','p','g','r','a','d','e'] _ rfl (by decide) rfl
+  congr 1; exact ascii_eval _ ['a','l','l','o','w'] _ rfl (by decide) rfl
+
 private theorem otherRoleFields_bytes : otherRoleFields =
     [[104,111,115,116], [101,120,112,101,99,116], [116,101],
      [97,117,116,104,111,114,105,122,97,116,105,111,110],
@@ -1603,14 +1641,19 @@ theorem canonical200_conforms (req : Request) (date body : Bytes) (from_ to_ : N
     rw [otherRoleFields_bytes]; decide
   have h_cl_not_role' : ([99, 111, 110, 116, 101, 110, 116, 45, 108, 101, 110, 103, 116, 104] : Bytes) ∉ otherRoleFields := by
     rw [otherRoleFields_bytes]; decide
+  have h_date_not_cd : ([100, 97, 116, 101] : Bytes) ∉ commentDisallowedFields := by
+    rw [commentDisallowedFields_bytes]; decide
+  have h_cl_not_cd : ([99, 111, 110, 116, 101, 110, 116, 45, 108, 101, 110, 103, 116, 104] : Bytes) ∉ commentDisallowedFields := by
+    rw [commentDisallowedFields_bytes]; decide
   simp only [hw_fields, hw_line, hw_bad, hw_bare, h_rep_nil]
   simp only [rfields, List.filter_cons, List.filter_nil, List.map_cons, List.map_nil,
     List.filterMap_cons, List.filterMap_nil, List.flatMap_nil,
     List.any_cons, List.any_nil, List.take_succ_cons, List.append_nil,
     hw_has_ka, hw_has_upg, hw_has_pc,
-    ascii_date, ascii_ct, ascii_cl, ascii_sc, ascii_wse, ascii_wsp, ascii_rack_pfx, ascii_ra, ascii_app_json]
+    ascii_date, ascii_ct, ascii_cl, ascii_sc, ascii_wse, ascii_wsp, ascii_rack_pfx, ascii_ra, ascii_app_json, ascii_server]
   simp [h11, hcl_dec, hdate, htlo, hthi, hd_head, hcl_head, hd_q, hcl_q,
-    date_not_mem_listResponseFields, cl_not_mem_listResponseFields, h_date_not_role', h_cl_not_role']
+    date_not_mem_listResponseFields, cl_not_mem_listResponseFields, h_date_not_role', h_cl_not_role',
+    h_date_not_cd, h_cl_not_cd]
 
 /-- **Realizability of a canonical HTTP/1.1 204 No Content response:** for any
 request and any valid `IMF-fixdate` within `[ctx.from_ - 5, ctx.to_ + 5]`, the
@@ -1711,14 +1754,16 @@ theorem canonical204_conforms (req : Option Request) (date : Bytes) (from_ to_ :
   have hw_bare : w.bareLF = false := rfl
   have h_date_not_role' : ([100, 97, 116, 101] : Bytes) ∉ otherRoleFields := by
     rw [otherRoleFields_bytes]; decide
+  have h_date_not_cd : ([100, 97, 116, 101] : Bytes) ∉ commentDisallowedFields := by
+    rw [commentDisallowedFields_bytes]; decide
   simp only [hw_fields, hw_line, hw_bad, hw_bare, h_rep_nil]
   simp only [rfields, List.filter_cons, List.filter_nil, List.map_nil,
     List.filterMap_cons, List.filterMap_nil, List.flatMap_nil,
     List.any_nil, List.length_nil, List.take_succ_cons, List.append_nil,
     hw_has_ka, hw_has_upg, hw_has_pc,
-    ascii_date, ascii_ct, ascii_cl, ascii_sc, ascii_wse, ascii_wsp, ascii_rack_pfx, ascii_ra]
+    ascii_date, ascii_ct, ascii_cl, ascii_sc, ascii_wse, ascii_wsp, ascii_rack_pfx, ascii_ra, ascii_server]
   simp [hdate, htlo, hthi, hd_head, hd_q, date_not_mem_listResponseFields, h_date_not_role',
-    hw_has_cl, hw_has_te]
+    hw_has_cl, hw_has_te, h_date_not_cd]
 
 /-! ## 206 multipart/byteranges and OPTIONS response rules -/
 
@@ -2321,8 +2366,23 @@ theorem judgeWritten_quotedPairs_scoped (ctx : ResponseContext) (interim : List 
     · intro v hv; simp only [List.mem_map] at hv; rcases hv with ⟨_, _, rfl⟩; exact hbadreq (by decide)
     · intro v hv; simp only [List.mem_filterMap] at hv
       rcases hv with ⟨_, _, hv⟩; split at hv <;> cases hv; exact hbadreq (by decide)
-  -- 25: interimTo10
-  · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
+  -- 25: interimTo10 ++ statusRange ++ comments
+  · repeat apply forall_mem_append
+    · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
+    · apply forall_mem_append
+      · cases w.line with
+        | none => apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
+        | some _ =>
+          apply forall_mem_ite_nil; intro _
+          apply forall_mem_append
+          · exact hnotcf (by decide)
+          · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
+      · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
+    · apply forall_mem_append
+      · intro v hv; simp only [List.mem_filterMap] at hv
+        rcases hv with ⟨_, _, hv⟩; split at hv <;> cases hv; exact hbadreq (by decide)
+      · intro v hv; simp only [List.mem_filterMap] at hv
+        rcases hv with ⟨_, _, hv⟩; split at hv <;> cases hv; exact hbadreq (by decide)
 
 /-- **Mandatory `GET` and `HEAD` support (RFC 9110 §9.1):**
 whenever the server itself answers `501 (Not Implemented)` to a `GET` or `HEAD`

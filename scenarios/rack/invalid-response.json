@@ -191,6 +191,23 @@
         ],
         "body": "ok"
       }
+    },
+    {
+      "id": "rack/app-raises-error-500",
+      "expect": "accept",
+      "description": "when the application raises an unhandled exception before returning a response, the server answers 5xx (500 Internal Server Error)",
+      "input": "GET / HTTP/1.1\r\nHost: example.com\r\n\r\n",
+      "respond": {
+        "status": 200,
+        "headers": [
+          [
+            "content-type",
+            "text/plain"
+          ]
+        ],
+        "body": "ok",
+        "raise_error": true
+      }
     }
   ]
 }

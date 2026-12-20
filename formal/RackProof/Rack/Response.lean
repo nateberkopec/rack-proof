@@ -609,6 +609,74 @@ def isUriReference (v : Bytes) : Bool :=
         else isPathSegs main
     mainOk && queryOk && fragOk
 
+/-- `ctext = HTAB / SP / %x21-27 / %x2A-5B / %x5D-7E / obs-text` (RFC 9110 §5.6.5). -/
+def isCtext (b : Byte) : Bool :=
+  b == 9 || b == 32 || (33 ≤ b && b ≤ 39) || (42 ≤ b && b ≤ 91) || (93 ≤ b && b ≤ 126) || 128 ≤ b
+
+/-- `quoted-pair = "\" ( HTAB / SP / VCHAR / obs-text )` (RFC 9110 §5.6.4). -/
+def isQuotedPairByte (b : Byte) : Bool :=
+  b == 9 || b == 32 || (33 ≤ b && b ≤ 126) || 128 ≤ b
+
+/-- Parse a `comment = "(" *( ctext / quoted-pair / comment ) ")"` (RFC 9110 §5.6.5),
+returning the remaining octets after the matching `")"` on success. -/
+def parseComment : Nat → Bytes → Option Bytes
+  | 0, _ => none
+  | fuel + 1, 40 :: rest => go fuel rest
+  | _, _ => none
+where
+  go : Nat → Bytes → Option Bytes
+    | 0, _ => none
+    | _, [] => none
+    | _, 41 :: rest => some rest
+    | fuel + 1, 92 :: b :: rest =>
+      if isQuotedPairByte b then go fuel rest else none
+    | _, [92] => none
+    | fuel + 1, 40 :: rest =>
+      match go fuel rest with
+      | some after => go fuel after
+      | none => none
+    | fuel + 1, b :: rest =>
+      if isCtext b then go fuel rest else none
+
+/-- Whether `v` is a single RFC 9110 §5.6.5 `comment`. -/
+def isComment (v : Bytes) : Bool :=
+  parseComment (v.length + 1) v == some []
+
+/-- `product = token [ "/" product-version ]` (RFC 9110 §10.1.5). -/
+def isProduct (v : Bytes) : Bool :=
+  let name := v.takeWhile (· != 47)
+  match v.dropWhile (· != 47) with
+  | [] => !name.isEmpty && name.all isTchar
+  | 47 :: ver => !name.isEmpty && name.all isTchar && !ver.isEmpty && ver.all isTchar
+  | _ => false
+
+/-- `Server = product *( RWS ( product / comment ) )` (RFC 9110 §10.2.4). -/
+def isServerHeader (v : Bytes) : Bool :=
+  let first := v.takeWhile (fun b => !isOWS b && b != 40)
+  let rest := v.drop first.length
+  isProduct first && go (rest.length + 1) rest
+where
+  go : Nat → Bytes → Bool
+    | 0, _ => false
+    | _, [] => true
+    | fuel + 1, bs =>
+      let ws := bs.takeWhile isOWS
+      let afterWs := bs.drop ws.length
+      if ws.isEmpty || afterWs.isEmpty then false
+      else match afterWs with
+      | 40 :: _ =>
+        match parseComment (afterWs.length + 1) afterWs with
+        | some tail => go fuel tail
+        | none => false
+      | _ =>
+        let tok := afterWs.takeWhile (fun b => !isOWS b && b != 40)
+        isProduct tok && go fuel (afterWs.drop tok.length)
+
+/-- Response header fields whose grammar is a token/list and forbids comments
+(RFC 9110 §5.6.5). -/
+def commentDisallowedFields : List Bytes :=
+  ["connection", "transfer-encoding", "upgrade", "allow"].map ascii
+
 /-- Response header fields whose grammar uses `quoted-string` (RFC 9110 §5.6.4,
 §5.6.6, §8.3.1, §10.1.4, §11.2, RFC 9111 §5.2, RFC 6266, RFC 6455, RFC 8288). -/
 def quotedStringResponseFields : List Bytes :=
@@ -1049,8 +1117,38 @@ def judgeWritten (ctx : ResponseContext) (interim : List Written) (w : Written) 
       [violation Req.noInterimTo10 "a 1xx response was sent to an HTTP/1.0 request" "no 1xx response"
         (", ".intercalate (interim.map fun i => toString i.status))]
     else []
+  let statusRange : List Violation :=
+    (match w.line with
+     | some _ =>
+       if status < Status.infoMin ∨ status > Status.serverErrorMax then
+         [violation Req.respStatusRange s!"the response status code {status} is outside the valid 100..599 range"
+           "a status code between 100 and 599" (toString status)] ++
+         (if minor = some 48 then
+            [violation Req.http10StatusCodeClasses s!"the HTTP/1.0 response status code {status} is outside the valid 100..599 range"
+              "a 3-digit status code between 100 and 599" (toString status)]
+          else [])
+       else []
+     | none =>
+       if minor = some 48 then
+         [violation Req.http10StatusCodeClasses "the HTTP/1.0 response has no valid 3-digit status code"
+           "a 3-digit status code" "(none)"]
+       else []) ++
+    (if minor = some 48 ∧ (w.line.isNone ∨ w.line.any (fun l => ¬ l.strict) ∨ w.bareLF) then
+       [violation Req.http10StatusLineFormat "the HTTP/1.0 response status line does not match Status-Line"
+         "HTTP-Version SP Status-Code SP Reason-Phrase CRLF" "a different status line"]
+     else [])
+  let comments : List Violation :=
+    ((generated.filter (·.name = ascii "server")).filterMap fun f =>
+      if isServerHeader f.value then none
+      else some (violation Req.fieldCommentsSyntax "the Server field the server generated has invalid product or comment syntax"
+        "product *( RWS ( product / comment ) )" (showBytes f.value))) ++
+    ((generated.filter fun f => commentDisallowedFields.contains f.name).filterMap fun f =>
+      if f.value.contains 40 ∨ f.value.contains 41 then
+        some (violation Req.fieldCommentsSyntax s!"the server generated a comment in {showBytes f.name}, whose grammar does not allow comments"
+          "no comments" (showBytes f.value))
+      else none)
   syntaxV ++ version ++ dates ++ repeated ++ framing ++ partialAndRange ++ own ++ lists ++ commonForm ++ hop ++ roles ++
-    upgrade ++ websocket ++ cookies ++ rack ++ trailers ++ notModified ++ interims ++ interimTo10
+    upgrade ++ websocket ++ cookies ++ rack ++ trailers ++ notModified ++ interims ++ (interimTo10 ++ statusRange ++ comments)
 
 /-- The pieces of `v` between its line breaks (CR or LF). -/
 def breakPieces (v : Bytes) : List Bytes :=
@@ -1101,7 +1199,9 @@ def responseRules : List Requirement :=
    Req.upgradeExpectContinue, Req.websocketExtensions, Req.rackHeadersHidden, Req.contentTypeNotAdded,
    Req.respTrailerFields, Req.respTrailerDeclared, Req.resp304NoAddedMetadata, Req.setCookieNotFolded,
    Req.websocketSubprotocol, Req.noContentStatus, Req.connectResponse, Req.headNoContent,
-   Req.noInterimTo10, Req.secResponseFieldInjection]
+   Req.noInterimTo10, Req.secResponseFieldInjection,
+   Req.fieldCommentsSyntax, Req.respStatusRange, Req.http10FullMessageFormat,
+   Req.http10StatusLineFormat, Req.http10StatusCodeClasses]
 
 private theorem findIdx?_some_lt {α : Type} {p : α → Bool} {xs : List α} {i : Nat}
     (h : xs.findIdx? p = some i) : i < xs.length :=
@@ -1157,7 +1257,16 @@ where
     match _h : readHead bs with
     | none =>
       injectionViolations ctx bs bs ++
-        [violation Req.respSyntax "the response head is incomplete" "a complete head" (showBytes (bs.take 60))]
+        [violation Req.respSyntax "the response head is incomplete" "a complete head" (showBytes (bs.take 60))] ++
+        (if interim ≠ [] then
+           [violation Req.respStatusRange "an interim 1xx response was not followed by a final response"
+             "a final response (200..599)" "no final response"]
+         else []) ++
+        (if ctx.request.any (fun q => q.line.minor = 48) then
+           [violation Req.http10FullMessageFormat
+             "the HTTP/1.0 response has no null line separating headers from the entity body"
+             "headers terminated by an empty CRLF line" (showBytes (bs.take 60))]
+         else [])
     | some w =>
       let rest := bs.drop w.headLength
       if Status.infoMin ≤ w.status ∧ w.status < Status.successMin ∧ w.status ≠ Status.switchingProtocols then

@@ -23,11 +23,11 @@ The scope inventory across all imported specifications is:
 
 | Specification | In-scope sections | Partial sections | Unmodeled sections | Out-of-scope sections | In-scope chars | Partial chars | Unmodeled chars | Out-of-scope chars |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `docs/rack/SPEC.md` | 36 | 0 | 1 | 7 | 15576 | 0 | 93 | 1931 |
-| `docs/rack/rfc3875.md` | 17 | 0 | 1 | 70 | 14687 | 0 | 2202 | 54599 |
-| `docs/http/rfc9112.md` | 25 | 1 | 2 | 54 | 49944 | 1770 | 1745 | 47184 |
-| `docs/http/rfc9110.md` | 78 | 0 | 5 | 227 | 129277 | 0 | 8050 | 317666 |
-| `docs/http/rfc1945.md` | 24 | 0 | 4 | 79 | 45232 | 0 | 7257 | 69647 |
+| `docs/rack/SPEC.md` | 37 | 0 | 0 | 7 | 15669 | 0 | 0 | 1931 |
+| `docs/rack/rfc3875.md` | 18 | 0 | 0 | 70 | 16889 | 0 | 0 | 54599 |
+| `docs/http/rfc9112.md` | 27 | 1 | 0 | 54 | 51689 | 1770 | 0 | 47184 |
+| `docs/http/rfc9110.md` | 83 | 0 | 0 | 227 | 137327 | 0 | 0 | 317666 |
+| `docs/http/rfc1945.md` | 28 | 0 | 0 | 79 | 52489 | 0 | 0 | 69647 |
 | `docs/http/rfc6265.md` | 4 | 0 | 0 | 62 | 8241 | 0 | 0 | 60988 |
 | `docs/http/rfc6455.md` | 8 | 0 | 0 | 86 | 13995 | 0 | 0 | 126761 |
 | `docs/http/rfc6585.md` | 3 | 0 | 0 | 21 | 2621 | 0 | 0 | 11951 |
@@ -41,7 +41,7 @@ The scope inventory across all imported specifications is:
 | `docs/http/rfc8297.md` | 1 | 0 | 0 | 14 | 4055 | 0 | 0 | 7572 |
 | `docs/http/rfc9111.md` | 0 | 0 | 0 | 75 | 0 | 0 | 0 | 77094 |
 | `docs/http/rfc2119.md` | 1 | 0 | 0 | 11 | 703 | 0 | 0 | 3510 |
-| **Total** | 222 | 1 | 13 | 903 | 331933 | 1770 | 19347 | 970526 |
+| **Total** | 235 | 1 | 0 | 903 | 351280 | 1770 | 0 | 970526 |
 
 ## Rack 3.2.9 Specification
 
@@ -84,7 +84,7 @@ The scope of "docs/rack/SPEC.md" is:
 | Partial Hijack | in-scope | `RACK-PARTIAL-HIJACK` | — |
 | Early Hints | in-scope | `RACK-EARLY-HINTS-PAYLOAD` | — |
 | The Response | in-scope | `RACK-RESPONSE-DELIVERED` | — |
-| The Status | unmodeled | — | Planned (`RACK-RESPONSE-STATUS-INTEGER`): Enforce Rack 3 response status integer >= 100 as a dedicated Rack requirement (currently only checked under security policy) |
+| The Status | in-scope | `RACK-RESPONSE-STATUS-INTEGER` | — |
 | The Headers | in-scope | `RACK-RESPONSE-ARRAY-HEADERS`, `RACK-RESPONSE-RACK-HEADERS-HIDDEN` | — |
 | The `content-type` Header | out-of-scope | — | Rack application response-tuple constraint (`Rack::Lint`); RFC 9110 does not forbid `Content-Type` on `204`/`304` |
 | The `content-length` Header | in-scope | — | No-content `1xx`/`204` `Content-Length` prohibition enforced by `HTTP-NO-CONTENT-STATUS` (app-side `304` rule belongs to `Rack::Lint`; RFC 9110 §8.6 permits `Content-Length` on `304`) |
@@ -121,7 +121,7 @@ The scope of "docs/rack/rfc3875.md" is:
 | 3.3. The Script-URI | out-of-scope | — | CGI script selection, Script-URI, and process execution model not used by Rack |
 | 3.4. Execution | out-of-scope | — | CGI script selection, Script-URI, and process execution model not used by Rack |
 | 4. The CGI Request | out-of-scope | — | CGI request meta-variable model adopted by Rack SPEC |
-| 4.1. Request Meta-Variables | unmodeled | — | Planned (`RACK-RFC3875-META-VAR-CASE`): Enforce case-insensitive uniqueness of CGI meta-variable names and case-sensitivity of their values |
+| 4.1. Request Meta-Variables | in-scope | `RACK-RFC3875-META-VAR-CASE` | — |
 | 4.1.1. AUTH_TYPE | out-of-scope | — | CGI meta-variable not required or adopted by Rack 3 SPEC |
 | 4.1.2. CONTENT_LENGTH | in-scope | — | CGI meta-variable adopted by Rack SPEC (modeled under corresponding `RACK-*` rules) |
 | 4.1.3. CONTENT_TYPE | in-scope | — | CGI meta-variable adopted by Rack SPEC (modeled under corresponding `RACK-*` rules) |
@@ -210,9 +210,9 @@ The scope of "docs/http/rfc9112.md" is:
 | 3. Request Line | in-scope | `HTTP-REQUEST-LINE-WHITESPACE`, `HTTP-TARGET-TOO-LONG` | — |
 | 3.1. Method | in-scope | — | Method token grammar implemented by `RackProof.HTTP.parseRequestLine` |
 | 3.2. Request Target | in-scope | `HTTP-HOST-DUPLICATE`, `HTTP-HOST-INVALID`, `HTTP-HOST-MISSING`, `HTTP-REQUEST-TARGET-INVALID` | — |
-| 3.2.1. origin-form | unmodeled | — | Planned (`HTTP-ORIGIN-FORM-SYNTAX`): Formalize origin-form request-target ABNF validation as a dedicated Lean requirement |
+| 3.2.1. origin-form | in-scope | `HTTP-ORIGIN-FORM-SYNTAX` | — |
 | 3.2.2. absolute-form | in-scope | `HTTP-TARGET-ABSOLUTE-FORM` | — |
-| 3.2.3. authority-form | unmodeled | — | Planned (`HTTP-AUTHORITY-FORM-SYNTAX`): Formalize authority-form request-target ABNF and its restriction to CONNECT as a dedicated Lean requirement |
+| 3.2.3. authority-form | in-scope | `HTTP-AUTHORITY-FORM-SYNTAX` | — |
 | 3.2.4. asterisk-form | in-scope | — | asterisk-form request-target grammar for `OPTIONS`, implemented by `RackProof.Rack.classifyTarget` |
 | 3.3. Reconstructing the Target URI | in-scope | `HTTP-EMPTY-AUTHORITY` | — |
 | 4. Status Line | in-scope | — | HTTP/1.1 response status-line syntax enforced by `HTTP-RESPONSE-SYNTAX` and `ResponseParser` |
@@ -337,7 +337,7 @@ The scope of "docs/http/rfc9110.md" is:
 | 5.6.2. Tokens | in-scope | — | Common field value ABNF grammar (lists, tokens, quoted-strings, comments, parameters) |
 | 5.6.3. Whitespace | in-scope | `HTTP-FIELD-WHITESPACE-NORMALIZED`, `HTTP-RESPONSE-COMMON-FORM` | — |
 | 5.6.4. Quoted Strings | in-scope | — | Common field value ABNF grammar (lists, tokens, quoted-strings, comments, parameters) |
-| 5.6.5. Comments | unmodeled | — | Planned (`HTTP-FIELD-COMMENTS-SYNTAX`): Formalize HTTP field comment ABNF and restrict comments to fields whose grammar permits them |
+| 5.6.5. Comments | in-scope | `HTTP-FIELD-COMMENTS-SYNTAX` | — |
 | 5.6.6. Parameters | in-scope | — | Common field value ABNF grammar (lists, tokens, quoted-strings, comments, parameters) |
 | 5.6.7. Date/Time Formats | in-scope | `HTTP-RESPONSE-DATE-FORMAT` | — |
 | 6. Message Abstraction | out-of-scope | — | HTTP message abstraction; normative framing and metadata rules in child sections |
@@ -354,7 +354,7 @@ The scope of "docs/http/rfc9110.md" is:
 | 6.6.1. Date | in-scope | `HTTP-DATE-ACCURATE`, `HTTP-DATE-ORIGIN` | — |
 | 6.6.2. Trailer | in-scope | `HTTP-RESPONSE-TRAILER-DECLARED` | — |
 | 7. Routing HTTP Messages | out-of-scope | — | Message routing overview; origin-server Host, Connection, and Upgrade rules in §7.2, §7.6.1, and §7.8 |
-| 7.1. Determining the Target Resource | unmodeled | — | Planned (`HTTP-METHOD-SPECIFIC-TARGET-FORMS`): Require rejecting authority-form on non-CONNECT and asterisk-form on non-OPTIONS requests under RFC 9110 §7.1 |
+| 7.1. Determining the Target Resource | in-scope | `HTTP-METHOD-SPECIFIC-TARGET-FORMS` | — |
 | 7.2. Host and :authority | in-scope | — | `Host = uri-host [ ":" port ]` and non-digit port rejection (`port = *DIGIT`) enforced by `HTTP-HOST-INVALID` (`isHostValue`, `isHostValue_iff`, `isHostValue_port_digits`) |
 | 7.3. Routing Inbound Requests | out-of-scope | — | Client, cache, and proxy request routing |
 | 7.3.1. To a Cache | out-of-scope | — | Client, cache, and proxy request routing |
@@ -400,7 +400,7 @@ The scope of "docs/http/rfc9110.md" is:
 | 9.2.2. Idempotent Methods | out-of-scope | — | Application-owned method safety, idempotency, and caching properties |
 | 9.2.3. Methods and Caching | out-of-scope | — | Application-owned method safety, idempotency, and caching properties |
 | 9.3. Method Definitions | out-of-scope | — | HTTP methods overview; origin-server method rules in §9.1, §9.3.1, §9.3.2, §9.3.6–§9.3.8 |
-| 9.3.1. GET | unmodeled | — | Planned (`HTTP-GET-CONTENT-FRAMING`): Formalize server handling of GET requests carrying framed content (preserve framing or reject and close) |
+| 9.3.1. GET | in-scope | `HTTP-GET-CONTENT-FRAMING` | — |
 | 9.3.2. HEAD | in-scope | `HTTP-HEAD-NO-CONTENT`, `HTTP-HEAD-SAME-FIELDS` | — |
 | 9.3.3. POST | out-of-scope | — | Application-owned resource mutation semantics for `POST`, `PUT`, and `DELETE` (wire delivery covered by `RACK-METHOD-FAITHFUL`) |
 | 9.3.4. PUT | out-of-scope | — | Application-owned resource mutation semantics for `POST`, `PUT`, and `DELETE` (wire delivery covered by `RACK-METHOD-FAITHFUL`) |
@@ -467,7 +467,7 @@ The scope of "docs/http/rfc9110.md" is:
 | 14.4. Content-Range | in-scope | — | `Content-Range` grammar (`unsatisfied-range` ABNF) quoted and enforced by `HTTP-RESPONSE-416-CONTENT-RANGE` |
 | 14.5. Partial PUT | out-of-scope | — | Application-owned range slicing and `Range` semantics (206/416 response framing enforced in §14.4, §15.3.7, and §15.5.17) |
 | 14.6. Media Type multipart/byteranges | out-of-scope | — | Application-owned range slicing and `Range` semantics (206/416 response framing enforced in §14.4, §15.3.7, and §15.5.17) |
-| 15. Status Codes | unmodeled | — | Planned (`HTTP-RESPONSE-STATUS-RANGE`): Formalize the valid 100..599 status-code range and the 0+ interim 1xx followed by 1 final response invariant |
+| 15. Status Codes | in-scope | `HTTP-RESPONSE-STATUS-RANGE` | — |
 | 15.1. Overview of Status Codes | out-of-scope | — | Informative summary table of status codes |
 | 15.2. Informational 1xx | in-scope | `HTTP-NO-1XX-TO-1.0` | — |
 | 15.2.1. 100 Continue | in-scope | — | `100 Continue` interim response behavior covered by `HTTP-EXPECT-CONTINUE` and `HTTP-NO-1XX-TO-1.0` |
@@ -517,7 +517,7 @@ The scope of "docs/http/rfc9110.md" is:
 | 15.5.21. 422 Unprocessable Content | out-of-scope | — | Application-owned client error semantics (`402`, `403`, `404`, `409`, `410`, `415`, `422`) |
 | 15.5.22. 426 Upgrade Required | in-scope | — | `426 Upgrade Required` covered by `HTTP-UPGRADE-426` |
 | 15.6. Server Error 5xx | in-scope | — | Status code classes and framing overview; per-status rules in child sections |
-| 15.6.1. 500 Internal Server Error | unmodeled | — | Planned (`HTTP-RESPONSE-500-FALLBACK`): Formalize the 500 Internal Server Error fallback response on application exceptions and invalid response tuples |
+| 15.6.1. 500 Internal Server Error | in-scope | `HTTP-RESPONSE-500-FALLBACK` | — |
 | 15.6.2. 501 Not Implemented | in-scope | — | `501 Not Implemented` covered by `HTTP-METHOD-NOT-IMPLEMENTED` and `HTTP-TRANSFER-CODING-UNKNOWN` |
 | 15.6.3. 502 Bad Gateway | out-of-scope | — | Proxy/gateway-only status codes (`502 Bad Gateway`, `504 Gateway Timeout`) |
 | 15.6.4. 503 Service Unavailable | out-of-scope | — | Operational overload/maintenance status (`503 Service Unavailable`) |
@@ -627,17 +627,17 @@ The scope of "docs/http/rfc1945.md" is:
 | 3.6.2. Multipart Types | out-of-scope | — | HTTP/1.0 URI, charset, content-coding, multipart, and product-token definitions superseded by RFC 9110 |
 | 3.7. Product Tokens | out-of-scope | — | HTTP/1.0 URI, charset, content-coding, multipart, and product-token definitions superseded by RFC 9110 |
 | 4. HTTP Message | out-of-scope | — | HTTP/1.0 Full-Request and Full-Response message framing (HTTP/0.9 Simple-Request/Simple-Response outside scope) |
-| 4.1. Message Types | unmodeled | — | Planned (`HTTP-1.0-FULL-MESSAGE-FORMAT`): Formalize HTTP/1.0 Full-Request and Full-Response message framing structure |
+| 4.1. Message Types | in-scope | `HTTP-1.0-FULL-MESSAGE-FORMAT` | — |
 | 4.2. Message Headers | in-scope | — | HTTP/1.0 Full-Request and Full-Response message framing (HTTP/0.9 Simple-Request/Simple-Response outside scope) |
 | 4.3. General Header Fields | out-of-scope | — | HTTP/1.0 general header list superseded by RFC 9110 |
 | 5. Request | out-of-scope | — | HTTP/1.0 Full-Request and Request-Line syntax (HTTP/0.9 Simple-Request excluded) |
 | 5.1. Request-Line | out-of-scope | — | HTTP/1.0 Full-Request and Request-Line syntax (HTTP/0.9 Simple-Request excluded) |
 | 5.1.1. Method | in-scope | — | HTTP/1.0 Full-Request and Request-Line syntax (HTTP/0.9 Simple-Request excluded) |
-| 5.1.2. Request-URI | unmodeled | — | Planned (`HTTP-1.0-REQUEST-URI-ORIGIN`): Formalize HTTP/1.0 Request-URI syntax (abs_path vs proxy-only absoluteURI) |
+| 5.1.2. Request-URI | in-scope | `HTTP-1.0-REQUEST-URI-ORIGIN` | — |
 | 5.2. Request Header Fields | out-of-scope | — | HTTP/1.0 request header list superseded by RFC 9110 |
 | 6. Response | in-scope | — | HTTP/1.0 Full-Response and Status-Line syntax (HTTP/0.9 Simple-Response excluded) |
-| 6.1. Status-Line | unmodeled | — | Planned (`HTTP-1.0-STATUS-LINE-FORMAT`): Formalize HTTP/1.0 Status-Line wire format and prohibition of embedded CR/LF |
-| 6.1.1. Status Code and Reason Phrase | unmodeled | — | Planned (`HTTP-1.0-STATUS-CODE-CLASSES`): Formalize HTTP/1.0 3-digit Status-Code syntax and class semantics |
+| 6.1. Status-Line | in-scope | `HTTP-1.0-STATUS-LINE-FORMAT` | — |
+| 6.1.1. Status Code and Reason Phrase | in-scope | `HTTP-1.0-STATUS-CODE-CLASSES` | — |
 | 6.2. Response Header Fields | out-of-scope | — | HTTP/1.0 response header list superseded by RFC 9110 |
 | 7. Entity | out-of-scope | — | HTTP/1.0 entity overview; rules in §7.1–§7.2.2 |
 | 7.1. Entity Header Fields | in-scope | — | Unrecognized entity-header handling; quoted by `RACK-ENV-HTTP-CORRESPONDENCE` |

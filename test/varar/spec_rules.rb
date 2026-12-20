@@ -112,6 +112,8 @@ module SpecRules
       RackProof::Response.new(status: 200, headers: [%w[content-type text/plain]], body: "", protocol: Regexp.last_match(1))
     when /\AThe application appends a callable to rack\.response_finished\.\z/
       RackProof::Response.new(status: 200, headers: [%w[content-type text/plain]], body: "ok", response_finished: true)
+    when /\AThe application raises an error\.\z/
+      RackProof::Response.new(status: 200, headers: [%w[content-type text/plain]], body: "ok", raise_error: true)
     when /\AThe application raises an error after appending to rack\.response_finished\.\z/
       RackProof::Response.new(status: 200, headers: [%w[content-type text/plain]], body: "ok", response_finished: true, raise_error: true)
     when /\AThe application sends early hints\.\z/
