@@ -205,7 +205,8 @@ module RackSpecSteps
       id: "RACK-ENV-CONTENT-LENGTH-PRESENCE",
       spec: "rack/SPEC.md#content_length",
       sentences: [
-        "The length of the request body, if any."
+        "The length of the request body, if any.",
+        "It must consist of digits only."
       ],
       lean: [["definition", "RackProof.Rack.frame"], ["definition", "RackProof.Rack.expectations"]],
       input: "GET / HTTP/1.1\r\nHost: example.com\r\n\r\n"
