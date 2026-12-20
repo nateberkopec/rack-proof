@@ -312,9 +312,15 @@ def endToEndFields : List Bytes :=
 /-- Fields only a client, an intermediary or a cache generates (RFC 9110
 §2.2): an origin server adding one generates an element of another role. -/
 def otherRoleFields : List Bytes :=
-  ["host", "expect", "te", "authorization", "proxy-authorization", "cookie", "range", "if-match",
-   "if-none-match", "if-modified-since", "if-unmodified-since", "if-range", "max-forwards", "referer",
+  ["host", "expect", "te", "authorization", "proxy-authorization", "proxy-authenticate",
+   "proxy-authentication-info", "age", "cookie", "range", "if-match", "if-none-match",
+   "if-modified-since", "if-unmodified-since", "if-range", "max-forwards", "referer",
    "from", "user-agent", "via", "forwarded"].map ascii
+
+/-- Status codes only a proxy or gateway generates (RFC 9110 §15.3.4, §15.5.8,
+§15.6.3, §15.6.5): an origin server generating one generates an element of
+another role (RFC 9110 §2.2). -/
+def otherRoleStatuses : List Nat := [203, 407, 502, 504]
 
 /-- Fields a sender must not put in a trailer section (RFC 9110 §6.5.1):
 those used for framing, routing, request modifiers, authentication, response
@@ -323,11 +329,6 @@ def forbiddenTrailerFields : List Bytes :=
   ["content-length", "transfer-encoding", "trailer", "host", "content-type", "content-encoding",
    "content-range", "authorization", "www-authenticate", "set-cookie", "cache-control", "expires",
    "date", "location", "retry-after", "vary", "age", "connection", "upgrade", "te"].map ascii
-
-/-- Representation metadata a server must not add to a 304 the application
-returned (RFC 1945 §9.3). Content-Length has its own rule. -/
-def representationFields : List Bytes :=
-  ["content-type", "content-encoding", "content-language", "last-modified"].map ascii
 
 /-- Sensitive request fields that a TRACE loop-back should exclude (RFC 9110 §9.3.8). -/
 def sensitiveTraceFields : List Bytes :=
@@ -464,6 +465,129 @@ where
         | _ => false
       | _ => false
 
+/-- A `Retry-After` value in sender form (RFC 9110 §10.2.3, §5.6.7):
+`IMF-fixdate / delay-seconds` where `delay-seconds = 1*DIGIT`. -/
+def isRetryAfter (v : Bytes) : Bool :=
+  (decimal? v).isSome || (imfFixdate v).isSome
+
+/-- `token68` character before trailing `=` (RFC 9110 §11.2):
+`ALPHA / DIGIT / "-" / "." / "_" / "~" / "+" / "/"` -/
+def isToken68Char (b : Byte) : Bool :=
+  isAlpha b || isDigit b || b == 45 || b == 46 || b == 95 || b == 126 || b == 43 || b == 47
+
+/-- Parse `token68 = 1*( ALPHA / DIGIT / "-" / "." / "_" / "~" / "+" / "/" ) *"="`,
+returning the remaining bytes. -/
+def takeToken68 (bs : Bytes) : Option Bytes :=
+  let body := bs.takeWhile isToken68Char
+  if body.isEmpty then none
+  else some ((bs.dropWhile isToken68Char).dropWhile (· == 61))
+
+/-- Parse `auth-param = token BWS "=" BWS ( token / quoted-string )` (RFC 9110 §11.2),
+returning the remaining bytes. -/
+def takeAuthParam (bs : Bytes) : Option Bytes :=
+  let name := bs.takeWhile isTchar
+  if name.isEmpty then none
+  else
+    match (bs.dropWhile isTchar).dropWhile isOWS with
+    | 61 :: r =>
+      match r.dropWhile isOWS with
+      | 34 :: q => quotedRest q
+      | v =>
+        let tok := v.takeWhile isTchar
+        if tok.isEmpty then none else some (v.dropWhile isTchar)
+    | _ => none
+
+/-- Whether `v` is a non-empty comma-separated list of HTTP authentication
+challenges `1#challenge` where `challenge = auth-scheme [ 1*SP ( token68 / #auth-param ) ]`
+(RFC 9110 §11.3, §11.6.1). -/
+def isChallengeList (v : Bytes) : Bool :=
+  parseChallenge (v.length + 1) (v.dropWhile isOWS)
+where
+  parseChallenge : Nat → Bytes → Bool
+    | 0, _ => false
+    | fuel + 1, bs =>
+      let scheme := bs.takeWhile isTchar
+      if scheme.isEmpty then false
+      else
+        let afterScheme := bs.dropWhile isTchar
+        match afterScheme with
+        | [] => true
+        | 32 :: rest =>
+          let afterSP := rest.dropWhile (· == 32)
+          match afterSP with
+          | [] => true
+          | 44 :: more => parseChallenge fuel (more.dropWhile isOWS)
+          | _ =>
+            match takeAuthParam afterSP with
+            | some r1 => parseAfterParam fuel r1
+            | none =>
+              match takeToken68 afterSP with
+              | some r1 =>
+                match r1.dropWhile isOWS with
+                | [] => true
+                | 44 :: more => parseChallenge fuel (more.dropWhile isOWS)
+                | _ => false
+              | none => false
+        | _ =>
+          match afterScheme.dropWhile isOWS with
+          | [] => true
+          | 44 :: more => parseChallenge fuel (more.dropWhile isOWS)
+          | _ => false
+  parseAfterParam : Nat → Bytes → Bool
+    | 0, _ => false
+    | fuel + 1, bs =>
+      match bs.dropWhile isOWS with
+      | [] => true
+      | 44 :: more =>
+        let next := more.dropWhile isOWS
+        match takeAuthParam next with
+        | some r2 => parseAfterParam fuel r2
+        | none => parseChallenge fuel next
+      | _ => false
+
+/-- Whether `v` is a non-empty `URI-reference` (RFC 3986 §4.1, RFC 9110 §10.2.2). -/
+def isUriReference (v : Bytes) : Bool :=
+  if v.isEmpty then false
+  else
+    let beforeFrag := v.takeWhile (· != 35)
+    let fragOk := match v.dropWhile (· != 35) with
+      | [] => true
+      | 35 :: frag => frag.all (fun b => isPcharByte b || b == 47 || b == 63) && validPct frag
+      | _ => false
+    let main := beforeFrag.takeWhile (· != 63)
+    let queryOk := match beforeFrag.dropWhile (· != 63) with
+      | [] => true
+      | 63 :: q => q.all (fun b => isPcharByte b || b == 47 || b == 63) && validPct q
+      | _ => false
+    let isPathSegs (bs : Bytes) : Bool :=
+      bs.all (fun b => isPcharByte b || b == 47) && validPct bs
+    let isUriAuth (a : Bytes) (requireHost : Bool) : Bool :=
+      match splitAuthority a with
+      | some (_, hostport) =>
+        isHostValue hostport && (!requireHost || !(hostport.takeWhile (· != 58)).isEmpty)
+      | none => false
+    let mainOk := match main with
+      | [] => true
+      | 47 :: 47 :: rest =>
+        isUriAuth (rest.takeWhile (· != 47)) false && isPathSegs (rest.dropWhile (· != 47))
+      | 47 :: rest => isPathSegs rest
+      | _ =>
+        let firstSeg := main.takeWhile (· != 47)
+        if firstSeg.contains 58 then
+          let scheme := main.takeWhile (· != 58)
+          let schemeOk := match scheme with
+            | c :: rest => isAlpha c && rest.all (fun b => isAlpha b || isDigit b || b == 43 || b == 45 || b == 46)
+            | [] => false
+          let hier := (main.dropWhile (· != 58)).drop 1
+          let isHttp := let ls := scheme.map lower; ls == ascii "http" || ls == ascii "https"
+          let hierOk := match hier with
+            | 47 :: 47 :: rest =>
+              isUriAuth (rest.takeWhile (· != 47)) isHttp && isPathSegs (rest.dropWhile (· != 47))
+            | _ => isPathSegs hier
+          schemeOk && hierOk
+        else isPathSegs main
+    mainOk && queryOk && fragOk
+
 /-- In a quoted-string of `v`, a backslash precedes only DQUOTE or backslash
 (RFC 9110 §5.6.4 advises against other quoted-pairs). -/
 def quotedPairsNecessary : Bytes → Bool
@@ -557,7 +681,11 @@ def judgeWritten (ctx : ResponseContext) (interim : List Written) (w : Written) 
     ((generated.filter (·.name = ascii "content-type")).filterMap fun f =>
       if strictMediaType f.value then none
       else some (violation Req.respSyntax "the Content-Type the server generated is not a media type in strict form"
-        "type/subtype, parameters as token or quoted-string" (showBytes f.value)))
+        "type/subtype, parameters as token or quoted-string" (showBytes f.value))) ++
+    ((generated.filter (·.name = ascii "retry-after")).filterMap fun f =>
+      if isRetryAfter f.value then none
+      else some (violation Req.respSyntax "the Retry-After the server generated is neither an IMF-fixdate nor delay-seconds"
+        "IMF-fixdate or 1*DIGIT" (showBytes f.value)))
   let version : List Violation :=
     match w.line with
     | some l =>
@@ -647,6 +775,16 @@ def judgeWritten (ctx : ResponseContext) (interim : List Written) (w : Written) 
             "the server generated a multipart/byteranges 206 response to a single-range request"
             "a single-part 206 response with Content-Range"
             (showBytes (joinWith (ascii ", ") multipartCTs))]
+        else []) ++
+       (let hasIfRange := req.any fun r => fieldValues r.fields (ascii "if-range") ≠ []
+        if hasIfRange then
+          (generated.filter fun f =>
+            representationFields.contains f.name ∧
+              ¬ (f.name = ascii "content-type" ∧ mediaTypeBase f.value = ascii "multipart/byteranges")).map fun f =>
+            violation Req.resp206IfRange
+              s!"the server generated extra representation header {showBytes f.name} in a 206 response to an If-Range request"
+              "no extra representation header fields beyond those required"
+              (showBytes f.name)
         else [])
      else []) ++
     (let isByteRange := req.any fun r =>
@@ -670,8 +808,16 @@ def judgeWritten (ctx : ResponseContext) (interim : List Written) (w : Written) 
          "content explaining the error" "no content"] else []) ++
     (if content ≠ [] ∧ ¬ w.has "content-type" then
        [violation Req.respContentType "the content the server wrote has no Content-Type" "a Content-Type field" "(absent)"] else []) ++
-    (if status = 301 ∧ ¬ w.has "location" then
-       [violation Req.resp301Location "the 301 response carries no Location field" "a Location field" "(absent)"] else []) ++
+    (if status = 301 then
+       let locs := w.get "location"
+       if locs = [] then
+         [violation Req.resp301Location "the 301 response carries no Location field"
+           "a Location field containing a URI-reference" "(absent)"]
+       else if ¬ locs.all isUriReference then
+         [violation Req.resp301Location "the 301 response's Location field is not a valid URI-reference"
+           "URI-reference (RFC 9110 §10.2.2)" (showBytes (joinWith (ascii ", ") locs))]
+       else []
+     else []) ++
     (if status = 408 ∧ (¬ connection.contains (ascii "close") ∨ ¬ ctx.closed) then
        [violation Req.resp408Close
          (if ¬ connection.contains (ascii "close") ∧ ¬ ctx.closed then
@@ -711,8 +857,17 @@ def judgeWritten (ctx : ResponseContext) (interim : List Written) (w : Written) 
        [violation Req.respOptionsAllow
          "the server's 2xx response to OPTIONS carries no feature-indicating header (such as Allow)"
          "Allow or another feature-indicating header" "(absent)"] else []) ++
-    (if status = 401 ∧ ¬ w.has "www-authenticate" then
-       [violation Req.resp401Challenge "the 401 response carries no WWW-Authenticate field" "a challenge" "(absent)"] else []) ++
+    (if status = 401 then
+       let auths := w.get "www-authenticate"
+       if auths = [] then
+         [violation Req.resp401Challenge "the 401 response carries no WWW-Authenticate field"
+           "a challenge (auth-scheme [ 1*SP ( token68 / #auth-param ) ])" "(absent)"]
+       else if ¬ auths.all isChallengeList then
+         [violation Req.resp401Challenge "the 401 response's WWW-Authenticate field does not match the challenge grammar"
+           "1#challenge (auth-scheme [ 1*SP ( token68 / #auth-param ) ])"
+           (showBytes (joinWith (ascii ", ") auths))]
+       else []
+     else []) ++
     (if status = 426 ∧ ¬ w.has "upgrade" then
        [violation Req.upgrade426 "the 426 response carries no Upgrade field" "an Upgrade field" "(absent)"] else []) ++
     (if status = 511 then
@@ -752,9 +907,13 @@ def judgeWritten (ctx : ResponseContext) (interim : List Written) (w : Written) 
       violation Req.respHopOnly s!"Connection names {showBytes o}, a field meant for every recipient"
         "only hop-by-hop options" (showBytes o))
   let roles : List Violation :=
-    (generated.filter (otherRoleFields.contains ·.name)).map fun f =>
+    (generated.filter (otherRoleFields.contains ·.name)).map (fun f =>
       violation Req.respRoleElements s!"the server added {showBytes f.name}, a field of another role"
-        "no request, intermediary or cache field" (showBytes f.name)
+        "no request, intermediary or cache field" (showBytes f.name)) ++
+    (if ctx.own ∧ otherRoleStatuses.contains status then
+       [violation Req.respRoleElements s!"the server generated status {status}, a status code of another role"
+         "no proxy or gateway status code (203, 407, 502, 504)" (toString status)]
+     else [])
   let upgrade : List Violation :=
     if status ≠ 101 then [] else
     let offered := requestValues "upgrade"
@@ -875,7 +1034,7 @@ def responseRules : List Requirement :=
   [Req.respSyntax, Req.respVersionConformant, Req.dateOrigin, Req.dateFormat, Req.dateAccurate,
    Req.respFieldNotRepeated, Req.respNoClWithTe, Req.respChunkedOnce, Req.respCodingFinal,
    Req.respLengthDelimited, Req.respLengthKnown, Req.http10EmptyCl, Req.resp205NoContent, Req.respTeNegotiated,
-   Req.compressionCodingParams, Req.resp206ContentRange, Req.resp206Multipart, Req.resp416ContentRange,
+   Req.compressionCodingParams, Req.resp206ContentRange, Req.resp206Multipart, Req.resp206IfRange, Req.resp416ContentRange,
    Req.errorExplanation, Req.respContentType, Req.resp301Location, Req.resp408Close, Req.traceLoopback,
    Req.resp405Allow, Req.respOptionsAllow, Req.resp401Challenge, Req.upgrade426, Req.resp511,
    Req.resp431Named, Req.respListNoEmpty, Req.respCommonForm, Req.respHopListed, Req.respHopOnly,

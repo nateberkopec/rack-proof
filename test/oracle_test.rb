@@ -809,7 +809,16 @@ class OracleTest < Minitest::Test
     same = follow.expected_response.same_validators_as
 
     assert_equal "HTTP-RESPONSE-206-FIELDS", same.fetch("requirement")
-    assert_equal %w[cache-control content-location date etag expires vary], same.fetch("fields").sort
+    assert_equal %w[cache-control content-encoding content-language content-location content-type date etag expires last-modified vary],
+                 same.fetch("fields").sort
+
+    # With If-Range, only the validator/cache fields are required (not other representation headers).
+    second_if_range = crlf("GET /page HTTP/1.1\nHost: a\nRange: bytes=0-4\nIf-Range: \"v1\"\n\n")
+    verdict_ir = oracle.judge(first + second_if_range, respond: responds)
+    same_ir = verdict_ir.continuations.fetch(first.bytesize).expected_response.same_validators_as
+
+    assert_equal "HTTP-RESPONSE-206-FIELDS", same_ir.fetch("requirement")
+    assert_equal %w[cache-control content-location date etag expires vary], same_ir.fetch("fields").sort
   end
 
   # A gated body must report that its wait was released, where the response
@@ -1269,5 +1278,126 @@ class OracleTest < Minitest::Test
     refute_nil body_calls
     assert_equal "RACK-PARTIAL-HIJACK", body_calls.requirement
     assert_equal "\\A(?!.*each)", body_calls.regex
+  end
+
+  def test_response_role_elements_headers_and_statuses
+    req = crlf("GET / HTTP/1.1\nHost: example.com\n\n")
+    ts = 1_700_000_000
+    date = "Tue, 14 Nov 2023 22:13:20 GMT"
+
+    # Server-added proxy/cache response headers are flagged under HTTP-RESPONSE-ROLE-ELEMENTS.
+    [
+      ["Proxy-Authenticate", 'Basic realm="proxy"'],
+      ["Proxy-Authentication-Info", 'nextnonce="abc"'],
+      ["Age", "42"]
+    ].each do |name, value|
+      msg = crlf("HTTP/1.1 200 OK\nDate: #{date}\nContent-Type: text/plain\nContent-Length: 2\n#{name}: #{value}\n\nok")
+      findings = oracle.method(:check_response).call(request: req, message: msg, own: true, closed: false, from: ts, to: ts)
+      assert_includes findings.map(&:requirement), "HTTP-RESPONSE-ROLE-ELEMENTS", name
+    end
+
+    # Server-generated proxy/gateway status codes (203, 407, 502, 504) are flagged under HTTP-RESPONSE-ROLE-ELEMENTS.
+    [203, 407, 502, 504].each do |code|
+      msg = crlf("HTTP/1.1 #{code} Proxy\nDate: #{date}\nContent-Type: text/plain\nContent-Length: 2\n\nok")
+      findings = oracle.method(:check_response).call(request: req, message: msg, own: true, closed: false, from: ts, to: ts)
+      assert_includes findings.map(&:requirement), "HTTP-RESPONSE-ROLE-ELEMENTS", "status #{code}"
+    end
+
+    # Application-returned 502 is NOT flagged as a server-generated role element.
+    app_502 = RackProof::Response.new(status: 502, headers: [%w[content-type text/plain]], body: "bad gateway")
+    msg_502 = crlf("HTTP/1.1 502 Bad Gateway\nDate: #{date}\nContent-Type: text/plain\nContent-Length: 11\n\nbad gateway")
+    findings = oracle.method(:check_response).call(request: req, message: msg_502, own: false, closed: false, from: ts, to: ts, respond: app_502)
+    refute_includes findings.map(&:requirement), "HTTP-RESPONSE-ROLE-ELEMENTS"
+  end
+
+  def test_401_www_authenticate_challenge_syntax
+    req = crlf("GET / HTTP/1.1\nHost: example.com\n\n")
+    ts = 1_700_000_000
+    date = "Tue, 14 Nov 2023 22:13:20 GMT"
+
+    # Valid challenge forms pass HTTP-RESPONSE-401-CHALLENGE.
+    [
+      "Basic",
+      'Basic realm="example"',
+      "Negotiate YII123==",
+      'Basic realm="simple", Newauth realm="apps", type=1, title="Login to \"apps\""'
+    ].each do |val|
+      msg = crlf("HTTP/1.1 401 Unauthorized\nDate: #{date}\nContent-Type: text/plain\nContent-Length: 4\nWWW-Authenticate: #{val}\n\nauth")
+      findings = oracle.method(:check_response).call(request: req, message: msg, own: true, closed: false, from: ts, to: ts)
+      refute_includes findings.map(&:requirement), "HTTP-RESPONSE-401-CHALLENGE", val
+    end
+
+    # Missing, empty, or malformed challenges fail HTTP-RESPONSE-401-CHALLENGE.
+    [
+      nil,
+      "",
+      ",",
+      "=bad",
+      'Basic realm="unclosed',
+      "Basic foo bar",
+      "Basic,"
+    ].each do |val|
+      hdr = val.nil? ? "" : "WWW-Authenticate: #{val}\n"
+      msg = crlf("HTTP/1.1 401 Unauthorized\nDate: #{date}\nContent-Type: text/plain\nContent-Length: 4\n#{hdr}\nauth")
+      findings = oracle.method(:check_response).call(request: req, message: msg, own: true, closed: false, from: ts, to: ts)
+      assert_includes findings.map(&:requirement), "HTTP-RESPONSE-401-CHALLENGE", val.inspect
+    end
+  end
+
+  def test_301_location_uri_reference_and_retry_after_syntax
+    req = crlf("GET / HTTP/1.1\nHost: example.com\n\n")
+    ts = 1_700_000_000
+    date = "Tue, 14 Nov 2023 22:13:20 GMT"
+
+    # Valid Location URI-references on server-generated 301 pass.
+    ["/new", "https://example.com/new?a=1#b", "//example.com/p", "http://[::1]:8080/x", "rel/path"].each do |loc|
+      msg = crlf("HTTP/1.1 301 Moved Permanently\nDate: #{date}\nLocation: #{loc}\nContent-Type: text/plain\nContent-Length: 5\n\nmoved")
+      findings = oracle.method(:check_response).call(request: req, message: msg, own: true, closed: false, from: ts, to: ts)
+      refute_includes findings.map(&:requirement), "HTTP-RESPONSE-301-LOCATION", loc
+    end
+
+    # Invalid or empty Location values on server-generated 301 fail.
+    ["", "http://example.com/has space", "/bad%ZZ", "://no-scheme", "http:///no-host", "http://example.com:abc/x"].each do |loc|
+      msg = crlf("HTTP/1.1 301 Moved Permanently\nDate: #{date}\nLocation: #{loc}\nContent-Type: text/plain\nContent-Length: 5\n\nmoved")
+      findings = oracle.method(:check_response).call(request: req, message: msg, own: true, closed: false, from: ts, to: ts)
+      assert_includes findings.map(&:requirement), "HTTP-RESPONSE-301-LOCATION", loc.inspect
+    end
+
+    # Valid Retry-After values (delay-seconds or IMF-fixdate) pass HTTP-RESPONSE-SYNTAX.
+    ["0", "120", "Fri, 31 Dec 1999 23:59:59 GMT"].each do |ra|
+      msg = crlf("HTTP/1.1 503 Service Unavailable\nDate: #{date}\nRetry-After: #{ra}\nContent-Type: text/plain\nContent-Length: 4\n\nbusy")
+      findings = oracle.method(:check_response).call(request: req, message: msg, own: true, closed: false, from: ts, to: ts)
+      refute_includes findings.map(&:requirement), "HTTP-RESPONSE-SYNTAX", ra
+    end
+
+    # Invalid Retry-After values on server-generated responses fail HTTP-RESPONSE-SYNTAX.
+    ["", "-5", "120s", "tomorrow", "Sunday, 06-Nov-94 08:49:37 GMT"].each do |ra|
+      msg = crlf("HTTP/1.1 503 Service Unavailable\nDate: #{date}\nRetry-After: #{ra}\nContent-Type: text/plain\nContent-Length: 4\n\nbusy")
+      findings = oracle.method(:check_response).call(request: req, message: msg, own: true, closed: false, from: ts, to: ts)
+      assert_includes findings.map(&:requirement), "HTTP-RESPONSE-SYNTAX", ra.inspect
+    end
+  end
+
+  def test_206_if_range_extra_representation_headers
+    req_ir = crlf("GET /page HTTP/1.1\nHost: example.com\nRange: bytes=0-4\nIf-Range: \"v1\"\n\n")
+    ts = 1_700_000_000
+    date = "Tue, 14 Nov 2023 22:13:20 GMT"
+
+    # Server-generated 206 to If-Range with extra Content-Type or Last-Modified is flagged under HTTP-RESPONSE-206-IF-RANGE.
+    msg_extra = crlf("HTTP/1.1 206 Partial Content\nDate: #{date}\nETag: \"v1\"\nContent-Range: bytes 0-4/11\nContent-Type: text/plain\nContent-Length: 5\n\nhello")
+    findings = oracle.method(:check_response).call(request: req_ir, message: msg_extra, own: true, closed: false, from: ts, to: ts)
+    assert_includes findings.map(&:requirement), "HTTP-RESPONSE-206-IF-RANGE"
+
+    # Server-generated 206 to If-Range with only required fields passes HTTP-RESPONSE-206-IF-RANGE.
+    msg_min = crlf("HTTP/1.1 206 Partial Content\nDate: #{date}\nETag: \"v1\"\nContent-Range: bytes 0-4/11\nContent-Length: 5\n\nhello")
+    findings_min = oracle.method(:check_response).call(request: req_ir, message: msg_min, own: true, closed: false, from: ts, to: ts)
+    refute_includes findings_min.map(&:requirement), "HTTP-RESPONSE-206-IF-RANGE"
+
+    # Multipart 206 to If-Range requires Content-Type: multipart/byteranges, so it is NOT flagged as an extra representation header.
+    req_multi = crlf("GET /page HTTP/1.1\nHost: example.com\nRange: bytes=0-1, 3-4\nIf-Range: \"v1\"\n\n")
+    body = crlf("--B\nContent-Range: bytes 0-1/5\n\nhe\n--B\nContent-Range: bytes 3-4/5\n\nlo\n--B--\n")
+    msg_mp = crlf("HTTP/1.1 206 Partial Content\nDate: #{date}\nETag: \"v1\"\nContent-Type: multipart/byteranges; boundary=B\nContent-Length: #{body.bytesize}\n\n") + body
+    findings_mp = oracle.method(:check_response).call(request: req_multi, message: msg_mp, own: true, closed: false, from: ts, to: ts)
+    refute_includes findings_mp.map(&:requirement), "HTTP-RESPONSE-206-IF-RANGE"
   end
 end

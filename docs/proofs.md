@@ -288,6 +288,18 @@ The Lean theorem "RackProof.Rack.judgeWritten_206_multipart_single_range" is mac
 
 The Lean theorem "RackProof.Rack.judgeWritten_own_options_2xx_allow" is machine-checked.
 
+- **Proxy-only status codes, `WWW-Authenticate` challenges, `Location` URI-references, `Retry-After`, and `206` `If-Range` representation headers** (RFC 9110 §2.2, §10.2.2, §10.2.3, §11.6.1, §15.3.7): `judgeWritten` flags server-generated proxy/gateway status codes (`203`, `407`, `502`, `504`) under `HTTP-RESPONSE-ROLE-ELEMENTS`, invalid `WWW-Authenticate` challenges on server-generated `401` under `HTTP-RESPONSE-401-CHALLENGE`, invalid `Location` URI-references on server-generated `301` under `HTTP-RESPONSE-301-LOCATION`, invalid server-generated `Retry-After` values under `HTTP-RESPONSE-SYNTAX`, and server-added representation headers on `206` responses to `If-Range` requests under `HTTP-RESPONSE-206-IF-RANGE`:
+
+The Lean theorem "RackProof.Rack.judgeWritten_own_other_role_status" is machine-checked.
+
+The Lean theorem "RackProof.Rack.judgeWritten_own_401_challenge" is machine-checked.
+
+The Lean theorem "RackProof.Rack.judgeWritten_own_301_location_syntax" is machine-checked.
+
+The Lean theorem "RackProof.Rack.judgeWritten_retry_after_invalid" is machine-checked.
+
+The Lean theorem "RackProof.Rack.judgeWritten_206_if_range_extra_rep" is machine-checked.
+
 ## Strict and lenient parser agreement
 
 Every strictly valid HTTP/1.x request head or chunked body is accepted identically by the lenient parsers with zero recorded deviations:

@@ -31,8 +31,8 @@ Rather than pulling quotes out of context, individual sentences in those verbati
 | `HTTP-WEBSOCKET-EXTENSIONS-REQUESTED` | [RFC 6455 §9 — Extensions](rfc6455.md#9-extensions) | `RackProof.Rack.judgeWritten` |
 | `HTTP-RESPONSE-431-FIELD-NAMED` | [RFC 6585 §5 — 431 Request Header Fields Too Large](rfc6585.md#5-431-request-header-fields-too-large) | `RackProof.Rack.judgeWritten` |
 | `HTTP-RESPONSE-511-NOT-GENERATED` | [RFC 6585 §6 — 511 Network Authentication Required](rfc6585.md#6-511-network-authentication-required) | `RackProof.Rack.judgeWritten` |
-| `HTTP-RESPONSE-ROLE-ELEMENTS` | [RFC 9110 §2.2 — Requirements Notation](rfc9110.md#22-requirements-notation) | `RackProof.Rack.judgeWritten` |
-| `HTTP-RESPONSE-SYNTAX` | [RFC 9110 §2.2 — Requirements Notation](rfc9110.md#22-requirements-notation) | `RackProof.Rack.judgeWritten` |
+| `HTTP-RESPONSE-ROLE-ELEMENTS` | [RFC 9110 §2.2 — Requirements Notation](rfc9110.md#22-requirements-notation) | `RackProof.Rack.otherRoleFields`, `RackProof.Rack.otherRoleStatuses`, `RackProof.Rack.judgeWritten`, `RackProof.Rack.judgeWritten_own_other_role_status` |
+| `HTTP-RESPONSE-SYNTAX` | [RFC 9110 §2.2 — Requirements Notation](rfc9110.md#22-requirements-notation) | `RackProof.Rack.isRetryAfter`, `RackProof.Rack.judgeWritten`, `RackProof.Rack.judgeWritten_retry_after_invalid` |
 | `HTTP-CONNECTION-NO-CARRYOVER` | [RFC 9110 §3.3 — Connections, Clients, and Servers](rfc9110.md#33-connections-clients-and-servers) | `RackProof.Rack.noCarryover`, `RackProof.Rack.judgeConnectionGo` |
 | `HTTP-REQUEST-LINE-8000` | [RFC 9110 §4.1 — URI References](rfc9110.md#41-uri-references) | `RackProof.Rack.decide` |
 | `HTTP-URI-EMPTY-HOST` | [RFC 9110 §4.2.1 — http URI Scheme](rfc9110.md#421-http-uri-scheme) | `RackProof.Rack.hasEmptyHost`, `RackProof.Rack.decide` |
@@ -81,14 +81,15 @@ Rather than pulling quotes out of context, individual sentences in those verbati
 | `HTTP-EXPECT-UNKNOWN` | [RFC 9110 §10.1.1 — Expect](rfc9110.md#1011-expect) | `RackProof.Rack.decide` |
 | `HTTP-RESPONSE-TE-NEGOTIATED` | [RFC 9110 §10.1.4 — TE](rfc9110.md#1014-te) | `RackProof.Rack.teAccepts`, `RackProof.Rack.judgeWritten` |
 | `HTTP-RESPONSE-405-ALLOW` | [RFC 9110 §10.2.1 — Allow](rfc9110.md#1021-allow) | `RackProof.Rack.judgeWritten` |
-| `HTTP-RESPONSE-401-CHALLENGE` | [RFC 9110 §11.6.1 — WWW-Authenticate](rfc9110.md#1161-www-authenticate) | `RackProof.Rack.judgeWritten` |
+| `HTTP-RESPONSE-401-CHALLENGE` | [RFC 9110 §11.6.1 — WWW-Authenticate](rfc9110.md#1161-www-authenticate) | `RackProof.Rack.isChallengeList`, `RackProof.Rack.judgeWritten`, `RackProof.Rack.judgeWritten_own_401_challenge` |
 | `HTTP-PRECONDITION-FIELDS-DELIVERED` | [RFC 9110 §13.1.1 — If-Match](rfc9110.md#1311-if-match) | `RackProof.Rack.preconditionFields`, `RackProof.Rack.expectations` |
 | `HTTP-NO-1XX-TO-1.0` | [RFC 9110 §15.2 — Informational 1xx](rfc9110.md#152-informational-1xx) | `RackProof.Rack.responseFor`, `RackProof.Rack.judgeWritten` |
 | `HTTP-RESPONSE-205-NO-CONTENT` | [RFC 9110 §15.3.6 — 205 Reset Content](rfc9110.md#1536-205-reset-content) | `RackProof.Rack.responseFor`, `RackProof.Rack.judgeWritten` |
-| `HTTP-RESPONSE-206-FIELDS` | [RFC 9110 §15.3.7 — 206 Partial Content](rfc9110.md#1537-206-partial-content) | `RackProof.Rack.partialContent`, `RackProof.Rack.responseFor` |
+| `HTTP-RESPONSE-206-FIELDS` | [RFC 9110 §15.3.7 — 206 Partial Content](rfc9110.md#1537-206-partial-content) | `RackProof.Rack.partialContentFields`, `RackProof.Rack.partialContent`, `RackProof.Rack.responseFor` |
+| `HTTP-RESPONSE-206-IF-RANGE` | [RFC 9110 §15.3.7 — 206 Partial Content](rfc9110.md#1537-206-partial-content) | `RackProof.Rack.representationFields`, `RackProof.Rack.judgeWritten`, `RackProof.Rack.judgeWritten_206_if_range_extra_rep` |
 | `HTTP-RESPONSE-206-CONTENT-RANGE` | [RFC 9110 §15.3.7.1 — Single Part](rfc9110.md#15371-single-part) | `RackProof.Rack.judgeWritten` |
 | `HTTP-RESPONSE-206-MULTIPART` | [RFC 9110 §15.3.7.2 — Multiple Parts](rfc9110.md#15372-multiple-parts) | `RackProof.Rack.hasBoundaryParam`, `RackProof.Rack.isSingleRangeRequest`, `RackProof.Rack.judgeWritten`, `RackProof.Rack.judgeWritten_206_multipart_boundary`, `RackProof.Rack.judgeWritten_206_multipart_single_range` |
-| `HTTP-RESPONSE-301-LOCATION` | [RFC 9110 §15.4.2 — 301 Moved Permanently](rfc9110.md#1542-301-moved-permanently) | `RackProof.Rack.judgeWritten` |
+| `HTTP-RESPONSE-301-LOCATION` | [RFC 9110 §15.4.2 — 301 Moved Permanently](rfc9110.md#1542-301-moved-permanently) | `RackProof.Rack.isUriReference`, `RackProof.Rack.judgeWritten`, `RackProof.Rack.judgeWritten_own_301_location_syntax` |
 | `HTTP-RESPONSE-304-FIELDS` | [RFC 9110 §15.4.5 — 304 Not Modified](rfc9110.md#1545-304-not-modified) | `RackProof.Rack.responseFor` |
 | `HTTP-ERROR-RESPONSE-EXPLANATION` | [RFC 9110 §15.5 — Client Error 4xx](rfc9110.md#155-client-error-4xx) | `RackProof.Rack.judgeWritten` |
 | `HTTP-RESPONSE-408-CLOSE` | [RFC 9110 §15.5.9 — 408 Request Timeout](rfc9110.md#1559-408-request-timeout) | `RackProof.Rack.judgeWritten` |
