@@ -446,12 +446,15 @@ private theorem frame_refuse_noAccept (req : Request) (rest : Bytes) (r : NonAcc
               simp only [NonAccept.toOutcome, Outcome.NoAccept, Outcome.AllAccepts]
               exact advising_noAccept _ _ _ _ _ _
             · split at hf
-              · cases hdc : decodeChunked false rest with
+              · unfold frameKnownCodings at hf
+                dsimp only at hf
+                cases hdc : decodeChunked false rest with
                 | done c t e w =>
                   rw [hdc] at hf
-                  cases c with
-                  | nil => cases hf
-                  | cons _ _ => injection hf with h; subst h; simp [NonAccept.toOutcome]
+                  dsimp only at hf
+                  split at hf
+                  · cases hf
+                  · injection hf with h; subst h; simp [NonAccept.toOutcome]
                 | incomplete _ =>
                   rw [hdc] at hf
                   injection hf with h; subst h
@@ -1416,11 +1419,13 @@ theorem interpret_te_and_cl_chunked_and_close (req : Request) (n : Nat) (rest : 
           · split at hfr
             · cases hfr
             · split at hfr
-              · cases hdc : decodeChunked false rest with
+              · unfold frameKnownCodings at hfr
+                cases hdc : decodeChunked false rest with
                 | done c t e w =>
                   rw [hdc] at hfr
                   cases c with
                   | nil =>
+                    simp only [decodeKnownCoding, ↓reduceIte] at hfr
                     injection hfr with hc ht hw _ _ _ hcl_eq _
                     subst hc hw
                     have hclose_eq : close = some Req.teCloseAfter := by
@@ -1429,7 +1434,9 @@ theorem interpret_te_and_cl_chunked_and_close (req : Request) (n : Nat) (rest : 
                     refine ⟨?_, ?_⟩
                     · simpa [expectations, hs_body, hs_wire] using hcd
                     · simpa [expectations] using hs_close _ hclose_eq
-                  | cons _ _ => cases hfr
+                  | cons _ _ =>
+                    simp only [decodeKnownCoding, List.cons_ne_nil, ↓reduceIte, hcl'] at hfr
+                    cases hfr
                 | incomplete _ => rw [hdc] at hfr; cases hfr
                 | malformed _ => rw [hdc] at hfr; cases hfr
               · cases hfr
@@ -1987,14 +1994,16 @@ theorem frame_body_wire_le {req : Request} {rest content : Bytes} {trailers : Li
           · split at hf
             · cases hf
             · split at hf
-              · cases hdc : decodeChunked false rest with
+              · unfold frameKnownCodings at hf
+                dsimp only at hf
+                cases hdc : decodeChunked false rest with
                 | done c t e w =>
                   rw [hdc] at hf
-                  cases c with
-                  | nil =>
-                    injection hf with _ _ hw; subst hw
+                  dsimp only at hf
+                  split at hf
+                  · injection hf with _ _ hw; subst hw
                     exact decodeChunked_wire_le hdc
-                  | cons _ _ => cases hf
+                  · cases hf
                 | incomplete _ => rw [hdc] at hf; cases hf
                 | malformed _ => rw [hdc] at hf; cases hf
               · cases hf
@@ -2052,12 +2061,15 @@ private theorem frame_refuse_allAfter_le {req : Request} {rest : Bytes} {r : Non
               simp only [NonAccept.toOutcome, Outcome.AllAfter]
               exact advising_allAfter _ _ _ _ _ haf
             · split at hf
-              · cases hdc : decodeChunked false rest with
+              · unfold frameKnownCodings at hf
+                dsimp only at hf
+                cases hdc : decodeChunked false rest with
                 | done c t e w =>
                   rw [hdc] at hf
-                  cases c with
-                  | nil => cases hf
-                  | cons _ _ => injection hf with h; subst h; simp [NonAccept.toOutcome]
+                  dsimp only at hf
+                  split at hf
+                  · cases hf
+                  · injection hf with h; subst h; simp [NonAccept.toOutcome]
                 | incomplete _ =>
                   rw [hdc] at hf
                   injection hf with h; subst h
