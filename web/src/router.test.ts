@@ -117,5 +117,14 @@ describe("path-based URL router", () => {
       rule: "HTTP-HOST-DUPLICATE",
       oracle: "1",
     });
+
+    expect(parseUrl("/spec/http-rfc9112?gap=7-chunked-transfer-coding", "/")).toEqual({
+      view: "spec",
+      doc: "http-rfc9112",
+      gap: "7-chunked-transfer-coding",
+    });
+    expect(buildUrl({ view: "spec", doc: "http-rfc9112", gap: "7-chunked-transfer-coding" }, "/")).toBe(
+      "/spec/http-rfc9112?gap=7-chunked-transfer-coding",
+    );
   });
 });

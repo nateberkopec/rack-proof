@@ -336,7 +336,8 @@ class SpecViewerTest < Minitest::Test
     assert_operator rfc9112[:partial_sections], :>, 0
 
     assert_includes rfc9112[:html], '<section class="scope-partial" data-scope="partial">'
-    assert_includes rfc9112[:html], '<span class="scope-partial-badge">Partial</span>'
+    assert_includes rfc9112[:html], 'class="scope-gap-link"'
+    assert_includes rfc9112[:html], ">partially modeled</button>"
     assert rfc9112[:toc].any? { |t| t[:partial] }
 
     # Verify SpecViewer renders definition lists (<dl>/<dt>/<dd>) and GFM tables cleanly.
@@ -366,7 +367,8 @@ class SpecViewerTest < Minitest::Test
       { "72-host-and-authority" => synthetic_entry }
     )
     assert_includes synthetic_html, '<section class="scope-unmodeled" data-scope="unmodeled">'
-    assert_includes synthetic_html, '<span class="scope-unmodeled-badge">Unmodeled</span>'
+    assert_includes synthetic_html, 'class="scope-gap-link"'
+    assert_includes synthetic_html, ">not modeled</button>"
     assert_equal 1, synthetic_counts[:unmodeled]
     assert synthetic_toc.any? { |t| t[:unmodeled] }
 

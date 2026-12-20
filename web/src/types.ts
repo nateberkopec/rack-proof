@@ -60,6 +60,12 @@ export interface TocItem {
   reason?: string | null;
 }
 
+export interface ScopeGap {
+  kind: "unmodeled" | "partial";
+  title: string;
+  reason: string;
+}
+
 export interface DocContent {
   id: string;
   path: string;
@@ -72,6 +78,7 @@ export interface DocContent {
   unmodeled_sections: number;
   out_of_scope_sections: number;
   toc: TocItem[];
+  gaps?: Record<string, ScopeGap>;
   html: string;
 }
 

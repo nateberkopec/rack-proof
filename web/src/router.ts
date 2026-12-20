@@ -13,6 +13,7 @@ export interface SpecRoute {
   doc?: string;
   section?: string;
   rule?: string;
+  gap?: string;
   q?: string;
   open?: string[];
   expand?: string[];
@@ -90,6 +91,7 @@ export function parseUrl(input: string, base?: string): RouteState {
   if (head === "spec") {
     const doc = segments[1] || params.get("doc") || undefined;
     const rule = params.get("rule") || undefined;
+    const gap = params.get("gap") || undefined;
     const section = hash || params.get("section") || undefined;
     const q = params.get("q") || undefined;
     const open = splitCsv(params.get("open"));
@@ -108,6 +110,7 @@ export function parseUrl(input: string, base?: string): RouteState {
     if (doc) route.doc = doc;
     if (section) route.section = section;
     if (rule) route.rule = rule;
+    if (gap) route.gap = gap;
     if (q) route.q = q;
     if (open) route.open = open;
     if (expand) route.expand = expand;
@@ -182,6 +185,7 @@ export function buildUrl(state: RouteState, base?: string): string {
   } else if (state.view === "spec") {
     path = state.doc ? `${prefix}/spec/${encodeURIComponent(state.doc)}` : `${prefix}/spec`;
     if (state.rule) params.set("rule", state.rule);
+    if (state.gap) params.set("gap", state.gap);
     if (state.q) params.set("q", state.q);
     if (state.open && state.open.length > 0) params.set("open", state.open.join(","));
     if (state.expand && state.expand.length > 0) params.set("expand", state.expand.join(","));

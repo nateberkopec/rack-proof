@@ -180,6 +180,13 @@ export function SpecView({ route, manifest, rules, onNavigate, onOpenPalette }: 
     });
     setRuleGroupIds(derivedGroup.length > 1 ? derivedGroup : activeRule ? [activeRule.id] : []);
 
+    // Highlight active gap link if any
+    container.querySelectorAll<HTMLElement>(".scope-gap-link").forEach((el) => {
+      const full = el.dataset.gap || "";
+      const short = shortAnchor(full, activeDocId);
+      el.classList.toggle("is-selected", Boolean(route.gap && (route.gap === short || route.gap === full)));
+    });
+
     // 2. Sync out-of-scope <details> from route.open
     const openSet = new Set(route.open || []);
     syncingDetailsRef.current = true;
@@ -203,7 +210,7 @@ export function SpecView({ route, manifest, rules, onNavigate, onOpenPalette }: 
     } else if (firstMatchedSentence) {
       (firstMatchedSentence as HTMLElement).scrollIntoView({ behavior: "smooth", block: "center" });
     }
-  }, [docContent, activeDocId, activeRule?.id, route.section, route.open?.join(","), route.server, rules]);
+  }, [docContent, activeDocId, activeRule?.id, route.section, route.gap, route.open?.join(","), route.server, rules]);
 
   // Event delegation on rendered spec HTML (.spec-sentence, .heading-anchor, details.scope-out)
   useEffect(() => {
@@ -224,11 +231,26 @@ export function SpecView({ route, manifest, rules, onNavigate, onOpenPalette }: 
             view: "spec",
             doc: activeDocId,
             rule: ids[0],
+            gap: undefined,
             expand: undefined,
             oracle: route.oracle ? "1" : undefined,
           };
           onNavigate(next);
         }
+        return;
+      }
+
+      const gapBtn = target.closest<HTMLElement>(".scope-gap-link");
+      if (gapBtn && gapBtn.dataset.gap) {
+        onNavigate({
+          ...route,
+          view: "spec",
+          doc: activeDocId,
+          rule: undefined,
+          gap: shortAnchor(gapBtn.dataset.gap, activeDocId),
+          expand: undefined,
+          oracle: undefined,
+        });
         return;
       }
 
@@ -897,12 +919,51 @@ export function SpecView({ route, manifest, rules, onNavigate, onOpenPalette }: 
             );
           })()}
 
-          {!activeRule ? (
-            <div class="inspector-empty">
-              <h2>Select an underlined sentence</h2>
-              <p>Click any underlined sentence in the specification to see its Lean 4 definition and test request.</p>
-            </div>
-          ) : (
+          {!activeRule ? (() => {
+            const activeGap =
+              route.gap && docContent?.gaps
+                ? docContent.gaps[route.gap] || docContent.gaps[`${activeDocId}--${route.gap}`]
+                : null;
+            if (activeGap) {
+              return (
+                <div class="gap-inspector">
+                  <div class="inspector-header">
+                    <span class="req-id">{activeGap.title}</span>
+                    <span class="gap-status-tag">
+                      {activeGap.kind === "unmodeled" ? "Not modeled" : "Partially modeled"}
+                    </span>
+                  </div>
+                  <p class="req-summary">
+                    {activeGap.kind === "unmodeled"
+                      ? "This section is in scope for Rack Proof, but is not currently modeled in the Lean 4 oracle."
+                      : "Some requirements in this section are wired to the Lean 4 oracle, while other parts are not yet modeled."}
+                  </p>
+                  {activeGap.reason && (
+                    <div class="inspector-section">
+                      <div class="section-title">Scope note</div>
+                      <p class="req-summary" style="margin-bottom:0">{activeGap.reason}</p>
+                    </div>
+                  )}
+                  <div class="inspector-section">
+                    <a
+                      class="results-section-link"
+                      href={`${manifest.repo_url}/blob/${manifest.ref}/docs/scope.md`}
+                      target="_blank"
+                      rel="noopener"
+                    >
+                      View docs/scope.md on GitHub
+                    </a>
+                  </div>
+                </div>
+              );
+            }
+            return (
+              <div class="inspector-empty">
+                <h2>Select an underlined sentence</h2>
+                <p>Click any underlined sentence in the specification to see its Lean 4 definition and test request.</p>
+              </div>
+            );
+          })() : (
             <div>
               {ruleGroupIds.length > 1 && (
                 <div class="rule-switcher">
