@@ -2,6 +2,7 @@
 
 require "json"
 require "rack_proof"
+require_relative "../witnesses"
 
 # Shared infrastructure for wiring verbatim specification documents under docs/
 # (Rack 3.2.9 SPEC, RFC sections, and the Rack Proof Security Policy) to their
@@ -82,6 +83,12 @@ module SpecRules
     unless JSON.generate(verdict.raw).include?("\"#{id}\"")
       raise "the oracle's #{verdict.kind} verdict does not cite #{id}"
     end
+
+    # Prove bi-directional non-vacuity: the oracle must accept a conforming
+    # transcript and reject a violating one citing this exact requirement ID
+    # (or, for audited pure-permission :should rules, accept the permitted
+    # behavior while rejecting the same behavior on a control request).
+    RackProofTest::Witnesses.verify!(RackProofTest::ORACLE, id)
 
     @verified[id] = true
   end
