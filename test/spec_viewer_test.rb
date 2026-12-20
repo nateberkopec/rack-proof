@@ -382,11 +382,16 @@ class SpecViewerTest < Minitest::Test
 
     html = viewer.render_html(data)
     assert_includes html, "const ORACLE_PRESETS ="
-    assert_includes html, 'id="panel-oracle"'
+    assert_includes html, 'id="panel-oracle" class="oracle-panel is-static"'
+    assert_includes html, 'id="tab-oracle" aria-selected="false" aria-controls="panel-oracle">Verdicts<'
+    assert_includes html, 'id="oracle-engine-status"'
+    assert_includes html, ">Pre-computed<"
+    assert_includes html, 'id="oracle-wire-preview"'
     assert_includes html, 'id="oracle-wire"'
+    assert_includes html, "Inspect verdict"
+    assert_includes html, "Try in Oracle"
     assert_includes html, "function initOracleExplorer("
     assert_includes html, "function renderVerdict("
-    assert_includes html, "Try in Oracle"
   end
 
   def test_oracle_server_serves_spec_and_live_lean_verdicts
