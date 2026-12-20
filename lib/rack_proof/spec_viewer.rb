@@ -89,10 +89,18 @@ module RackProof
     RFC_LABELS = {
       1945 => "HTTP/1.0",
       3875 => "CGI/1.1",
+      3986 => "URI Syntax",
+      5234 => "ABNF",
+      5789 => "PATCH Method",
       6265 => "HTTP Cookies",
-      6455 => "WebSocket Protocol",
-      6585 => "Additional Status Codes",
+      6455 => "WebSocket",
+      6585 => "Status Codes",
+      6874 => "IPv6 Zone IDs",
+      7239 => "Forwarded Header",
+      7405 => "Case-Sensitive ABNF",
+      8297 => "103 Early Hints",
       9110 => "HTTP Semantics",
+      9111 => "HTTP Caching",
       9112 => "HTTP/1.1",
       9931 => "Optimistic Transitions"
     }.freeze
@@ -356,9 +364,9 @@ module RackProof
               --fail-fg: #82071e;
               --fail-bg: #ffebe9;
               --reject-border: rgba(130, 7, 30, 0.25);
-              --choice-fg: #6639ba;
-              --choice-bg: #fbefff;
-              --choice-border: rgba(102, 57, 186, 0.25);
+              --choice-fg: #1f2328;
+              --choice-bg: #f6f8fa;
+              --choice-border: #d1d9e0;
               --warn-fg: #9a6700;
               --warn-bg: #fff8c5;
               --incomplete-border: rgba(154, 103, 0, 0.3);
@@ -393,9 +401,9 @@ module RackProof
                 --fail-fg: #f85149;
                 --fail-bg: #2c1619;
                 --reject-border: rgba(248, 81, 73, 0.35);
-                --choice-fg: #bc8cff;
-                --choice-bg: rgba(163, 113, 247, 0.16);
-                --choice-border: rgba(188, 140, 255, 0.35);
+                --choice-fg: #e6edf3;
+                --choice-bg: #161b22;
+                --choice-border: #30363d;
                 --warn-fg: #d29922;
                 --warn-bg: rgba(187, 128, 9, 0.16);
                 --incomplete-border: rgba(210, 153, 34, 0.35);
@@ -626,7 +634,23 @@ module RackProof
               padding: 0.25rem 0.45rem 0.3rem;
             }
 
+            .nav-section {
+              margin-bottom: 0.75rem;
+            }
+
+            .nav-section:last-child {
+              margin-bottom: 0;
+            }
+
+            .nav-section-heading {
+              font-size: 0.73rem;
+              font-weight: 600;
+              color: var(--muted);
+              padding: 0.15rem 0.48rem 0.25rem;
+            }
+
             .nav-group {
+              margin-top: 0.25rem;
               margin-bottom: 0.15rem;
             }
 
@@ -636,12 +660,12 @@ module RackProof
               align-items: center;
               justify-content: space-between;
               gap: 0.4rem;
-              padding: 0.34rem 0.45rem;
+              padding: 0.28rem 0.48rem;
               border-radius: 5px;
               cursor: pointer;
-              font-size: 0.81rem;
-              font-weight: 600;
-              color: var(--fg);
+              font-size: 0.78rem;
+              font-weight: 500;
+              color: var(--muted);
               user-select: none;
             }
 
@@ -649,6 +673,7 @@ module RackProof
 
             .nav-group-summary:hover {
               background: rgba(128, 128, 128, 0.1);
+              color: var(--fg);
             }
 
             .nav-group-title {
@@ -691,7 +716,7 @@ module RackProof
             }
 
             .nav-group-list {
-              padding: 0.1rem 0 0.3rem 0.6rem;
+              padding: 0.1rem 0 0.2rem 0.55rem;
             }
 
             .nav-doc-btn {
@@ -700,13 +725,13 @@ module RackProof
               border: 0;
               background: transparent;
               display: flex;
-              align-items: center;
+              align-items: baseline;
               justify-content: space-between;
               gap: 0.45rem;
               text-align: left;
               font-family: var(--font-sans);
               font-size: 0.79rem;
-              color: var(--muted);
+              color: var(--fg);
               padding: 0.28rem 0.48rem;
               border-radius: 5px;
               cursor: pointer;
@@ -715,7 +740,6 @@ module RackProof
 
             .nav-doc-btn:hover {
               background: rgba(128, 128, 128, 0.1);
-              color: var(--fg);
             }
 
             .nav-doc-btn.is-active {
@@ -724,14 +748,31 @@ module RackProof
               font-weight: 600;
             }
 
+            .nav-doc-btn.is-active .nav-doc-sub,
             .nav-doc-btn.is-active .nav-count {
               color: var(--must);
             }
 
             .nav-doc-label {
+              display: inline-flex;
+              align-items: baseline;
+              gap: 0.35rem;
+              min-width: 0;
               overflow: hidden;
               text-overflow: ellipsis;
               white-space: nowrap;
+            }
+
+            .nav-doc-title {
+              flex-shrink: 0;
+            }
+
+            .nav-doc-sub {
+              font-weight: 400;
+              font-size: 0.73rem;
+              color: var(--muted);
+              overflow: hidden;
+              text-overflow: ellipsis;
             }
 
             .toc-block {
@@ -805,10 +846,10 @@ module RackProof
               display: flex;
               align-items: center;
               flex-wrap: wrap;
-              gap: 0.5rem 0.9rem;
+              gap: 0.35rem 1rem;
               font-size: 0.8rem;
               color: var(--muted);
-              margin-bottom: 0.9rem;
+              margin: -0.35rem 0 1.25rem;
             }
 
             .doc-meta-link {
@@ -857,14 +898,13 @@ module RackProof
 
             /* Collapsible out-of-scope sections */
             details.scope-out {
-              margin: 0.65rem 0;
-              border: 1px solid var(--border-subtle);
-              border-radius: 6px;
-              background: var(--surface);
+              margin: 0.75rem 0;
+              border-top: 1px solid var(--border-subtle);
+              border-bottom: 1px solid var(--border-subtle);
             }
 
             details.scope-out-intro {
-              margin: 0.45rem 0 0.9rem;
+              margin: 0.5rem 0 1rem;
             }
 
             details.scope-out > summary.scope-out-summary {
@@ -874,10 +914,9 @@ module RackProof
               align-items: baseline;
               flex-wrap: wrap;
               gap: 0.35rem 0.55rem;
-              padding: 0.52rem 0.75rem;
+              padding: 0.5rem 0.25rem;
               color: var(--muted);
               user-select: none;
-              border-radius: 6px;
             }
 
             details.scope-out > summary.scope-out-summary::-webkit-details-marker {
@@ -886,13 +925,10 @@ module RackProof
 
             details.scope-out > summary.scope-out-summary:hover {
               color: var(--fg);
-              background: rgba(128, 128, 128, 0.06);
             }
 
             details.scope-out[open] > summary.scope-out-summary {
               border-bottom: 1px solid var(--border-subtle);
-              border-bottom-left-radius: 0;
-              border-bottom-right-radius: 0;
             }
 
             .scope-caret {
@@ -920,28 +956,19 @@ module RackProof
             .scope-out-summary.scope-l6 .scope-heading { font-size: 0.88rem; }
 
             .scope-badge {
-              font-size: 0.68rem;
-              font-weight: 600;
-              text-transform: uppercase;
-              letter-spacing: 0.03em;
-              padding: 0.1rem 0.42rem;
-              border-radius: 999px;
-              border: 1px solid var(--border);
-              background: var(--bg);
+              font-size: 0.78rem;
+              font-weight: 500;
               color: var(--muted);
               flex-shrink: 0;
             }
 
             .scope-reason {
               font-size: 0.8rem;
-              color: var(--muted);
+              color: var(--faint);
             }
 
             .scope-out-body {
-              padding: 0.85rem 1.05rem 0.35rem;
-              background: var(--bg);
-              border-bottom-left-radius: 6px;
-              border-bottom-right-radius: 6px;
+              padding: 0.85rem 0.5rem 0.35rem 1.2rem;
               font-size: 0.93rem;
             }
 
@@ -957,24 +984,19 @@ module RackProof
               align-items: baseline;
               flex-wrap: wrap;
               gap: 0.35rem 0.55rem;
-              font-size: 0.8rem;
-              color: var(--warn-fg);
-              background: var(--warn-bg);
-              border: 1px solid rgba(154, 103, 0, 0.28);
-              padding: 0.36rem 0.65rem;
-              border-radius: 6px;
-              margin: 0.25rem 0 0.85rem;
+              font-size: 0.82rem;
+              color: var(--muted);
+              background: var(--surface);
+              border-left: 3px solid var(--warn-fg);
+              padding: 0.4rem 0.75rem;
+              margin: 0.35rem 0 0.9rem;
             }
 
             .scope-unmodeled-badge,
             .scope-partial-badge {
-              font-size: 0.68rem;
+              font-size: 0.78rem;
               font-weight: 600;
-              text-transform: uppercase;
-              letter-spacing: 0.03em;
-              padding: 0.08rem 0.42rem;
-              border-radius: 999px;
-              border: 1px solid currentColor;
+              color: var(--warn-fg);
               flex-shrink: 0;
             }
 
@@ -1187,10 +1209,9 @@ module RackProof
             .interpretation-box {
               font-size: 0.82rem;
               line-height: 1.5;
-              background: var(--warn-bg);
-              border: 1px solid rgba(154, 103, 0, 0.28);
-              border-radius: 6px;
-              padding: 0.55rem 0.75rem;
+              background: var(--surface);
+              border-left: 3px solid var(--warn-fg);
+              padding: 0.55rem 0.8rem;
               margin: 0 0 1rem;
               color: var(--fg);
             }
@@ -1199,18 +1220,13 @@ module RackProof
               display: flex;
               align-items: baseline;
               flex-wrap: wrap;
-              gap: 0.4rem;
-              margin-bottom: 0.3rem;
+              gap: 0.35rem 0.5rem;
+              margin-bottom: 0.25rem;
             }
 
             .interpretation-badge {
-              font-size: 0.68rem;
+              font-size: 0.76rem;
               font-weight: 600;
-              text-transform: uppercase;
-              letter-spacing: 0.03em;
-              padding: 0.06rem 0.4rem;
-              border-radius: 999px;
-              border: 1px solid var(--warn-fg);
               color: var(--warn-fg);
             }
 
@@ -1518,48 +1534,6 @@ module RackProof
               font-size: 0.72rem;
             }
 
-            /* Topbar oracle launcher */
-            .topbar-oracle-btn {
-              appearance: none;
-              display: inline-flex;
-              align-items: center;
-              gap: 0.4rem;
-              border: 1px solid var(--border);
-              background: var(--surface);
-              color: var(--fg);
-              font-family: var(--font-sans);
-              font-size: 0.8rem;
-              font-weight: 500;
-              padding: 0.3rem 0.65rem;
-              border-radius: 5px;
-              cursor: pointer;
-              white-space: nowrap;
-            }
-
-            .topbar-oracle-btn:hover {
-              border-color: var(--must);
-              color: var(--must);
-            }
-
-            .topbar-oracle-btn.is-active {
-              background: var(--must-bg);
-              border-color: var(--must);
-              color: var(--must);
-            }
-
-            .engine-dot {
-              width: 7px;
-              height: 7px;
-              border-radius: 50%;
-              background: var(--faint);
-              flex-shrink: 0;
-            }
-
-            .engine-dot.is-live {
-              background: var(--pass-fg);
-              box-shadow: 0 0 0 2px var(--accept-bg);
-            }
-
             /* Inspector pane shell with pinned Rule / Oracle tabs */
             .inspector {
               display: flex;
@@ -1573,31 +1547,28 @@ module RackProof
               align-items: center;
               justify-content: space-between;
               gap: 0.5rem;
-              padding: 0.55rem 1.15rem;
-              background: var(--surface);
+              padding: 0 1.25rem;
+              background: var(--bg);
               border-bottom: 1px solid var(--border);
               flex-shrink: 0;
             }
 
             .tab-group {
               display: inline-flex;
-              background: var(--bg);
-              border: 1px solid var(--border);
-              border-radius: 6px;
-              padding: 2px;
-              gap: 2px;
+              gap: 1.1rem;
             }
 
             .inspector-tab {
               appearance: none;
               border: 0;
+              border-bottom: 2px solid transparent;
               background: transparent;
               color: var(--muted);
               font-family: var(--font-sans);
-              font-size: 0.79rem;
+              font-size: 0.82rem;
               font-weight: 500;
-              padding: 0.24rem 0.68rem;
-              border-radius: 4px;
+              padding: 0.55rem 0.1rem;
+              margin-bottom: -1px;
               cursor: pointer;
             }
 
@@ -1606,22 +1577,16 @@ module RackProof
             }
 
             .inspector-tab.is-active {
-              background: var(--must);
-              color: #ffffff;
+              color: var(--fg);
+              font-weight: 600;
+              border-bottom-color: var(--must);
             }
 
             .engine-status {
-              display: inline-flex;
-              align-items: center;
-              gap: 0.38rem;
               font-size: 0.74rem;
-              color: var(--muted);
-              white-space: nowrap;
-            }
-
-            .engine-status.is-live {
               color: var(--pass-fg);
               font-weight: 500;
+              white-space: nowrap;
             }
 
             .inspector-scroll {
@@ -1709,36 +1674,6 @@ module RackProof
               outline: 2px solid var(--must);
               outline-offset: -1px;
               border-color: var(--must);
-            }
-
-            .oracle-quick-chips {
-              display: flex;
-              flex-wrap: wrap;
-              gap: 0.32rem;
-            }
-
-            .oracle-chip {
-              appearance: none;
-              border: 1px solid var(--border);
-              background: var(--surface);
-              color: var(--muted);
-              font-family: var(--font-sans);
-              font-size: 0.72rem;
-              padding: 0.18rem 0.48rem;
-              border-radius: 4px;
-              cursor: pointer;
-            }
-
-            .oracle-chip:hover {
-              border-color: var(--must);
-              color: var(--fg);
-            }
-
-            .oracle-chip.is-active {
-              background: var(--must-bg);
-              border-color: var(--must);
-              color: var(--must);
-              font-weight: 500;
             }
 
             .oracle-editor-wrap {
@@ -1873,30 +1808,29 @@ module RackProof
 
             /* App response config */
             .oracle-app-config {
-              border: 1px solid var(--border-subtle);
-              border-radius: 6px;
-              background: var(--surface);
+              border-top: 1px solid var(--border-subtle);
+              padding-top: 0.35rem;
             }
 
             .oracle-app-config > summary {
               cursor: pointer;
-              padding: 0.42rem 0.65rem;
-              font-size: 0.76rem;
+              padding: 0.2rem 0;
+              font-size: 0.78rem;
               font-weight: 500;
               color: var(--muted);
               user-select: none;
             }
 
             .oracle-app-config[open] > summary {
-              border-bottom: 1px solid var(--border-subtle);
               color: var(--fg);
+              margin-bottom: 0.35rem;
             }
 
             .oracle-app-grid {
               display: grid;
               grid-template-columns: 110px 1fr;
               gap: 0.45rem 0.65rem;
-              padding: 0.65rem;
+              padding: 0.35rem 0 0.25rem;
               font-size: 0.76rem;
               align-items: center;
             }
@@ -1919,51 +1853,46 @@ module RackProof
 
             /* Verdict presentation */
             .oracle-notice {
-              padding: 0.6rem 0.75rem;
-              border-radius: 6px;
-              font-size: 0.78rem;
-              line-height: 1.45;
-              border: 1px solid var(--incomplete-border);
-              background: var(--warn-bg);
-              color: var(--warn-fg);
+              padding: 0.55rem 0.75rem;
+              font-size: 0.79rem;
+              line-height: 1.5;
+              border-left: 3px solid var(--border);
+              background: var(--surface);
+              color: var(--muted);
             }
 
             .oracle-notice code {
               font-family: var(--font-mono);
               font-size: 0.74rem;
+              color: var(--fg);
             }
 
             .verdict-banner {
-              border-radius: 6px;
-              padding: 0.7rem 0.85rem;
-              border: 1px solid var(--border);
+              padding: 0.55rem 0.8rem;
+              border-left: 3px solid var(--border);
               background: var(--surface);
             }
 
             .verdict-banner.v-accept {
-              background: var(--accept-bg);
-              border-color: var(--accept-border);
+              border-left-color: var(--pass-fg);
             }
 
             .verdict-banner.v-reject {
-              background: var(--fail-bg);
-              border-color: var(--reject-border);
+              border-left-color: var(--fail-fg);
             }
 
-            .verdict-banner.v-choice,
-            .verdict-banner.v-discouraged {
-              background: var(--choice-bg);
-              border-color: var(--choice-border);
+            .verdict-banner.v-choice {
+              border-left-color: var(--must);
             }
 
+            .verdict-banner.v-discouraged,
             .verdict-banner.v-incomplete {
-              background: var(--warn-bg);
-              border-color: var(--incomplete-border);
+              border-left-color: var(--warn-fg);
             }
 
             .verdict-banner-top {
               display: flex;
-              align-items: center;
+              align-items: baseline;
               justify-content: space-between;
               flex-wrap: wrap;
               gap: 0.45rem;
@@ -1973,19 +1902,16 @@ module RackProof
               display: inline-flex;
               align-items: center;
               font-family: var(--font-mono);
-              font-size: 0.76rem;
-              font-weight: 700;
-              padding: 0.14rem 0.5rem;
-              border-radius: 4px;
-              letter-spacing: 0.01em;
+              font-size: 0.8rem;
+              font-weight: 600;
             }
 
-            .verdict-badge.v-accept { background: var(--pass-fg); color: #ffffff; }
-            .verdict-badge.v-reject { background: var(--fail-fg); color: #ffffff; }
-            .verdict-badge.v-choice,
-            .verdict-badge.v-discouraged { background: var(--choice-fg); color: #ffffff; }
-            .verdict-badge.v-incomplete { background: var(--warn-fg); color: #ffffff; }
-            .verdict-badge.v-unsupported { background: var(--muted); color: #ffffff; }
+            .verdict-badge.v-accept { color: var(--pass-fg); }
+            .verdict-badge.v-reject { color: var(--fail-fg); }
+            .verdict-badge.v-choice { color: var(--must); }
+            .verdict-badge.v-discouraged,
+            .verdict-badge.v-incomplete { color: var(--warn-fg); }
+            .verdict-badge.v-unsupported { color: var(--muted); }
 
             .verdict-metrics {
               display: flex;
@@ -2071,40 +1997,32 @@ module RackProof
             }
 
             .env-presence {
-              font-size: 0.69rem;
-              padding: 0.06rem 0.34rem;
-              border-radius: 3px;
-              background: var(--surface);
+              font-size: 0.72rem;
               color: var(--muted);
               white-space: nowrap;
             }
 
             .env-presence.is-required {
-              color: var(--must);
-              background: var(--must-bg);
+              color: var(--fg);
+              font-weight: 500;
             }
 
             .env-presence.is-recommended {
               color: var(--should);
-              background: var(--should-bg);
             }
 
             .absent-list {
               display: flex;
               flex-wrap: wrap;
-              gap: 0.35rem;
+              gap: 0.4rem 0.9rem;
             }
 
             .absent-pill {
               display: inline-flex;
-              align-items: center;
-              gap: 0.3rem;
+              align-items: baseline;
+              gap: 0.35rem;
               font-family: var(--font-mono);
-              font-size: 0.72rem;
-              padding: 0.16rem 0.45rem;
-              border-radius: 4px;
-              background: var(--surface);
-              border: 1px solid var(--border-subtle);
+              font-size: 0.73rem;
               color: var(--fg);
             }
 
@@ -2128,14 +2046,17 @@ module RackProof
             .alt-list {
               display: flex;
               flex-direction: column;
-              gap: 0.55rem;
+              gap: 0.75rem;
             }
 
             .alt-card {
-              border: 1px solid var(--border);
-              border-radius: 6px;
-              padding: 0.6rem 0.72rem;
-              background: var(--bg);
+              border-left: 2px solid var(--border);
+              padding: 0.15rem 0 0.15rem 0.75rem;
+            }
+
+            .alt-card .alt-card {
+              margin-top: 0.45rem;
+              border-left-color: var(--border-subtle);
             }
 
             .alt-card-head {
@@ -2317,11 +2238,6 @@ module RackProof
 
             #{results_link_html}
 
-            <button type="button" class="topbar-oracle-btn" id="open-oracle-btn" title="Open the interactive Lean 4 oracle explorer">
-              <span class="engine-dot" id="topbar-engine-dot" aria-hidden="true"></span>
-              <span>Live Oracle</span>
-            </button>
-
             <div class="topbar-right">
               <div class="search-box">
                 <input type="search" id="rule-search" class="search-input" placeholder="Search (/)" autocomplete="off">
@@ -2352,12 +2268,9 @@ module RackProof
               <div class="inspector-tabs">
                 <div class="tab-group" role="tablist" aria-label="Inspector mode">
                   <button type="button" role="tab" class="inspector-tab is-active" id="tab-rule" aria-selected="true" aria-controls="panel-rule">Rule</button>
-                  <button type="button" role="tab" class="inspector-tab" id="tab-oracle" aria-selected="false" aria-controls="panel-oracle">Live Oracle</button>
+                  <button type="button" role="tab" class="inspector-tab" id="tab-oracle" aria-selected="false" aria-controls="panel-oracle">Oracle</button>
                 </div>
-                <span class="engine-status" id="oracle-engine-status" title="Checking local Lean 4 oracle server">
-                  <span class="engine-dot" id="oracle-engine-dot" aria-hidden="true"></span>
-                  <span id="oracle-engine-label">Static presets</span>
-                </span>
+                <span class="engine-status" id="oracle-engine-status" hidden></span>
               </div>
 
               <div class="inspector-scroll">
@@ -2371,11 +2284,10 @@ module RackProof
                 <div id="panel-oracle" class="oracle-panel" role="tabpanel" aria-labelledby="tab-oracle" hidden>
                   <div class="oracle-preset-row">
                     <label class="oracle-label" for="oracle-preset">
-                      <span>Scenario or rule preset</span>
+                      <span>Preset</span>
                       <span class="oracle-label-hint" id="oracle-preset-desc"></span>
                     </label>
                     <select id="oracle-preset" class="oracle-select"></select>
-                    <div class="oracle-quick-chips" id="oracle-quick-chips"></div>
                   </div>
 
                   <div class="oracle-editor-wrap">
@@ -2385,21 +2297,21 @@ module RackProof
                         <button type="button" class="oracle-tool-btn" id="oracle-append-blank" title="Terminate request head with blank CRLF line">+ End head</button>
                         <button type="button" class="oracle-tool-btn" id="oracle-toggle-hex" aria-pressed="false">Hex dump</button>
                       </div>
-                      <button type="button" class="oracle-run-btn" id="oracle-run-btn">Run oracle</button>
+                      <button type="button" class="oracle-run-btn" id="oracle-run-btn">Run</button>
                     </div>
                     <textarea id="oracle-wire" class="oracle-wire-input" spellcheck="false" aria-label="Raw HTTP wire bytes"></textarea>
                     <pre id="oracle-hex-dump" class="oracle-hex-dump" hidden></pre>
                     <div class="oracle-editor-footer">
-                      <label class="oracle-crlf-toggle" title="Encode line breaks as CRLF (\\r\\n); uncheck to send raw LF (\\n)">
+                      <label class="oracle-crlf-toggle" title="Encode line breaks as CRLF (\\r\\n); supports \\r, \\n, \\t, \\xNN escapes">
                         <input type="checkbox" id="oracle-crlf-mode" checked>
-                        <span>Newlines as CRLF (supports \\r, \\n, \\t, \\xNN)</span>
+                        <span>CRLF line endings</span>
                       </label>
                       <span id="oracle-byte-count">0 bytes</span>
                     </div>
                   </div>
 
                   <details class="oracle-app-config" id="oracle-app-config">
-                    <summary>App response options (optional)</summary>
+                    <summary>App response</summary>
                     <div class="oracle-app-grid">
                       <label for="oracle-resp-status">Status</label>
                       <input type="number" id="oracle-resp-status" min="100" max="599" placeholder="200 (default)">
@@ -3114,7 +3026,6 @@ module RackProof
               const tabOracle = document.getElementById("tab-oracle");
               const panelRule = document.getElementById("panel-rule");
               const panelOracle = document.getElementById("panel-oracle");
-              const openBtn = document.getElementById("open-oracle-btn");
               if (tabRule) {
                 tabRule.classList.toggle("is-active", !isOracle);
                 tabRule.setAttribute("aria-selected", String(!isOracle));
@@ -3125,7 +3036,6 @@ module RackProof
               }
               if (panelRule) panelRule.hidden = isOracle;
               if (panelOracle) panelOracle.hidden = !isOracle;
-              if (openBtn) openBtn.classList.toggle("is-active", isOracle);
             }
 
             function hexToBytes(hex) {
@@ -3376,7 +3286,7 @@ module RackProof
 
               return `
                 <div class="oracle-block">
-                  <div class="oracle-block-title">Parsed request &amp; response contract</div>
+                  <div class="oracle-block-title">Parsed request</div>
                   <dl class="parsed-kv">
                     <dt>Request</dt><dd>${escapeHtml(method)} ${escapeHtml(target)} ${escapeHtml(version)}</dd>
                     <dt>Head length</dt><dd>${v.head_length} bytes (total consumed: ${v.consumed} bytes)</dd>
@@ -3466,7 +3376,7 @@ module RackProof
 
               return `
                 <div class="oracle-block">
-                  <div class="oracle-block-title">Cited requirements &amp; verbatim quotes <span class="oracle-block-count">${known.length}</span></div>
+                  <div class="oracle-block-title">Cited requirements <span class="oracle-block-count">${known.length}</span></div>
                   <div class="cited-list">${cards}</div>
                 </div>
               `;
@@ -3677,8 +3587,8 @@ module RackProof
                 renderHexDump(bytes, null);
                 resultEl.innerHTML = `
                   <div class="oracle-notice">
-                    <strong>Static preview mode:</strong> pre-computed Lean 4 verdicts are available for all ${ORACLE_PRESETS.length} presets and ${RULE_ORDER.length} rule probes.
-                    To evaluate arbitrary edited wire bytes live against the Lean 4 binary, run <code>bundle exec script/serve-spec-viewer</code>.
+                    Evaluating custom input requires the local server: run <code>bundle exec script/serve-spec-viewer</code>.
+                    Choose a preset above to inspect pre-computed verdicts.
                   </div>
                 `;
               }
@@ -3707,10 +3617,6 @@ module RackProof
               if (headerEl) headerEl.value = "";
               if (readsEl) readsEl.checked = respondSpec && respondSpec.reads_body === false ? false : true;
 
-              document.querySelectorAll(".oracle-chip").forEach((chip) => {
-                chip.classList.toggle("is-active", chip.dataset.presetId === selectValue);
-              });
-
               runOracle();
             }
 
@@ -3723,7 +3629,6 @@ module RackProof
 
             function initOracleExplorer() {
               const presetSelect = document.getElementById("oracle-preset");
-              const chipsEl = document.getElementById("oracle-quick-chips");
               if (!presetSelect) return;
 
               const curatedGroup = document.createElement("optgroup");
@@ -3747,21 +3652,6 @@ module RackProof
               });
               presetSelect.appendChild(rulesGroup);
 
-              const quickIds = ["accept-get", "reject-dup-host", "choice-obs-fold", "choice-te-cl", "incomplete-head"];
-              if (chipsEl) {
-                chipsEl.innerHTML = quickIds.map((id) => {
-                  const p = ORACLE_PRESETS.find((x) => x.id === id);
-                  if (!p) return "";
-                  return `<button type="button" class="oracle-chip" data-preset-id="preset:${escapeHtml(p.id)}">${escapeHtml(p.label)}</button>`;
-                }).join("");
-                chipsEl.querySelectorAll(".oracle-chip").forEach((btn) => {
-                  btn.addEventListener("click", () => {
-                    presetSelect.value = btn.dataset.presetId;
-                    presetSelect.dispatchEvent(new Event("change"));
-                  });
-                });
-              }
-
               presetSelect.addEventListener("change", () => {
                 const val = presetSelect.value;
                 if (val.startsWith("preset:")) {
@@ -3775,9 +3665,6 @@ module RackProof
 
               document.getElementById("tab-rule")?.addEventListener("click", () => setInspectorTab("rule"));
               document.getElementById("tab-oracle")?.addEventListener("click", () => setInspectorTab("oracle"));
-              document.getElementById("open-oracle-btn")?.addEventListener("click", () => {
-                setInspectorTab(activeInspectorTab === "oracle" ? "rule" : "oracle");
-              });
 
               const wireEl = document.getElementById("oracle-wire");
               const scheduleRun = () => {
@@ -3843,15 +3730,12 @@ module RackProof
                   .then((info) => {
                     if (info && info.status === "ok") {
                       oracleLive = true;
-                      const dot1 = document.getElementById("oracle-engine-dot");
-                      const dot2 = document.getElementById("topbar-engine-dot");
                       const statusEl = document.getElementById("oracle-engine-status");
-                      const labelEl = document.getElementById("oracle-engine-label");
-                      dot1?.classList.add("is-live");
-                      dot2?.classList.add("is-live");
-                      statusEl?.classList.add("is-live");
-                      if (statusEl) statusEl.title = `Connected to ${info.engine} (protocol ${info.protocol})`;
-                      if (labelEl) labelEl.textContent = "Live Lean 4 oracle";
+                      if (statusEl) {
+                        statusEl.textContent = "Local oracle";
+                        statusEl.title = `Connected to ${info.engine} (protocol ${info.protocol})`;
+                        statusEl.hidden = false;
+                      }
                       runOracle();
                     }
                   })
@@ -4794,33 +4678,88 @@ module RackProof
       html
     end
 
+    def render_nav_doc_button(doc, first_doc_id, title: nil, sub: nil)
+      active = doc[:id] == first_doc_id ? " is-active" : ""
+      label_title = title || doc[:short_title]
+      sub_html = sub && !sub.empty? ? %(<span class="nav-doc-sub">#{CGI.escapeHTML(sub)}</span>) : ""
+      count_html = doc[:rule_count].positive? ? %(<span class="nav-count">#{doc[:rule_count]}</span>) : ""
+      <<~ITEM.chomp
+        <button type="button" class="nav-doc-btn#{active}" data-doc="#{CGI.escapeHTML(doc[:id])}" title="#{CGI.escapeHTML(doc[:title])}">
+          <span class="nav-doc-label"><span class="nav-doc-title">#{CGI.escapeHTML(label_title)}</span>#{sub_html}</span>
+          #{count_html}
+        </button>
+      ITEM
+    end
+
+    def render_nav_entry(group, first_doc_id)
+      if group[:docs].length == 1
+        d = group[:docs].first
+        title = group[:id] == "rack-spec" ? "Rack #{d[:source]["version"]}" : group[:title]
+        sub = group[:id] == "rack-spec" ? "" : group[:sub]
+        return render_nav_doc_button(d, first_doc_id, title: title, sub: sub)
+      end
+
+      is_open = group[:docs].any? { |d| d[:id] == first_doc_id }
+      open_attr = is_open ? " open" : ""
+      sub_html = group[:sub].empty? ? "" : %(<span class="nav-group-sub">#{CGI.escapeHTML(group[:sub])}</span>)
+      items_html = group[:docs].map { |d| render_nav_doc_button(d, first_doc_id) }.join("\n")
+
+      <<~GROUP.chomp
+        <details class="nav-group" data-group="#{CGI.escapeHTML(group[:id])}"#{open_attr}>
+          <summary class="nav-group-summary">
+            <span class="nav-group-title"><span class="nav-caret">&#9656;</span>#{CGI.escapeHTML(group[:title])} #{sub_html}</span>
+            <span class="nav-count">#{group[:rule_count]}</span>
+          </summary>
+          <div class="nav-group-list">
+            #{items_html}
+          </div>
+        </details>
+      GROUP
+    end
+
     def render_nav_groups(groups, first_doc_id)
-      groups.map do |group|
-        is_open = group[:docs].any? { |d| d[:id] == first_doc_id }
-        open_attr = is_open ? " open" : ""
-        sub_html = group[:sub].empty? ? "" : %(<span class="nav-group-sub">#{CGI.escapeHTML(group[:sub])}</span>)
+      sections = [
+        ["Rack", groups.select { |g| g[:docs].first[:category] == "rack" }],
+        ["HTTP", groups.select { |g| g[:docs].first[:category] == "http" }],
+        ["Security policy", groups.select { |g| g[:docs].first[:category] == "security" }]
+      ]
 
-        items_html = group[:docs].map do |d|
-          active = d[:id] == first_doc_id ? " is-active" : ""
-          <<~ITEM.chomp
-            <button type="button" class="nav-doc-btn#{active}" data-doc="#{CGI.escapeHTML(d[:id])}" title="#{CGI.escapeHTML(d[:title])}">
-              <span class="nav-doc-label">#{CGI.escapeHTML(d[:short_title])}</span>
-              <span class="nav-count">#{d[:rule_count]}</span>
-            </button>
-          ITEM
-        end.join("\n")
+      sections.filter_map do |heading, sec_groups|
+        next if sec_groups.empty?
 
-        <<~GROUP.chomp
-          <details class="nav-group" data-group="#{CGI.escapeHTML(group[:id])}"#{open_attr}>
-            <summary class="nav-group-summary">
-              <span class="nav-group-title"><span class="nav-caret">&#9656;</span>#{CGI.escapeHTML(group[:title])} #{sub_html}</span>
-              <span class="nav-count">#{group[:rule_count]}</span>
-            </summary>
-            <div class="nav-group-list">
-              #{items_html}
-            </div>
-          </details>
-        GROUP
+        primary, reference =
+          if heading == "HTTP"
+            sec_groups.partition { |g| g[:rule_count].positive? }
+          else
+            [sec_groups, []]
+          end
+
+        items = primary.map { |g| render_nav_entry(g, first_doc_id) }
+
+        if reference.length > 1
+          ref_open = reference.any? { |g| g[:docs].any? { |d| d[:id] == first_doc_id } } ? " open" : ""
+          ref_items = reference.map { |g| render_nav_entry(g, first_doc_id) }.join("\n")
+          items << <<~REF.chomp
+            <details class="nav-group" data-group="http-reference"#{ref_open}>
+              <summary class="nav-group-summary">
+                <span class="nav-group-title"><span class="nav-caret">&#9656;</span>Reference RFCs</span>
+                <span class="nav-count">#{reference.length}</span>
+              </summary>
+              <div class="nav-group-list">
+                #{ref_items}
+              </div>
+            </details>
+          REF
+        else
+          reference.each { |g| items << render_nav_entry(g, first_doc_id) }
+        end
+
+        <<~SEC.chomp
+          <div class="nav-section">
+            <div class="nav-section-heading">#{CGI.escapeHTML(heading)}</div>
+            #{items.join("\n")}
+          </div>
+        SEC
       end.join("\n")
     end
 
@@ -4883,10 +4822,19 @@ module RackProof
           if meta_parts.empty?
             ""
           else
-            %(<div class="doc-meta-bar">#{meta_parts.join(" &middot; ")}</div>)
+            %(<div class="doc-meta-bar">#{meta_parts.map { |p| "<span>#{p}</span>" }.join}</div>)
           end
 
-        %(<article class="spec-doc" data-doc-panel="#{CGI.escapeHTML(d[:id])}"#{hidden}>\n#{meta_bar}\n#{d[:html]}\n</article>)
+        body_with_meta =
+          if !meta_bar.empty? && d[:html].include?("</h1>\n")
+            d[:html].sub("</h1>\n", "</h1>\n#{meta_bar}\n")
+          elsif !meta_bar.empty?
+            "#{meta_bar}\n#{d[:html]}"
+          else
+            d[:html]
+          end
+
+        %(<article class="spec-doc" data-doc-panel="#{CGI.escapeHTML(d[:id])}"#{hidden}>\n#{body_with_meta}\n</article>)
       end.join("\n")
     end
 

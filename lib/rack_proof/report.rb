@@ -565,19 +565,26 @@ module RackProof
               padding: 0.1em 0.35em;
               border-radius: 4px;
             }
-            .meta { color: var(--muted); font-size: 0.9rem; margin-bottom: 1rem; }
+            .meta {
+              display: flex;
+              flex-wrap: wrap;
+              gap: 0.25rem 1.25rem;
+              color: var(--muted);
+              font-size: 0.88rem;
+              margin: 0.35rem 0 1.25rem;
+            }
             .links {
               display: flex;
               flex-wrap: wrap;
-              gap: 0.5rem 1rem;
-              padding: 0.75rem 1rem;
-              background: var(--surface);
-              border: 1px solid var(--border);
-              border-radius: 6px;
+              align-items: baseline;
+              gap: 0.4rem 1rem;
+              padding: 0.6rem 0;
+              border-top: 1px solid var(--border);
+              border-bottom: 1px solid var(--border);
               margin: 1rem 0 1.5rem;
-              font-size: 0.9rem;
+              font-size: 0.88rem;
             }
-            .links span { color: var(--muted); font-weight: 600; }
+            .links span { color: var(--muted); font-weight: 500; }
             .table-wrap { overflow-x: auto; }
             table {
               width: 100%;
@@ -598,35 +605,39 @@ module RackProof
             .pct { color: var(--muted); font-weight: 400; font-size: 0.85em; }
             .badge {
               display: inline-block;
-              padding: 0.1rem 0.5rem;
-              border-radius: 999px;
-              font-size: 0.82rem;
+              font-size: 0.86rem;
+              font-variant-numeric: tabular-nums;
+            }
+            .badge.pass { color: var(--pass-fg); font-weight: 500; }
+            .badge.fail {
+              background: var(--fail-bg);
+              color: var(--fail-fg);
+              padding: 0.08rem 0.4rem;
+              border-radius: 3px;
               font-weight: 600;
             }
-            .badge.pass { background: var(--pass-bg); color: var(--pass-fg); }
-            .badge.fail { background: var(--fail-bg); color: var(--fail-fg); }
-            .badge.na { background: transparent; color: var(--muted); font-weight: 400; }
+            .badge.na { color: var(--muted); font-weight: 400; }
             .all-fail,
             .level4-tag {
               display: inline-block;
-              margin-left: 0.4rem;
-              padding: 0.05rem 0.4rem;
-              border-radius: 4px;
-              font-size: 0.72rem;
-              font-weight: 500;
-              background: var(--surface);
-              border: 1px solid var(--border);
+              margin-left: 0.45rem;
+              font-size: 0.76rem;
+              font-weight: 400;
               color: var(--muted);
             }
+            .all-fail::before,
+            .level4-tag::before { content: "("; }
+            .all-fail::after,
+            .level4-tag::after { content: ")"; }
             .note { color: var(--muted); font-size: 0.9rem; }
           </style>
         </head>
         <body>
           <header>
-            <h1>Rack Proof — Conformance results</h1>
-            <p class="meta">#{meta_parts.join(" &middot; ")}</p>
-            <nav class="links" aria-label="Downloads">
-              <span>Artifacts:</span>
+            <h1>Rack Proof conformance results</h1>
+            <div class="meta">#{meta_parts.map { |p| "<span>#{p}</span>" }.join}</div>
+            <nav class="links" aria-label="Reports and downloads">
+              <span>Files:</span>
               #{report_links.join("\n      ")}
             </nav>
           </header>
