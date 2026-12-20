@@ -1060,6 +1060,10 @@ a run of more than one `SP` within a segment. -/
 def hasLooseWhitespace (p : Pattern) : Bool :=
   p.any fun seg => seg.contains 9 || (seg.zip (seg.drop 1)).any (fun (a, b) => a = 32 ∧ b = 32)
 
+/-- Whether an octet sequence contains `obs-text` octets (`0x80`–`0xFF`, RFC 9110 §5.6.4). -/
+def hasObsText (bs : Bytes) : Bool :=
+  bs.any (· ≥ 128)
+
 /-- A fact the probe application reports, with the only value permitted. -/
 def fact (key value : String) (r : Requirement) (presence : Presence := .required) : EnvExpect :=
   ⟨key, [[ascii value]], r, presence, none⟩
@@ -1091,6 +1095,7 @@ def environmentFacts (s : Shape) : List EnvExpect :=
    fact "rack.session.valid" "true" Req.envSession .optional,
    fact "rack.multipart.buffer_size.valid" "true" Req.envMultipartBufferSize .optional,
    fact "rack.multipart.tempfile_factory.callable" "true" Req.envMultipartTempfileFactory .optional,
+   fact "rack.multipart.tempfile_factory.writable" "true" Req.envMultipartTempfileFactory .optional,
    fact "cgi.strings" "true" Req.cgiStringValues,
    ⟨"rack.keys", [], Req.rackPrefixReserved, .required, some rackKeysRegex⟩,
    -- An HTTP/1.0 server ignores Upgrade (RFC 9110 §7.8).
@@ -1119,7 +1124,8 @@ def expectations (s : Shape) : Accept :=
     let governing : Option Requirement :=
       (((s.keyRequirements.find? fun kr => kr.1 = key).map (·.2)).orElse fun _ => s.allKeysRequirement).orElse fun _ =>
         if trailerKeys.contains key then some Req.trailerNotMerged
-        else named.findSome? (·.governedBy)
+        else (named.findSome? (·.governedBy)).orElse fun _ =>
+          if named.any (fun f => hasObsText f.value) then some Req.octetParsing else none
     if key.startsWith "HTTP_" then
       let pats := if n = ascii "host" then
           (match s.hostOverride with
@@ -1194,7 +1200,8 @@ def expectations (s : Shape) : Accept :=
         (if n.contains 95 then some Req.fieldNameUnderscore else none).orElse
           (fun _ => s.allKeysRequirement) |>.orElse fun _ =>
           if trailerNames.contains n then some Req.trailerNotMerged
-          else named.findSome? (·.governedBy)
+          else (named.findSome? (·.governedBy)).orElse fun _ =>
+            if named.any (fun f => hasObsText f.value) then some Req.octetParsing else none
       let pats := if n = ascii "host" ∧ s.hostOverride.isSome then hostOverridePats else pats
       let governing := if n = ascii "host" ∧ s.hostOverride.isSome then some Req.targetAbsolute else governing
       let presence : Presence :=
@@ -1437,6 +1444,7 @@ def decide (req : Request) (rest : Bytes) : Decision :=
         if authority.isSome then Req.targetAbsolute
         else if hasExtensions then Req.chunkExtIgnored
         else if emptyListElements then Req.listEmptyElements
+        else if fields.any (fun f => hasObsText f.value) then Req.octetParsing
         else Req.invokeOnce,
       methodRequirement :=
         if supportedMethods.contains line.method then Req.envRequestMethod else Req.methodUnrecognized,

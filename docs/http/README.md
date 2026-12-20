@@ -98,6 +98,7 @@ Rather than pulling quotes out of context, individual sentences in those verbati
 | `HTTP-LEADING-EMPTY-LINE` | [RFC 9112 §2.2 — Message Parsing](rfc9112.md#22-message-parsing) | `RackProof.Rack.lenientScan` |
 | `HTTP-LINE-TERMINATOR` | [RFC 9112 §2.2 — Message Parsing](rfc9112.md#22-message-parsing) | `RackProof.HTTP.scan`, `RackProof.HTTP.scan_sound`, `RackProof.Rack.lenientScan`, `RackProof.Rack.lenientOutcome` |
 | `HTTP-MALFORMED-CLOSE` | [RFC 9112 §2.2 — Message Parsing](rfc9112.md#22-message-parsing) | `RackProof.Rack.lenientOutcome` |
+| `HTTP-OCTET-PARSING` | [RFC 9112 §2.2 — Message Parsing](rfc9112.md#22-message-parsing) | `RackProof.Rack.hasObsText`, `RackProof.Rack.expectations`, `RackProof.Rack.decide` |
 | `HTTP-WHITESPACE-BEFORE-FIELDS` | [RFC 9112 §2.2 — Message Parsing](rfc9112.md#22-message-parsing) | `RackProof.Rack.lenientFields` |
 | `HTTP-VERSION-SYNTAX` | [RFC 9112 §2.3 — HTTP Version](rfc9112.md#23-http-version) | `RackProof.Rack.isHttpVersion`, `RackProof.Rack.isBadHttpVersionLine`, `RackProof.Rack.lenient`, `RackProof.Rack.isHttpVersion_iff` |
 | `HTTP-REQUEST-LINE-WHITESPACE` | [RFC 9112 §3 — Request Line](rfc9112.md#3-request-line) | `RackProof.Rack.lenientRequestLine` |

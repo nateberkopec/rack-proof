@@ -1763,8 +1763,12 @@ class HarnessTest < Minitest::Test
     bad_tf = record(GOOD_ENV, facts: GOOD_FACTS.merge("rack.multipart.tempfile_factory.callable" => "false"))
     assert_includes check(REQUEST, response(200, bad_tf), [bad_tf]).map(&:requirement),
                     "RACK-ENV-MULTIPART-TEMPFILE-FACTORY"
+    bad_tf_return = record(GOOD_ENV, facts: GOOD_FACTS.merge("rack.multipart.tempfile_factory.callable" => "true",
+                                                             "rack.multipart.tempfile_factory.writable" => "false"))
+    assert_includes check(REQUEST, response(200, bad_tf_return), [bad_tf_return]).map(&:requirement),
+                    "RACK-ENV-MULTIPART-TEMPFILE-FACTORY"
 
-    # Full hijack non-IO return and partial hijack incomplete stream.
+    # Full hijack non-IO return and partial hijack incomplete stream or iterated body.
     full_resp = RackProof::Response.new(status: 200, headers: [%w[content-type text/plain]],
                                         body: "hi", body_kind: "hijack_full")
     full_wire = RackProof::ProbeApp.hijack_octets(200, { "content-type" => "text/plain" }, "hi")
@@ -1778,6 +1782,21 @@ class HarnessTest < Minitest::Test
                                                             "hijack.stream.responds" => "close,flush,write"))
     assert_includes check(REQUEST, partial_wire, [thin_partial], respond: partial_resp).map(&:requirement),
                     "RACK-PARTIAL-HIJACK"
+
+    iterated_partial = record(GOOD_ENV, facts: GOOD_FACTS.merge(
+      "hijack" => "partial",
+      "hijack.stream.responds" => "<<,close,close_read,close_write,closed?,flush,read,write",
+      "body.calls" => "each,close"
+    ))
+    assert_includes check(REQUEST, partial_wire, [iterated_partial], respond: partial_resp).map(&:requirement),
+                    "RACK-PARTIAL-HIJACK"
+
+    closed_only_partial = record(GOOD_ENV, facts: GOOD_FACTS.merge(
+      "hijack" => "partial",
+      "hijack.stream.responds" => "<<,close,close_read,close_write,closed?,flush,read,write",
+      "body.calls" => "close"
+    ))
+    assert_empty check(REQUEST, partial_wire, [closed_only_partial], respond: partial_resp)
   end
 
   def test_ipv6_and_ipvfuture_server_name_accepted

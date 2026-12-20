@@ -520,7 +520,8 @@ module RackProof
           io.flush if io.respond_to?(:flush)
           io.close
         end
-        return [status, headers, kind == "hijack_partial_nil" ? nil : ["the body a server must ignore"]]
+        ignored_body = kind == "hijack_partial_nil" ? nil : EnumerableBody.new("the body a server must ignore".b, late)
+        return [status, headers, ignored_body]
       end
       if offered
         headers["rack.protocol"] = protocol
@@ -607,7 +608,24 @@ module RackProof
         facts["rack.multipart.buffer_size.valid"] = (buf_size.is_a?(Integer) && buf_size > 0).to_s
       end
       if (tf_factory = env["rack.multipart.tempfile_factory"])
-        facts["rack.multipart.tempfile_factory.callable"] = tf_factory.respond_to?(:call).to_s
+        callable = tf_factory.respond_to?(:call)
+        facts["rack.multipart.tempfile_factory.callable"] = callable.to_s
+        if callable
+          writable = begin
+            tf = tf_factory.call("rack-proof-probe.txt", "text/plain")
+            ok = tf.respond_to?(:<<)
+            if tf.respond_to?(:close!)
+              tf.close!
+            elsif tf.respond_to?(:close)
+              tf.close
+              File.unlink(tf.path) if tf.respond_to?(:path) && tf.path && File.exist?(tf.path)
+            end
+            ok
+          rescue StandardError
+            false
+          end
+          facts["rack.multipart.tempfile_factory.writable"] = writable.to_s
+        end
       end
       facts["rack.hijack.callable"] = env["rack.hijack"].respond_to?(:call).to_s if env.key?("rack.hijack")
       facts["rack.early_hints.callable"] = env["rack.early_hints"].respond_to?(:call).to_s if env.key?("rack.early_hints")

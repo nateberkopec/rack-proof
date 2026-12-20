@@ -260,6 +260,9 @@ def bodyFacts (spec : ResponseSpec) (req : Request) : List EnvExpect :=
      -- not run it to its end, and must still close it.
      [closed, calls Req.bodyEachOnce "\\Aeach(?:,close)+\\z", notAfterClose,
       ⟨"body.exhausted", [[ascii "false"]], Req.secClientAbortStopsBody, .required, none⟩]
+   | .hijackPartial =>
+     -- Partial hijack must ignore the body part of the response tuple and not iterate it.
+     [calls Req.partialHijack "\\A(?!.*each)"]
    | _ => []) ++
   (if spec.responseFinished then
      if spec.bodyKind = .endless then

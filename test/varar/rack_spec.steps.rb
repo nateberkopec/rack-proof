@@ -315,7 +315,8 @@ module RackSpecSteps
       id: "RACK-ENV-MULTIPART-TEMPFILE-FACTORY",
       spec: "rack/SPEC.md#rackmultiparttempfile_factory",
       sentences: [
-        "An optional object for constructing temporary files for multipart form data."
+        "An optional object for constructing temporary files for multipart form data.",
+        "The factory must return an `IO`-like object that responds to `<<` and optionally `rewind`."
       ],
       lean: [["definition", "RackProof.Rack.environmentFacts"]],
       input: "GET / HTTP/1.1\r\nHost: example.com\r\n\r\n"
@@ -403,7 +404,7 @@ module RackSpecSteps
       sentences: [
         "Servers must ignore the `body` part of the response tuple when the `rack.hijack` response header is present."
       ],
-      lean: [["definition", "RackProof.Rack.respond"]],
+      lean: [["definition", "RackProof.Rack.respond"], ["definition", "RackProof.Rack.bodyFacts"]],
       input: "GET / HTTP/1.1\r\nHost: example.com\r\n\r\n",
       respond: "The application returns a \"hijack_partial\" body."
     ),
