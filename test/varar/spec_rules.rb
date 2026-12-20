@@ -69,6 +69,33 @@ module SpecRules
     end
   end
 
+  # A planned requirement targeting specific verbatim sentence(s) / ABNF in an
+  # `unmodeled` (or `partial`) section of a specification document, prior to
+  # Lean formalization.
+  UnmodeledRule = Data.define(:id, :spec, :level, :sentences, :extra_specs, :code_blocks, :rationale) do
+    def initialize(id:, spec:, level: :must, sentences: [], extra_specs: {}, code_blocks: {}, rationale:)
+      super
+    end
+
+    def all_spec_sentences
+      map = Hash.new { |h, k| h[k] = [] }
+      map[spec].concat(sentences) unless sentences.empty?
+      extra_specs.each { |sp, sents| map[sp].concat(sents) }
+      map
+    end
+
+    def all_bindings
+      map = all_spec_sentences
+      code_blocks.each do |sp, entries|
+        entries.each do |entry|
+          code = entry.is_a?(Hash) ? entry.fetch(:code) : entry
+          map[sp] << code
+        end
+      end
+      map
+    end
+  end
+
   module_function
 
   def response_for(spec)

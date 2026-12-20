@@ -198,9 +198,15 @@ module RackSpecSteps
         "http/rfc3986.md#34-query" => [
           "The query component is indicated by the first question mark (\"?\") character and terminated by a number sign (\"#\") character or by the end of the URI.",
           "The characters slash (\"/\") and question mark (\"?\") may represent data within the query component."
+        ],
+        "http/rfc3986.md#524-remove-dot-segments" => [
+          "The pseudocode also refers to a \"remove_dot_segments\" routine for interpreting and removing the special \".\" and \"..\" complete path segments from a referenced path."
         ]
       },
       code_blocks: {
+        "http/rfc3986.md#33-path" => [
+          { intro: "We use the generic term \"path component\" to describe the URI substring matched by the parser to one of these rules.", code: "path          = path-abempty    ; begins with \"/\" or is empty" }
+        ],
         "http/rfc3986.md#34-query" => [
           { intro: "The query component is indicated by the first question mark (\"?\") character and terminated by a number sign (\"#\") character or by the end of the URI.", code: "query       = *( pchar / \"/\" / \"?\" )" }
         ]
@@ -356,6 +362,9 @@ module RackSpecSteps
         "http/rfc6265.md#54-the-cookie-header" => [
           "If there is an unprocessed cookie in the cookie-list, output the characters %x3B and %x20 (\"; \")."
         ],
+        "http/rfc9110.md#52-field-lines-and-combined-field-value" => [
+          "When a field name is repeated within a section, its combined field value consists of the list of corresponding field line values within that section, concatenated in order, with each field line value separated by a comma."
+        ],
         "http/rfc9110.md#53-field-order" => [
           "A recipient MAY combine multiple field lines within a field section that have the same field name into one field line, without changing the semantics of the message, by appending each subsequent field line value to the initial field line value in order, separated by a comma (\",\") and optional whitespace (OWS, defined in Section 5.6.3)."
         ],
@@ -364,6 +373,11 @@ module RackSpecSteps
         ],
         "rack/rfc3875.md#4118-protocol-specific-meta-variables" => [
           "If multiple header fields with the same field-name are received then the server MUST rewrite them as a single value having the same semantics."
+        ]
+      },
+      code_blocks: {
+        "http/rfc6265.md#421-syntax" => [
+          { intro: "If the server conforms to the requirements in Section 4.1 (and the user agent conforms to the requirements in Section 5), the user agent will send a Cookie header that conforms to the following grammar:", code: "cookie-string = cookie-pair *( \";\" SP cookie-pair )" }
         ]
       },
       lean: [
@@ -623,6 +637,11 @@ module RackSpecSteps
         "Servers must ignore the `body` part of the response tuple when the `rack.hijack` response header is present.",
         "After the response status and headers have been sent, this hijack callback will be called with a `stream` argument which follows the same interface as outlined in \"Streaming Body\"."
       ],
+      extra_specs: {
+        "rack/SPEC.md#rackhijack" => [
+          "If present and truthy, indicates that the server supports partial hijacking."
+        ]
+      },
       lean: [["definition", "RackProof.Rack.respond"], ["definition", "RackProof.Rack.bodyFacts"]],
       input: "GET / HTTP/1.1\r\nHost: example.com\r\n\r\n",
       respond: "The application returns a \"hijack_partial\" body."

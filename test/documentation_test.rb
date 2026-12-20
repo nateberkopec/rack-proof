@@ -187,6 +187,57 @@ class DocumentationTest < Minitest::Test
     hidden_res = RackProof::ScopeManifest.verify_document("docs/rack/SPEC.md", hidden_partial, root: RackProof::ROOT)
     assert hidden_res[:errors].any? { |msg| msg.include?("in-scope section notes a partial gap; classify it as partial instead") },
            "expected hidden partial-gap violation, got: #{hidden_res[:errors].inspect}"
+
+    # An in-scope section with zero linked sentences or code blocks must fail.
+    unlinked_in_scope = entries.map do |e|
+      if e.section == "Thanks"
+        RackProof::ScopeManifest::ScopeEntry.new(
+          section: e.section, scope: "in-scope", requirements: [],
+          rationale: "Unlinked section", raw_requirements: "—"
+        )
+      else
+        e
+      end
+    end
+    unlinked_res = RackProof::ScopeManifest.verify_document(
+      "docs/rack/SPEC.md", unlinked_in_scope, root: RackProof::ROOT, wired_rules: wired
+    )
+    assert unlinked_res[:errors].any? { |msg| msg.include?("in-scope section has no linked sentences or code blocks") },
+           "expected zero-binding in-scope violation, got: #{unlinked_res[:errors].inspect}"
+
+    # An unmodeled section with no planned requirement sentences must fail.
+    unmodeled_rules = RackProof::ScopeManifest.load_unmodeled_rules(RackProof::ROOT)
+    unmodeled_no_plan = entries.map do |e|
+      if e.section == "Thanks"
+        RackProof::ScopeManifest::ScopeEntry.new(
+          section: e.section, scope: "unmodeled", requirements: [],
+          rationale: "Missing requirement", raw_requirements: "—"
+        )
+      else
+        e
+      end
+    end
+    no_plan_res = RackProof::ScopeManifest.verify_document(
+      "docs/rack/SPEC.md", unmodeled_no_plan, root: RackProof::ROOT,
+      wired_rules: wired, unmodeled_rules: unmodeled_rules
+    )
+    assert no_plan_res[:errors].any? { |msg| msg.include?("unmodeled section has no planned requirement sentences") },
+           "expected missing planned requirement error, got: #{no_plan_res[:errors].inspect}"
+
+    # An unmodeled rule whose ID already exists in Lean must fail verify_all.
+    dup_unmodeled = unmodeled_rules.merge(
+      "RACK-APP-INVOKED-ONCE" => SpecRules::UnmodeledRule.new(
+        id: "RACK-APP-INVOKED-ONCE",
+        spec: "rack/SPEC.md#the-status",
+        sentences: ["This is an HTTP status. It must be an Integer greater than or equal to 100."],
+        rationale: "Duplicate of existing Lean requirement"
+      )
+    )
+    dup_res = RackProof::ScopeManifest.verify_all(
+      RackProof::ROOT, oracle: oracle, wired_rules: wired, unmodeled_rules: dup_unmodeled
+    )
+    assert dup_res[:errors].any? { |msg| msg.include?("unmodeled rule RACK-APP-INVOKED-ONCE is already formalized") },
+           "expected duplicate unmodeled ID error, got: #{dup_res[:errors].inspect}"
   end
 
   def test_interpretations_registry_is_valid_and_catches_invalid_entries

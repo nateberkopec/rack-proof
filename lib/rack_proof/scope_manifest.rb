@@ -209,11 +209,36 @@ module RackProof
       rules
     end
 
+    # Load planned (unmodeled) requirements from test/varar/unmodeled_spec.steps.rb
+    # without registering Varar steps.
+    def load_unmodeled_rules(root = RackProof::ROOT)
+      spec_rules_path = File.join(root, "test/varar/spec_rules.rb")
+      require spec_rules_path
+
+      path = File.join(root, "test/varar/unmodeled_spec.steps.rb")
+      return {} unless File.exist?(path)
+
+      source = File.read(path, encoding: "UTF-8")
+      sandbox = Module.new do
+        def self.steps(*, &); end
+        def self.require_relative(*); end
+      end
+      sandbox.module_eval(source, path)
+      rules = {}
+      sandbox.constants(false).each do |const_name|
+        mod = sandbox.const_get(const_name)
+        next unless mod.is_a?(Module) && mod.const_defined?(:RULES, false)
+
+        rules.merge!(mod::RULES)
+      end
+      rules
+    end
+
     # Verify one document's scope table against the verbatim file on disk,
     # guaranteeing 100% character coverage (every single character in 0...length
     # is classified as in-scope, partial, unmodeled, or out-of-scope) and exact
     # requirement wiring.
-    def verify_document(doc_path, entries, root: RackProof::ROOT, oracle_reqs: nil, wired_rules: nil)
+    def verify_document(doc_path, entries, root: RackProof::ROOT, oracle_reqs: nil, wired_rules: nil, unmodeled_rules: nil)
       errors = []
       manifest_paths = DocSources.load_manifest(root).fetch("documents").map { |d| d.fetch("path") }
       unless manifest_paths.include?(doc_path)
@@ -284,6 +309,22 @@ module RackProof
         end
       end
 
+      unmodeled_by_anchor = Hash.new { |h, k| h[k] = [] }
+      if unmodeled_rules
+        unmodeled_rules.each_value do |rule|
+          rule.all_bindings.each do |sp, snippets|
+            uf, ua = sp.split("#", 2)
+            next unless "docs/#{uf}" == doc_path
+
+            if ua.nil? || ua.empty?
+              errors << "#{doc_path}: unmodeled rule #{rule.id} spec #{sp.inspect} is missing a #section anchor"
+            else
+              snippets.each { |snippet| unmodeled_by_anchor[ua] << [rule.id, snippet] }
+            end
+          end
+        end
+      end
+
       valid_anchors = sections.each_with_object({}) { |s, h| h[s.anchor] = s }
       rules_by_anchor.each do |anchor, rules|
         next if valid_anchors.key?(anchor)
@@ -294,6 +335,11 @@ module RackProof
         next if valid_anchors.key?(anchor)
 
         errors << "#{doc_path}: secondary binding(s) for #{pairs.map(&:first).uniq.join(", ")} target unknown anchor ##{anchor}"
+      end
+      unmodeled_by_anchor.each do |anchor, pairs|
+        next if valid_anchors.key?(anchor)
+
+        errors << "#{doc_path}: unmodeled rule(s) #{pairs.map(&:first).uniq.join(", ")} target unknown anchor ##{anchor}"
       end
 
       covered_cursor = 0
@@ -378,9 +424,18 @@ module RackProof
           unless section_rules.empty?
             errors << "#{doc_path} [#{section.title}]: out-of-scope section has wired requirements (#{section_rules.map(&:id).join(", ")})"
           end
+          unless extra_bindings_by_anchor[section.anchor].empty?
+            rids = extra_bindings_by_anchor[section.anchor].map(&:first).uniq.join(", ")
+            errors << "#{doc_path} [#{section.title}]: out-of-scope section has secondary binding(s) for #{rids}"
+          end
+          unless unmodeled_by_anchor[section.anchor].empty?
+            rids = unmodeled_by_anchor[section.anchor].map(&:first).uniq.join(", ")
+            errors << "#{doc_path} [#{section.title}]: out-of-scope section has unmodeled rule(s) (#{rids})"
+          end
         elsif entry.unmodeled?
           unmodeled_chars += section.length
           unmodeled_sections += 1
+          planned_pairs = unmodeled_by_anchor[section.anchor]
           item = {
             doc_path: doc_path,
             section: section.title,
@@ -388,6 +443,7 @@ module RackProof
             scope: "unmodeled",
             chars: section.length,
             requirements: [],
+            planned_requirements: planned_pairs.map(&:first).uniq,
             rationale: entry.rationale
           }
           unmodeled_items << item
@@ -397,6 +453,21 @@ module RackProof
           end
           unless section_rules.empty?
             errors << "#{doc_path} [#{section.title}]: unmodeled section has wired requirements (#{section_rules.map(&:id).join(", ")}); promote it to in-scope or partial"
+          end
+          unless extra_bindings_by_anchor[section.anchor].empty?
+            rids = extra_bindings_by_anchor[section.anchor].map(&:first).uniq.join(", ")
+            errors << "#{doc_path} [#{section.title}]: unmodeled section has wired secondary binding(s) (#{rids}); promote it to in-scope or partial"
+          end
+          if unmodeled_rules
+            if planned_pairs.empty?
+              errors << "#{doc_path} [#{section.title}]: unmodeled section has no planned requirement sentences in test/varar/unmodeled_spec.steps.rb"
+            else
+              planned_pairs.each do |rid, snippet|
+                unless section_text.include?(snippet)
+                  errors << "#{doc_path} [#{section.title}]: unmodeled rule #{rid} binding not found in section: #{snippet[0, 80].inspect}"
+                end
+              end
+            end
           end
         else
           if entry.partial?
@@ -467,6 +538,21 @@ module RackProof
               errors << "#{doc_path} [#{section.title}]: secondary binding for #{rid} not found in section: #{snippet[0, 80].inspect}"
             end
           end
+
+          if wired_rules && entry.in_scope? && section_rules.empty? && extra_bindings_by_anchor[section.anchor].empty?
+            errors << "#{doc_path} [#{section.title}]: in-scope section has no linked sentences or code blocks; bind it, mark it unmodeled, or mark it out-of-scope"
+          end
+
+          if entry.in_scope? && !unmodeled_by_anchor[section.anchor].empty?
+            rids = unmodeled_by_anchor[section.anchor].map(&:first).uniq.join(", ")
+            errors << "#{doc_path} [#{section.title}]: in-scope section has unmodeled rule(s) (#{rids}); classify as partial or promote them"
+          elsif entry.partial?
+            unmodeled_by_anchor[section.anchor].each do |rid, snippet|
+              unless section_text.include?(snippet)
+                errors << "#{doc_path} [#{section.title}]: unmodeled rule #{rid} binding not found in section: #{snippet[0, 80].inspect}"
+              end
+            end
+          end
         end
       end
 
@@ -496,7 +582,7 @@ module RackProof
     # Verify the entire scope manifest across all imported sources in
     # docs/sources.json, all HTTP/Rack requirements in the Lean oracle, and
     # every normative Lean Quote referencing an imported source.
-    def verify_all(root = RackProof::ROOT, oracle: nil, wired_rules: nil)
+    def verify_all(root = RackProof::ROOT, oracle: nil, wired_rules: nil, unmodeled_rules: nil)
       errors = []
       source_paths = DocSources.load_manifest(root).fetch("documents").map { |d| d.fetch("path") }.sort
       manifest_docs = parse_manifest(root)
@@ -514,6 +600,13 @@ module RackProof
 
       oracle_reqs = oracle&.requirements
       wired = wired_rules || load_wired_rules(root)
+      unmodeled = unmodeled_rules || load_unmodeled_rules(root)
+
+      unmodeled.each_key do |uid|
+        if wired.key?(uid) || oracle_reqs&.key?(uid)
+          errors << "unmodeled rule #{uid} is already formalized; remove it from test/varar/unmodeled_spec.steps.rb"
+        end
+      end
 
       doc_results = {}
       total_chars = 0
@@ -532,7 +625,8 @@ module RackProof
       open_gaps = []
 
       manifest_docs.each do |doc_path, entries|
-        res = verify_document(doc_path, entries, root: root, oracle_reqs: oracle_reqs, wired_rules: wired)
+        res = verify_document(doc_path, entries, root: root, oracle_reqs: oracle_reqs,
+                                                 wired_rules: wired, unmodeled_rules: unmodeled)
         doc_results[doc_path] = res
         errors.concat(res[:errors])
         total_chars += res[:total_chars]

@@ -4070,7 +4070,9 @@ module RackProof
           mod = sandbox.const_get(const_name)
           next unless mod.is_a?(Module) && mod.const_defined?(:RULES, false)
 
-          rules.merge!(mod::RULES)
+          mod::RULES.each do |k, v|
+            rules[k] = v if v.is_a?(SpecRules::Rule)
+          end
         end
       end
       rules

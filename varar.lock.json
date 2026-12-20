@@ -137,6 +137,10 @@
           "line": 1162
         },
         {
+          "name": "The server does not support the functionality required to fulfill the request. This is the appropriate response when the server does not recognize the request method and is not capable of supporting it for any resource",
+          "line": 1170
+        },
+        {
           "name": "The Content-Length entity-header field indicates the size of the Entity-Body, in decimal number of octets, sent to the recipient or, in the case of the HEAD method, the size of the Entity-Body that would have been sent had the request been a GET",
           "line": 1236
         },
@@ -237,6 +241,14 @@
         {
           "name": "A percent-encoding mechanism is used to represent a data octet in a component when that octet's corresponding character is outside the allowed set or is being used as a delimiter of, or within, the component. A percent-encoded octet is encoded as a character triplet, consisting of the percent character \"%\" followed by the two hexadecimal digits representing that octet's numeric value. For example, \"%20\" is the percent-encoding for the binary octet \"00100000\" (ABNF: %x20), which in US-ASCII corresponds to the space character (SP). Section 2.4 describes when percent-encoding and decoding is applied",
           "line": 264
+        },
+        {
+          "name": "URIs include components and subcomponents that are delimited by characters in the \"reserved\" set. These characters are called \"reserved\" because they may (or may not) be defined as delimiters by the generic syntax, by each scheme-specific syntax, or by the implementation-specific syntax of a URI's dereferencing algorithm. If data for a URI component would conflict with a reserved character's purpose as a delimiter, then the conflicting data must be percent-encoded before the URI is formed",
+          "line": 274
+        },
+        {
+          "name": "Characters that are allowed in a URI but do not have a reserved purpose are called unreserved. These include uppercase and lowercase letters, decimal digits, hyphen, period, underscore, and tilde",
+          "line": 297
         },
         {
           "name": "When a URI is dereferenced, the components and subcomponents significant to the scheme-specific dereferencing process (if any) must be parsed and separated before the percent-encoded octets within those components can be safely decoded, as otherwise the data may be mistaken for component delimiters. The only exception is for percent-encoded octets corresponding to characters in the unreserved set, which can be decoded at any time. For example, the octet corresponding to the tilde (\"~\") character is often encoded as \"%7E\" by older URI processing implementations; the \"%7E\" can be replaced by \"~\" without changing its interpretation",
@@ -351,8 +363,16 @@
           "line": 535
         },
         {
+          "name": "The fragment identifier component of a URI allows indirect identification of a secondary resource by reference to a primary resource and additional identifying information. The identified secondary resource may be some portion or subset of the primary resource, some view on representations of the primary resource, or some other resource defined or described by those representations. A fragment identifier component is indicated by the presence of a number sign (\"#\") character and terminated by the end of the URI",
+          "line": 539
+        },
+        {
           "name": "Some protocol elements allow only the absolute form of a URI without a fragment identifier. For example, defining a base URI for later use by relative references calls for an absolute-URI syntax rule that does not allow a fragment",
           "line": 594
+        },
+        {
+          "name": "The pseudocode also refers to a \"remove_dot_segments\" routine for interpreting and removing the special \".\" and \"..\" complete path segments from a referenced path. This is done after the path is extracted from a reference, whether or not the path was relative, in order to remove any invalid or extraneous dot-segments prior to forming the target URI. Although there are many ways to accomplish this removal process, we describe a simple method using two string buffers",
+          "line": 754
         },
         {
           "name": "Even though it is possible to determine that two URIs are equivalent, URI comparison is not sufficient to determine whether two URIs identify different resources. For example, an owner of two different domain names could decide to serve the same resource from both, resulting in two different URIs. Therefore, comparison methods are designed to minimize false negatives while strictly avoiding false positives",
@@ -430,7 +450,16 @@
     },
     "docs/http/rfc5234.md": {
       "sourceHash": "fnv1a:152c0f2e",
-      "examples": []
+      "examples": [
+        {
+          "name": "ABNF strings are case insensitive and the character set for these strings is US-ASCII",
+          "line": 133
+        },
+        {
+          "name": "Certain basic rules are in uppercase, such as SP, HTAB, CRLF, DIGIT, ALPHA, etc",
+          "line": 519
+        }
+      ]
     },
     "docs/http/rfc5789.md": {
       "sourceHash": "fnv1a:239888c9",
@@ -499,6 +528,10 @@
         {
           "name": "NOTE: For security reasons, many user agents are configured to reject Domain attributes that correspond to \"public suffixes\". For example, some user agents will reject Domain attributes of \"com\" or \"co.uk\". (See Section 5.3 for more information.)",
           "line": 324
+        },
+        {
+          "name": "The user agent sends stored cookies to the origin server in the Cookie header. If the server conforms to the requirements in Section 4.1 (and the user agent conforms to the requirements in Section 5), the user agent will send a Cookie header that conforms to the following grammar:",
+          "line": 350
         },
         {
           "name": "Let uri-path be the path portion of the request-uri if such a portion exists (and empty otherwise). For example, if the request-uri contains just a path (and optional query string), then the uri-path is that path (without the %x3F (\"?\") character or query string), and if the request-uri contains a full absoluteURI, the uri-path is the path component of that URI",
@@ -700,7 +733,12 @@
     },
     "docs/http/rfc7405.md": {
       "sourceHash": "fnv1a:efa74f23",
-      "examples": []
+      "examples": [
+        {
+          "name": "Literal text strings in ABNF may be either case sensitive or case insensitive. The form of matching used with a literal text string is denoted by a prefix to the quoted string. The following prefixes are allowed:",
+          "line": 74
+        }
+      ]
     },
     "docs/http/rfc8297.md": {
       "sourceHash": "fnv1a:d31c54b2",
@@ -753,6 +791,10 @@
         {
           "name": "Unless noted otherwise, a recipient MAY attempt to recover a usable protocol element from an invalid construct. HTTP does not define specific error handling mechanisms except when they have a direct impact on security, since different applications of the protocol require different error handling strategies. For example, a Web browser might wish to transparently recover from a response where the Location header field doesn't parse according to the ABNF, whereas a systems control client might consider any form of error recovery to be dangerous",
           "line": 463
+        },
+        {
+          "name": "HTTP's version number consists of two decimal digits separated by a \".\" (period or decimal point). The first digit (major version) indicates the messaging syntax, whereas the second digit (minor version) indicates the highest minor version within that major version to which the sender is conformant (able to understand for future communication)",
+          "line": 469
         },
         {
           "name": "The protocol version as a whole indicates the sender's conformance with the set of requirements laid out in that version's corresponding specification(s). For example, the version \"HTTP/1.1\" is defined by the combined specifications of this document, \"HTTP Caching\" [CACHING], and \"HTTP/1.1\" [HTTP/1.1]",
@@ -831,6 +873,10 @@
           "line": 846
         },
         {
+          "name": "When a field name is only present once in a section, the combined \"field value\" for that field consists of the corresponding field line value. When a field name is repeated within a section, its combined field value consists of the list of corresponding field line values within that section, concatenated in order, with each field line value separated by a comma",
+          "line": 852
+        },
+        {
           "name": "For example, this section:",
           "line": 854
         },
@@ -883,6 +929,10 @@
           "line": 956
         },
         {
+          "name": "Tokens are short textual identifiers that do not include whitespace or delimiters",
+          "line": 981
+        },
+        {
           "name": "The OWS rule is used where zero or more linear whitespace octets might appear. For protocol elements where optional whitespace is preferred to improve readability, a sender SHOULD generate the optional whitespace as a single SP; otherwise, a sender SHOULD NOT generate optional whitespace except as needed to overwrite invalid or unwanted protocol elements during in-place message filtering",
           "line": 1000
         },
@@ -909,6 +959,10 @@
         {
           "name": "A sender SHOULD NOT generate a quoted-pair in a quoted-string except where necessary to quote DQUOTE and backslash octets occurring within that string. A sender SHOULD NOT generate a quoted-pair in a comment except where necessary to quote parentheses [\"(\" and \")\"] and backslash octets occurring within that comment",
           "line": 1034
+        },
+        {
+          "name": "Parameters are instances of name/value pairs; they are often used in field values as a common syntax for appending auxiliary information to an item. Each parameter is usually delimited by an immediately preceding semicolon",
+          "line": 1047
         },
         {
           "name": "A recipient that parses a timestamp value in an HTTP field MUST accept all three HTTP-date formats. When a sender generates a field that contains one or more timestamps defined as HTTP-date, the sender MUST generate those timestamps in the IMF-fixdate format",
@@ -1125,6 +1179,10 @@
         {
           "name": "A sender that generates a message containing content SHOULD generate a Content-Type header field in that message unless the intended media type of the enclosed representation is unknown to the sender. If a Content-Type header field is not present, the recipient MAY either assume a media type of \"application/octet-stream\" ([RFC2046], Section 4.5.1) or examine the data to determine its type",
           "line": 1616
+        },
+        {
+          "name": "HTTP uses media types [RFC2046] in the Content-Type (Section 8.3) and Accept (Section 12.5.1) header fields in order to provide open and extensible data typing and type negotiation. Media types define both a data format and various processing models: how to process that data in accordance with the message context",
+          "line": 1624
         },
         {
           "name": "For example, the following media types are equivalent in describing HTML text data encoded in the UTF-8 character encoding scheme, but the first is preferred for consistency (the \"charset\" parameter value is defined as being case-insensitive in [RFC2046], Section 4.1.2):",
@@ -1399,6 +1457,14 @@
           "line": 2696
         },
         {
+          "name": "The weight is normalized to a real number in the range 0 through 1, where 0.001 is the least preferred and 1 is the most preferred; a value of 0 means \"not acceptable\". If no \"q\" parameter is present, the default weight is 1",
+          "line": 2714
+        },
+        {
+          "name": "A sender of qvalue MUST NOT generate more than three digits after the decimal point. User configuration of these values ought to be limited in the same fashion",
+          "line": 2722
+        },
+        {
           "name": "The \"Accept\" header field can be used by user agents to specify their preferences regarding response media types. For example, Accept header fields can be used to indicate that the request is specifically limited to a small set of desired types, as in the case of a request for an in-line image",
           "line": 2734
         },
@@ -1445,6 +1511,10 @@
         {
           "name": "When an origin server receives a request that selects a representation and that request includes an If-None-Match header field, the origin server MUST evaluate the If-None-Match condition per Section 13.2 prior to performing the method",
           "line": 2996
+        },
+        {
+          "name": "The \"If-Modified-Since\" header field makes a GET or HEAD request method conditional on the selected representation's modification date being more recent than the date provided in the field value. Transfer of the selected representation's data is avoided if that data has not changed",
+          "line": 3014
         },
         {
           "name": "An example of the field is:",
@@ -1499,6 +1569,10 @@
           "line": 3561
         },
         {
+          "name": "The 100 (Continue) status code indicates that the initial part of a request has been received and has not yet been rejected by the server. The server intends to send a final response after the request has been fully received and acted upon",
+          "line": 3565
+        },
+        {
           "name": "The 101 (Switching Protocols) status code indicates that the server understands and is willing to comply with the client's request, via the Upgrade header field (Section 7.8), for a change in the application protocol being used on this connection. The server MUST generate an Upgrade header field in the response that indicates which protocol(s) will be in effect after this response",
           "line": 3573
         },
@@ -1509,6 +1583,10 @@
         {
           "name": "The 203 (Non-Authoritative Information) status code indicates that the request was successful but the enclosed content has been modified from that of the origin server's 200 (OK) response by a transforming proxy (Section 7.7). This status code allows the proxy to notify recipients when a transformation has been applied, since that knowledge might impact later decisions regarding the content. For example, future cache validation requests for the content might only be applicable along the same request path (through the same proxies)",
           "line": 3633
+        },
+        {
+          "name": "The 204 (No Content) status code indicates that the server has successfully fulfilled the request and that there is no additional content to send in the response content. Metadata in the response header fields refer to the target resource and its selected representation after the requested action was applied",
+          "line": 3639
         },
         {
           "name": "For example, if a 204 status code is received in response to a PUT request and the response contains an ETag field, then the PUT was successful and the ETag field value contains the entity tag for the new representation of that target resource",
@@ -1571,6 +1649,10 @@
           "line": 3839
         },
         {
+          "name": "The 400 (Bad Request) status code indicates that the server cannot or will not process the request due to something that is perceived to be a client error (e.g., malformed request syntax, invalid request message framing, or deceptive request routing)",
+          "line": 3843
+        },
+        {
           "name": "The 401 (Unauthorized) status code indicates that the request has not been applied because it lacks valid authentication credentials for the target resource. The server generating a 401 response MUST send a WWW-Authenticate header field (Section 11.6.1) containing at least one challenge applicable to the target resource",
           "line": 3847
         },
@@ -1591,8 +1673,16 @@
           "line": 3895
         },
         {
+          "name": "The 411 (Length Required) status code indicates that the server refuses to accept the request without a defined Content-Length (Section 8.6). The client MAY repeat the request if it adds a valid Content-Length header field containing the length of the request content",
+          "line": 3907
+        },
+        {
           "name": "The 413 (Content Too Large) status code indicates that the server is refusing to process a request because the request content is larger than the server is willing or able to process. The server MAY terminate the request, if the protocol version in use allows it; otherwise, the server MAY close the connection",
           "line": 3915
+        },
+        {
+          "name": "The 414 (URI Too Long) status code indicates that the server is refusing to service the request because the target URI is longer than the server is willing to interpret. This rare condition is only likely to occur when a client has improperly converted a POST request to a GET request with long query information, when the client has descended into an infinite loop of redirection (e.g., a redirected URI prefix that points to a suffix of itself) or when the server is under attack by a client attempting to exploit potential security holes",
+          "line": 3921
         },
         {
           "name": "Each range unit defines what is required for its own range sets to be satisfiable. For example, Section 14.1.2 defines what makes a bytes range set satisfiable",
@@ -1601,6 +1691,10 @@
         {
           "name": "A server that generates a 416 response to a byte-range request SHOULD generate a Content-Range header field specifying the current length of the selected representation (Section 14.4)",
           "line": 3941
+        },
+        {
+          "name": "The 417 (Expectation Failed) status code indicates that the expectation given in the request's Expect header field (Section 10.1.1) could not be met by at least one of the inbound servers",
+          "line": 3951
         },
         {
           "name": "The 421 (Misdirected Request) status code indicates that the request was directed at a server that is unable or unwilling to produce an authoritative response for the target URI. An origin server (or gateway acting on behalf of the origin server) sends 421 to reject a target URI that does not match an origin for which the server has been configured (Section 4.3.1) or does not match the connection context over which the request was received (Section 7.4)",
@@ -1617,6 +1711,10 @@
         {
           "name": "The 5xx (Server Error) class of status code indicates that the server is aware that it has erred or is incapable of performing the requested method. Except when responding to a HEAD request, the server SHOULD send a representation containing an explanation of the error situation, and whether it is a temporary or permanent condition. A user agent SHOULD display any included representation to the user. These status codes are applicable to any request method",
           "line": 3983
+        },
+        {
+          "name": "The 501 (Not Implemented) status code indicates that the server does not support the functionality required to fulfill the request. This is the appropriate response when the server does not recognize the request method and is not capable of supporting it for any resource",
+          "line": 3991
         },
         {
           "name": "The 505 (HTTP Version Not Supported) status code indicates that the server does not support, or refuses to support, the major version of HTTP that was used in the request message. The server is indicating that it is unable or unwilling to complete the request using the same major version as the client, as described in Section 2.5, other than with this error message. The server SHOULD generate a representation for the 505 response that describes why that version is not supported and what other protocols are supported by that server",
@@ -1712,6 +1810,10 @@
     "docs/http/rfc9112.md": {
       "sourceHash": "fnv1a:76cf1cbd",
       "examples": [
+        {
+          "name": "An HTTP/1.1 message consists of a start-line followed by a CRLF and a sequence of octets in a format similar to the Internet Message Format [RFC5322]: zero or more header field lines (collectively referred to as the \"headers\" or the \"header section\"), an empty line indicating the end of the header section, and an optional message body",
+          "line": 182
+        },
         {
           "name": "A recipient MUST parse an HTTP message as a sequence of octets in an encoding that is a superset of US-ASCII [USASCII]. Parsing an HTTP message as a stream of Unicode characters, without regard for the specific encoding, creates security vulnerabilities due to the varying ways that string processing libraries handle invalid multibyte character sequences that contain the octet LF (%x0A). String-based parsers can only be safely used within protocol elements after the element has been extracted from the message, such as within a header field line value after message parsing has delineated the individual field lines",
           "line": 205
@@ -1931,6 +2033,10 @@
         {
           "name": "A recipient that removes the chunked coding from a message MAY selectively retain or discard the received trailer fields. A recipient that retains a received trailer field MUST either store/ forward the trailer field separately from the received header fields or merge the received trailer field into the header section. A recipient MUST NOT merge a received trailer field into the header section unless its corresponding header field definition explicitly permits and instructs how the trailer field value can be safely merged",
           "line": 619
+        },
+        {
+          "name": "A process for decoding the chunked transfer coding can be represented in pseudo-code as:",
+          "line": 623
         },
         {
           "name": "The compression codings do not define any parameters. The presence of parameters with any of these compression codings SHOULD be treated as an error",
@@ -2215,6 +2321,10 @@
           "line": 119
         },
         {
+          "name": "If present and truthy, indicates that the server supports partial hijacking. See the section below on hijacking for more information",
+          "line": 123
+        },
+        {
           "name": "If present, an object responding to `call` that is used to perform a full hijack. See the section below on hijacking for more information",
           "line": 127
         },
@@ -2301,6 +2411,10 @@
         {
           "name": "Header values must be either a `String`, or an `Array` of `String` values, such that each `String` must not contain `NUL` (`\\0`), `CR` (`\\r`), or `LF` (`\\n`)",
           "line": 210
+        },
+        {
+          "name": "There must not be a `content-length` header key when the status is `1xx`, `204`, or `304`",
+          "line": 218
         },
         {
           "name": "Setting this value informs the server that it should perform a connection upgrade. In HTTP/1, this is done using the `upgrade` header. In HTTP/2+, this is done by accepting the request",
@@ -2466,7 +2580,7 @@
       ]
     },
     "docs/scope.md": {
-      "sourceHash": "fnv1a:3091ab3e",
+      "sourceHash": "fnv1a:a4bbe011",
       "examples": [
         {
           "name": "Every imported specification in docs/sources.json has a scope table in this manifest",
