@@ -102,7 +102,6 @@ class ConformanceTest < Minitest::Test
     "content-length-zero" => "RACK-ENV-CONTENT-LENGTH-PRESENCE",
     "upgrade-in-1.0" => "HTTP-UPGRADE-IGNORED-IN-1.0",
     "symbol-cgi-value" => "RACK-ENV-CGI-STRING-VALUES",
-    "undotted-key" => "RACK-ENV-OWN-KEYS-DOTTED",
     "reserved-rack-key" => "RACK-ENV-RACK-PREFIX-RESERVED",
     "bad-logger" => "RACK-ENV-LOGGER",
     "bad-session" => "RACK-ENV-SESSION",

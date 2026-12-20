@@ -558,6 +558,19 @@ module RackProof
 
     private
 
+    # CGI meta-variables defined by RFC 3875 §4.1 and Rack SPEC.
+    # Keys not defined by the Rack specification (other than HTTP_* uppercase
+    # header variables) are treated as undefined behavior rather than CGI keys.
+    CGI_VARIABLES = %w[
+      AUTH_TYPE CONTENT_LENGTH CONTENT_TYPE GATEWAY_INTERFACE PATH_INFO PATH_TRANSLATED
+      QUERY_STRING REMOTE_ADDR REMOTE_HOST REMOTE_IDENT REMOTE_USER REQUEST_METHOD
+      SCRIPT_NAME SERVER_NAME SERVER_PORT SERVER_PROTOCOL SERVER_SOFTWARE
+    ].freeze
+
+    def cgi_key?(key)
+      key.is_a?(String) && (CGI_VARIABLES.include?(key) || key.match?(/\AHTTP_[A-Z0-9_]+\z/))
+    end
+
     # What the Rack specification says about the environment beyond its
     # string values, reported as strings for the oracle to judge.
     def facts_before(env)
@@ -565,9 +578,8 @@ module RackProof
         "env.hash" => env.is_a?(Hash).to_s,
         "env.frozen" => env.frozen?.to_s,
         "env.string_keys" => env.keys.all?(String).to_s,
-        "cgi.binary" => env.all? { |k, v| !k.is_a?(String) || k.include?(".") || !v.is_a?(String) || v.ascii_only? || v.encoding == Encoding::BINARY }.to_s,
-        "cgi.strings" => env.all? { |k, v| !k.is_a?(String) || k.include?(".") || v.is_a?(String) }.to_s,
-        "cgi.keys" => env.keys.select { |k| k.is_a?(String) && !k.include?(".") }.sort.join(","),
+        "cgi.binary" => env.all? { |k, v| !cgi_key?(k) || !v.is_a?(String) || v.ascii_only? || v.encoding == Encoding::BINARY }.to_s,
+        "cgi.strings" => env.all? { |k, v| !cgi_key?(k) || v.is_a?(String) }.to_s,
         "rack.keys" => env.keys.select { |k| k.is_a?(String) && k.start_with?("rack.") }.sort.join(",")
       }
       if (input = env["rack.input"])

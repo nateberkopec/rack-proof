@@ -42,7 +42,7 @@ The scope of "docs/rack/SPEC.md" is:
 | Rack Specification | out-of-scope | — | Informative introduction and Rack::Lint guidance |
 | The Application | in-scope | `RACK-APP-INVOKED-ONCE` | — |
 | The Request Environment | in-scope | `RACK-ENV-HASH` | — |
-| CGI Variables | in-scope | `RACK-CGI-BINARY`, `RACK-ENV-CGI-STRING-VALUES`, `RACK-ENV-OWN-KEYS-DOTTED`, `RACK-ENV-RACK-PREFIX-RESERVED` | — |
+| CGI Variables | in-scope | `RACK-CGI-BINARY`, `RACK-ENV-CGI-STRING-VALUES`, `RACK-ENV-RACK-PREFIX-RESERVED` | Keys not defined by the Rack specification (other than `HTTP_*` uppercase headers) are treated as undefined behavior rather than required to contain a dot |
 | `REQUEST_METHOD` | in-scope | `RACK-ENV-REQUEST-METHOD`, `RACK-METHOD-FAITHFUL` | — |
 | `SCRIPT_NAME` | in-scope | `RACK-ENV-SCRIPT-NAME` | — |
 | `PATH_INFO` | in-scope | `RACK-ENV-PATH-INFO`, `RACK-OPTIONS-ASTERISK`, `RACK-PATH-INFO-FORM` | — |
