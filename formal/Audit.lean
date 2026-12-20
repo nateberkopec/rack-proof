@@ -113,6 +113,8 @@ def headlineTheorems : List Name := [
   ``RackProof.Rack.isZeroQvalue_max_3_digits,
   ``RackProof.Rack.teMemberAcceptable_quoted_param,
   ``RackProof.Rack.judgeWritten_quotedPairs_scoped,
+  ``RackProof.Rack.judgeWritten_own_get_head_501,
+  ``RackProof.Rack.judgeWritten_101_without_connection_upgrade,
   ``RackProof.Rack.lenientScan_strict_agree,
   ``RackProof.Rack.lenientRequestLine_strict_agree,
   ``RackProof.Rack.lenient_strict_agree,

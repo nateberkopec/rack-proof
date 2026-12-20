@@ -740,10 +740,14 @@ def envKey (lname : Bytes) : String :=
   let mapped := asciiString (lname.map fun b => if b = 45 then 95 else upper b)
   if mapped = "CONTENT_TYPE" || mapped = "CONTENT_LENGTH" then mapped else "HTTP_" ++ mapped
 
+/-- Methods every general-purpose origin server MUST support (RFC 9110 §9.1). -/
+def mandatoryMethods : List Bytes :=
+  ["GET", "HEAD"].map ascii
+
 /-- Methods every Rack server is expected to deliver. Any other token is a
 valid method that a server may decline with an error. -/
 def supportedMethods : List Bytes :=
-  ["GET", "HEAD", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"].map ascii
+  mandatoryMethods ++ ["POST", "PUT", "DELETE", "OPTIONS", "PATCH"].map ascii
 
 /-- Fields defined to carry a single value. `Host` and `Content-Length` have
 rules of their own. -/
@@ -772,6 +776,14 @@ def decimalText (n : Nat) : Bytes := ascii (toString n)
 /-- The connection options of a request, lowercased (RFC 9110 §7.6.1). -/
 def connectionOptions (fs : List PField) : List Bytes :=
   ((fieldValues fs (ascii "connection")).flatMap members).map (·.map lower)
+
+/-- Protocols offered by a request's `Upgrade` header field when the request
+also includes the `"upgrade"` connection option in `Connection`
+(RFC 9110 §7.8, §7.6.1). -/
+def upgradeProtocols (fs : List PField) : List Bytes :=
+  if (connectionOptions fs).contains (ascii "upgrade") then
+    ((fieldValues fs (ascii "upgrade")).flatMap members).filter (· ≠ [])
+  else []
 
 /-! ## Size limits (Rack Proof Security Policy §6) -/
 
@@ -1152,7 +1164,8 @@ def fact (key value : String) (r : Requirement) (presence : Presence := .require
 values (Rack SPEC, The Request Environment, The Input Stream, The Error
 Stream, Rack-Specific Variables). -/
 def environmentFacts (s : Shape) : List EnvExpect :=
-  let upgrade := ((s.fields.filter fun f => f.name.map lower = ascii "upgrade").map (·.value)).flatMap members
+  let rawUpgrade := ((fieldValues s.fields (ascii "upgrade")).flatMap members).filter (· ≠ [])
+  let hasConnUpgrade := (connectionOptions s.fields).contains (ascii "upgrade")
   let effectiveAuthority : Option Bytes :=
     s.hostOverride.orElse fun _ => (fieldValues s.fields (ascii "host")).head?
   let hasExplicitPort : Bool := (effectiveAuthority.bind authorityPort).isSome
@@ -1179,9 +1192,12 @@ def environmentFacts (s : Shape) : List EnvExpect :=
    fact "cgi.strings" "true" Req.cgiStringValues,
    ⟨"rack.keys", [], Req.rackPrefixReserved, .required, some rackKeysRegex⟩,
    -- An HTTP/1.0 server ignores Upgrade (RFC 9110 §7.8).
-   if s.protocols = [ascii "HTTP/1.0"] ∧ upgrade.any (· ≠ []) then
+   -- An Upgrade field without Connection: upgrade is also ignored (RFC 9110 §7.8, §7.6.1).
+   if s.protocols = [ascii "HTTP/1.0"] ∧ rawUpgrade ≠ [] then
      ⟨"rack.protocol", [[[]]], Req.upgradeIgnored10, .optional, none⟩
-   else ⟨"rack.protocol", [[asciiJoin (upgrade.filter (· ≠ []))]], Req.protocolKey, .optional, none⟩] ++
+   else if rawUpgrade ≠ [] ∧ ¬ hasConnUpgrade then
+     ⟨"rack.protocol", [[[]]], Req.upgradeOnlyOffered, .optional, none⟩
+   else ⟨"rack.protocol", [[asciiJoin rawUpgrade]], Req.protocolKey, .optional, none⟩] ++
   (if hasExplicitPort then []
    else [fact "server.port.matches" "true" Req.rfc3875ServerPort .optional])
 
@@ -1632,8 +1648,11 @@ def decide (req : Request) (rest : Bytes) : Decision :=
              "HTTP/1.0 request with entity body and no Content-Length" (afterRefusal Req.http10BodyCl), true⟩]
        else []
      else []) ++
-    (if line.method = ascii "TRACE" ∧ fieldValues fs (ascii "transfer-encoding") = [] ∧ content = [] then
-       [mayReject Req.traceLoopback (.exactly [200]) "TRACE handled by the server" (afterRefusal Req.traceLoopback)]
+    (if line.method = ascii "TRACE" then
+       if fieldValues fs (ascii "transfer-encoding") = [] ∧ content = [] then
+         [mayReject Req.traceLoopback (.exactly [200]) "TRACE handled by the server" (afterRefusal Req.traceLoopback)]
+       else
+         [mayReject Req.traceLoopback .status400 "a TRACE request with content" (afterRefusal Req.traceLoopback)]
      else []) ++
     (declines.filter fun (q, _, _) => q.id ≠ Req.fieldNameUnderscore.id).map
       (fun (r, detail, alts) => ⟨r, detail, alts (afterRefusal r), false⟩)

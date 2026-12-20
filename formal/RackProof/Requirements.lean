@@ -773,6 +773,12 @@ def methodNotImplemented : Requirement :=
        Quote.mk "RFC 1945" "5.1.1" "Servers should return the status code 501 (not implemented) if the method is unrecognized or not implemented."],
     text := "A server that declines a request method answers 501, or 405 for a method it knows but does not allow." }
 
+def methodsGetHead : Requirement :=
+  { id := "HTTP-METHODS-GET-HEAD", category := .http, level := .must,
+    quotes :=
+      [Quote.mk "RFC 9110" "9.1" "All general-purpose servers MUST support the methods GET and HEAD."],
+    text := "A general-purpose origin server supports the GET and HEAD methods and does not refuse them as not implemented (501)." }
+
 def lengthRequired : Requirement :=
   { id := "HTTP-LENGTH-REQUIRED", category := .http, level := .should,
     quotes :=
@@ -1124,8 +1130,10 @@ def upgrade101Header : Requirement :=
 def upgradeOnlyOffered : Requirement :=
   { id := "HTTP-UPGRADE-ONLY-OFFERED", category := .http, level := .must,
     quotes :=
-      [Quote.mk "RFC 9110" "7.8" "A server MUST NOT switch to a protocol that was not indicated by the client in the corresponding request's Upgrade header field."],
-    text := "The server sends 101 only to switch to a protocol the request's Upgrade field offered." }
+      [Quote.mk "RFC 9110" "7.8" "A server MUST NOT switch to a protocol that was not indicated by the client in the corresponding request's Upgrade header field.",
+       Quote.mk "RFC 9110" "7.8" "A sender of Upgrade MUST also send an \"Upgrade\" connection option in the Connection header field (Section 7.6.1) to inform intermediaries not to forward this field.",
+       Quote.mk "RFC 9110" "7.6.1" "In contrast, a connection-specific field received without a corresponding connection option usually indicates that the field has been improperly forwarded by an intermediary and ought to be ignored by the recipient."],
+    text := "The server populates rack.protocol and sends 101 only to switch to a protocol offered in a request's Upgrade field that is also listed in its Connection field (Connection: upgrade)." }
 
 def upgradeExpectContinue : Requirement :=
   { id := "HTTP-UPGRADE-EXPECT-CONTINUE", category := .http, level := .must,
@@ -1197,6 +1205,12 @@ def persistentConnections : Requirement :=
       [Quote.mk "RFC 9112" "9.3" "HTTP implementations SHOULD support persistent connections.",
        Quote.mk "RFC 9112" "9.5" "A server SHOULD sustain persistent connections, when possible, and allow the underlying transport's flow-control mechanisms to resolve temporary overloads rather than terminate connections with the expectation that clients will retry."],
     text := "The server keeps a connection open after a response when nothing asks it to close: when the client has sent a further request on the connection, the server answers it rather than closing first. Closing instead is permitted, as RFC 9112 lets a connection close at any time, but goes against the recommendation." }
+
+def nonPersistentClose : Requirement :=
+  { id := "HTTP-NON-PERSISTENT-CLOSE", category := .http, level := .must,
+    quotes :=
+      [Quote.mk "RFC 9112" "9.3" "A server that does not support persistent connections MUST send the \"close\" connection option in every response message that does not have a 1xx (Informational) status code."],
+    text := "A server that closes a persistent connection after a non-1xx response before answering a further request sends the close connection option in that response." }
 
 def closeAnnounced : Requirement :=
   { id := "HTTP-CLOSE-ANNOUNCED", category := .http, level := .should,
@@ -1456,8 +1470,9 @@ def traceLoopback : Requirement :=
   { id := "HTTP-TRACE-LOOPBACK", category := .http, level := .should,
     quotes :=
       [Quote.mk "RFC 9110" "9.3.8" "The final recipient of the request SHOULD reflect the message received, excluding some fields described below, back to the client as the content of a 200 (OK) response. The \"message/http\" format (Section 10.1 of [HTTP/1.1]) is one way to do so.",
-       Quote.mk "RFC 9110" "9.3.8" "The final recipient of the request SHOULD exclude any request fields that are likely to contain sensitive data when that recipient generates the response content."],
-    text := "A TRACE request without content may be answered by the server itself with 200 (OK), delivered to the application, or refused. When the server answers TRACE itself with 200, the response should use Content-Type: message/http, send no Set-Cookie, and exclude sensitive request fields such as Authorization, Proxy-Authorization and Cookie from its content." }
+       Quote.mk "RFC 9110" "9.3.8" "The final recipient of the request SHOULD exclude any request fields that are likely to contain sensitive data when that recipient generates the response content.",
+       Quote.mk "RFC 9110" "9.3.8" "A client MUST NOT send content in a TRACE request."],
+    text := "A TRACE request without content may be answered by the server itself with 200 (OK), delivered to the application, or refused; a TRACE request with content may be rejected with 400 (Bad Request). When the server answers TRACE itself with 200, the response should use Content-Type: message/http, send no Set-Cookie, and exclude sensitive request fields such as Authorization, Proxy-Authorization and Cookie from its content." }
 
 def resp408Close : Requirement :=
   { id := "HTTP-RESPONSE-408-CLOSE", category := .http, level := .should,
@@ -1493,7 +1508,8 @@ def misdirectedHttps : Requirement :=
   { id := "HTTP-MISDIRECTED-HTTPS", category := .http, level := .must,
     quotes :=
       [Quote.mk "RFC 9110" "7.4" "Unless the connection is from a trusted gateway, an origin server MUST reject a request if any scheme-specific requirements for the target URI are not met. In particular, a request for an \"https\" resource MUST be rejected unless it has been received over a connection that has been secured via a certificate valid for that target URI's origin, as defined by Section 4.2.2.",
-       Quote.mk "RFC 9110" "7.4" "The 421 (Misdirected Request) status code in a response indicates that the origin server has rejected the request because it appears to have been misdirected (Section 15.5.20)."],
+       Quote.mk "RFC 9110" "7.4" "The 421 (Misdirected Request) status code in a response indicates that the origin server has rejected the request because it appears to have been misdirected (Section 15.5.20).",
+       Quote.mk "RFC 9110" "15.5.20" "An origin server (or gateway acting on behalf of the origin server) sends 421 to reject a target URI that does not match an origin for which the server has been configured (Section 4.3.1) or does not match the connection context over which the request was received (Section 7.4)."],
     text := "A request with an https target URI over an unsecured TCP connection is rejected as misdirected (4xx, such as 421), or delivered when the server operates behind a trusted gateway." }
 
 def respOptionsAllow : Requirement :=
@@ -1706,6 +1722,8 @@ def all : List Requirement :=
    versionSyntax,
    compressionCodingParams,
    misdirectedHttps,
+   methodsGetHead,
+   nonPersistentClose,
    respOptionsAllow,
    resp206Multipart,
    http10BodyCl,

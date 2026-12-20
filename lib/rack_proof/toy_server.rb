@@ -1563,7 +1563,11 @@ module RackProof
       unless mutant?("no-rack-errors")
         env["rack.errors"] = mutant?("broken-rack-errors") ? BrokenErrorStream.new : $stderr
       end
-      if (upgrade = env["HTTP_UPGRADE"]) && (minor == "1" || mutant?("upgrade-in-1.0"))
+      connection_options = fields.select { |n, _| n == "connection" }
+                                 .flat_map { |_, v| v.split(",") }
+                                 .map { |t| t.strip.downcase }
+      if (upgrade = env["HTTP_UPGRADE"]) && (minor == "1" || mutant?("upgrade-in-1.0")) &&
+         (connection_options.include?("upgrade") || mutant?("upgrade-in-1.0"))
         tokens = upgrade.split(",").map(&:strip).reject(&:empty?)
         env["rack.protocol"] = mutant?("protocol-string") ? upgrade : tokens
       end

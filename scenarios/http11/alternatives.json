@@ -13,6 +13,7 @@
     {"id":"http11/expect-continue","expect":"choice","description":"the client does not wait; an interim 100 response is permitted","input":"POST / HTTP/1.1\r\nHost: example.com\r\nExpect: 100-continue\r\nContent-Length: 2\r\n\r\nok"},
     {"id":"http11/expect-other","expect":"choice","input":"GET / HTTP/1.1\r\nHost: example.com\r\nExpect: something-else\r\n\r\n"},
     {"id":"http11/upgrade","expect":"accept","description":"the server must not switch protocols itself; the application sees an ordinary request","input":"GET /chat HTTP/1.1\r\nHost: example.com\r\nConnection: upgrade\r\nUpgrade: websocket\r\n\r\n"},
+    {"id":"http11/upgrade-without-connection","expect":"accept","description":"an Upgrade header without Connection: upgrade must be ignored (RFC 9110 §7.8, §7.6.1)","input":"GET /chat HTTP/1.1\r\nHost: example.com\r\nUpgrade: websocket\r\n\r\n"},
     {"id":"http11/repeated-user-agent","expect":"choice","description":"combine, or refuse","input":"GET / HTTP/1.1\r\nHost: example.com\r\nUser-Agent: a\r\nUser-Agent: b\r\n\r\n"},
     {"id":"security/nul-in-value","expect":"choice","description":"reject, or replace the NUL with SP","input":"GET / HTTP/1.1\r\nHost: example.com\r\nX-Nul: a\u0000b\r\n\r\n"},
     {"id":"security/underscore-collision","expect":"choice","description":"the underscore field must not reach the key of the hyphenated one","input":"GET / HTTP/1.1\r\nHost: example.com\r\nX-Auth-User: alice\r\nX_Auth_User: mallory\r\n\r\n"},

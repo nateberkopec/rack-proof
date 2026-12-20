@@ -71,7 +71,7 @@ Rather than pulling quotes out of context, individual sentences in those verbati
 | `HTTP-UPGRADE-426` | [RFC 9110 §7.8 — Upgrade](rfc9110.md#78-upgrade) | `RackProof.Rack.judgeWritten` |
 | `HTTP-UPGRADE-EXPECT-CONTINUE` | [RFC 9110 §7.8 — Upgrade](rfc9110.md#78-upgrade) | `RackProof.Rack.judgeWritten` |
 | `HTTP-UPGRADE-IGNORED-IN-1.0` | [RFC 9110 §7.8 — Upgrade](rfc9110.md#78-upgrade) | `RackProof.Rack.environmentFacts` |
-| `HTTP-UPGRADE-ONLY-OFFERED` | [RFC 9110 §7.8 — Upgrade](rfc9110.md#78-upgrade) | `RackProof.Rack.judgeWritten` |
+| `HTTP-UPGRADE-ONLY-OFFERED` | [RFC 9110 §7.8 — Upgrade](rfc9110.md#78-upgrade) | `RackProof.Rack.upgradeProtocols`, `RackProof.Rack.environmentFacts`, `RackProof.Rack.respond`, `RackProof.Rack.judgeWritten`, `RackProof.Rack.judgeWritten_101_without_connection_upgrade` |
 | `HTTP-RESPONSE-CONTENT-TYPE` | [RFC 9110 §8.3 — Content-Type](rfc9110.md#83-content-type) | `RackProof.Rack.judgeWritten` |
 | `HTTP-CONTENT-LENGTH-OVERFLOW` | [RFC 9110 §8.6 — Content-Length](rfc9110.md#86-content-length) | `RackProof.Rack.frame`, `RackProof.Rack.decimal?` |
 | `HTTP-CONTENT-LENGTH-REPEATED` | [RFC 9110 §8.6 — Content-Length](rfc9110.md#86-content-length) | `RackProof.Rack.frame` |
@@ -79,6 +79,7 @@ Rather than pulling quotes out of context, individual sentences in those verbati
 | `HTTP-RESPONSE-CONTENT-LENGTH-304` | [RFC 9110 §8.6 — Content-Length](rfc9110.md#86-content-length) | `RackProof.Rack.responseFor` |
 | `HTTP-RESPONSE-CONTENT-LENGTH-KNOWN` | [RFC 9110 §8.6 — Content-Length](rfc9110.md#86-content-length) | `RackProof.Rack.judgeWritten` |
 | `HTTP-METHOD-NOT-IMPLEMENTED` | [RFC 9110 §9.1 — Overview](rfc9110.md#91-overview) | `RackProof.Rack.decide` |
+| `HTTP-METHODS-GET-HEAD` | [RFC 9110 §9.1 — Overview](rfc9110.md#91-overview) | `RackProof.Rack.mandatoryMethods`, `RackProof.Rack.judgeWritten`, `RackProof.Rack.judgeWritten_own_get_head_501` |
 | `HTTP-HEAD-NO-CONTENT` | [RFC 9110 §9.3.2 — HEAD](rfc9110.md#932-head) | `RackProof.Rack.responseFor` |
 | `HTTP-HEAD-SAME-FIELDS` | [RFC 9110 §9.3.2 — HEAD](rfc9110.md#932-head) | `RackProof.Rack.sameFields`, `RackProof.Rack.judgeConnectionGo` |
 | `HTTP-CONNECT-PORT` | [RFC 9110 §9.3.6 — CONNECT](rfc9110.md#936-connect) | `RackProof.Rack.decide` |
@@ -142,6 +143,7 @@ Rather than pulling quotes out of context, individual sentences in those verbati
 | `HTTP-CHUNK-EXT-IGNORED` | [RFC 9112 §7.1.1 — Chunk Extensions](rfc9112.md#711-chunk-extensions) | `RackProof.HTTP.chunkExt`, `RackProof.Rack.frame` |
 | `HTTP-COMPRESSION-CODING-PARAMS` | [RFC 9112 §7.2 — Transfer Codings for Compression](rfc9112.md#72-transfer-codings-for-compression) | `RackProof.Rack.frame`, `RackProof.Rack.judgeWritten`, `RackProof.Rack.interpret_compression_coding_params_no_accept` |
 | `HTTP-1.0-CLOSE` | [RFC 9112 §9.3 — Persistence](rfc9112.md#93-persistence) | `RackProof.Rack.decide`, `RackProof.Rack.judgeConnection` |
+| `HTTP-NON-PERSISTENT-CLOSE` | [RFC 9112 §9.3 — Persistence](rfc9112.md#93-persistence) | `RackProof.Rack.afterRules` |
 | `HTTP-PERSISTENT-CONNECTIONS` | [RFC 9112 §9.3 — Persistence](rfc9112.md#93-persistence) | `RackProof.Rack.afterRules`, `RackProof.Rack.judgeConnectionGo` |
 | `HTTP-READ-BODY-OR-CLOSE` | [RFC 9112 §9.3 — Persistence](rfc9112.md#93-persistence) | `RackProof.Rack.judgeConnectionGo`, `RackProof.Rack.relabel` |
 | `HTTP-PIPELINE-ORDER` | [RFC 9112 §9.3.2 — Pipelining](rfc9112.md#932-pipelining) | `RackProof.Rack.inOrder`, `RackProof.Rack.judgeConnection` |

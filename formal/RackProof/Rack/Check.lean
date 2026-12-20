@@ -1161,7 +1161,9 @@ private def earlyCloseFindings (resp? : Option ParsedResponse) (cont? : Option C
         | some r =>
           if r.complete && !r.connectionOptions.contains (ascii "close") then
             let obs := commaJoinStr ((r.headerValues (ascii "connection")).map showOctets)
-            [{ requirement := afterRules.closeAnnounced
+            let req := if r.status.any (fun s => 200 ≤ s && s < 400) then
+              afterRules.nonPersistentClose else afterRules.closeAnnounced
+            [{ requirement := req
                message := "the response before the close does not announce it"
                expected := "Connection: close"
                observed := if obs.isEmpty then "(absent)" else obs }]
