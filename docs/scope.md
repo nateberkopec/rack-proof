@@ -40,7 +40,8 @@ The scope inventory across all imported specifications is:
 | `docs/http/rfc7405.md` | 2 | 0 | 0 | 10 | 1799 | 0 | 0 | 4047 |
 | `docs/http/rfc8297.md` | 1 | 0 | 0 | 14 | 4055 | 0 | 0 | 7573 |
 | `docs/http/rfc9111.md` | 0 | 0 | 0 | 75 | 0 | 0 | 0 | 80028 |
-| **Total** | 284 | 1 | 0 | 838 | 380651 | 1770 | 0 | 963840 |
+| `docs/http/rfc2119.md` | 5 | 0 | 0 | 7 | 1563 | 0 | 0 | 2650 |
+| **Total** | 289 | 1 | 0 | 845 | 382214 | 1770 | 0 | 966490 |
 
 ## Rack 3.2.9 Specification
 
@@ -1283,3 +1284,22 @@ The scope of "docs/http/rfc9111.md" is:
 | Acknowledgements | out-of-scope | — | Informative acknowledgements |
 | Index | out-of-scope | — | Document index |
 | Authors' Addresses | out-of-scope | — | Author contact information |
+
+## RFC 2119 — Key words for use in RFCs to Indicate Requirement Levels
+
+The scope of "docs/http/rfc2119.md" is:
+
+| Section | Scope | Requirements | Rationale / Notes |
+| --- | --- | --- | --- |
+| RFC 2119 — Key words for use in RFCs to Indicate Requirement Levels | out-of-scope | — | Document header block |
+| Status of this Memo | out-of-scope | — | IETF boilerplate |
+| Abstract | out-of-scope | — | Informative abstract |
+| 1. MUST   This word, or the terms "REQUIRED" or "SHALL", mean that the | in-scope | — | Core normative requirement keyword definition |
+| 2. MUST NOT   This phrase, or the phrase "SHALL NOT", mean that the | in-scope | — | Core normative prohibition keyword definition |
+| 3. SHOULD   This word, or the adjective "RECOMMENDED", mean that there | in-scope | — | Core recommendation keyword definition |
+| 4. SHOULD NOT   This phrase, or the phrase "NOT RECOMMENDED" mean that | in-scope | — | Core discouragement keyword definition |
+| 5. MAY   This word, or the adjective "OPTIONAL", mean that an item is | in-scope | — | Interoperability requirements for optional features (cited via `extra_specs` by `HTTP-CHUNK-EXT-IGNORED`, `HTTP-1.0-CLOSE-BY-DEFAULT`, `HTTP-PIPELINING-ORDER`) |
+| 6. Guidance in the use of these Imperatives | out-of-scope | — | Authoring guidance for RFC writers |
+| 7. Security Considerations | out-of-scope | — | Informative security considerations |
+| 8. Acknowledgments | out-of-scope | — | Informative acknowledgements |
+| 9. Author's Address | out-of-scope | — | Author contact information |

@@ -14,6 +14,18 @@
       "sha256": "f40ced3063ef8f894c206c8c3da34dcc6a36065300a5d3d5ad39005299c62b12"
     },
     {
+      "path": "docs/http/rfc2119.md",
+      "title": "RFC 2119 — Key words for use in RFCs to Indicate Requirement Levels",
+      "category": "http",
+      "source": {
+        "type": "rfc",
+        "rfc": 2119,
+        "url": "https://www.rfc-editor.org/rfc/rfc2119.txt",
+        "upstream_sha256": "3c2ceb7bfc84cd34720f4a5271338ab9d8280d34bdd1eb250c64306202f2ed8b"
+      },
+      "sha256": "1ef78ef498936e0e172fc641023dc41343c81476c86f4de120af00861b7a2852"
+    },
+    {
       "path": "docs/http/rfc3986.md",
       "title": "RFC 3986 — Uniform Resource Identifier (URI): Generic Syntax",
       "category": "http",

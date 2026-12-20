@@ -913,7 +913,7 @@ def envLogger : Requirement :=
 def envSession : Requirement :=
   { id := "RACK-ENV-SESSION", category := .rack, level := .must,
     quotes :=
-      [Quote.mk "Rack SPEC" "rack.session" "An optional Hash-like interface for storing request session data. The store must implement: store(key, value) (aliased as []=), fetch(key, default = nil) (aliased as []), delete(key), clear, and to_hash."],
+      [Quote.mk "Rack SPEC" "rack.session" "An optional Hash-like interface for storing request session data. The store must implement: store(key, value) (aliased as []=) to set a value for a key, fetch(key, default = nil) (aliased as []) to retrieve a value for a key, delete(key) to delete a key, clear to clear the session, to_hash (optional) to retrieve the session as a Hash."],
     text := "When the environment has rack.session, it responds to store, []=, fetch, [], delete, clear, and to_hash returning an unfrozen Hash." }
 
 def envMultipartBufferSize : Requirement :=

@@ -88,6 +88,7 @@ module RackProof
 
     RFC_LABELS = {
       1945 => "HTTP/1.0",
+      2119 => "Requirement Levels",
       3875 => "CGI/1.1",
       3986 => "URI Syntax",
       5234 => "ABNF",
@@ -146,12 +147,15 @@ module RackProof
       manifest_docs = File.exist?(File.join(@root, ScopeManifest::MANIFEST_REL)) ? ScopeManifest.parse_manifest(@root) : {}
       interpretations = Interpretations.by_requirement(@root)
       rules_by_doc = Hash.new { |h, k| h[k] = [] }
-      rules_by_doc_anchor = Hash.new { |h, k| h[k] = Hash.new { |h2, k2| h2[k2] = [] } }
+      bindings_by_doc_anchor = Hash.new { |h, k| h[k] = Hash.new { |h2, k2| h2[k2] = [] } }
       rules.each do |id, rule|
-        spec_file, anchor = rule.spec.split("#", 2)
-        doc_path = "docs/#{spec_file}"
-        rules_by_doc[doc_path] << id
-        rules_by_doc_anchor[doc_path][anchor] << rule
+        primary_file = rule.spec.split("#", 2).first
+        rules_by_doc["docs/#{primary_file}"] << id
+        rule.all_bindings.each do |sp, texts|
+          spec_file, anchor = sp.split("#", 2)
+          doc_path = "docs/#{spec_file}"
+          texts.each { |text| bindings_by_doc_anchor[doc_path][anchor] << [id, text] }
+        end
       end
 
       matched_sentences = {}
@@ -160,7 +164,7 @@ module RackProof
         md = File.read(full_path, encoding: "UTF-8")
         scope_map = ScopeManifest.classifications_for(doc[:path], root: @root, manifest_docs: manifest_docs)
         html, toc, doc_matched, scope_counts = render_markdown_doc(
-          doc[:id], md, rules_by_doc_anchor[doc[:path]], oracle_reqs, scope_map
+          doc[:id], md, bindings_by_doc_anchor[doc[:path]], oracle_reqs, scope_map
         )
         matched_sentences[doc[:path]] = doc_matched
 
@@ -203,7 +207,7 @@ module RackProof
           source: req&.source || "",
           text: req&.text || "",
           quotes: (req&.quotes || []).map { |q| { document: q.document, section: q.section, text: q.text } },
-          sentences: rule.sentences,
+          sentences: rule.all_bindings.values.flatten.uniq,
           input: format_wire(rule.input),
           input_hex: RackProof::Bytes.hex(rule.input),
           respond: rule.respond,
@@ -255,13 +259,21 @@ module RackProof
       end
 
       groups = group_documents(rendered_docs)
-      total_sentences = rules.values.sum { |r| r.sentences.length }
+      total_sentences = rules.values.sum { |r| r.all_bindings.values.sum(&:length) }
       unmatched = []
+      anchor_mismatches = []
       rules.each do |id, rule|
-        doc_path = "docs/#{rule.spec.split("#", 2).first}"
-        hit_set = matched_sentences[doc_path] || {}
-        rule.sentences.each do |s|
-          unmatched << [id, doc_path, s] unless hit_set[s]
+        rule.all_bindings.each do |sp, texts|
+          spec_file, anchor = sp.split("#", 2)
+          doc_path = "docs/#{spec_file}"
+          hit_set = matched_sentences[doc_path] || {}
+          texts.each do |s|
+            if !hit_set[s]
+              unmatched << [id, sp, s]
+            elsif !hit_set[[anchor, s]]
+              anchor_mismatches << [id, sp, s]
+            end
+          end
         end
       end
 
@@ -284,6 +296,7 @@ module RackProof
           should_count: rules_payload.values.count { |r| r[:level] == "should" },
           bound_sentence_count: total_sentences,
           unmatched_sentences: unmatched,
+          anchor_mismatches: anchor_mismatches,
           lean_symbol_count: lean_names.length,
           missing_lean_symbols: missing_lean,
           partial_section_count: partial_section_count,
@@ -1052,6 +1065,13 @@ module RackProof
             .spec-code code {
               background: transparent;
               padding: 0;
+            }
+
+            .spec-code .spec-code-sentence {
+              white-space: pre;
+              display: inline;
+              padding: 0.02em 0.08em;
+              margin: 0 -0.08em;
             }
 
             /* Inline interactive spec sentences */
@@ -4401,7 +4421,7 @@ module RackProof
       out.gsub(/`([^`]+)`/) { "<code>#{Regexp.last_match(1)}</code>" }
     end
 
-    def annotate_paragraph(text, sentence_to_rules, oracle_reqs, matched_tracker)
+    def annotate_paragraph(text, sentence_to_rules, oracle_reqs, matched_tracker, anchor = nil)
       return render_inline_md(text) if sentence_to_rules.empty?
 
       matches = []
@@ -4430,6 +4450,7 @@ module RackProof
       filtered.each do |s, e, sentence, rule_ids|
         buf << render_inline_md(text[cursor...s]) if s > cursor
         matched_tracker[sentence] = true
+        matched_tracker[[anchor, sentence]] = true if anchor
         levels = rule_ids.map { |id| oracle_reqs[id]&.level || :must }.uniq
         level_cls = levels.include?(:must) ? "level-must" : "level-should"
         ids_attr = CGI.escapeHTML(rule_ids.join(","))
@@ -4438,6 +4459,47 @@ module RackProof
         cursor = e
       end
       buf << render_inline_md(text[cursor..]) if cursor < text.length
+      buf
+    end
+
+    def annotate_code_block(code_text, sentence_to_rules, oracle_reqs, matched_tracker, anchor = nil)
+      return CGI.escapeHTML(code_text) if sentence_to_rules.empty?
+
+      matches = []
+      sentence_to_rules.each do |snippet, rule_ids|
+        pos = 0
+        while (idx = code_text.index(snippet, pos))
+          matches << [idx, idx + snippet.length, snippet, rule_ids]
+          pos = idx + snippet.length
+        end
+      end
+
+      return CGI.escapeHTML(code_text) if matches.empty?
+
+      matches.sort_by! { |s, e, _, _| [s, -(e - s)] }
+      filtered = []
+      last_end = 0
+      matches.each do |m|
+        next if m[0] < last_end
+
+        filtered << m
+        last_end = m[1]
+      end
+
+      buf = +""
+      cursor = 0
+      filtered.each do |s, e, snippet, rule_ids|
+        buf << CGI.escapeHTML(code_text[cursor...s]) if s > cursor
+        matched_tracker[snippet] = true
+        matched_tracker[[anchor, snippet]] = true if anchor
+        levels = rule_ids.map { |id| oracle_reqs[id]&.level || :must }.uniq
+        level_cls = levels.include?(:must) ? "level-must" : "level-should"
+        ids_attr = CGI.escapeHTML(rule_ids.join(","))
+        title_attr = CGI.escapeHTML(rule_ids.join(", "))
+        buf << %(<button type="button" class="spec-sentence spec-code-sentence #{level_cls}" data-rules="#{ids_attr}" title="#{title_attr}">#{CGI.escapeHTML(snippet)}</button>)
+        cursor = e
+      end
+      buf << CGI.escapeHTML(code_text[cursor..]) if cursor < code_text.length
       buf
     end
 
@@ -4481,26 +4543,24 @@ module RackProof
       [roots, nodes]
     end
 
-    def render_markdown_doc(doc_id, md, rules_by_anchor, oracle_reqs, scope_map = {})
+    def render_markdown_doc(doc_id, md, bindings_by_anchor, oracle_reqs, scope_map = {})
       roots, all_nodes = build_section_tree(doc_id, md, scope_map)
       toc = []
       matched_tracker = {}
 
-      # Map each section anchor to the sentences of rules targeting that section,
-      # plus any cross-section sentences for in-scope sections only.
+      # Map each section anchor to the sentences/code snippets of rules targeting
+      # that section, plus any cross-section sentences for in-scope sections only.
       sentences_by_anchor = Hash.new { |h, k| h[k] = Hash.new { |h2, k2| h2[k2] = [] } }
       cross_section_sentences = Hash.new { |h, k| h[k] = [] }
       text_by_anchor = all_nodes.each_with_object({}) { |n, h| h[n.anchor] = n.body_lines.join("\n") }
 
-      (rules_by_anchor || {}).each do |anchor, rules|
+      (bindings_by_anchor || {}).each do |anchor, pairs|
         target_text = text_by_anchor[anchor] || ""
-        rules.each do |rule|
-          rule.sentences.each do |sentence|
-            if target_text.include?(sentence)
-              sentences_by_anchor[anchor][sentence] << rule.id
-            else
-              cross_section_sentences[sentence] << rule.id
-            end
+        pairs.each do |rule_id, sentence|
+          if target_text.include?(sentence)
+            sentences_by_anchor[anchor][sentence] << rule_id
+          else
+            cross_section_sentences[sentence] << rule_id
           end
         end
       end
@@ -4545,7 +4605,7 @@ module RackProof
           combined.transform_values(&:uniq)
         end
 
-      body_html = render_markdown_lines(node.body_lines, sentence_map, oracle_reqs, matched_tracker)
+      body_html = render_markdown_lines(node.body_lines, sentence_map, oracle_reqs, matched_tracker, node.anchor)
 
       # Document title (H1): always render heading visibly, collapsing only its
       # own out-of-scope header/intro block if non-empty.
@@ -4660,7 +4720,7 @@ module RackProof
       html << %(</section>\n)
     end
 
-    def render_markdown_lines(lines, sentence_to_rules, oracle_reqs, matched_tracker)
+    def render_markdown_lines(lines, sentence_to_rules, oracle_reqs, matched_tracker, anchor = nil)
       html = +""
       in_ul = false
       in_nested_ul = false
@@ -4692,7 +4752,8 @@ module RackProof
       lines.each do |line|
         if in_code
           if line.start_with?("```")
-            html << %(<pre class="spec-code"><code class="lang-#{CGI.escapeHTML(code_lang)}">#{CGI.escapeHTML(code_buf.join("\n"))}</code></pre>\n)
+            rendered_code = annotate_code_block(code_buf.join("\n"), sentence_to_rules, oracle_reqs, matched_tracker, anchor)
+            html << %(<pre class="spec-code"><code class="lang-#{CGI.escapeHTML(code_lang)}">#{rendered_code}</code></pre>\n)
             in_code = false
             code_buf = []
           else
@@ -4731,7 +4792,7 @@ module RackProof
             end
             in_nested_ul = true
           end
-          html << "<li>#{annotate_paragraph(item_text, sentence_to_rules, oracle_reqs, matched_tracker)}</li>\n"
+          html << "<li>#{annotate_paragraph(item_text, sentence_to_rules, oracle_reqs, matched_tracker, anchor)}</li>\n"
           next
         end
 
@@ -4748,7 +4809,7 @@ module RackProof
             html << "<ul>\n"
             in_ul = true
           end
-          html << "<li>#{annotate_paragraph(item_text, sentence_to_rules, oracle_reqs, matched_tracker)}</li>\n"
+          html << "<li>#{annotate_paragraph(item_text, sentence_to_rules, oracle_reqs, matched_tracker, anchor)}</li>\n"
           next
         end
 
@@ -4761,7 +4822,7 @@ module RackProof
             html << "<ol>\n"
             in_ol = true
           end
-          html << "<li>#{annotate_paragraph(item_text, sentence_to_rules, oracle_reqs, matched_tracker)}</li>\n"
+          html << "<li>#{annotate_paragraph(item_text, sentence_to_rules, oracle_reqs, matched_tracker, anchor)}</li>\n"
           next
         end
 
@@ -4774,12 +4835,12 @@ module RackProof
             html << "<blockquote>\n"
             in_blockquote = true
           end
-          html << "<p>#{annotate_paragraph(quote_text, sentence_to_rules, oracle_reqs, matched_tracker)}</p>\n"
+          html << "<p>#{annotate_paragraph(quote_text, sentence_to_rules, oracle_reqs, matched_tracker, anchor)}</p>\n"
           next
         end
 
         close_blocks.call
-        html << "<p>#{annotate_paragraph(line, sentence_to_rules, oracle_reqs, matched_tracker)}</p>\n"
+        html << "<p>#{annotate_paragraph(line, sentence_to_rules, oracle_reqs, matched_tracker, anchor)}</p>\n"
       end
 
       close_blocks.call
