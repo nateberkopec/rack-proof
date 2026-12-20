@@ -9,7 +9,8 @@
     {"id":"http11/authority-form-not-connect","expect":"choice","input":"GET example.com:443 HTTP/1.1\r\nHost: example.com\r\n\r\n"},
     {"id":"http11/fragment-in-target","expect":"choice","description":"a fragment is not part of a request-target; rejecting is recommended, not required","input":"GET /page#section HTTP/1.1\r\nHost: example.com\r\n\r\n"},
     {"id":"http11/invalid-percent-encoding","expect":"choice","input":"GET /a%zz HTTP/1.1\r\nHost: example.com\r\n\r\n"},
-    {"id":"http11/other-scheme","expect":"reject","input":"GET ftp://example.org/ HTTP/1.1\r\nHost: example.com\r\n\r\n"},
+    {"id":"http11/other-scheme","expect":"choice","description":"a hierarchical non-http(s) absolute-form target may be rejected with 4xx or delivered with authority override (RFC 9112 §3.2.2)","input":"GET ftp://example.org/ HTTP/1.1\r\nHost: example.com\r\n\r\n"},
+    {"id":"http11/other-scheme-ws","expect":"choice","description":"a ws:// absolute-form target may be rejected with 4xx or delivered with authority override (RFC 9112 §3.2.2)","input":"GET ws://example.org/chat HTTP/1.1\r\nHost: example.com\r\n\r\n"},
     {"id":"http11/unknown-method","expect":"choice","input":"PROPFIND /dav HTTP/1.1\r\nHost: example.com\r\n\r\n"},
     {"id":"http11/trace","expect":"choice","input":"TRACE / HTTP/1.1\r\nHost: example.com\r\n\r\n"},
     {"id":"http11/version-1.2","expect":"choice","description":"a higher minor version should be processed as HTTP/1.1; refusing it is permitted but discouraged","input":"GET / HTTP/1.2\r\nHost: example.com\r\n\r\n"},
@@ -34,6 +35,10 @@
     {"id":"http11/url-backslash","expect":"choice","description":"backslash is not a valid pchar in an origin-form request-target","input":"GET /a\\b HTTP/1.1\r\nHost: example.com\r\n\r\n"},
     {"id":"http11/url-overlong-utf8","expect":"accept","description":"percent-encoded octets forming overlong UTF-8 are syntactically valid pct-encoded triplets and pass through unchanged","input":"GET /%c0%af HTTP/1.1\r\nHost: example.com\r\n\r\n"},
     {"id":"http11/url-percent-crlf","expect":"choice","description":"percent-encoded CR/LF in the path may be refused or passed through unchanged","input":"GET /a%0d%0ab HTTP/1.1\r\nHost: example.com\r\n\r\n"},
-    {"id":"http11/non-ascii-url","expect":"choice","description":"raw non-ASCII octets in a request-target are invalid","input":null,"input_hex":"474554202f636166c3a920485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a"}
+    {"id":"http11/non-ascii-url","expect":"choice","description":"raw non-ASCII octets in a request-target are invalid","input":null,"input_hex":"474554202f636166c3a920485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a"},
+    {"id":"http11/connect-origin-form","expect":"choice","description":"CONNECT must use authority-form; origin-form must be rejected (RFC 9112 §3.2.3, RFC 9110 §9.3.6)","input":"CONNECT /foo HTTP/1.1\r\nHost: example.com\r\n\r\n"},
+    {"id":"http11/connect-absolute-form","expect":"choice","description":"CONNECT must use authority-form; absolute-form must be rejected (RFC 9112 §3.2.3, RFC 9110 §9.3.6)","input":"CONNECT http://example.com/foo HTTP/1.1\r\nHost: example.com\r\n\r\n"},
+    {"id":"http11/absolute-form-fragment","expect":"choice","description":"a fragment in an absolute-form target is invalid; rejecting is recommended and autocorrection is discouraged (RFC 9112 §3.2)","input":"GET http://example.com/#frag HTTP/1.1\r\nHost: example.com\r\n\r\n"},
+    {"id":"http11/absolute-form-unencoded-brace","expect":"choice","description":"an unencoded brace in an absolute-form target is invalid; rejecting is recommended and autocorrection is discouraged (RFC 9112 §3.2)","input":"GET http://example.com/{ HTTP/1.1\r\nHost: example.com\r\n\r\n"}
   ]
 }

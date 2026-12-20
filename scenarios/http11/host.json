@@ -18,6 +18,9 @@
     {"id":"host/ipv6-zone-id","expect":"choice","description":"an IPv6 address literal with an RFC 6874 %25-encoded zone identifier may be accepted (RFC 6874) or rejected with 400 (RFC 3986)","input":"GET / HTTP/1.1\r\nHost: [fe80::1%25eth0]\r\n\r\n"},
     {"id":"host/ipv6-zone-id-port","expect":"choice","description":"an IPv6 address literal with an RFC 6874 zone identifier and numeric port may be accepted or rejected with 400","input":"GET / HTTP/1.1\r\nHost: [fe80::1%25eth0]:8080\r\n\r\n"},
     {"id":"host/ipv6-zone-id-bare-percent","expect":"reject","description":"a bare percent sign in an IPv6 address literal is invalid under both RFC 3986 and RFC 6874","input":"GET / HTTP/1.1\r\nHost: [fe80::1%eth0]\r\n\r\n"},
-    {"id":"host/ipv6-zone-id-empty","expect":"reject","description":"ZoneID in RFC 6874 IPv6addrz must be non-empty (1*(unreserved / pct-encoded))","input":"GET / HTTP/1.1\r\nHost: [fe80::1%25]\r\n\r\n"}
+    {"id":"host/ipv6-zone-id-empty","expect":"reject","description":"ZoneID in RFC 6874 IPv6addrz must be non-empty (1*(unreserved / pct-encoded))","input":"GET / HTTP/1.1\r\nHost: [fe80::1%25]\r\n\r\n"},
+    {"id":"host/empty-host-with-port","expect":"choice","description":"an empty host identifier with a port (:80) leaves the http URI host empty and may be rejected (RFC 9110 §4.2.1, RFC 9112 §3.3)","input":"GET / HTTP/1.1\r\nHost: :80\r\n\r\n"},
+    {"id":"host/port-overflow","expect":"choice","description":"a Host port above 65535 is outside the 16-bit TCP port range and may be rejected with 400 (RFC 9110 §7.2, RFC 9112 §3.2)","input":"GET / HTTP/1.1\r\nHost: example.com:99999\r\n\r\n"},
+    {"id":"host/ipv6-port-overflow","expect":"choice","description":"an IPv6 IP-literal Host port above 65535 may be rejected with 400 (RFC 9110 §7.2, RFC 9112 §3.2)","input":"GET / HTTP/1.1\r\nHost: [::1]:99999\r\n\r\n"}
   ]
 }

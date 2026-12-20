@@ -1313,7 +1313,15 @@ module RackProof
       raise BadRequest if target.match?(/[\x00-\x20\x7f]/n) && !mutant?("control-in-target")
       raise(mutant?("own-301-no-location") ? MovedPermanently : BadRequest) if target.include?("#")
 
-      if (absolute = target.match(%r{\A(https?)://(.*)\z}in))
+      if method == "CONNECT"
+        if mutant?("connect-any-port")
+          raise BadRequest unless target.match?(/\A(?:\[[^\]]+\]|[A-Za-z0-9.\-]+):\d*\z/n)
+        elsif mutant?("connect-port-overflow")
+          raise BadRequest unless target.match?(/\A(?:\[[^\]]+\]|[A-Za-z0-9.\-]+):\d+\z/n)
+        else
+          raise BadRequest unless valid_connect_target?(target)
+        end
+      elsif (absolute = target.match(%r{\A(https?)://(.*)\z}in))
         raise BadRequest if mutant?("reject-absolute-form")
 
         scheme = absolute[1]
@@ -1337,21 +1345,17 @@ module RackProof
 
         @scheme = scheme if mutant?("scheme-from-target")
         @authority = hostport
-        target = path.start_with?("/") ? path : "/#{path}" unless mutant?("absolute-form-raw")
-      elsif method != "CONNECT" && target.match?(/\A[A-Za-z][A-Za-z0-9+.\-]*:/n) &&
+        unless mutant?("absolute-form-raw")
+          target = path.start_with?("/") ? path : "/#{path}"
+          checked = mutant?("control-in-target") ? target.gsub(/[\x00-\x1f\x7f]/n, "") : target
+          raise BadRequest unless checked.match?(%r{\A/[A-Za-z0-9\-._~!$&'()*+,;=:@/%]*(?:\?[A-Za-z0-9\-._~!$&'()*+,;=:@/?%]*)?\z}n)
+        end
+      elsif target.match?(/\A[A-Za-z][A-Za-z0-9+.\-]*:/n) &&
             !valid_connect_target?(target)
         # An absolute-form target for an origin the toy does not serve.
         raise Misdirected
       elsif target == "*"
         raise BadRequest unless method == "OPTIONS" || mutant?("deliver-asterisk")
-      elsif method == "CONNECT"
-        if mutant?("connect-any-port")
-          raise BadRequest unless target.match?(/\A(?:\[[^\]]+\]|[A-Za-z0-9.\-]+):\d*\z/n)
-        elsif mutant?("connect-port-overflow")
-          raise BadRequest unless target.match?(/\A(?:\[[^\]]+\]|[A-Za-z0-9.\-]+):\d+\z/n)
-        else
-          raise BadRequest unless valid_connect_target?(target)
-        end
       else
         # Origin-form: path and query of pchar, "/" and "?" (RFC 9112 §3.2.1).
         # The mutant lets control octets through this check too.

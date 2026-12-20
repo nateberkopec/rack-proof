@@ -1132,12 +1132,80 @@ class OracleTest < Minitest::Test
     assert_equal "RACK-PATH-INFO-FORM", accept.env.find { |e| e.key == "QUERY_STRING" }.requirement
   end
 
-  def test_other_scheme_absolute_form_requires_any_4xx
-    verdict = oracle.judge(crlf("GET ftp://example.com/file HTTP/1.1\nHost: example.com\n\n"))
+  def test_other_scheme_absolute_form_allows_4xx_or_delivery
+    %w[ftp://example.com/file ws://example.com/chat].each do |target|
+      verdict = oracle.judge(crlf("GET #{target} HTTP/1.1\nHost: other.example\n\n"))
 
-    assert_predicate verdict, :reject?
-    assert_equal "RACK-PATH-INFO-FORM", verdict.requirement
-    assert_equal "client-error", verdict.response
+      assert_predicate verdict, :choice?, target
+      assert verdict.leaves.any? { |v| v.reject? && v.requirement == "RACK-PATH-INFO-FORM" && v.response == "client-error" },
+             "expected 4xx rejection alternative for #{target}"
+      accept = verdict.leaves.find(&:accept?)
+      refute_nil accept, "expected delivery alternative for #{target}"
+      assert_equal ["example.com"], accept.env.find { |e| e.key == "HTTP_HOST" }.values
+    end
+
+    # Non-hierarchical absolute-URI (no authority / path-abempty) still cannot be delivered to Rack.
+    urn = oracle.judge(crlf("GET urn:isbn:0451450523 HTTP/1.1\nHost: example.com\n\n"))
+    assert_predicate urn, :reject?
+    assert_equal "RACK-PATH-INFO-FORM", urn.requirement
+    assert_equal "client-error", urn.response
+  end
+
+  def test_host_empty_host_with_port_allows_rejection_or_delivery
+    [":80", ":"].each do |host|
+      verdict = oracle.judge(crlf("GET / HTTP/1.1\nHost: #{host}\n\n"))
+
+      assert_predicate verdict, :choice?, host
+      assert verdict.leaves.any? { |v| v.reject? && v.requirement == "HTTP-EMPTY-AUTHORITY" && v.response == "client-error" },
+             "expected HTTP-EMPTY-AUTHORITY rejection alternative for Host: #{host}"
+      assert verdict.leaves.any?(&:accept?), "expected accept alternative for Host: #{host}"
+    end
+  end
+
+  def test_host_port_overflow_allows_400_or_delivery
+    ["example.com:99999", "[::1]:99999", "example.com:65536"].each do |host|
+      verdict = oracle.judge(crlf("GET / HTTP/1.1\nHost: #{host}\n\n"))
+
+      assert_predicate verdict, :choice?, host
+      assert verdict.leaves.any? { |v| v.reject? && v.requirement == "HTTP-HOST-INVALID" && v.response == "status-400" },
+             "expected HTTP-HOST-INVALID 400 rejection alternative for Host: #{host}"
+      assert verdict.leaves.any?(&:accept?), "expected accept alternative for Host: #{host}"
+    end
+
+    valid = oracle.judge(crlf("GET / HTTP/1.1\nHost: example.com:65535\n\n"))
+    assert_predicate valid, :accept?
+  end
+
+  def test_connect_non_authority_form_is_rejected
+    ["/foo", "http://example.com/foo", "*", "ftp://example.com/foo"].each do |target|
+      verdict = oracle.judge(crlf("CONNECT #{target} HTTP/1.1\nHost: example.com\n\n"))
+
+      assert verdict.leaves.none?(&:accept?), "expected CONNECT #{target} not to be deliverable"
+      assert_equal "RACK-PATH-INFO-FORM", verdict.requirement, target
+      assert verdict.alternatives.any? { |v| v.reject? && v.raw["statuses"] == [400, 301] },
+             "expected 400 to be permitted without discouragement for CONNECT #{target}"
+      assert verdict.alternatives.any? { |v| v.reject? && v.raw["statuses"] == [501, 405] },
+             "expected 405/501 to be permitted without discouragement for CONNECT #{target}"
+    end
+  end
+
+  def test_absolute_form_autocorrection_matches_origin_form
+    [
+      ["http://example.com/#frag", "/"],
+      ["http://example.com/{", "/%7B"],
+      ["http://example.com/a?b=c#frag", "/a"],
+      ["http://example.com#frag", "/"]
+    ].each do |target, expected_path|
+      verdict = oracle.judge(crlf("GET #{target} HTTP/1.1\nHost: other.example\n\n"))
+
+      assert_predicate verdict, :choice?, target
+      assert verdict.alternatives.any? { |v| v.reject? && v.raw["statuses"] == [400, 301] },
+             "expected 400/301 rejection for #{target}"
+      discouraged = verdict.alternatives.find { |v| v.discouraged? && v.requirement == "HTTP-REQUEST-TARGET-INVALID" && v.outcome.accept? }
+      refute_nil discouraged, "expected discouraged autocorrected accept for #{target}"
+      assert_includes discouraged.outcome.env.find { |e| e.key == "PATH_INFO" }.values, expected_path
+      assert_equal ["example.com"], discouraged.outcome.env.find { |e| e.key == "HTTP_HOST" }.values
+    end
   end
 
   def test_head_enumerable_body_allows_close_without_each

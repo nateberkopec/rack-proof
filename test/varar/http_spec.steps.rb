@@ -606,6 +606,7 @@ module HttpSpecSteps
       id: "HTTP-CONNECT-PORT",
       spec: "http/rfc9110.md#936-connect",
       sentences: [
+        "CONNECT uses a special form of request target, unique to this method, consisting of only the host and port number of the tunnel destination, separated by a colon.",
         "CONNECT server.example.com:80 HTTP/1.1 Host: server.example.com",
         "A server MUST reject a CONNECT request that targets an empty or invalid port number, typically by responding with a 400 (Bad Request) status code."
       ],
@@ -1011,7 +1012,7 @@ module HttpSpecSteps
       sentences: [
         "A server MUST respond with a 400 (Bad Request) status code to any HTTP/1.1 request message that lacks a Host header field and to any request message that contains more than one Host header field line or a Host header field with an invalid field value."
       ],
-      lean: [["definition", "RackProof.Rack.isHostValue"], ["definition", "RackProof.Rack.decide"]],
+      lean: [["definition", "RackProof.Rack.isHostValue"], ["definition", "RackProof.Rack.hasHostPortOverflow"], ["definition", "RackProof.Rack.decide"]],
       input: "GET / HTTP/1.1\r\nHost: user@example.com\r\n\r\n"
     ),
     Rule.new(
@@ -1027,9 +1028,15 @@ module HttpSpecSteps
       id: "HTTP-REQUEST-TARGET-INVALID",
       spec: "http/rfc9112.md#32-request-target",
       sentences: [
-        "Recipients of an invalid request-line SHOULD respond with either a 400 (Bad Request) error or a 301 (Moved Permanently) redirect with the request-target properly encoded."
+        "Recipients of an invalid request-line SHOULD respond with either a 400 (Bad Request) error or a 301 (Moved Permanently) redirect with the request-target properly encoded.",
+        "A recipient SHOULD NOT attempt to autocorrect and then process the request without a redirect, since the invalid request-line might be deliberately crafted to bypass security filters along the request chain."
       ],
-      lean: [["definition", "RackProof.Rack.classifyTarget"], ["definition", "RackProof.Rack.decide"]],
+      lean: [
+        ["definition", "RackProof.Rack.classifyTarget"],
+        ["definition", "RackProof.Rack.decide"],
+        ["definition", "RackProof.Rack.autocorrectTarget"],
+        ["definition", "RackProof.Rack.decideCorrecting"]
+      ],
       input: "GET /page#fragment HTTP/1.1\r\nHost: example.com\r\n\r\n"
     ),
 
@@ -1040,7 +1047,11 @@ module HttpSpecSteps
       sentences: [
         "A server MUST accept the absolute-form in requests even though most HTTP/1.1 clients will only send the absolute-form to a proxy."
       ],
-      lean: [["definition", "RackProof.Rack.classifyTarget"], ["definition", "RackProof.Rack.targetParts"]],
+      lean: [
+        ["definition", "RackProof.Rack.stripHierarchicalScheme"],
+        ["definition", "RackProof.Rack.classifyTarget"],
+        ["definition", "RackProof.Rack.targetParts"]
+      ],
       input: "GET http://example.org/a?b HTTP/1.1\r\nHost: example.com\r\n\r\n"
     ),
 
@@ -1049,9 +1060,10 @@ module HttpSpecSteps
       id: "HTTP-EMPTY-AUTHORITY",
       spec: "http/rfc9112.md#33-reconstructing-the-target-uri",
       sentences: [
-        "If there is no Host header field or if its field value is empty or invalid, the target URI's authority component is empty."
+        "If there is no Host header field or if its field value is empty or invalid, the target URI's authority component is empty.",
+        "If the target URI's authority component is empty and its URI scheme requires a non-empty authority (as is the case for \"http\" and \"https\"), the server can reject the request or determine whether a configured default applies that is consistent with the incoming connection's context."
       ],
-      lean: [["definition", "RackProof.Rack.decide"]],
+      lean: [["definition", "RackProof.Rack.hasEmptyHostValue"], ["definition", "RackProof.Rack.decide"]],
       input: "GET / HTTP/1.1\r\nHost: \r\n\r\n"
     ),
 
