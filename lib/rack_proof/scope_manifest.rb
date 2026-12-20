@@ -473,6 +473,7 @@ module RackProof
           if entry.partial?
             partial_chars += section.length
             partial_sections += 1
+            planned_pairs = unmodeled_by_anchor[section.anchor]
             item = {
               doc_path: doc_path,
               section: section.title,
@@ -480,6 +481,7 @@ module RackProof
               scope: "partial",
               chars: section.length,
               requirements: entry.requirements,
+              planned_requirements: planned_pairs.map(&:first).uniq,
               rationale: entry.rationale
             }
             partial_items << item
@@ -851,6 +853,60 @@ module RackProof
         result[section.anchor] = entry if entry && entry.section == section.title
       end
       result
+    end
+
+    NORMATIVE_CLAUSE_RE = /\b(?:must(?:\s+not)?|should(?:\s+not)?|bi-?directional|read\s+and\s+write)\b|\bif\b[^.\n]*\bresponds?\s+to\b/i
+
+    # Audit modeled (in-scope and partial) sections of +doc_path+ at the
+    # sentence level, returning any sentence with normative/dual-capability
+    # cues that is not yet covered by a bound sentence in wired_rules or
+    # unmodeled_rules.
+    def unbound_normative_clauses(doc_path, root: RackProof::ROOT, wired_rules: nil, unmodeled_rules: nil)
+      docs = parse_manifest(root)
+      entries = docs.fetch(doc_path)
+      content = File.read(File.join(root, doc_path), encoding: "UTF-8")
+      sections = parse_document_sections(content)
+
+      wired = wired_rules || load_wired_rules(root)
+      unmodeled = unmodeled_rules || load_unmodeled_rules(root)
+
+      bound_by_anchor = Hash.new { |h, k| h[k] = [] }
+      (wired.values + unmodeled.values).each do |rule|
+        rule.all_bindings.each do |sp, snippets|
+          file, anchor = sp.split("#", 2)
+          next unless "docs/#{file}" == doc_path && anchor
+
+          bound_by_anchor[anchor].concat(snippets)
+        end
+      end
+
+      findings = []
+      sections.each_with_index do |section, idx|
+        entry = entries[idx]
+        next unless entry&.modeled?
+
+        body = content[section.start_char...section.end_char]
+        # Strip heading line and fenced code blocks before splitting prose.
+        body = body.sub(/\A\#{1,6}[^\n]*\n?/, "")
+        body = body.gsub(/```.*?```/m, " ")
+
+        bound = bound_by_anchor[section.anchor]
+        sentences = body.split(/(?<=[.!?])\s+|\n+/).map { |s| s.sub(/\A\*\s+/, "").strip }.reject(&:empty?)
+        sentences.each do |sentence|
+          next unless sentence.match?(NORMATIVE_CLAUSE_RE)
+          next if bound.any? { |b| b.include?(sentence) || sentence.include?(b) }
+
+          findings << {
+            doc_path: doc_path,
+            section: section.title,
+            anchor: section.anchor,
+            scope: entry.scope,
+            sentence: sentence
+          }
+        end
+      end
+
+      findings
     end
   end
 end
