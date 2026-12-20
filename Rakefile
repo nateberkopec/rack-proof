@@ -216,6 +216,17 @@ namespace :audit do
     args = ENV["ORACLE_COVERAGE_ARGS"].to_s.split
     sh "ruby", "script/audit-oracle-coverage", *args
   end
+
+  desc "Print Rack 3 body/stream interface matrix coverage and open gaps"
+  task :rack_matrix do
+    $LOAD_PATH.unshift(File.expand_path("lib", __dir__))
+    require "rack_proof"
+
+    result = RackProof::RackMatrix.audit(RackProof::ROOT)
+    abort "audit:rack_matrix failed:\n#{result[:errors].join("\n")}" unless result[:errors].empty?
+
+    puts RackProof::RackMatrix.format_report(result)
+  end
 end
 
 namespace :site do
