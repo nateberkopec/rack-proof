@@ -323,10 +323,17 @@ module RackProof
       violated = summaries.map { |s| s.fetch("violated") }
       violated.flat_map(&:keys).uniq.sort.each do |id|
         category = violated.find { |v| v.key?(id) }.fetch(id).fetch("category").to_sym
-        lines << "| #{md_req.call(id)} | #{CATEGORIES.fetch(category)} | " \
-                 "#{violated.map { |v| v.dig(id, "count") || 0 }.join(" | ")} |"
+        cells = summaries.map do |s|
+          if s["scope"] == "http" && category == :rack
+            "n/a"
+          else
+            s.fetch("violated").dig(id, "count") || 0
+          end
+        end
+        lines << "| #{md_req.call(id)} | #{CATEGORIES.fetch(category)} | #{cells.join(" | ")} |"
       end
-      lines << "" << "Numbers are failing scenarios for each violated requirement; a single invariant can fail many scenarios. Each requirement's text and citation is printed by `rack-proof requirements`."
+      na_note = summaries.any? { |s| s["scope"] == "http" } ? " `n/a` indicates Rack requirements that do not apply to HTTP-only servers." : ""
+      lines << "" << "Numbers are failing scenarios for each violated requirement; a single invariant can fail many scenarios.#{na_note} Each requirement's text and citation is printed by `rack-proof requirements`."
       unless summaries.all? { |s| s.fetch("recommended").empty? }
         lines << "" << "## Recommendations not followed" << ""
         lines << "These are \"should\"-level requirements. They do not affect a server's result."
@@ -335,7 +342,14 @@ module RackProof
         lines << "| --- | #{summaries.map { "---:" }.join(" | ")} |"
         recommended = summaries.map { |s| s.fetch("recommended") }
         recommended.flat_map(&:keys).uniq.sort.each do |id|
-          lines << "| #{md_req.call(id)} | #{recommended.map { |r| r[id] || 0 }.join(" | ")} |"
+          cells = summaries.map do |s|
+            if s["scope"] == "http" && id.start_with?("RACK-")
+              "n/a"
+            else
+              s.fetch("recommended")[id] || 0
+            end
+          end
+          lines << "| #{md_req.call(id)} | #{cells.join(" | ")} |"
         end
       end
       lines.join("\n")
@@ -348,13 +362,19 @@ module RackProof
       violated_ids = summaries.flat_map { |s| s.fetch("violated").keys }.uniq.sort
       requirements = violated_ids.to_h do |id|
         category = summaries.find { |s| s.fetch("violated").key?(id) }.fetch("violated").fetch(id).fetch("category")
-        counts = summaries.to_h { |s| [s["server"], s.fetch("violated").dig(id, "count") || 0] }
+        counts = summaries.to_h do |s|
+          val = (s["scope"] == "http" && category == "rack") ? nil : (s.fetch("violated").dig(id, "count") || 0)
+          [s["server"], val]
+        end
         [id, { "category" => category, "doc_url" => requirement_url(id, commit: commit, doc_paths: doc_paths), "counts" => counts }]
       end
 
       recommended_ids = summaries.flat_map { |s| s.fetch("recommended").keys }.uniq.sort
       recommendations = recommended_ids.to_h do |id|
-        counts = summaries.to_h { |s| [s["server"], s.fetch("recommended")[id] || 0] }
+        counts = summaries.to_h do |s|
+          val = (s["scope"] == "http" && id.start_with?("RACK-")) ? nil : (s.fetch("recommended")[id] || 0)
+          [s["server"], val]
+        end
         [id, { "doc_url" => requirement_url(id, commit: commit, doc_paths: doc_paths), "counts" => counts }]
       end
 
@@ -464,10 +484,14 @@ module RackProof
         category = violated_maps.find { |v| v.key?(id) }.fetch(id).fetch("category").to_sym
         all_fail = summaries.size >= 2 && unanimous_set.key?(id)
         tag = all_fail ? ' <span class="all-fail" title="Every applicable server failed at least one shared scenario for this requirement">all fail</span>' : ""
-        cells = violated_maps.map do |v|
-          count = v.dig(id, "count") || 0
-          cls = count.positive? ? "num nonzero" : "num zero"
-          "<td class=\"#{cls}\">#{h.call(count)}</td>"
+        cells = summaries.map do |s|
+          if s["scope"] == "http" && category == :rack
+            '<td class="num na" title="HTTP-only server (Rack requirements do not apply)">n/a</td>'
+          else
+            count = s.fetch("violated").dig(id, "count") || 0
+            cls = count.positive? ? "num nonzero" : "num zero"
+            "<td class=\"#{cls}\">#{h.call(count)}</td>"
+          end
         end.join
         "<tr><td>#{html_req.call(id)}#{tag}#{interp_tag.call(id)}</td><td>#{h.call(CATEGORIES.fetch(category))}</td>#{cells}</tr>"
       end.join("\n")
@@ -481,10 +505,14 @@ module RackProof
           rec_rows = recommended_ids.map do |id|
             all_fail = summaries.size >= 2 && unanimous_set.key?(id)
             tag = all_fail ? ' <span class="all-fail" title="Every applicable server failed at least one shared scenario for this recommendation">all fail</span>' : ""
-            cells = recommended_maps.map do |r|
-              count = r[id] || 0
-              cls = count.positive? ? "num nonzero" : "num zero"
-              "<td class=\"#{cls}\">#{h.call(count)}</td>"
+            cells = summaries.map do |s|
+              if s["scope"] == "http" && id.start_with?("RACK-")
+                '<td class="num na" title="HTTP-only server (Rack requirements do not apply)">n/a</td>'
+              else
+                count = s.fetch("recommended")[id] || 0
+                cls = count.positive? ? "num nonzero" : "num zero"
+                "<td class=\"#{cls}\">#{h.call(count)}</td>"
+              end
             end.join
             "<tr><td>#{html_req.call(id)}#{tag}#{interp_tag.call(id)}</td>#{cells}</tr>"
           end.join("\n")
@@ -602,6 +630,7 @@ module RackProof
             .num { text-align: right; font-variant-numeric: tabular-nums; }
             .zero { color: var(--muted); }
             .nonzero { font-weight: 600; }
+            td.na { color: var(--muted); font-style: italic; }
             .pct { color: var(--muted); font-weight: 400; font-size: 0.85em; }
             .badge {
               display: inline-block;
@@ -681,7 +710,7 @@ module RackProof
                 </tbody>
               </table>
             </div>
-            <p class="note">Numbers are failing scenarios for each violated requirement; a single invariant can fail many scenarios. Each requirement's text and citation is printed by <code>rack-proof requirements</code>.</p>
+            <p class="note">Numbers are failing scenarios for each violated requirement; a single invariant can fail many scenarios.#{summaries.any? { |s| s["scope"] == "http" } ? " <code>n/a</code> indicates Rack requirements that do not apply to HTTP-only servers." : ""} Each requirement's text and citation is printed by <code>rack-proof requirements</code>.</p>
           </section>
 
           #{recommendations_html}
