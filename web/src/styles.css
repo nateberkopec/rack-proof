@@ -1354,10 +1354,7 @@ details.scope-out[open] > summary .scope-caret { transform: rotate(90deg); }
 }
 
 .overlay-label { font-weight: 600; color: var(--muted); }
-.overlay-vs { color: var(--faint); font-weight: 500; }
 .overlay-stat { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
-.overlay-dot-a { color: var(--fail-fg); font-weight: 500; }
-.overlay-dot-b { color: var(--must); font-weight: 500; }
 
 .spec-sentence.overlay-fail {
   background: var(--fail-bg);
@@ -1373,19 +1370,8 @@ details.scope-out[open] > summary .scope-caret { transform: rotate(90deg); }
   text-decoration-color: var(--pass-fg);
 }
 
-.spec-sentence.overlay-na,
-.spec-sentence.overlay-diff-same {
+.spec-sentence.overlay-na {
   opacity: 0.45;
-}
-
-.spec-sentence.overlay-diff-a {
-  background: var(--fail-bg);
-  text-decoration-color: var(--fail-fg);
-}
-
-.spec-sentence.overlay-diff-b {
-  background: var(--must-bg);
-  text-decoration-color: var(--must);
 }
 
 /* Inline Oracle drawer */
