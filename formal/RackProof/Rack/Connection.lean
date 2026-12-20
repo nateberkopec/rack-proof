@@ -479,7 +479,7 @@ def respond (spec : ResponseSpec) : Outcome → Outcome
     match lengthMismatched spec r n base with
     | some o => o
     | none =>
-    let offered := ((fieldValues r.fields (ascii "upgrade")).flatMap members).map (·.map lower)
+    let offered := (upgradeProtocols r.fields).map (·.map lower)
     -- The body raises once it has produced its content. A server that has
     -- not sent the head yet answers 5xx. One that has cannot take the head
     -- back: it leaves the response incomplete and closes, so that the client
@@ -776,6 +776,7 @@ structure AfterRules where
   closeOption : Requirement := Req.closeAfterCloseSent
   mayClose : Requirement := Req.persistentConnections
   closeAnnounced : Requirement := Req.closeAnnounced
+  nonPersistentClose : Requirement := Req.nonPersistentClose
 
 def afterRules : AfterRules := {}
 

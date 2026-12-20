@@ -60,10 +60,11 @@ module RackProof
     # +close_option+ is cited when a response with the close option is not
     # the last; for :next, +may_close+ and +close_announced+ when the server
     # closes before answering a further request.
-    After = Data.define(:kind, :offset, :requirement, :close_option, :may_close, :close_announced) do
+    After = Data.define(:kind, :offset, :requirement, :close_option, :may_close, :close_announced, :non_persistent_close) do
       def self.from(raw)
         new(kind: raw.fetch("kind").to_sym, offset: raw["offset"], requirement: raw["requirement"],
-            close_option: raw["close_option"], may_close: raw["may_close"], close_announced: raw["close_announced"])
+            close_option: raw["close_option"], may_close: raw["may_close"], close_announced: raw["close_announced"],
+            non_persistent_close: raw["non_persistent_close"])
       end
     end
 

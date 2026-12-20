@@ -921,6 +921,11 @@ def judgeWritten (ctx : ResponseContext) (interim : List Written) (w : Written) 
        [violation Req.upgrade426 "the 426 response carries no Upgrade field" "an Upgrade field" "(absent)"] else []) ++
     (if status = 511 then
        [violation Req.resp511 "the server generated a 511 response" "no 511 from an origin server" "511"] else []) ++
+    (if status = 501 ∧ req.any (fun r => mandatoryMethods.contains r.line.method ∧
+        fieldValues r.fields (ascii "transfer-encoding") = []) then
+       [violation Req.methodsGetHead
+         "the server answered 501 (Not Implemented) to a GET or HEAD request"
+         "support for GET and HEAD" "501"] else []) ++
     (match req with
      | some r =>
        let long := r.fields.filter fun f => f.name.length + 2 + f.value.length > limitFieldLine
@@ -966,7 +971,10 @@ def judgeWritten (ctx : ResponseContext) (interim : List Written) (w : Written) 
      else [])
   let upgrade : List Violation :=
     if status ≠ 101 then [] else
-    let offered := requestValues "upgrade"
+    let offered :=
+      match req with
+      | some r => (upgradeProtocols r.fields).map (·.map lower)
+      | none => []
     let named := (w.listMembers "upgrade").map fun p => p.takeWhile (· ≠ 47)
     (if ¬ w.has "upgrade" then
        [violation Req.upgrade101Header "the 101 response carries no Upgrade field" "an Upgrade field" "(absent)"] else []) ++
@@ -1087,7 +1095,7 @@ def responseRules : List Requirement :=
    Req.compressionCodingParams, Req.resp206ContentRange, Req.resp206Multipart, Req.resp206IfRange, Req.resp416ContentRange,
    Req.errorExplanation, Req.respContentType, Req.resp301Location, Req.resp408Close, Req.traceLoopback,
    Req.resp405Allow, Req.respOptionsAllow, Req.resp401Challenge, Req.upgrade426, Req.resp511,
-   Req.resp431Named, Req.respListNoEmpty, Req.respCommonForm, Req.respHopListed, Req.respHopOnly,
+   Req.methodsGetHead, Req.resp431Named, Req.respListNoEmpty, Req.respCommonForm, Req.respHopListed, Req.respHopOnly,
    Req.respRoleElements, Req.upgrade101Header, Req.upgradeIgnored10, Req.upgradeOnlyOffered,
    Req.upgradeExpectContinue, Req.websocketExtensions, Req.rackHeadersHidden, Req.contentTypeNotAdded,
    Req.respTrailerFields, Req.respTrailerDeclared, Req.resp304NoAddedMetadata, Req.setCookieNotFolded,

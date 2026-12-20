@@ -817,7 +817,8 @@ class OracleTest < Minitest::Test
     assert(plain.any? { |v| v.reject? && v.requirement == "HTTP-TRACE-LOOPBACK" && v.statuses == [200] })
 
     with_body = oracle.judge(crlf("TRACE / HTTP/1.1\nHost: a\nContent-Length: 5\n\n") + "hello")
-    refute(leaves(with_body).any? { |v| v.requirement == "HTTP-TRACE-LOOPBACK" })
+    refute(leaves(with_body).any? { |v| v.requirement == "HTTP-TRACE-LOOPBACK" && v.statuses == [200] })
+    assert(leaves(with_body).any? { |v| v.reject? && v.requirement == "HTTP-TRACE-LOOPBACK" && v.response == "status-400" })
   end
 
   def test_expect_continue_requires_body_and_advertises_close_rule
@@ -1694,5 +1695,64 @@ class OracleTest < Minitest::Test
       assert_equal "", verdict.body
       assert_equal [:close, "HTTP-1.0-CLOSE"], [verdict.after.kind, verdict.after.requirement]
     end
+  end
+
+  def test_methods_upgrade_connection_and_421_rules
+    make_ex = ->(raw, closed: true) do
+      RackProof::Client::Exchange.new(raw: raw, closed: closed, reset: false, half_closed: false,
+                                      timed_out: false, write_error: false,
+                                      from: 1_445_412_480, to: 1_445_412_480)
+    end
+
+    # RFC 9110 §9.1: mandatory GET and HEAD support at MUST level.
+    assert_equal :must, oracle.requirements.fetch("HTTP-METHODS-GET-HEAD").level
+    get_req = crlf("GET / HTTP/1.1\nHost: example.com\n\n")
+    head_req = crlf("HEAD / HTTP/1.1\nHost: example.com\n\n")
+    resp_501 = "HTTP/1.1 501 Not Implemented\r\nDate: Wed, 21 Oct 2015 07:28:00 GMT\r\nContent-Type: text/plain\r\nContent-Length: 2\r\n\r\nno"
+    assert_includes oracle.check(input: get_req, exchange: make_ex.call(resp_501), records: []).first.map(&:requirement),
+                    "HTTP-METHODS-GET-HEAD"
+    assert_includes oracle.check(input: head_req, exchange: make_ex.call(resp_501), records: []).first.map(&:requirement),
+                    "HTTP-METHODS-GET-HEAD"
+    # 501 for unknown transfer-coding on GET is not flagged under HTTP-METHODS-GET-HEAD.
+    te_get = crlf("GET / HTTP/1.1\nHost: example.com\nTransfer-Encoding: gzip, chunked\n\n0\n\n")
+    refute_includes oracle.check(input: te_get, exchange: make_ex.call(resp_501), records: []).first.map(&:requirement),
+                    "HTTP-METHODS-GET-HEAD"
+
+    # RFC 9110 §7.8 & §7.6.1: Upgrade without Connection: upgrade does not populate rack.protocol or permit 101.
+    no_conn_upg = crlf("GET /chat HTTP/1.1\nHost: example.com\nUpgrade: websocket\n\n")
+    v_no_conn = oracle.judge(no_conn_upg)
+    proto_fact = v_no_conn.facts.find { |f| f.key == "rack.protocol" }
+    assert_equal [""], proto_fact.values
+    assert_equal "HTTP-UPGRADE-ONLY-OFFERED", proto_fact.requirement
+
+    # When the app asks to switch protocols without Connection: upgrade, oracle does not permit 101.
+    switch_resp = RackProof::Response.new(status: 200, headers: [%w[content-type text/plain]], body: "", protocol: "websocket")
+    v_switch = oracle.judge(no_conn_upg, respond: switch_resp)
+    assert_predicate v_switch, :accept?
+    assert_equal 200, v_switch.expected_response.status
+
+    # judgeWritten rejects 101 when Connection: upgrade was absent in the request.
+    resp_101 = "HTTP/1.1 101 Switching Protocols\r\nConnection: upgrade\r\nUpgrade: websocket\r\n\r\n"
+    assert_includes oracle.check(input: no_conn_upg, exchange: make_ex.call(resp_101), records: []).first.map(&:requirement),
+                    "HTTP-UPGRADE-ONLY-OFFERED"
+
+    # RFC 9110 §9.3.8: TRACE with a body permits 400 without marking it discouraged under HTTP-METHOD-NOT-IMPLEMENTED.
+    trace_body = crlf("TRACE / HTTP/1.1\nHost: example.com\nContent-Length: 5\n\n") + "hello"
+    resp_400 = "HTTP/1.1 400 Bad Request\r\nDate: Wed, 21 Oct 2015 07:28:00 GMT\r\nContent-Type: text/plain\r\nContent-Length: 3\r\n\r\nbad"
+    findings, unsupported = oracle.check(input: trace_body, exchange: make_ex.call(resp_400), records: [])
+    refute unsupported
+    assert_empty findings
+
+    # RFC 9112 §9.3: non-persistent server Connection: close is MUST.
+    assert_equal :must, oracle.requirements.fetch("HTTP-NON-PERSISTENT-CLOSE").level
+    pipelined = crlf("GET /one HTTP/1.1\nHost: example.com\n\nGET /two HTTP/1.1\nHost: example.com\n\n")
+    assert_equal "HTTP-NON-PERSISTENT-CLOSE", oracle.judge(pipelined).after.non_persistent_close
+
+    # RFC 9110 §7.4 & §15.5.20: 421 Misdirected Request is permitted for https:// over plain TCP.
+    https_req = crlf("GET https://example.org/x HTTP/1.1\nHost: example.com\n\n")
+    resp_421 = "HTTP/1.1 421 Misdirected Request\r\nDate: Wed, 21 Oct 2015 07:28:00 GMT\r\nContent-Type: text/plain\r\nContent-Length: 11\r\n\r\nmisdirected"
+    findings_421, unsupported_421 = oracle.check(input: https_req, exchange: make_ex.call(resp_421), records: [])
+    refute unsupported_421
+    assert_empty findings_421
   end
 end

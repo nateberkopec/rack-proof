@@ -420,13 +420,14 @@ module HttpSpecSteps
       input: "GET / HTTP/1.1\r\nHost: example.com\r\n\r\n"
     ),
 
-    # RFC 9110 §7.4 — docs/http/rfc9110.md#74-rejecting-misdirected-requests
+    # RFC 9110 §7.4 & §15.5.20 — docs/http/rfc9110.md#74-rejecting-misdirected-requests
     Rule.new(
       id: "HTTP-MISDIRECTED-HTTPS",
       spec: "http/rfc9110.md#74-rejecting-misdirected-requests",
       sentences: [
         "Unless the connection is from a trusted gateway, an origin server MUST reject a request if any scheme-specific requirements for the target URI are not met.",
-        "In particular, a request for an \"https\" resource MUST be rejected unless it has been received over a connection that has been secured via a certificate valid for that target URI's origin, as defined by Section 4.2.2."
+        "In particular, a request for an \"https\" resource MUST be rejected unless it has been received over a connection that has been secured via a certificate valid for that target URI's origin, as defined by Section 4.2.2.",
+        "An origin server (or gateway acting on behalf of the origin server) sends 421 to reject a target URI that does not match an origin for which the server has been configured (Section 4.3.1) or does not match the connection context over which the request was received (Section 7.4)."
       ],
       lean: [["definition", "RackProof.Rack.isHttpsTarget"], ["definition", "RackProof.Rack.decide"]],
       input: "GET https://example.org/x HTTP/1.1\r\nHost: example.com\r\n\r\n"
@@ -498,9 +499,16 @@ module HttpSpecSteps
       id: "HTTP-UPGRADE-ONLY-OFFERED",
       spec: "http/rfc9110.md#78-upgrade",
       sentences: [
-        "A server MUST NOT switch to a protocol that was not indicated by the client in the corresponding request's Upgrade header field."
+        "A server MUST NOT switch to a protocol that was not indicated by the client in the corresponding request's Upgrade header field.",
+        "A sender of Upgrade MUST also send an \"Upgrade\" connection option in the Connection header field (Section 7.6.1) to inform intermediaries not to forward this field."
       ],
-      lean: [["definition", "RackProof.Rack.judgeWritten"]],
+      lean: [
+        ["definition", "RackProof.Rack.upgradeProtocols"],
+        ["definition", "RackProof.Rack.environmentFacts"],
+        ["definition", "RackProof.Rack.respond"],
+        ["definition", "RackProof.Rack.judgeWritten"],
+        ["theorem", "RackProof.Rack.judgeWritten_101_without_connection_upgrade"]
+      ],
       input: "GET / HTTP/1.1\r\nHost: example.com\r\n\r\n"
     ),
 
@@ -574,6 +582,19 @@ module HttpSpecSteps
       ],
       lean: [["definition", "RackProof.Rack.decide"]],
       input: "BREW / HTTP/1.1\r\nHost: example.com\r\n\r\n"
+    ),
+    Rule.new(
+      id: "HTTP-METHODS-GET-HEAD",
+      spec: "http/rfc9110.md#91-overview",
+      sentences: [
+        "All general-purpose servers MUST support the methods GET and HEAD."
+      ],
+      lean: [
+        ["definition", "RackProof.Rack.mandatoryMethods"],
+        ["definition", "RackProof.Rack.judgeWritten"],
+        ["theorem", "RackProof.Rack.judgeWritten_own_get_head_501"]
+      ],
+      input: "GET / HTTP/1.1\r\nHost: example.com\r\n\r\n"
     ),
 
     # RFC 9110 §9.3.2 — docs/http/rfc9110.md#932-head
@@ -649,7 +670,8 @@ module HttpSpecSteps
       spec: "http/rfc9110.md#938-trace",
       sentences: [
         "The final recipient of the request SHOULD reflect the message received, excluding some fields described below, back to the client as the content of a 200 (OK) response.",
-        "The \"message/http\" format (Section 10.1 of [HTTP/1.1]) is one way to do so."
+        "The \"message/http\" format (Section 10.1 of [HTTP/1.1]) is one way to do so.",
+        "A client MUST NOT send content in a TRACE request."
       ],
       lean: [["definition", "RackProof.Rack.decide"], ["definition", "RackProof.Rack.judgeWritten"]],
       input: "TRACE / HTTP/1.1\r\nHost: example.com\r\n\r\n"
@@ -1305,6 +1327,15 @@ module HttpSpecSteps
       ],
       lean: [["definition", "RackProof.Rack.decide"], ["definition", "RackProof.Rack.judgeConnection"]],
       input: "GET / HTTP/1.0\r\n\r\nGET /second HTTP/1.0\r\n\r\n"
+    ),
+    Rule.new(
+      id: "HTTP-NON-PERSISTENT-CLOSE",
+      spec: "http/rfc9112.md#93-persistence",
+      sentences: [
+        "A server that does not support persistent connections MUST send the \"close\" connection option in every response message that does not have a 1xx (Informational) status code."
+      ],
+      lean: [["definition", "RackProof.Rack.afterRules"]],
+      input: "GET /one HTTP/1.1\r\nHost: example.com\r\n\r\nGET /two HTTP/1.1\r\nHost: example.com\r\n\r\n"
     ),
     Rule.new(
       id: "HTTP-PERSISTENT-CONNECTIONS",

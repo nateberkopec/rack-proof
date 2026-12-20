@@ -922,6 +922,7 @@ private theorem judgeWritten_registered (ctx : ResponseContext) (interim : List 
       · apply forall_mem_ite_nil; intro _; exact reg _ _ _ _ (by simp [responseRules])
     · apply forall_mem_ite_nil; intro _; exact reg _ _ _ _ (by simp [responseRules])
     · apply forall_mem_ite_nil; intro _; exact reg _ _ _ _ (by simp [responseRules])
+    · apply forall_mem_ite_nil; intro _; exact reg _ _ _ _ (by simp [responseRules])
     · cases ctx.request with
       | none => exact regNil
       | some r =>
@@ -1031,7 +1032,7 @@ theorem responseRules_subset_all {r : Requirement} (hr : r ∈ responseRules) :
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
     (unfold Req.all; repeat (first | exact List.mem_cons_self | apply List.mem_cons_of_mem))
 
 /-! ## Realizability (`canonical200` and `canonical204`) -/
@@ -1785,7 +1786,7 @@ theorem judgeWritten_own_options_2xx_allow (ctx : ResponseContext) (interim : Li
   simp only [List.mem_append]
   left; left; left; left; left; left; left; left; left; left; left; left; right
   simp only [hown, not_true_eq_false, ↓reduceIte, List.mem_append]
-  left; left; left; left; right
+  left; left; left; left; left; right
   simp [hopt, hlo, hhi, hnof]
 
 /-! ## Role statuses, 401 challenges, 301 Location, Retry-After, and 206 If-Range -/
@@ -1826,7 +1827,7 @@ theorem judgeWritten_own_401_challenge (ctx : ResponseContext) (interim : List W
     simp only [List.mem_append]
     left; left; left; left; left; left; left; left; left; left; left; left; right
     simp only [hown, not_true_eq_false, ↓reduceIte, List.mem_append]
-    left; left; left; right
+    left; left; left; left; right
     simp [h401, hemp]
   · refine ⟨violation Req.resp401Challenge
       "the 401 response's WWW-Authenticate field does not match the challenge grammar"
@@ -1835,7 +1836,7 @@ theorem judgeWritten_own_401_challenge (ctx : ResponseContext) (interim : List W
     simp only [List.mem_append]
     left; left; left; left; left; left; left; left; left; left; left; left; right
     simp only [hown, not_true_eq_false, ↓reduceIte, List.mem_append]
-    left; left; left; right
+    left; left; left; left; right
     simp [h401, hemp, hbad]
 
 /-- **301 `Location` URI-reference syntax (RFC 9110 §10.2.2, §15.4.2):**
@@ -1856,7 +1857,7 @@ theorem judgeWritten_own_301_location_syntax (ctx : ResponseContext) (interim : 
     simp only [List.mem_append]
     left; left; left; left; left; left; left; left; left; left; left; left; right
     simp only [hown, not_true_eq_false, ↓reduceIte, List.mem_append]
-    left; left; left; left; left; left; left; left; right
+    left; left; left; left; left; left; left; left; left; right
     simp [h301, hemp]
   · refine ⟨violation Req.resp301Location
       "the 301 response's Location field is not a valid URI-reference"
@@ -1865,7 +1866,7 @@ theorem judgeWritten_own_301_location_syntax (ctx : ResponseContext) (interim : 
     simp only [List.mem_append]
     left; left; left; left; left; left; left; left; left; left; left; left; right
     simp only [hown, not_true_eq_false, ↓reduceIte, List.mem_append]
-    left; left; left; left; left; left; left; left; right
+    left; left; left; left; left; left; left; left; left; right
     simp [h301, hemp, hbad]
 
 /-- **Server-generated `Retry-After` syntax (RFC 9110 §10.2.3, §2.2):**
@@ -2235,6 +2236,7 @@ theorem judgeWritten_quotedPairs_scoped (ctx : ResponseContext) (interim : List 
       · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
     · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
     · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
+    · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
     · cases ctx.request with
       | none => intro _ h; cases h
       | some r =>
@@ -2321,5 +2323,50 @@ theorem judgeWritten_quotedPairs_scoped (ctx : ResponseContext) (interim : List 
       rcases hv with ⟨_, _, hv⟩; split at hv <;> cases hv; exact hbadreq (by decide)
   -- 25: interimTo10
   · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
+
+/-- **Mandatory `GET` and `HEAD` support (RFC 9110 §9.1):**
+whenever the server itself answers `501 (Not Implemented)` to a `GET` or `HEAD`
+request without `Transfer-Encoding`, `judgeWritten` emits a `Req.methodsGetHead`
+violation. -/
+theorem judgeWritten_own_get_head_501 (ctx : ResponseContext) (interim : List Written)
+    (w : Written) (content : Bytes) (chunked : Option ChunkedContent) (trailing : Bytes)
+    (hown : ctx.own = true)
+    (h501 : w.status = 501)
+    (hreq : ctx.request.any (fun r => mandatoryMethods.contains r.line.method ∧
+      fieldValues r.fields (ascii "transfer-encoding") = []) = true) :
+    ∃ v ∈ judgeWritten ctx interim w content chunked trailing, v.requirement = Req.methodsGetHead := by
+  unfold judgeWritten
+  dsimp +zetaHave only
+  refine ⟨violation Req.methodsGetHead
+    "the server answered 501 (Not Implemented) to a GET or HEAD request"
+    "support for GET and HEAD" "501", ?_, rfl⟩
+  simp only [List.mem_append]
+  left; left; left; left; left; left; left; left; left; left; left; left; right
+  simp only [hown, not_true_eq_false, ↓reduceIte, List.mem_append]
+  left; right
+  simp only [h501, hreq, and_self, ↓reduceIte, List.mem_singleton]
+
+/-- **`Upgrade` requires `Connection: upgrade` (RFC 9110 §7.8, §7.6.1):**
+whenever a server sends `101 (Switching Protocols)` for an HTTP/1.1 request whose
+`Connection` header does not list `upgrade`, `judgeWritten` emits a
+`Req.upgradeOnlyOffered` violation. -/
+theorem judgeWritten_101_without_connection_upgrade (ctx : ResponseContext) (interim : List Written)
+    (w : Written) (content : Bytes) (chunked : Option ChunkedContent) (trailing : Bytes)
+    (req : Request) (hreq : ctx.request = some req)
+    (h101 : w.status = 101) (hminor : req.line.minor ≠ 48)
+    (hnoconn : ¬ (connectionOptions req.fields).contains (ascii "upgrade") = true) :
+    ∃ v ∈ judgeWritten ctx interim w content chunked trailing, v.requirement = Req.upgradeOnlyOffered := by
+  unfold judgeWritten
+  dsimp +zetaHave only
+  have hoff : upgradeProtocols req.fields = [] := by
+    unfold upgradeProtocols
+    simp only [hnoconn, Bool.false_eq_true, ↓reduceIte]
+  refine ⟨violation Req.upgradeOnlyOffered
+    "the server switched to a protocol the request did not offer"
+    (showBytes (joinWith (ascii ", ") []))
+    (showBytes (joinWith (ascii ", ") ((w.listMembers "upgrade").map fun p => p.takeWhile (· ≠ 47)))), ?_, rfl⟩
+  simp only [List.mem_append]
+  left; left; left; left; left; left; left; right
+  simp [h101, hreq, hminor, hoff]
 
 end RackProof.Rack

@@ -325,8 +325,8 @@ class HarnessTest < Minitest::Test
     good = record(GOOD_ENV)
 
     assert_empty check(pipelined, response(200, good) + response(200, good), [good, good])
-    # Closing before the second is permitted, against two recommendations.
-    assert_equal %w[HTTP-CLOSE-ANNOUNCED HTTP-PERSISTENT-CONNECTIONS],
+    # Closing after a 200 before the second request without Connection: close violates HTTP-NON-PERSISTENT-CLOSE (MUST) and HTTP-PERSISTENT-CONNECTIONS (SHOULD).
+    assert_equal %w[HTTP-NON-PERSISTENT-CLOSE HTTP-PERSISTENT-CONNECTIONS],
                  check(pipelined, response(200, good), [good], closed: true).map(&:requirement).sort
     announced = response(200, good, { "content-type" => "application/json", "connection" => "close" })
     assert_equal %w[HTTP-PERSISTENT-CONNECTIONS], check(pipelined, announced, [good], closed: true).map(&:requirement)

@@ -84,7 +84,8 @@ recommendation (`may_close`), and should then have announced it
 (`close_announced`). -/
 def afterJson : After → Json
   | .next k => Json.mkObj [("kind", "next"), ("offset", toJson k), ("may_close", afterRules.mayClose.id),
-      ("close_announced", afterRules.closeAnnounced.id), ("close_option", afterRules.closeOption.id)]
+      ("close_announced", afterRules.closeAnnounced.id), ("non_persistent_close", afterRules.nonPersistentClose.id),
+      ("close_option", afterRules.closeOption.id)]
   | .close r => Json.mkObj [("kind", "close"), ("requirement", r.id), ("close_option", afterRules.closeOption.id)]
   | .stop r => Json.mkObj [("kind", "stop"), ("requirement", r.id), ("close_option", afterRules.closeOption.id)]
 

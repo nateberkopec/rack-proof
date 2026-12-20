@@ -895,8 +895,7 @@ theorem decide_allAccepts_core (req : Request) (rest : Bytes)
                         · simp at hw
                       · -- traceLoopback
                         split at hw
-                        · simp only [List.mem_singleton] at hw; subst hw
-                          simp only [mayReject, List.mem_singleton] at ho; subst ho; simp
+                        · split at hw <;> (simp only [List.mem_singleton] at hw; subst hw; simp only [mayReject, List.mem_singleton] at ho; subst ho; simp)
                         · simp at hw
                       · -- remaining declines
                         simp only [List.mem_map, List.mem_filter] at hw
@@ -2401,8 +2400,7 @@ private theorem decide_allAfter_le (req : Request) (rest : Bytes) :
                             · simp at hw'
                         · simp at hw'
                       · split at hw'
-                        · simp only [List.mem_singleton] at hw'; subst hw'
-                          simp only [mayReject, List.mem_singleton] at ho; subst ho; simp only [Outcome.AllAfter]; exact hafterRefB _ _
+                        · split at hw' <;> (simp only [List.mem_singleton] at hw'; subst hw'; simp only [mayReject, List.mem_singleton] at ho; subst ho; simp only [Outcome.AllAfter]; exact hafterRefB _ _)
                         · simp at hw'
                       · simp only [List.mem_map, List.mem_filter] at hw'
                         rcases hw' with ⟨⟨r, det, alts⟩, ⟨hmem, _⟩, rfl⟩

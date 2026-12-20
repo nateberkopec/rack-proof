@@ -25,8 +25,8 @@ The scope inventory across all imported specifications is:
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `docs/rack/SPEC.md` | 41 | 0 | 0 | 3 | 16615 | 0 | 0 | 985 |
 | `docs/rack/rfc3875.md` | 21 | 0 | 0 | 67 | 18200 | 0 | 0 | 53289 |
-| `docs/http/rfc9112.md` | 31 | 2 | 0 | 49 | 52459 | 4105 | 0 | 47214 |
-| `docs/http/rfc9110.md` | 104 | 1 | 0 | 205 | 144534 | 4304 | 0 | 326157 |
+| `docs/http/rfc9112.md` | 32 | 1 | 0 | 49 | 54794 | 1770 | 0 | 47214 |
+| `docs/http/rfc9110.md` | 106 | 0 | 0 | 204 | 149651 | 0 | 0 | 325344 |
 | `docs/http/rfc1945.md` | 34 | 0 | 0 | 73 | 54193 | 0 | 0 | 67481 |
 | `docs/http/rfc6265.md` | 7 | 0 | 0 | 59 | 8515 | 0 | 0 | 60700 |
 | `docs/http/rfc6455.md` | 9 | 0 | 0 | 85 | 14047 | 0 | 0 | 126113 |
@@ -40,7 +40,7 @@ The scope inventory across all imported specifications is:
 | `docs/http/rfc7405.md` | 2 | 0 | 0 | 10 | 1799 | 0 | 0 | 4047 |
 | `docs/http/rfc8297.md` | 1 | 0 | 0 | 14 | 4055 | 0 | 0 | 7573 |
 | `docs/http/rfc9111.md` | 0 | 0 | 0 | 75 | 0 | 0 | 0 | 80028 |
-| **Total** | 281 | 3 | 0 | 839 | 373199 | 8409 | 0 | 964653 |
+| **Total** | 284 | 1 | 0 | 838 | 380651 | 1770 | 0 | 963840 |
 
 ## Rack 3.2.9 Specification
 
@@ -234,7 +234,7 @@ The scope of "docs/http/rfc9112.md" is:
 | 9. Connection Management | in-scope | — | HTTP/1.1 connection management overview; normative rules in §9.3, §9.5, and §9.6 |
 | 9.1. Establishment | out-of-scope | — | Informative transport-independence note (TCP connection establishment is outside HTTP/1.1) |
 | 9.2. Associating a Response to a Request | out-of-scope | — | Client-side response-to-request correlation |
-| 9.3. Persistence | partial | `HTTP-1.0-CLOSE`, `HTTP-PERSISTENT-CONNECTIONS`, `HTTP-READ-BODY-OR-CLOSE` | Non-persistent server `Connection: close` on non-1xx responses (`MUST`) not modeled at `MUST` level |
+| 9.3. Persistence | in-scope | `HTTP-1.0-CLOSE`, `HTTP-NON-PERSISTENT-CLOSE`, `HTTP-PERSISTENT-CONNECTIONS`, `HTTP-READ-BODY-OR-CLOSE` | — |
 | 9.3.1. Retrying Requests | out-of-scope | — | Client-only request retry behavior |
 | 9.3.2. Pipelining | in-scope | `HTTP-PIPELINE-ORDER` | — |
 | 9.4. Concurrency | out-of-scope | — | Client connection concurrency and pooling guidance (server connection isolation covered by `SEC-CONNECTION-ISOLATION`) |
@@ -393,7 +393,7 @@ The scope of "docs/http/rfc9110.md" is:
 | 8.8.3.2. Comparison | out-of-scope | — | Application-owned representation location and caching validator fields (`Content-Location`, `Last-Modified`, `ETag`) |
 | 8.8.3.3. Example: Entity Tags Varying on Content-Negotiated Resources | out-of-scope | — | Application-owned representation location and caching validator fields (`Content-Location`, `Last-Modified`, `ETag`) |
 | 9. Methods | in-scope | — | HTTP methods overview; origin-server method rules in §9.1, §9.3.1, §9.3.2, §9.3.6–§9.3.8 |
-| 9.1. Overview | partial | `HTTP-METHOD-NOT-IMPLEMENTED` | Explicit `MUST` support `GET` and `HEAD` not modeled as an `HTTP-*` rule |
+| 9.1. Overview | in-scope | `HTTP-METHOD-NOT-IMPLEMENTED`, `HTTP-METHODS-GET-HEAD` | — |
 | 9.2. Common Method Properties | out-of-scope | — | Application-owned method safety, idempotency, and caching properties |
 | 9.2.1. Safe Methods | out-of-scope | — | Application-owned method safety, idempotency, and caching properties |
 | 9.2.2. Idempotent Methods | out-of-scope | — | Application-owned method safety, idempotency, and caching properties |
@@ -512,7 +512,7 @@ The scope of "docs/http/rfc9110.md" is:
 | 15.5.17. 416 Range Not Satisfiable | in-scope | `HTTP-RESPONSE-416-CONTENT-RANGE` | — |
 | 15.5.18. 417 Expectation Failed | in-scope | — | `417 Expectation Failed` covered by `HTTP-EXPECT-UNKNOWN` |
 | 15.5.19. 418 (Unused) | out-of-scope | — | Unused/reserved status code (`418`) |
-| 15.5.20. 421 Misdirected Request | out-of-scope | — | TLS/HTTP/2 connection coalescing error (`421 Misdirected Request`) |
+| 15.5.20. 421 Misdirected Request | in-scope | — | `421 (Misdirected Request)` response status for misdirected requests (e.g., `https://` over plain TCP), paired with §7.4 (`HTTP-MISDIRECTED-HTTPS`) |
 | 15.5.21. 422 Unprocessable Content | out-of-scope | — | Application-owned client error semantics (`402`, `403`, `404`, `409`, `410`, `415`, `422`) |
 | 15.5.22. 426 Upgrade Required | in-scope | — | `426 Upgrade Required` covered by `HTTP-UPGRADE-426` |
 | 15.6. Server Error 5xx | in-scope | — | Status code classes and framing overview; per-status rules in child sections |
