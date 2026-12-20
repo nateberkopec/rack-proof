@@ -19,9 +19,11 @@ end.parse!
 
 viewer = RackProof::SpecViewer.new(reports_dir: reports_dir, ref: ref)
 data = viewer.write(out_path)
+oracle_path = File.join(File.dirname(out_path), "oracle.html")
+RackProof::OracleViewer.new(reports_dir: reports_dir, ref: ref).write(oracle_path, data: data)
 stats = data[:stats]
 
-puts "Wrote #{out_path} (#{stats[:rule_count]} requirements, #{stats[:document_count]} documents, " \
+puts "Wrote #{out_path} and #{oracle_path} (#{stats[:rule_count]} requirements, #{stats[:document_count]} documents, " \
      "#{stats[:bound_sentence_count] - stats[:unmatched_sentences].size}/#{stats[:bound_sentence_count]} sentences, " \
      "#{stats[:lean_symbol_count] - stats[:missing_lean_symbols].size}/#{stats[:lean_symbol_count]} Lean symbols" \
      "#{", #{stats[:server_count]} servers" if stats[:server_count].positive?})"

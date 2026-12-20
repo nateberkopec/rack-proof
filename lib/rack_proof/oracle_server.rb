@@ -47,6 +47,10 @@ module RackProof
       "http://#{@host}:#{@port}/spec.html"
     end
 
+    def oracle_url
+      "http://#{@host}:#{@port}/oracle.html"
+    end
+
     def start
       @oracle = @external_oracle || RackProof::Oracle.new
       @server = TCPServer.new(@host, @requested_port)
@@ -199,7 +203,12 @@ module RackProof
     end
 
     def serve_static(sock, path, head_only: false)
-      rel = path == "/" ? "spec.html" : path.delete_prefix("/")
+      rel =
+        if path == "/"
+          File.file?(File.join(@site_dir, "index.html")) ? "index.html" : "spec.html"
+        else
+          path.delete_prefix("/")
+        end
       full = File.expand_path(rel, @site_dir)
       unless full == @site_dir || full.start_with?("#{@site_dir}/")
         return write_response(sock, 403, "text/plain", "Forbidden")
