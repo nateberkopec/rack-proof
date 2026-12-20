@@ -362,7 +362,7 @@ module HttpSpecSteps
       spec: "http/rfc9110.md#53-field-order",
       sentences: [
         "This means that, aside from the well-known exception noted below, a sender MUST NOT generate multiple field lines with the same name in a message (whether in the headers or trailers) or append a field line when a field line of the same name already exists in the message, unless that field's definition allows multiple field line values to be recombined as a comma-separated list (i.e., at least one alternative of the field's definition allows a comma-separated list, such as an ABNF rule of #(values) defined in Section 5.6.1).",
-        "*Note:* In practice, the \"Set-Cookie\" header field ([COOKIE]) often appears in a response message across multiple field lines and does not use the list syntax, violating the above requirements on multiple field lines with the same field name.",
+        "**Note:** In practice, the \"Set-Cookie\" header field ([COOKIE]) often appears in a response message across multiple field lines and does not use the list syntax, violating the above requirements on multiple field lines with the same field name.",
         "Since it cannot be combined into a single field value, recipients ought to handle \"Set-Cookie\" as a special case while processing fields."
       ],
       extra_specs: {
@@ -599,7 +599,7 @@ module HttpSpecSteps
         ],
         "http/rfc9112.md#712-chunked-trailer-section" => [
           "A recipient MUST NOT merge a received trailer field into the header section unless its corresponding header field definition explicitly permits and instructs how the trailer field value can be safely merged.",
-          "A recipient that retains a received trailer field MUST either store/ forward the trailer field separately from the received header fields or merge the received trailer field into the header section.",
+          "A recipient that retains a received trailer field MUST either store/forward the trailer field separately from the received header fields or merge the received trailer field into the header section.",
           "The proper use and limitations of trailer fields are defined in Section 6.5 of [HTTP].",
           "A recipient that removes the chunked coding from a message MAY selectively retain or discard the received trailer fields."
         ]
@@ -708,9 +708,12 @@ module HttpSpecSteps
       extra_specs: {
         "http/rfc9110.md#78-upgrade" => [
           "The following is an example response to the above hypothetical request:",
-          "HTTP/1.1 101 Switching Protocols Connection: upgrade Upgrade: websocket",
-          "data stream switches to websocket with an appropriate response (as defined by new protocol) to the \"GET /hello\" request .",
           "A sender of Upgrade MUST also send an \"Upgrade\" connection option in the Connection header field (Section 7.6.1) to inform intermediaries not to forward this field."
+        ]
+      },
+      code_blocks: {
+        "http/rfc9110.md#78-upgrade" => [
+          { intro: "The following is an example response to the above hypothetical request:", code: "HTTP/1.1 101 Switching Protocols\nConnection: upgrade\nUpgrade: websocket\n\n[... data stream switches to websocket with an appropriate response\n(as defined by new protocol) to the \"GET /hello\" request ...]" }
         ]
       },
       lean: [["definition", "RackProof.Rack.judgeWritten"]],
@@ -964,10 +967,14 @@ module HttpSpecSteps
       spec: "http/rfc9110.md#936-connect",
       sentences: [
         "CONNECT uses a special form of request target, unique to this method, consisting of only the host and port number of the tunnel destination, separated by a colon.",
-        "CONNECT server.example.com:80 HTTP/1.1 Host: server.example.com",
         "A server MUST reject a CONNECT request that targets an empty or invalid port number, typically by responding with a 400 (Bad Request) status code.",
         "For example,"
       ],
+      code_blocks: {
+        "http/rfc9110.md#936-connect" => [
+          "CONNECT server.example.com:80 HTTP/1.1\nHost: server.example.com"
+        ]
+      },
       lean: [["definition", "RackProof.Rack.decide"]],
       input: "CONNECT example.com: HTTP/1.1\r\nHost: example.com:\r\n\r\n"
     ),
@@ -1861,7 +1868,7 @@ module HttpSpecSteps
       spec: "http/rfc9112.md#62-content-length",
       sentences: [
         "A sender MUST NOT send a Content-Length header field in any message that contains a Transfer-Encoding header field.",
-        "*Note:* HTTP's use of Content-Length for message framing differs significantly from the same field's use in MIME, where it is an optional field used only within the \"message/external-body\" media-type."
+        "**Note:** HTTP's use of Content-Length for message framing differs significantly from the same field's use in MIME, where it is an optional field used only within the \"message/external-body\" media-type."
       ],
       lean: [["definition", "RackProof.Rack.judgeWritten"]],
       input: "GET / HTTP/1.1\r\nHost: example.com\r\n\r\n"

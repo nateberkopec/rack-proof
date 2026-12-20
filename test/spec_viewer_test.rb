@@ -332,6 +332,18 @@ class SpecViewerTest < Minitest::Test
     assert_includes rfc9112[:html], '<span class="scope-partial-badge">Partial</span>'
     assert rfc9112[:toc].any? { |t| t[:partial] }
 
+    # Verify SpecViewer renders definition lists (<dl>/<dt>/<dd>) and GFM tables cleanly.
+    rfc1945 = data[:documents].find { |d| d[:path] == "docs/http/rfc1945.md" }
+    refute_nil rfc1945
+    assert_includes rfc1945[:html], "<dl>\n<dt>&quot;literal&quot;</dt>"
+    assert_includes rfc1945[:html], "<dt>*rule</dt>"
+    assert_includes rfc1945[:html], "<dt>[rule]</dt>"
+    assert_includes rfc1945[:html], "<dt>N rule</dt>"
+    assert_includes rfc1945[:html], "<dt>#rule</dt>"
+
+    assert_includes rfc9110[:html], "<table>\n<thead><tr>"
+    assert_includes rfc9110[:html], '<pre class="spec-code"><code class="lang-http-message">'
+
     # Verify SpecViewer still renders unmodeled banners, badges, and TOC classes when an unmodeled entry is present.
     synthetic_entry = RackProof::ScopeManifest::ScopeEntry.new(
       section: "7.2. Host and :authority", scope: "unmodeled", requirements: [],

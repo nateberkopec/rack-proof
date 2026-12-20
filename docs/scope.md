@@ -24,24 +24,24 @@ The scope inventory across all imported specifications is:
 | Specification | In-scope sections | Partial sections | Unmodeled sections | Out-of-scope sections | In-scope chars | Partial chars | Unmodeled chars | Out-of-scope chars |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `docs/rack/SPEC.md` | 36 | 0 | 1 | 7 | 15576 | 0 | 93 | 1931 |
-| `docs/rack/rfc3875.md` | 17 | 0 | 1 | 70 | 14688 | 0 | 2202 | 54599 |
-| `docs/http/rfc9112.md` | 25 | 1 | 2 | 54 | 49572 | 1770 | 1689 | 50747 |
-| `docs/http/rfc9110.md` | 78 | 0 | 5 | 227 | 129656 | 0 | 8040 | 337299 |
-| `docs/http/rfc1945.md` | 24 | 0 | 4 | 79 | 45069 | 0 | 7258 | 69347 |
-| `docs/http/rfc6265.md` | 4 | 0 | 0 | 62 | 8241 | 0 | 0 | 60974 |
-| `docs/http/rfc6455.md` | 8 | 0 | 0 | 86 | 13997 | 0 | 0 | 126163 |
-| `docs/http/rfc6585.md` | 3 | 0 | 0 | 21 | 2605 | 0 | 0 | 11907 |
-| `docs/http/rfc9931.md` | 1 | 0 | 0 | 22 | 1581 | 0 | 0 | 18665 |
-| `docs/http/rfc3986.md` | 20 | 0 | 0 | 62 | 38144 | 0 | 0 | 87486 |
-| `docs/http/rfc5234.md` | 2 | 0 | 0 | 29 | 3320 | 0 | 0 | 19276 |
-| `docs/http/rfc5789.md` | 0 | 0 | 0 | 20 | 0 | 0 | 0 | 19140 |
-| `docs/http/rfc6874.md` | 1 | 0 | 0 | 14 | 3137 | 0 | 0 | 13702 |
-| `docs/http/rfc7239.md` | 0 | 0 | 0 | 35 | 0 | 0 | 0 | 30885 |
+| `docs/rack/rfc3875.md` | 17 | 0 | 1 | 70 | 14687 | 0 | 2202 | 54599 |
+| `docs/http/rfc9112.md` | 25 | 1 | 2 | 54 | 49944 | 1770 | 1745 | 47184 |
+| `docs/http/rfc9110.md` | 78 | 0 | 5 | 227 | 129277 | 0 | 8050 | 317666 |
+| `docs/http/rfc1945.md` | 24 | 0 | 4 | 79 | 45232 | 0 | 7257 | 69647 |
+| `docs/http/rfc6265.md` | 4 | 0 | 0 | 62 | 8241 | 0 | 0 | 60988 |
+| `docs/http/rfc6455.md` | 8 | 0 | 0 | 86 | 13995 | 0 | 0 | 126761 |
+| `docs/http/rfc6585.md` | 3 | 0 | 0 | 21 | 2621 | 0 | 0 | 11951 |
+| `docs/http/rfc9931.md` | 1 | 0 | 0 | 26 | 1581 | 0 | 0 | 16582 |
+| `docs/http/rfc3986.md` | 20 | 0 | 0 | 62 | 38132 | 0 | 0 | 87596 |
+| `docs/http/rfc5234.md` | 2 | 0 | 0 | 29 | 3320 | 0 | 0 | 19275 |
+| `docs/http/rfc5789.md` | 0 | 0 | 0 | 20 | 0 | 0 | 0 | 19172 |
+| `docs/http/rfc6874.md` | 1 | 0 | 0 | 14 | 3137 | 0 | 0 | 13701 |
+| `docs/http/rfc7239.md` | 0 | 0 | 0 | 35 | 0 | 0 | 0 | 30883 |
 | `docs/http/rfc7405.md` | 1 | 0 | 0 | 11 | 1432 | 0 | 0 | 4414 |
-| `docs/http/rfc8297.md` | 1 | 0 | 0 | 14 | 4055 | 0 | 0 | 7573 |
-| `docs/http/rfc9111.md` | 0 | 0 | 0 | 75 | 0 | 0 | 0 | 80028 |
+| `docs/http/rfc8297.md` | 1 | 0 | 0 | 14 | 4055 | 0 | 0 | 7572 |
+| `docs/http/rfc9111.md` | 0 | 0 | 0 | 75 | 0 | 0 | 0 | 77094 |
 | `docs/http/rfc2119.md` | 1 | 0 | 0 | 11 | 703 | 0 | 0 | 3510 |
-| **Total** | 222 | 1 | 13 | 899 | 331776 | 1770 | 19282 | 997646 |
+| **Total** | 222 | 1 | 13 | 903 | 331933 | 1770 | 19347 | 970526 |
 
 ## Rack 3.2.9 Specification
 
@@ -933,6 +933,10 @@ The scope of "docs/http/rfc9931.md" is:
 | 4.2. Parser Exploits | out-of-scope | — | Informative overview, background, and optimistic-transition threat analysis |
 | 5. Operational Issues | out-of-scope | — | Informative operational discussion of persistent connections after rejected upgrades |
 | 6. Impact on HTTP Upgrade with Existing Upgrade Tokens | out-of-scope | — | Client-only optimistic-send restrictions (including normative RFC 9298 `connect-udp` client `MUST NOT`) |
+| 6.1. "TLS" | out-of-scope | — | Client-only optimistic-send restrictions for `TLS` upgrade token |
+| 6.2. "WebSocket"/"websocket" | out-of-scope | — | Client-only optimistic-send restrictions for `WebSocket`/`websocket` upgrade token |
+| 6.3. "connect-udp" | out-of-scope | — | Client-only optimistic-send restrictions (RFC 9298 `connect-udp` client `MUST NOT`) |
+| 6.4. "connect-ip" | out-of-scope | — | Client-only optimistic-send restrictions for `connect-ip` upgrade token |
 | 7. Guidance for Future Upgrade Tokens | out-of-scope | — | Protocol-designer guidance for future HTTP Upgrade tokens |
 | 7.1. Selection of Request Methods | out-of-scope | — | Protocol-designer guidance for future HTTP Upgrade tokens |
 | 8. Requirements for HTTP CONNECT | in-scope | `HTTP-CONNECT-REJECT-CLOSE` | RFC 9112 update worded for proxy servers; enforced on Rack HTTP/1.1 servers rejecting `CONNECT` (client `MUST` excluded) |
