@@ -733,7 +733,7 @@ module RackProof
         app_error = e
         # Once the head is on the wire the response cannot become a 500: it
         # is left incomplete, and the connection closed (RFC 9112 §8).
-        client.write(error_response(500, "Internal Server Error")) unless @response_started && !mutant?("500-after-head")
+        client.write(error_response(500, "Internal Server Error")) unless @hijacked || (@response_started && !mutant?("500-after-head"))
         false
       ensure
         unless @hijacked || mutant?("finished-not-called") || (app_error && mutant?("finished-not-called-on-error")) ||

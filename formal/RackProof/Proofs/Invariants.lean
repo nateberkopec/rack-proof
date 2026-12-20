@@ -2824,6 +2824,17 @@ theorem respond_connect_no_continuation (spec : ResponseSpec) (r : Request) (n :
           apply afterHead_after_not_next
           intro k; by_cases h2 : 200 ≤ spec.status ∧ spec.status < 300 <;> simp [hconn, h2]
         · simp only [Outcome.AllAfter]; intro k; by_cases h2 : 200 ≤ spec.status ∧ spec.status < 300 <;> simp [hconn, h2]
+    · split
+      · simp only [Outcome.AllAfter]; intro k; by_cases h2 : 200 ≤ spec.status ∧ spec.status < 300 <;> simp [hconn, h2]
+      · simp only [Outcome.AllAfter]; intro o ho; simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
+        rcases ho with rfl | rfl | rfl
+        · simp only [Outcome.AllAfter]; intro k; by_cases h2 : 200 ≤ spec.status ∧ spec.status < 300 <;> simp [hconn, h2]
+        · simp only [Outcome.AllAfter]; intro k; by_cases h2 : 200 ≤ spec.status ∧ spec.status < 300 <;> simp [hconn, h2]
+        · simp only [Outcome.AllAfter]; intro k; by_cases h2 : 200 ≤ spec.status ∧ spec.status < 300 <;> simp [hconn, h2]
+    · simp only [Outcome.AllAfter]; intro o ho; simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
+      rcases ho with rfl | rfl
+      · simp only [Outcome.AllAfter]; intro k; simp
+      · simp only [Outcome.AllAfter]; intro k; by_cases h2 : 200 ≤ spec.status ∧ spec.status < 300 <;> simp [hconn, h2]
     · simp only [Outcome.AllAfter]; intro o ho; simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
       rcases ho with rfl | rfl
       · simp only [Outcome.AllAfter]; intro k; simp
@@ -2878,6 +2889,17 @@ theorem respond_connect_2xx_tunnel (spec : ResponseSpec) (r : Request) (n : Nat)
       · simp only [Outcome.AllAfter]
         exact ⟨Req.connectResponse, afterHead_after_stop _ _ (by simp [hconn, h2xx.1, h2xx.2])⟩
       · simp only [Outcome.AllAfter]; exact ⟨Req.connectResponse, by simp [hconn, h2xx.1, h2xx.2]⟩
+  · split
+    · simp only [Outcome.AllAfter]; exact ⟨Req.connectResponse, by simp [hconn, h2xx.1, h2xx.2]⟩
+    · simp only [Outcome.AllAfter]; intro o ho; simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
+      rcases ho with rfl | rfl | rfl
+      · simp only [Outcome.AllAfter]; exact ⟨Req.connectResponse, by simp [hconn, h2xx.1, h2xx.2]⟩
+      · simp only [Outcome.AllAfter]; exact ⟨Req.connectResponse, by simp [hconn, h2xx.1, h2xx.2]⟩
+      · simp only [Outcome.AllAfter]; exact ⟨Req.connectResponse, by simp [hconn, h2xx.1, h2xx.2]⟩
+  · simp only [Outcome.AllAfter]; intro o ho; simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
+    rcases ho with rfl | rfl
+    · simp only [Outcome.AllAfter]; exact ⟨_, rfl⟩
+    · simp only [Outcome.AllAfter]; exact ⟨Req.connectResponse, by simp [hconn, h2xx.1, h2xx.2]⟩
   · simp only [Outcome.AllAfter]; intro o ho; simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
     rcases ho with rfl | rfl
     · simp only [Outcome.AllAfter]; exact ⟨_, rfl⟩
@@ -3148,8 +3170,21 @@ private theorem respond_headersDisjointForbidden (spec : ResponseSpec) :
           · simp only [Outcome.AllAccepts]; unfold afterHead
             split <;> exact fun h hh f hf => responseFor_headers_disjoint_forbidden spec r after hh hf
           · simpa only [Outcome.AllAccepts] using hfail
+      · split
+        · simp only [Outcome.AllAccepts, ResponseExpect.HeadersDisjointForbidden]; intro h hh; cases hh
+        · simp only [Outcome.AllAccepts, List.mem_cons, List.not_mem_nil, or_false]
+          rintro _ (rfl | rfl | rfl)
+          · simp only [Outcome.AllAccepts, ResponseExpect.HeadersDisjointForbidden]
+            exact fun h hh f hf => responseFor_headers_disjoint_forbidden spec r after hh hf
+          · simp only [Outcome.AllAccepts, ResponseExpect.HeadersDisjointForbidden]
+            exact fun h hh f hf => responseFor_headers_disjoint_forbidden spec r after hh hf
+          · simpa only [Outcome.AllAccepts] using hfail
       · simp only [Outcome.AllAccepts, List.mem_cons, List.not_mem_nil, or_false]
         rintro _ (rfl | rfl) <;> simpa only [Outcome.AllAccepts, ResponseExpect.HeadersDisjointForbidden] using hresp
+      · simp only [Outcome.AllAccepts, List.mem_cons, List.not_mem_nil, or_false]
+        rintro _ (rfl | rfl)
+        · simpa only [Outcome.AllAccepts, ResponseExpect.HeadersDisjointForbidden] using hresp
+        · simpa only [Outcome.AllAccepts] using hfail
       · simp only [Outcome.AllAccepts, List.mem_cons, List.not_mem_nil, or_false]
         rintro _ (rfl | rfl) <;> simpa only [Outcome.AllAccepts, ResponseExpect.HeadersDisjointForbidden] using hresp
       · simp only [Outcome.AllAccepts, List.mem_cons, List.not_mem_nil, or_false]

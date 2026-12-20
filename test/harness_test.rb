@@ -2049,4 +2049,57 @@ class HarnessTest < Minitest::Test
     ftp_rec = record(GOOD_ENV.merge("PATH_INFO" => "/", "QUERY_STRING" => "", "HTTP_HOST" => "example.org"))
     assert_empty check(ftp_req, response(200, ftp_rec), [ftp_rec])
   end
+
+  def test_hijack_full_raises_rejects_trailing_500
+    req = "GET / HTTP/1.1\r\nHost: example.com\r\n\r\n"
+    spec = RackProof::Response.new(status: 200, headers: [["content-type", "text/plain"]], body: "hijacked",
+                                   body_kind: "hijack_full_raises")
+    hijacked_rec = record(
+      GOOD_ENV.merge("PATH_INFO" => "/", "QUERY_STRING" => "", "HTTP_HOST" => "example.com"),
+      "",
+      facts: GOOD_FACTS.merge("hijack" => "full", "hijack.io" => "true")
+    )
+    app_raw = RackProof::ProbeApp.hijack_octets(200, { "content-type" => "text/plain" }, "hijacked")
+    assert_empty check(req, app_raw, [hijacked_rec], respond: spec, closed: true)
+
+    trailing_500 = "#{app_raw}HTTP/1.1 500 Internal Server Error\r\nContent-Length: 5\r\n\r\nerror"
+    findings = check(req, trailing_500, [hijacked_rec], respond: spec, closed: true)
+    assert_includes findings.map(&:requirement), "RACK-FULL-HIJACK"
+  end
+
+  def test_body_close_raises_requires_single_200_and_response_finished_error
+    req = "GET / HTTP/1.1\r\nHost: example.com\r\n\r\n"
+    spec = RackProof::Response.new(status: 200, headers: [["content-type", "text/plain"], ["content-length", "2"]],
+                                   body: "ok", body_kind: "close_raises", response_finished: true)
+    good_rec = record(
+      GOOD_ENV.merge("PATH_INFO" => "/", "QUERY_STRING" => "", "HTTP_HOST" => "example.com"),
+      "",
+      facts: GOOD_FACTS.merge(
+        "body.calls" => "each,close",
+        "response_finished.calls" => "2",
+        "response_finished.args" => "4,4",
+        "response_finished.error" => "exception,exception",
+        "response_finished.order" => "second,first"
+      )
+    )
+    ok_raw = "HTTP/1.1 200 OK\r\nDate: #{Time.now.httpdate}\r\nContent-Type: text/plain\r\nContent-Length: 2\r\n\r\nok"
+    assert_empty check(req, ok_raw, [good_rec], respond: spec, closed: true)
+
+    trailing_500 = "#{ok_raw}HTTP/1.1 500 Internal Server Error\r\nContent-Length: 5\r\n\r\nerror"
+    refute_empty check(req, trailing_500, [good_rec], respond: spec, closed: true)
+
+    no_err_rec = record(
+      GOOD_ENV.merge("PATH_INFO" => "/", "QUERY_STRING" => "", "HTTP_HOST" => "example.com"),
+      "",
+      facts: GOOD_FACTS.merge(
+        "body.calls" => "each,close",
+        "response_finished.calls" => "2",
+        "response_finished.args" => "4,4",
+        "response_finished.error" => "nil,nil",
+        "response_finished.order" => "second,first"
+      )
+    )
+    findings = check(req, ok_raw, [no_err_rec], respond: spec, closed: true)
+    assert_includes findings.map(&:requirement), "RACK-RESPONSE-FINISHED-ERROR"
+  end
 end

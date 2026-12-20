@@ -30,7 +30,7 @@ module RackProof
     # Body kinds that return a RecordingBody (one responding to close).
     CLOSABLE_BODY_KINDS = %w[
       enumerable echo_input each_and_call streaming to_path
-      gated gated_stream each_raises call_raises endless
+      gated gated_stream each_raises call_raises close_raises endless
     ].freeze
 
     # Whether an invocation with directive +respond+ and primary +facts+
@@ -349,6 +349,19 @@ module RackProof
       end
     end
 
+    # An Enumerable Body that yields its complete content and raises in close.
+    class CloseRaisesBody < RecordingBody
+      def each
+        record("each")
+        yield @content unless @content.empty?
+      end
+
+      def close
+        super
+        raise "rack-proof probe body close error"
+      end
+    end
+
     # A body responding to each, close, and to_path (pointing to a real file
     # with the response content). The server may read via to_path or each,
     # and must still call close.
@@ -437,12 +450,12 @@ module RackProof
       facts = facts_before(env)
       kind = directive&.fetch("body_kind", "array") || "array"
       hijack = case kind
-               when "hijack_full" then env["rack.hijack"].respond_to?(:call)
+               when "hijack_full", "hijack_full_raises" then env["rack.hijack"].respond_to?(:call)
                when "hijack_partial", "hijack_partial_nil" then !!env["rack.hijack?"]
                else false
                end
       if kind.start_with?("hijack")
-        hijack_label = kind == "hijack_full" ? "full" : "partial"
+        hijack_label = kind.start_with?("hijack_full") ? "full" : "partial"
         facts["hijack"] = hijack ? hijack_label : "unsupported"
       end
       protocol = directive && directive["protocol"] && [directive["protocol"]].pack("H*")
@@ -505,14 +518,17 @@ module RackProof
       headers = ProbeApp.build_headers(directive.fetch("headers"))
       content = directive["body"] ? [directive["body"]].pack("H*") : record
       status = directive.fetch("status")
-      if hijack && kind == "hijack_full"
+      if hijack && (kind == "hijack_full" || kind == "hijack_full_raises")
         io = env["rack.hijack"].call
         late.call("hijack.io" => io.is_a?(IO).to_s)
         io.write(ProbeApp.hijack_octets(status, headers, content))
         io.flush if io.respond_to?(:flush)
         io.close
+        raise RuntimeError, "rack-proof probe error after full hijack" if kind == "hijack_full_raises"
+
         return [status, {}, []]
       end
+      raise RuntimeError, "rack-proof probe error after full hijack" if kind == "hijack_full_raises"
       if hijack && (kind == "hijack_partial" || kind == "hijack_partial_nil")
         headers["rack.hijack"] = lambda do |io|
           late.call("hijack.stream.responds" => STREAM_METHODS.select { |m| io.respond_to?(m) }.join(","))
@@ -547,6 +563,7 @@ module RackProof
              when "gated_stream" then GatedStreamBody.new(content, late, Gate.new(directive["gate"]))
              when "each_raises" then EachRaisesBody.new(content, late)
              when "call_raises" then CallRaisesBody.new(content, late)
+             when "close_raises" then CloseRaisesBody.new(content, late)
              when "endless" then EndlessBody.new(content, late)
              else content.empty? ? [] : [content]
              end
