@@ -6,7 +6,7 @@
       "examples": []
     },
     "docs/http/README.md": {
-      "sourceHash": "fnv1a:04dc3bb7",
+      "sourceHash": "fnv1a:c298d82b",
       "examples": []
     },
     "docs/http/rfc1945.md": {
@@ -298,6 +298,10 @@
           "line": 1777
         },
         {
+          "name": "All general-purpose servers MUST support the methods GET and HEAD. All other methods are OPTIONAL",
+          "line": 2032
+        },
+        {
           "name": "The set of methods allowed by a target resource can be listed in an Allow header field (Section 10.2.1). However, the set of allowed methods can change dynamically. An origin server that receives a request method that is unrecognized or not implemented SHOULD respond with the 501 (Not Implemented) status code. An origin server that receives a request method that is recognized and implemented, but not allowed for the target resource, SHOULD respond with the 405 (Method Not Allowed) status code",
           "line": 2034
         },
@@ -332,6 +336,10 @@
         {
           "name": "The TRACE method requests a remote, application-level loop-back of the request message. The final recipient of the request SHOULD reflect the message received, excluding some fields described below, back to the client as the content of a 200 (OK) response. The \"message/http\" format (Section 10.1 of [HTTP/1.1]) is one way to do so. The final recipient is either the origin server or the first server to receive a Max-Forwards value of zero (0) in the request (Section 7.6.2)",
           "line": 2226
+        },
+        {
+          "name": "A client MUST NOT send content in a TRACE request",
+          "line": 2232
         },
         {
           "name": "A server that receives an Expect field value containing a member other than 100-continue MAY respond with a 417 (Expectation Failed) status code to indicate that the unexpected expectation cannot be met",
@@ -436,6 +444,10 @@
         {
           "name": "A server that generates a 416 response to a byte-range request SHOULD generate a Content-Range header field specifying the current length of the selected representation (Section 14.4)",
           "line": 3941
+        },
+        {
+          "name": "The 421 (Misdirected Request) status code indicates that the request was directed at a server that is unable or unwilling to produce an authoritative response for the target URI. An origin server (or gateway acting on behalf of the origin server) sends 421 to reject a target URI that does not match an origin for which the server has been configured (Section 4.3.1) or does not match the connection context over which the request was received (Section 7.4)",
+          "line": 3961
         },
         {
           "name": "The 5xx (Server Error) class of status code indicates that the server is aware that it has erred or is incapable of performing the requested method. Except when responding to a HEAD request, the server SHOULD send a representation containing an explanation of the error situation, and whether it is a temporary or permanent condition. A user agent SHOULD display any included representation to the user. These status codes are applicable to any request method",
@@ -595,6 +607,10 @@
           "line": 733
         },
         {
+          "name": "A server that does not support persistent connections MUST send the \"close\" connection option in every response message that does not have a 1xx (Informational) status code",
+          "line": 747
+        },
+        {
           "name": "A client MAY send additional requests on a persistent connection until it sends or receives a \"close\" connection option or receives an HTTP/1.0 response without a \"keep-alive\" connection option",
           "line": 749
         },
@@ -647,6 +663,10 @@
         {
           "name": "Incoming HTTP requests are represented using an environment. The environment must be an unfrozen `Hash`. The Rack application is free to modify the environment, but the modified environment should also comply with this specification. All environment keys must be strings",
           "line": 11
+        },
+        {
+          "name": "The environment is required to include these variables, adopted from [The Common Gateway Interface](https://datatracker.ietf.org/doc/html/rfc3875) (CGI), except when they'd be empty, but see below",
+          "line": 15
         },
         {
           "name": "The CGI keys (named without a period) must have `String` values and are reserved for the Rack specification. If the values for CGI keys contain non-ASCII characters, they should use `ASCII-8BIT` encoding",
@@ -880,7 +900,7 @@
       ]
     },
     "docs/scope.md": {
-      "sourceHash": "fnv1a:4fb0a7e2",
+      "sourceHash": "fnv1a:af2c5969",
       "examples": [
         {
           "name": "Every imported specification in docs/sources.json has a scope table in this manifest",

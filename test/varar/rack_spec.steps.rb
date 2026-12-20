@@ -160,6 +160,7 @@ module RackSpecSteps
       id: "RACK-SERVER-NAME",
       spec: "rack/SPEC.md#server_name",
       sentences: [
+        "The environment is required to include these variables, adopted from [The Common Gateway Interface](https://datatracker.ietf.org/doc/html/rfc3875) (CGI), except when they'd be empty, but see below.",
         "Must be a valid host, as defined by [RFC3986](https://datatracker.ietf.org/doc/html/rfc3986#section-3.2.2)."
       ],
       lean: [["definition", "RackProof.Rack.hostRegex"], ["definition", "RackProof.Rack.expectations"]],
@@ -183,6 +184,7 @@ module RackSpecSteps
       id: "RACK-SERVER-PORT",
       spec: "rack/SPEC.md#server_port",
       sentences: [
+        "The environment is required to include these variables, adopted from [The Common Gateway Interface](https://datatracker.ietf.org/doc/html/rfc3875) (CGI), except when they'd be empty, but see below.",
         "The port the server is running on, if the server is running on a non-standard port.",
         "It must consist of digits only."
       ],
@@ -205,6 +207,7 @@ module RackSpecSteps
       id: "RACK-ENV-CONTENT-LENGTH-PRESENCE",
       spec: "rack/SPEC.md#content_length",
       sentences: [
+        "The environment is required to include these variables, adopted from [The Common Gateway Interface](https://datatracker.ietf.org/doc/html/rfc3875) (CGI), except when they'd be empty, but see below.",
         "The length of the request body, if any."
       ],
       lean: [["definition", "RackProof.Rack.frame"], ["definition", "RackProof.Rack.expectations"]],
