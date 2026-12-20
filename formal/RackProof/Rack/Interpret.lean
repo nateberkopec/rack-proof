@@ -862,8 +862,26 @@ def frame (req : Request) (rest : Bytes) : Frame :=
           else
             let detail := "a transfer coding other than chunked"
             if others.all knownCodings.contains then
-              .refuse (.choice Req.teUnknown detail
-                (advising Req.teUnknown .errorOrClose [501] Req.teUnknown detail after))
+              match decodeChunked false rest with
+              | .done [] trailers ext wire =>
+                .body [] trailers wire (some [decimalText 0]) .optional
+                  ((if cl = [] then
+                      [(Req.lengthRequired, .exactly [411], "a chunked body without Content-Length")] else []) ++
+                   (if codings.any (·.2) then
+                      [(Req.chunkedParams, .errorOrClose, "parameters on the chunked transfer coding")] else []) ++
+                   (if minor = 48 then
+                      [(Req.teHttp10, .errorOrClose, "Transfer-Encoding in an HTTP/1.0 request")] else []) ++
+                   (if cl ≠ [] then
+                      [(Req.teAndCl, .errorOrClose, "both Transfer-Encoding and Content-Length")] else []) ++
+                   (if ext > limitChunkExt then
+                      [(Req.sizeLimits, .clientError, "chunk extensions longer than 4096 octets")] else []) ++
+                   [(Req.teUnknown, .errorOrClose, detail)])
+                  (if minor = 48 ∨ cl ≠ [] then close else none) none
+              | .done _ _ _ _ =>
+                .refuse (.unsupported "a known compression transfer coding with non-empty content")
+              | _ =>
+                .refuse (.choice Req.teUnknown detail
+                  (advising Req.teUnknown .errorOrClose [501] Req.teUnknown detail after))
             else
               .refuse (.choice Req.inputBody detail
                 (advising Req.inputBody .errorOrClose [501] Req.teUnknown detail after))
@@ -879,15 +897,15 @@ def frame (req : Request) (rest : Bytes) : Frame :=
               | .done c t e w => (Chunked.done c t e w, some (Req.lineTerminator, "a trailer field line ended by a bare LF"))
               | _ =>
                 match decodeChunked true rest (crSP := true) with
-                | .done c t e w => (Chunked.done c t e w, some (Req.lineTerminator, "a bare CR in a chunk line or trailer field line"))
+                | .done c t e w => (Chunked.done c t e w, some (Req.lineTerminator, "a bare CR in a trailer field line"))
                 | _ =>
-                  match decodeChunked true rest (fold := true) with
+                  match decodeChunked true rest (crSP := true) (fold := true) with
                   | .done c t e w => (Chunked.done c t e w, some (Req.obsFold, "a folded trailer field line"))
                   | _ =>
-                    match decodeChunked true rest (allowCtl := true) with
+                    match decodeChunked true rest (crSP := true) (fold := true) (allowCtl := true) with
                     | .done c t e w => (Chunked.done c t e w, some (Req.fieldValueControl, "a control octet in a trailer field value"))
                     | _ =>
-                      match decodeChunked true rest (allowNul := true) (allowCtl := true) with
+                      match decodeChunked true rest (crSP := true) (fold := true) (allowNul := true) (allowCtl := true) with
                       | .done c t e w => (Chunked.done c t e w, some (Req.fieldValueNul, "a NUL octet in a trailer field value"))
                       | _ => (Chunked.malformed d, none)
             | r => (r, none)
@@ -1443,7 +1461,7 @@ def decide (req : Request) (rest : Bytes) : Decision :=
   -- wrongly is still reported under the general rule.
   let permissionOnly (r : Requirement) : Bool :=
     [Req.contentLengthRepeated, Req.sizeLimits, Req.lengthRequired, Req.chunkedParams,
-     Req.contentTooLarge].any (·.id = r.id)
+     Req.contentTooLarge, Req.teUnknown].any (·.id = r.id)
   let listHas (n : String) : Bool := ((fieldValues fs (ascii n)).flatMap members).any (· = [])
   let teEmptyElements := listHas "transfer-encoding"
   let teHeaderEmptyElements := (fieldValues fs (ascii "te")).any fun v => v.contains 44 && (members v).any (· = [])
@@ -1522,6 +1540,8 @@ def decide (req : Request) (rest : Bytes) : Decision :=
         ⟨r, detail, [.reject r response detail (framingAfter r)], true⟩
       else if r.id = Req.teHttp10.id then
         ⟨r, detail, advising r response [400] r detail (framingAfter r), false⟩
+      else if r.id = Req.teUnknown.id then
+        ⟨r, detail, advising r response [501] r detail (framingAfter r), false⟩
       else mayReject r response detail (framingAfter r)) ++
     (match lenient with
      | some (r, detail) =>
@@ -1556,7 +1576,8 @@ def decide (req : Request) (rest : Bytes) : Decision :=
          [⟨Req.http10PostCl, "HTTP/1.0 POST without Content-Length",
            advising Req.http10PostCl .errorOrClose [400, 411] Req.http10PostCl
              "HTTP/1.0 POST without Content-Length" (afterRefusal Req.http10PostCl), true⟩]
-       else if rest ≠ [] ∧ ¬ options.contains (ascii "keep-alive") then
+       else if rest ≠ [] ∧ ¬ options.contains (ascii "keep-alive") ∧
+           line.method ≠ ascii "GET" ∧ line.method ≠ ascii "HEAD" then
          [⟨Req.http10BodyCl, "HTTP/1.0 request with entity body and no Content-Length",
            advising Req.http10BodyCl .errorOrClose [400, 411] Req.http10BodyCl
              "HTTP/1.0 request with entity body and no Content-Length" (afterRefusal Req.http10BodyCl), true⟩]

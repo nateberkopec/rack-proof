@@ -154,40 +154,10 @@ def splitCRLF (bs : Bytes) : List Bytes :=
     | b :: rest => go (b :: cur) rest
   go [] bs
 
-/-- Validate a chunk-size line according to RFC 9112 §7.1:
-`1*HEXDIG *( OWS ";" OWS token [ "=" ( token / quoted-string ) ] )`. -/
+/-- Validate a chunk-size line according to RFC 9112 §7.1 & §7.1.1:
+`1*HEXDIG *( BWS ";" BWS token [ BWS "=" BWS ( token / quoted-string ) ] )`. -/
 def parseChunkSizeLine (line : Bytes) : Option Nat :=
-  let hex := line.takeWhile isHexDigit
-  if hex.isEmpty then none
-  else
-    let ext := line.dropWhile isHexDigit
-    if validChunkExt (ext.length + 1) ext then
-      some (hex.foldl (fun n b => n * 16 + (hexValue b).getD 0) 0)
-    else none
-where
-  validChunkExt : Nat → Bytes → Bool
-    | _, [] => true
-    | 0, _ => false
-    | fuel + 1, bs =>
-      match bs.dropWhile isOWS with
-      | [] => false
-      | 59 :: rest =>
-        let rest := rest.dropWhile isOWS
-        let name := rest.takeWhile isTchar
-        if name.isEmpty then false
-        else
-          let afterName := rest.dropWhile isTchar
-          match afterName with
-          | 61 :: 34 :: q =>
-            match quotedRest q with
-            | some afterQ => validChunkExt fuel afterQ
-            | none => false
-          | 61 :: v =>
-            let tok := v.takeWhile isTchar
-            if tok.isEmpty then false
-            else validChunkExt fuel (v.dropWhile isTchar)
-          | _ => validChunkExt fuel afterName
-      | _ => false
+  (chunkSizeLine line).map (·.1)
 
 /-- Result of strict chunked response body decoding:
 `(decoded, nextPos?, error?)`. `nextPos? = none ∧ error? = none` means incomplete. -/

@@ -1540,4 +1540,91 @@ class OracleTest < Minitest::Test
     refute_includes check_response(request: q4_req, message: resp_msg, from: now, to: now).map(&:requirement),
                     "HTTP-RESPONSE-TE-NEGOTIATED"
   end
+
+  def test_chunked_bare_cr_in_size_line_is_malformed_not_replaced_with_sp
+    size_bare_cr = oracle.judge("POST / HTTP/1.1\r\nHost: example.com\r\nTransfer-Encoding: chunked\r\n\r\n5\r;a=1\r\nhello\r\n0\r\n\r\n")
+    assert_predicate size_bare_cr, :choice?
+    assert_equal "HTTP-CHUNKED-MALFORMED", size_bare_cr.requirement
+    assert size_bare_cr.leaves.all?(&:reject?)
+
+    # Bare CR in a trailer field line still permits RFC 9112 §2.2 recovery.
+    trailer_bare_cr = oracle.judge("POST / HTTP/1.1\r\nHost: example.com\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nhello\r\n0\r\nX-Trailer: a\rb\r\n\r\n")
+    assert_predicate trailer_bare_cr, :choice?
+    assert_equal "HTTP-LINE-TERMINATOR", trailer_bare_cr.requirement
+    assert trailer_bare_cr.leaves.any?(&:accept?)
+  end
+
+  def test_folded_trailer_continuation_validates_control_and_nul_octets
+    folded_ctl = oracle.judge("POST / HTTP/1.1\r\nHost: example.com\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nhello\r\n0\r\nX-T: a\r\n \x01b\r\n\r\n".b)
+    assert_predicate folded_ctl, :choice?
+    assert_equal "HTTP-FIELD-VALUE-CONTROL", folded_ctl.requirement
+    assert folded_ctl.leaves.any?(&:accept?)
+    assert_includes folded_ctl.flatten.select(&:discouraged?).map(&:requirement), "SEC-FIELD-VALUE-CONTROL"
+
+    folded_nul = oracle.judge("POST / HTTP/1.1\r\nHost: example.com\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nhello\r\n0\r\nX-T: a\r\n \x00b\r\n\r\n".b)
+    assert_predicate folded_nul, :choice?
+    assert_equal "HTTP-FIELD-VALUE-NUL", folded_nul.requirement
+    assert folded_nul.leaves.any?(&:accept?)
+    assert_includes folded_nul.flatten.select(&:discouraged?).map(&:requirement), "SEC-FIELD-VALUE-CONTROL"
+  end
+
+  def test_response_chunk_ext_bws_around_equals_is_valid
+    req = crlf("GET / HTTP/1.1\nHost: example.com\n\n")
+    now = Time.now.to_i
+    date = Time.at(now).httpdate
+    respond_stream = RackProof::Response.new(status: 200, headers: [%w[content-type text/plain]], body: "hello",
+                                             body_kind: "enumerable")
+    hex = ->(s) { s.b.unpack1("H*") }
+    record = JSON.generate(
+      "http" => {
+        "method" => hex.call("GET"),
+        "protocol" => hex.call("HTTP/1.1"),
+        "host" => hex.call("example.com"),
+        "fields" => [[hex.call("host"), hex.call("example.com")]]
+      },
+      "body" => ""
+    )
+
+    [
+      "5 ; name = value\r\nhello\r\n0\r\n\r\n",
+      "5 ; name = \"val\"\r\nhello\r\n0\r\n\r\n",
+      "5;\tname\t=\tvalue\r\nhello\r\n0\r\n\r\n"
+    ].each do |chunked_body|
+      msg = "HTTP/1.1 200 OK\r\ndate: #{date}\r\ncontent-type: text/plain\r\ntransfer-encoding: chunked\r\n\r\n#{chunked_body}"
+      ex = RackProof::Client::Exchange.new(raw: msg.b, closed: true, timed_out: false, write_error: nil)
+      findings, unsupported = oracle.check(input: req, exchange: ex, records: [record], respond: respond_stream,
+                                           mode: :http, judge_written: false)
+      refute unsupported, chunked_body.inspect
+      assert_empty findings, chunked_body.inspect
+    end
+  end
+
+  def test_known_compression_transfer_coding_before_chunked
+    gzip_empty = oracle.judge(crlf("POST / HTTP/1.1\nHost: example.com\nTransfer-Encoding: gzip, chunked\n\n0\n\n"))
+    assert_predicate gzip_empty, :choice?
+    assert_equal "HTTP-TRANSFER-CODING-UNKNOWN", gzip_empty.requirement
+    assert_includes gzip_empty.leaves.select(&:reject?).map(&:statuses), [501]
+    accepted = gzip_empty.leaves.find(&:accept?)
+    refute_nil accepted
+    assert_equal "", accepted.body
+
+    gzip_nonempty = oracle.judge(crlf("POST / HTTP/1.1\nHost: example.com\nTransfer-Encoding: gzip, chunked\n\n5\nhello\n0\n\n"))
+    assert_predicate gzip_nonempty, :unsupported?
+
+    unknown_empty = oracle.judge(crlf("POST / HTTP/1.1\nHost: example.com\nTransfer-Encoding: foo, chunked\n\n0\n\n"))
+    assert_predicate unknown_empty, :choice?
+    assert unknown_empty.leaves.all?(&:reject?)
+  end
+
+  def test_http10_get_and_head_trailing_bytes_accepted_without_discouraged
+    [
+      "GET / HTTP/1.0\r\nHost: example.com\r\n\r\n\\",
+      "HEAD / HTTP/1.0\r\nHost: example.com\r\n\r\nhello"
+    ].each do |input|
+      verdict = oracle.judge(input)
+      assert_predicate verdict, :accept?, input.inspect
+      assert_equal "", verdict.body
+      assert_equal [:close, "HTTP-1.0-CLOSE"], [verdict.after.kind, verdict.after.requirement]
+    end
+  end
 end

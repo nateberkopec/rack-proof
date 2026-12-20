@@ -151,13 +151,17 @@ def trailerSection (lf : Bool) (crSP fold : Bool) (fuel : Nat) (acc : List Field
     | .malformed => none
     | .line [] rest _ => some (some (acc.reverse, rest))
     | .line l rest _ =>
+      let ok (b : Byte) : Bool :=
+        isFieldByte b || (allowNul && b == 0) || (allowCtl && b != 0 && b != 13 && b != 10)
       let cleanFold (bs : Bytes) : Bytes :=
         if allowNul then bs.map (fun b => if b = 0 then 32 else b) else bs
       match l.head?, acc with
       | some w, f :: more =>
         if fold ∧ (w = 32 ∨ w = 9) then
-          trailerSection lf crSP fold fuel ({ f with value := f.value ++ [32] ++ trimOWS (cleanFold l) } :: more) rest
-            allowNul allowCtl
+          if l.all ok then
+            trailerSection lf crSP fold fuel ({ f with value := f.value ++ [32] ++ trimOWS (cleanFold l) } :: more) rest
+              allowNul allowCtl
+          else none
         else
           match parseTrailerField allowNul allowCtl l with
           | some f' => trailerSection lf crSP fold fuel (f' :: acc) rest allowNul allowCtl
@@ -174,7 +178,7 @@ def decodeChunks (lf : Bool) (crSP fold : Bool) (total : Nat) (fuel : Nat) (acc 
   match fuel with
   | 0 => .incomplete false
   | fuel + 1 =>
-    match takeLine false crSP bs with
+    match takeLine false false bs with
     | .incomplete =>
       -- A chunk-size line starts with a hexadecimal digit; no later octet can
       -- make up for one that does not.
@@ -199,10 +203,10 @@ def decodeChunks (lf : Bool) (crSP fold : Bool) (total : Nat) (fuel : Nat) (acc 
         else .malformed "chunk data is not followed by CRLF"
 
 /-- Decode a chunked body at the start of `bs`. If `lf` is set, trailer field
-lines may end in a bare LF (RFC 9112 §2.2); if `crSP`, a bare CR in a line
-reads as SP (RFC 9112 §2.2); if `fold`, a folded trailer line is unfolded
-(RFC 9112 §5.2); if `allowNul`/`allowCtl`, trailer field values may contain NUL
-(replaced with SP) or other control octets (RFC 9110 §5.5). -/
+lines may end in a bare LF (RFC 9112 §2.2); if `crSP`, a bare CR in a trailer
+field line reads as SP (RFC 9112 §2.2); if `fold`, a folded trailer line is
+unfolded (RFC 9112 §5.2); if `allowNul`/`allowCtl`, trailer field values may
+contain NUL (replaced with SP) or other control octets (RFC 9110 §5.5). -/
 def decodeChunked (lf : Bool) (bs : Bytes) (crSP fold allowNul allowCtl : Bool := false) : Chunked :=
   decodeChunks lf crSP fold bs.length (bs.length + 1) [] 0 bs allowNul allowCtl
 
