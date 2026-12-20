@@ -25,7 +25,7 @@ outcomes, cross-request rules, and response header consistency) live in
 
 namespace RackProof.Rack
 
-open RackProof RackProof.HTTP
+open RackProof RackProof.HTTP RackProof.Standards
 
 /-- What kind of body the application returns (Rack SPEC, The Body), or how
 it takes over the connection instead (Hijacking). -/
@@ -66,7 +66,7 @@ inductive InputMode where
 default is the probe application's own response: status 200, a JSON body
 reporting what it observed. -/
 structure ResponseSpec where
-  status : Nat := 200
+  status : Nat := Status.ok
   /-- Field lines with lowercased names. -/
   headers : List (Bytes × Bytes) := [(ascii "content-type", ascii "application/json")]
   /-- Whether the application reads the request body before answering. -/
@@ -114,7 +114,7 @@ def ResponseSpec.invalidContentLengths (spec : ResponseSpec) : List (Bytes × By
 
 /-- The application's status is not a three-digit status code of at least 100. -/
 def ResponseSpec.invalidStatus (spec : ResponseSpec) : Bool :=
-  spec.status < 100 || spec.status > 999
+  spec.status < Status.validMin || spec.status > Status.validMax
 
 /-- Whether the body is an Array, whose size is known before the head is
 sent. -/
@@ -135,7 +135,7 @@ def ResponseSpec.lengthMismatch (spec : ResponseSpec) : Option (Nat × Nat) :=
   | _, _ => none
 
 /-- Statuses whose responses never carry content (RFC 9112 §6.3). -/
-def isNoContentStatus (s : Nat) : Bool := s < 200 || s == 204 || s == 304
+def isNoContentStatus (s : Nat) : Bool := s < Status.successMin || s == Status.noContent || s == Status.notModified
 
 /-- Fields of the application's response a server may remove or replace: the
 hop-by-hop fields, those its `connection` field names (RFC 3875 §6.3.4),
@@ -154,13 +154,13 @@ with `spec`, and the connection continues as `after` says. -/
 def responseFor (spec : ResponseSpec) (req : Request) (after : After) : ResponseExpect :=
   let isHead := req.line.method = ascii "HEAD"
   let is10 := req.line.minor = 48
-  let tunnel := req.line.method = ascii "CONNECT" ∧ 200 ≤ spec.status ∧ spec.status < 300
+  let tunnel := req.line.method = ascii "CONNECT" ∧ Status.successMin ≤ spec.status ∧ spec.status < Status.redirectMin
   let forbidden :=
     (if is10 then [(ascii "transfer-encoding", Req.noChunkedTo10)] else []) ++
-    (if req.line.method = ascii "CONNECT" ∧ 200 ≤ spec.status ∧ spec.status < 300 then
+    (if req.line.method = ascii "CONNECT" ∧ Status.successMin ≤ spec.status ∧ spec.status < Status.redirectMin then
        [(ascii "content-length", Req.connectResponse), (ascii "transfer-encoding", Req.connectResponse)]
      else []) ++
-    (if spec.status < 200 || spec.status == 204 then
+    (if spec.status < Status.successMin || spec.status == Status.noContent then
        [(ascii "content-length", Req.noContentStatus), (ascii "transfer-encoding", Req.noContentStatus)]
      else [])
   -- A field that cannot be written, is forbidden on this response, is a
@@ -168,16 +168,16 @@ def responseFor (spec : ResponseSpec) (req : Request) (after : After) : Response
   -- a server leaves it out or replaces it.
   let kept := spec.headers.filter fun f =>
     ¬ removable spec f.1 ∧ ¬ invalidField f ∧ ¬ invalidContentLength f ∧
-      ¬ (spec.status == 205 && f.1 == ascii "content-length") ∧ ¬ forbidden.any (·.1 = f.1)
+      ¬ (spec.status == Status.resetContent && f.1 == ascii "content-length") ∧ ¬ forbidden.any (·.1 = f.1)
   let joinable := ((kept.map (·.1)).eraseDups).filter fun n =>
     n ≠ ascii "set-cookie" ∧ (kept.filter (·.1 = n)).length > 1
   let hints := spec.earlyHints.map fun hs => hs.filter fun (n, _) => ¬ (ascii "rack.").isPrefixOf n
   { status := spec.status
-    content := if tunnel then .tunnel else if isHead || isNoContentStatus spec.status || spec.status == 205 then .none else .application
+    content := if tunnel then .tunnel else if isHead || isNoContentStatus spec.status || spec.status == Status.resetContent then .none else .application
     contentRequirement :=
       if isHead then Req.headNoContent
       else if isNoContentStatus spec.status then Req.noContentStatus
-      else if spec.status == 205 then Req.resp205NoContent
+      else if spec.status == Status.resetContent then Req.resp205NoContent
       else Req.responseDelivered
     headers := kept
     joinableHeaders := joinable
@@ -187,8 +187,8 @@ def responseFor (spec : ResponseSpec) (req : Request) (after : After) : Response
     forbidden := forbidden
     lengthOfApplicationBody := if isHead then some Req.headContentLength else none
     headersRequirement :=
-      if spec.status = 304 then Req.resp304Fields
-      else if spec.status = 206 then Req.resp206Fields
+      if spec.status = Status.notModified then Req.resp304Fields
+      else if spec.status = Status.partialContent then Req.resp206Fields
       else Req.responseDelivered
     noInterim := if is10 then some Req.noInterimTo10 else none
     announceClose :=
@@ -232,7 +232,7 @@ def bodyFacts (spec : ResponseSpec) (req : Request) : List EnvExpect :=
   let calls (r : Requirement) (regex : String) : EnvExpect := ⟨"body.calls", [], r, .optional, some regex⟩
   let closed : EnvExpect := ⟨"body.calls", [], Req.bodyClosed, .required, some "close"⟩
   let notAfterClose := calls Req.bodyNotConsumedAfterClose "\\A(?!.*close.*(?:each|call))"
-  let tunnel := req.line.method = ascii "CONNECT" ∧ 200 ≤ spec.status ∧ spec.status < 300
+  let tunnel := req.line.method = ascii "CONNECT" ∧ Status.successMin ≤ spec.status ∧ spec.status < Status.redirectMin
   let noContent := req.line.method = ascii "HEAD" ∨ isNoContentStatus spec.status ∨ tunnel
   let eachCalls := if noContent then "\\A(?:each,)?close(?:,close)*\\z" else "\\Aeach(?:,close)+\\z"
   let eachNoCloseCalls := if noContent then "\\A(?:each)?\\z" else "\\Aeach\\z"
@@ -297,7 +297,7 @@ for. An HTTP/1.0 client is left out: a server may have to collect the whole
 body to give it a Content-Length, and is sent no 103. A server need not
 offer `rack.early_hints`. -/
 def gateFacts (spec : ResponseSpec) (req : Request) : List EnvExpect :=
-  let tunnel := req.line.method = ascii "CONNECT" ∧ 200 ≤ spec.status ∧ spec.status < 300
+  let tunnel := req.line.method = ascii "CONNECT" ∧ Status.successMin ≤ spec.status ∧ spec.status < Status.redirectMin
   let noContent := req.line.method = ascii "HEAD" ∨ isNoContentStatus spec.status ∨ tunnel ∨
     spec.bodyLength = some 0
   if spec.raiseError ∨ req.line.minor ≠ 49 then [] else
@@ -342,14 +342,14 @@ def lengthMismatched (spec : ResponseSpec) (r : Request) (n : Nat) (base : Accep
   match spec.lengthMismatch with
   | some (declared, actual) =>
     if r.line.method = ascii "CONNECT" ∨ r.line.method = ascii "HEAD" ∨ spec.raiseError ∨
-        isNoContentStatus spec.status ∨ spec.status = 205 ∨ spec.protocol.isSome ∨
+        isNoContentStatus spec.status ∨ spec.status = Status.resetContent ∨ spec.protocol.isSome ∨
         spec.bodyKind = .hijackFull ∨ spec.bodyKind = .hijackPartial ∨ spec.bodyKind = .hijackPartialNil then none
     else
       let rule := Req.secResponseLengthMismatch
       let withoutLength := base.response.headers.filter (·.1 ≠ ascii "content-length")
       let refused : Accept := { base with
         response := { base.response with
-          status := 500
+          status := Status.internalServerError
           content := .serverError
           contentRequirement := rule
           headers := []
@@ -402,7 +402,7 @@ application's is left open, so no error argument is expected of
 def refusedResponse (r : Requirement) (a : Accept) : Accept :=
   { a with
     response := { a.response with
-      status := 500
+      status := Status.internalServerError
       content := .serverError
       contentRequirement := r
       headers := []
@@ -429,7 +429,7 @@ def writable (spec : ResponseSpec) (r : Request) (n : Nat) (a : Accept) : Outcom
   else if spec.invalidContentLengths ≠ [] then
     .choice Req.respSyntax "the application returns a Content-Length that is not a decimal number"
       [.accept r n (refusedResponse Req.respSyntax a), .accept r n a]
-  else if spec.status = 205 ∧ (spec.bodyLength.any (· > 0) ∨
+  else if spec.status = Status.resetContent ∧ (spec.bodyLength.any (· > 0) ∨
       spec.headers.any (fun (nm, v) => nm = ascii "content-length" ∧ v ≠ ascii "0")) then
     .choice Req.resp205NoContent "the application returns content or a non-zero Content-Length for a 205 (Reset Content) response"
       [.accept r n (refusedResponse Req.resp205NoContent a), .accept r n a]
@@ -442,7 +442,7 @@ def respond (spec : ResponseSpec) : Outcome → Outcome
     -- After a 2xx response to CONNECT the connection is a tunnel: nothing
     -- that follows is a request (RFC 9112 §6.3).
     let isConnect := r.line.method = ascii "CONNECT"
-    let tunnel := isConnect ∧ 200 ≤ spec.status ∧ spec.status < 300
+    let tunnel := isConnect ∧ Status.successMin ≤ spec.status ∧ spec.status < Status.redirectMin
     let earlyResp := spec.earlyResponse ∧ r.line.minor = 49 ∧ a.bodyWire > 0
     -- A CONNECT answered otherwise is rejected; nothing after it may be read
     -- as a request (RFC 9931 §8).
@@ -453,7 +453,7 @@ def respond (spec : ResponseSpec) : Outcome → Outcome
     let resp :=
       if spec.raiseError then
         { responseFor spec r after with
-          status := 500
+          status := Status.internalServerError
           content := .serverError
           contentRequirement := Req.responseFinishedError
           headers := []
@@ -488,7 +488,7 @@ def respond (spec : ResponseSpec) : Outcome → Outcome
     -- start of the content followed by the close is all a server can do.
     let failed : Accept := { base with
       response := { responseFor spec r after with
-        status := 500
+        status := Status.internalServerError
         content := .serverError
         contentRequirement := Req.secBodyErrorNotCompleted
         -- The error response is the server's own, with its own length.
@@ -536,7 +536,7 @@ def respond (spec : ResponseSpec) : Outcome → Outcome
           [.accept r n { base with
              facts := base.facts ++ [fact "protocol" "offered" Req.protocolUpgrade] ++ echoFacts
              response := { base.response with
-               status := 101
+               status := Status.switchingProtocols
                content := .tunnel
                headers := upgradeHeaders
                headersRequirement := Req.protocolUpgrade
@@ -547,7 +547,7 @@ def respond (spec : ResponseSpec) : Outcome → Outcome
            .accept r n { base with facts := base.facts ++ [fact "protocol" "not-offered" Req.protocolUpgrade] }]
       else writable spec r n base
     | _, _ =>
-      if ¬ spec.raiseError ∧ spec.status = 101 then
+      if ¬ spec.raiseError ∧ spec.status = Status.switchingProtocols then
         if r.line.minor = 49 ∧ offered ≠ [] then
           .choice Req.noContentStatus "the application returns 101 (Switching Protocols) without hijacking or rack.protocol"
             [.accept r n (refusedResponse Req.noContentStatus base),
@@ -674,7 +674,7 @@ its Content-Length, if any, is that 200's content length (RFC 9110 §8.6),
 and it repeats the 200's validator fields (RFC 9110 §15.4.5). -/
 def notModified (spec : ResponseSpec) (oks : List (Bytes × Nat × Option Nat)) : Outcome → Outcome
   | .accept q n a =>
-    if spec.status = 304 ∧ q.line.method = ascii "GET" then
+    if spec.status = Status.notModified ∧ q.line.method = ascii "GET" then
       match oks.find? (·.1 = q.line.target) with
       | some (_, at_, len) =>
         .accept q n { a with response := { a.response with
@@ -704,7 +704,7 @@ repeats the 200's validator fields, and when `If-Range` is absent, its
 representation header fields (RFC 9110 §15.3.7). -/
 def partialContent (spec : ResponseSpec) (oks : List (Bytes × Nat × Option Nat)) : Outcome → Outcome
   | .accept q n a =>
-    if spec.status = 206 ∧ q.line.method = ascii "GET" then
+    if spec.status = Status.partialContent ∧ q.line.method = ascii "GET" then
       match oks.find? (·.1 = q.line.target) with
       | some (_, at_, _) =>
         .accept q n { a with response := { a.response with
@@ -738,7 +738,7 @@ def judgeConnectionGo (specs : List ResponseSpec) (index : Nat) (label : Option 
   let seen := (earlier ++ deliveredKeys first).eraseDups
   let getTargets := ((deliveredTargets first).filter (·.1 = ascii "GET")).eraseDups.map (·.2)
   let gets' := gets ++ getTargets.map (·, pos)
-  let oks' := if spec.status = 200 then oks ++ getTargets.map (·, pos, spec.bodyLength) else oks
+  let oks' := if spec.status = Status.ok then oks ++ getTargets.map (·, pos, spec.bodyLength) else oks
   -- The application answers the requests on the connection in turn; the
   -- last response it was given answers any further ones.
   let rest := if specs.length > 1 then specs.tail else specs

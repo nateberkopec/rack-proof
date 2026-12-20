@@ -1,4 +1,5 @@
 import RackProof.Bytes
+import RackProof.Constants
 import RackProof.HTTP.Lines
 import RackProof.Proofs.Lines
 import RackProof.HTTP.Head
