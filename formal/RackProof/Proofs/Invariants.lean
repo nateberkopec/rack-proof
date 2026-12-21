@@ -1235,16 +1235,63 @@ theorem lenientOutcome_allAccepts {bs : Bytes} {P : Request → Nat → Accept �
           | fail _ => rw [hl2] at has; simp at has
         · simp at has
 
+theorem mapAccepts_allAccepts {P Q : Request → Nat → Accept → Prop} {f : Accept → Accept}
+    (h : ∀ q n a, P q n a → Q q n (f a)) :
+    ∀ {o : Outcome}, o.AllAccepts P → (mapAccepts f o).AllAccepts Q
+  | .incomplete _, _ => by simp [mapAccepts]
+  | .reject _ _ _ _, _ => by simp [mapAccepts]
+  | .unsupported _, _ => by simp [mapAccepts]
+  | .accept q n a, hp => by simp only [mapAccepts, Outcome.AllAccepts] at hp ⊢; exact h q n a hp
+  | .choice _ _ alts, hp => by
+    simp only [mapAccepts, Outcome.AllAccepts, List.mem_map, List.mem_attach, true_and,
+      Subtype.exists] at hp ⊢
+    rintro _ ⟨o, ho, rfl⟩
+    exact mapAccepts_allAccepts h (hp o ho)
+  | .discouraged _ _ o, hp => by
+    simp only [mapAccepts, Outcome.AllAccepts] at hp ⊢
+    exact mapAccepts_allAccepts h hp
+termination_by o => o
+
+theorem requireAgreement_allAccepts {P : Request → Nat → Accept → Prop} {o : Outcome}
+    (hc : ∀ q n a, P q n a → P q n a.closeOnConflict)
+    (h : o.AllAccepts P) : o.requireAgreement.AllAccepts P := by
+  simp only [Outcome.requireAgreement]
+  split
+  · exact h
+  · exact mapAccepts_allAccepts hc h
+
+private theorem closeOnConflict_allAfter {P : After → Prop}
+    (hc : P (.close Req.secFramingAgreement)) :
+    ∀ {o : Outcome}, o.AllAfter P → (mapAccepts Accept.closeOnConflict o).AllAfter P
+  | .accept _ _ a, hp => by
+    simp only [mapAccepts, Outcome.AllAfter, Accept.closeOnConflict] at hp ⊢
+    split <;> assumption
+  | .choice _ _ alts, hp => by
+    simp only [mapAccepts, Outcome.AllAfter, List.mem_map, List.mem_attach, true_and,
+      Subtype.exists] at hp ⊢
+    rintro _ ⟨o, ho, rfl⟩
+    exact closeOnConflict_allAfter hc (hp o ho)
+  | .discouraged _ _ o, hp => by
+    simp only [mapAccepts, Outcome.AllAfter] at hp ⊢
+    exact closeOnConflict_allAfter hc hp
+  | .incomplete _, _ => by simp [mapAccepts]
+  | .reject _ _ _ _, hp => by simpa [mapAccepts] using hp
+  | .unsupported _, _ => by simp [mapAccepts]
+termination_by o => o
+
 theorem judge_allAccepts {bs : Bytes} {P : Request → Nat → Accept → Prop}
     (hstrict : ∀ h n, parseHead bs = .head h n →
       (interpret (Request.ofHead h) n (bs.drop n)).AllAccepts P)
     (hlenient : ∀ lf req n rest devs, lenient lf bs = .ok req n rest devs →
-      (interpret req n rest).AllAccepts P) :
+      (interpret req n rest).AllAccepts P)
+    (hc : ∀ q n a, P q n a → P q n a.closeOnConflict := by
+      intro q n a h
+      cases ha : a.after <;> simpa only [Accept.closeOnConflict, ha] using h) :
     (judge bs).AllAccepts P := by
   unfold judge ofParse
   cases hp : parseHead bs with
   | incomplete => simp
-  | invalid _ => exact lenientOutcome_allAccepts hlenient
+  | invalid _ => exact requireAgreement_allAccepts hc (lenientOutcome_allAccepts hlenient)
   | head h n => exact hstrict h n hp
 
 /-! ## 1. Anti-smuggling & HTTP/1.1 Host invariants -/
@@ -1515,6 +1562,9 @@ theorem judge_te_and_cl_closes (bs : Bytes) :
       · exact (interpret_te_and_cl_chunked_and_close req n rest hte hcl).mono
           (fun _ _ _ h _ _ => h.2)
   exact judge_allAccepts (fun h n _ => hinterp _ _ _) (fun _ req n rest _ _ => hinterp _ _ _)
+    (by
+      intro q n a h hte hcl
+      simp [Accept.closeOnConflict, h hte hcl])
 
 /-- **HTTP/1.1 Host required:** An HTTP/1.1 (or any non-1.0) request without a
 `Host` field never yields an `.accept` leaf in `interpret`. -/
@@ -2561,7 +2611,7 @@ theorem judge_accept_bounds (bs : Bytes) :
       refine ⟨hpos, by omega, by omega⟩
     · apply decideCorrecting_allAccepts (hdec req)
         (hdec { req with line := { req.line with target := autocorrectTarget req.line.target } })
-  apply judge_allAccepts
+  refine judge_allAccepts ?_ ?_
   · intro h n hp
     obtain ⟨pre, rest, e, hn, enc⟩ := parseHead_sound hp
     have hpos : 0 < n := by rw [hn]; exact encodes_pos enc
@@ -2646,6 +2696,12 @@ theorem judge_after_bounds (bs : Bytes) :
     have hsum : n + (bs.drop n).length = bs.length := by rw [e, hn]; simp
     exact hinterp _ n (bs.drop n) hpos hsum
   | invalid _ =>
+    suffices (lenientOutcome bs).AllAfter Q by
+      change (lenientOutcome bs).requireAgreement.AllAfter Q
+      simp only [Outcome.requireAgreement]
+      split
+      · exact this
+      · exact closeOnConflict_allAfter (hQ_close _) this
     unfold lenientOutcome
     cases hl : lenient true bs with
     | incomplete => simp

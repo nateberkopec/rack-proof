@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 require_relative "rust_probe"
 
 module RackProof
@@ -7,7 +5,7 @@ module RackProof
     class Verilith < RustProbe
       def name = "verilith"
       def dynamic_port? = false
-      def version = @version ||= crate_versions("verilith-server", "verilith-http")
+      def version = probe_version("verilith-server", "verilith-http")
     end
 
     register("verilith") { |_option| Verilith.new }

@@ -170,9 +170,16 @@ dependencies = [
  "http-body-util",
  "hyper",
  "hyper-util",
+ "rack-proof-probe",
+ "tokio",
+]
+
+[[package]]
+name = "rack-proof-probe"
+version = "0.1.0"
+dependencies = [
  "serde",
  "serde_json",
- "tokio",
 ]
 
 [[package]]

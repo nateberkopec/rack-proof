@@ -4,7 +4,7 @@ name: Pages PR preview
 # https://<owner>.github.io/<repo>/pr-preview/pr-<number>/ on the gh-pages
 # branch, and removes the preview automatically when the PR is closed.
 # Reuses the latest published server reports from the live site so previews
-# build in ~1-2 minutes without re-running the conformance suites.
+# build in ~1-2 minutes without re-running all conformance suites.
 on:
   pull_request:
     types: [opened, synchronize, reopened, closed]

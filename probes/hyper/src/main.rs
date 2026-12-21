@@ -16,11 +16,8 @@ use hyper::body::Incoming;
 use hyper::server::conn::http1;
 use hyper::service::service_fn;
 use hyper_util::rt::TokioIo;
+use rack_proof_probe::{to_hex, HttpObs, Probe};
 use tokio::net::TcpListener;
-
-#[path = "../../protocol.rs"]
-mod protocol;
-use protocol::{from_hex, to_hex, HttpObs, Shared};
 
 fn version_str(v: Version) -> &'static str {
     match v {
@@ -34,12 +31,12 @@ fn version_str(v: Version) -> &'static str {
 }
 
 async fn handle(
-    shared: Arc<Shared>,
+    shared: Arc<Probe>,
     req: Request<Incoming>,
 ) -> Result<Response<Full<Bytes>>, hyper::Error> {
     let method = req.method().clone();
     let target = req.uri().to_string();
-    let protocol = version_str(req.version()).to_string();
+    let protocol = version_str(req.version());
 
     if shared.sync(
         method.as_str().as_bytes(),
@@ -107,19 +104,13 @@ async fn handle(
 
     let mut builder = Response::builder().status(status);
     if let Some(ref d) = directive {
-        for pair in &d.headers {
-            let Some(name_bytes) = from_hex(&pair[0]) else {
-                return Ok(Response::builder()
-                    .status(StatusCode::INTERNAL_SERVER_ERROR)
-                    .body(Full::new(Bytes::new()))
-                    .unwrap());
-            };
-            let Some(val_bytes) = from_hex(&pair[1]) else {
-                return Ok(Response::builder()
-                    .status(StatusCode::INTERNAL_SERVER_ERROR)
-                    .body(Full::new(Bytes::new()))
-                    .unwrap());
-            };
+        let Some(headers) = d.decoded_headers() else {
+            return Ok(Response::builder()
+                .status(StatusCode::INTERNAL_SERVER_ERROR)
+                .body(Full::new(Bytes::new()))
+                .unwrap());
+        };
+        for (name_bytes, val_bytes) in headers {
             let (Ok(name), Ok(val)) = (
                 HeaderName::from_bytes(&name_bytes),
                 HeaderValue::from_bytes(&val_bytes),
@@ -142,11 +133,7 @@ async fn handle(
     {
         Bytes::new()
     } else if let Some(ref d) = directive {
-        if let Some(ref hex_body) = d.body {
-            Bytes::from(from_hex(hex_body).unwrap_or_default())
-        } else {
-            Bytes::from(record)
-        }
+        Bytes::from(d.response_body(record))
     } else {
         Bytes::from(record)
     };
@@ -163,17 +150,7 @@ async fn handle(
 
 #[tokio::main]
 async fn main() {
-    let args: Vec<String> = env::args().collect();
-    let mut port: u16 = 0;
-    let mut i = 1;
-    while i < args.len() {
-        if args[i] == "--port" && i + 1 < args.len() {
-            port = args[i + 1].parse().unwrap_or(0);
-            i += 2;
-        } else {
-            i += 1;
-        }
-    }
+    let port = rack_proof_probe::port();
 
     let addr: SocketAddr = ([127, 0, 0, 1], port).into();
     let listener = TcpListener::bind(addr).await.expect("bind failed");
@@ -185,7 +162,7 @@ async fn main() {
         let _ = fs::rename(&tmp, &port_file);
     }
 
-    let shared = Arc::new(Shared::new());
+    let shared = Arc::new(Probe::from_env());
 
     loop {
         tokio::select! {

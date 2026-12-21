@@ -217,5 +217,8 @@ theorem judge_trailers_not_merged (bs : Bytes) :
     exact interpret_allAccepts (fun _ _ _ hp => hp) (decideCorrecting_trailers_not_merged req (bs.drop n))
   exact judge_allAccepts (fun h n _ => hinterp _ n _ rfl)
     (fun _ req n rest _ hl => hinterp req n rest (lenient_ok_rest hl))
+    (by
+      intro q n a h
+      cases ha : a.after <;> simpa only [Accept.closeOnConflict, ha, FramedTrailersNotMerged, TrailersNotMerged] using h)
 
 end RackProof.Rack

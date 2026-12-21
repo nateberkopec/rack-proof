@@ -1,7 +1,7 @@
 name: Conformance results
 
 # On main, run the conformance suite against Rack servers (Puma, Falcon,
-# Pitchfork, Raptor) and HTTP-only reference servers (Node.js, Go, Hyper, NGINX, Verilith),
+# Pitchfork, Raptor) and HTTP-only reference servers,
 # write human-readable and machine-readable results, and publish them as a
 # CI artifact, job summary, and GitHub Pages site.
 on:
@@ -65,7 +65,7 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             probes/${{ matrix.server }}/target
-          key: cargo-${{ runner.os }}-${{ matrix.server }}-${{ hashFiles(format('probes/{0}/Cargo.*', matrix.server), format('probes/{0}/src/**/*.rs', matrix.server), 'probes/protocol.rs') }}
+          key: cargo-${{ runner.os }}-${{ matrix.server }}-${{ hashFiles(format('probes/{0}/Cargo.*', matrix.server), format('probes/{0}/src/**/*.rs', matrix.server), 'probes/rust/Cargo.toml', 'probes/rust/src/**/*.rs') }}
           restore-keys: cargo-${{ runner.os }}-${{ matrix.server }}-
 
       - name: Update ${{ matrix.server }} with latest compatible releases

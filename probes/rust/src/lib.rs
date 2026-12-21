@@ -1,5 +1,3 @@
-//! File-based observation and response protocol shared by the Rust HTTP probes.
-
 use std::env;
 use std::fs::{self, OpenOptions};
 use std::io::Write;
@@ -8,9 +6,9 @@ use std::sync::Mutex;
 
 use serde::{Deserialize, Serialize};
 
-const SYNC_PREFIX: &[u8] = b"/__rack_proof__/";
+const SYNC_PREFIX: &str = "/__rack_proof__/";
 
-pub struct Shared {
+pub struct Probe {
     log_path: Option<String>,
     respond_path: Option<String>,
     log_mu: Mutex<()>,
@@ -40,11 +38,41 @@ struct LogRecord {
 pub struct RespondDirective {
     pub status: Option<u16>,
     #[serde(default)]
-    pub headers: Vec<[String; 2]>,
-    pub body: Option<String>,
+    headers: Vec<[String; 2]>,
+    body: Option<String>,
     pub reads_body: Option<bool>,
     #[serde(default)]
     pub delay_ms: u64,
+}
+
+impl RespondDirective {
+    pub fn decoded_headers(&self) -> Option<Vec<(Vec<u8>, Vec<u8>)>> {
+        self.headers
+            .iter()
+            .map(|[name, value]| Some((from_hex(name)?, from_hex(value)?)))
+            .collect()
+    }
+
+    pub fn response_body(&self, record: String) -> Vec<u8> {
+        match &self.body {
+            Some(body) => from_hex(body).unwrap_or_default(),
+            None => record.into_bytes(),
+        }
+    }
+}
+
+pub fn port() -> u16 {
+    let mut args = env::args();
+    while let Some(arg) = args.next() {
+        if arg == "--port" {
+            return args
+                .next()
+                .expect("missing port")
+                .parse()
+                .expect("invalid port");
+        }
+    }
+    0
 }
 
 pub fn to_hex(bytes: &[u8]) -> String {
@@ -56,7 +84,7 @@ pub fn to_hex(bytes: &[u8]) -> String {
     out
 }
 
-pub fn from_hex(s: &str) -> Option<Vec<u8>> {
+fn from_hex(s: &str) -> Option<Vec<u8>> {
     if s.len() % 2 != 0 {
         return None;
     }
@@ -70,8 +98,16 @@ pub fn from_hex(s: &str) -> Option<Vec<u8>> {
     Some(out)
 }
 
-impl Shared {
-    pub fn new() -> Self {
+pub struct InFlight<'a>(&'a Probe);
+
+impl Drop for InFlight<'_> {
+    fn drop(&mut self) {
+        self.0.in_flight.fetch_sub(1, Ordering::SeqCst);
+    }
+}
+
+impl Probe {
+    pub fn from_env() -> Self {
         Self {
             log_path: env::var("RACK_PROOF_LOG").ok(),
             respond_path: env::var("RACK_PROOF_RESPOND").ok(),
@@ -81,9 +117,13 @@ impl Shared {
         }
     }
 
-    // Markers drain the log without advancing a list of scripted responses.
+    pub fn begin(&self) -> InFlight<'_> {
+        self.in_flight.fetch_add(1, Ordering::SeqCst);
+        InFlight(self)
+    }
+
     pub fn sync(&self, method: &[u8], target: &[u8], protocol: &[u8]) -> bool {
-        if !target.starts_with(SYNC_PREFIX) {
+        if !target.starts_with(SYNC_PREFIX.as_bytes()) {
             return false;
         }
         self.append_log(&LogRecord {
@@ -98,11 +138,6 @@ impl Shared {
             in_flight: Some(self.in_flight.load(Ordering::SeqCst)),
         });
         true
-    }
-
-    pub fn begin(&self) -> InFlightGuard<'_> {
-        self.in_flight.fetch_add(1, Ordering::SeqCst);
-        InFlightGuard(&self.in_flight)
     }
 
     pub fn record(&self, http: HttpObs, body: &[u8]) -> String {
@@ -148,13 +183,5 @@ impl Shared {
         } else {
             serde_json::from_str(trimmed).ok()
         }
-    }
-}
-
-pub struct InFlightGuard<'a>(&'a AtomicI64);
-
-impl Drop for InFlightGuard<'_> {
-    fn drop(&mut self) {
-        self.0.fetch_sub(1, Ordering::SeqCst);
     }
 }

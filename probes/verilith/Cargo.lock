@@ -61,11 +61,18 @@ dependencies = [
 ]
 
 [[package]]
-name = "rack-proof-verilith-probe"
+name = "rack-proof-probe"
 version = "0.1.0"
 dependencies = [
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "rack-proof-verilith-probe"
+version = "0.1.0"
+dependencies = [
+ "rack-proof-probe",
  "verilith-server",
 ]
 
