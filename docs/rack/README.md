@@ -23,7 +23,7 @@ Rather than pulling quotes out of context, individual sentences in those documen
 | `RACK-ENV-SCRIPT-NAME` | [`SCRIPT_NAME`](SPEC.md#script_name) | `RackProof.Rack.expectations` |
 | `RACK-ENV-PATH-INFO` | [`PATH_INFO`](SPEC.md#path_info) | `RackProof.Rack.originParts`, `RackProof.Rack.expectations` |
 | `RACK-OPTIONS-ASTERISK` | [`PATH_INFO`](SPEC.md#path_info) | `RackProof.Rack.decide` |
-| `RACK-PATH-INFO-FORM` | [`PATH_INFO`](SPEC.md#path_info) | `RackProof.Rack.decide`, `RackProof.Rack.decideCorrecting` |
+| `RACK-PATH-INFO-FORM` | [`PATH_INFO`](SPEC.md#path_info) | `RackProof.Rack.decide`, `RackProof.Rack.decideCorrecting`, `RackProof.Rack.originalPath`, `RackProof.Rack.recoverTarget`, `RackProof.Rack.originalPath_origin_form` |
 | `RACK-ENV-QUERY-STRING` | [`QUERY_STRING`](SPEC.md#query_string) | `RackProof.Rack.originParts`, `RackProof.Rack.expectations`, `RackProof.Rack.originalQuery`, `RackProof.Rack.recoverTarget` |
 | `RACK-SERVER-NAME` | [`SERVER_NAME`](SPEC.md#server_name) | `RackProof.Rack.hostRegex`, `RackProof.Rack.expectations` |
 | `RACK-ENV-SERVER-PROTOCOL` | [`SERVER_PROTOCOL`](SPEC.md#server_protocol) | `RackProof.Rack.expectations` |

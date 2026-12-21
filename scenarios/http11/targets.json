@@ -40,6 +40,7 @@
     {"id":"http11/connect-origin-form","expect":"choice","description":"CONNECT must use authority-form; origin-form must be rejected (RFC 9112 §3.2.3, RFC 9110 §9.3.6)","input":"CONNECT /foo HTTP/1.1\r\nHost: example.com\r\n\r\n"},
     {"id":"http11/connect-absolute-form","expect":"choice","description":"CONNECT must use authority-form; absolute-form must be rejected (RFC 9112 §3.2.3, RFC 9110 §9.3.6)","input":"CONNECT http://example.com/foo HTTP/1.1\r\nHost: example.com\r\n\r\n"},
     {"id":"http11/absolute-form-fragment","expect":"choice","description":"a fragment in an absolute-form target is invalid; rejecting is recommended and autocorrection is discouraged (RFC 9112 §3.2)","input":"GET http://example.com/#frag HTTP/1.1\r\nHost: example.com\r\n\r\n"},
-    {"id":"http11/absolute-form-unencoded-brace","expect":"choice","description":"an unencoded brace in an absolute-form target is invalid; rejecting is recommended and autocorrection is discouraged (RFC 9112 §3.2)","input":"GET http://example.com/{ HTTP/1.1\r\nHost: example.com\r\n\r\n"}
+    {"id":"http11/absolute-form-unencoded-brace","expect":"choice","description":"an unencoded brace in an absolute-form target is invalid; rejecting is recommended and autocorrection is discouraged (RFC 9112 §3.2)","input":"GET http://example.com/{ HTTP/1.1\r\nHost: example.com\r\n\r\n"},
+    {"id":"http11/path-square-brackets","expect":"choice","description":"browsers send literal square brackets in paths; RFC 9112 §3.2 recommends 400 or 301, while Rack::Lint accepts PATH_INFO starting with / without # so delivery with /a[b] or /a%5Bb%5D incurs only the HTTP recommendation","input":"GET /a[b] HTTP/1.1\r\nHost: example.com\r\n\r\n"}
   ]
 }

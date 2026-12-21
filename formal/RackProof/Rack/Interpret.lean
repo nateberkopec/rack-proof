@@ -1972,22 +1972,43 @@ where
     | b :: rest =>
       if (isPcharByte b && b != 37) || b == 47 || b == 63 then b :: go rest else encode b ++ go rest
 
+/-- The path ends before any query or fragment, even on a malformed target,
+when it begins with `/` (matching Rack::Lint's `REQUEST_PATH_ORIGIN_FORM`). -/
+def originalPath (target : Bytes) : Option Bytes :=
+  let tail :=
+    if target.head? = some 47 then target
+    else match stripHierarchicalScheme target with
+      | some rest => rest.dropWhile (fun b => b != 47 && b != 63 && b != 35)
+      | none => []
+  let path := (tail.takeWhile (· != 35)).takeWhile (· != 63)
+  if path.head? = some 47 then some path else none
+
 /-- The query ends before any fragment, even on a malformed target. -/
 def originalQuery (target : Bytes) : Bytes :=
   ((target.takeWhile (· != 35)).dropWhile (· != 63)).drop 1
 
-/-- Rack requires valid PATH_INFO. QUERY_STRING must be present, but the
-application may receive the original query bytes as well as the encoded form. -/
-def recoverTarget (query : Bytes) (e : EnvExpect) : EnvExpect :=
+/-- Rack::Lint checks origin-form `PATH_INFO` as starting with `/` without `#`,
+and requires `QUERY_STRING` to be present. When a server processes a malformed
+target instead of refusing or redirecting, the application may receive the
+original path (without any fragment) and query bytes as well as the encoded forms. -/
+def recoverTarget (path : Option Bytes) (query : Bytes) (e : EnvExpect) : EnvExpect :=
+  let extras : List Pattern :=
+    if e.key = "PATH_INFO" then
+      match path with
+      | some p => (pathVariants p).map ([·])
+      | none => []
+    else if e.key = "QUERY_STRING" then
+      [[query]]
+    else []
+  let added := extras.filter (fun pat => ¬ e.permitted.contains pat)
   { e with
     requirement := if e.key = "PATH_INFO" then Req.pathInfoForm else e.requirement
-    permitted := if e.key = "QUERY_STRING" ∧ ¬ e.permitted.contains [query] then
-      [query] :: e.permitted else e.permitted }
+    permitted := added ++ e.permitted }
 
-def Outcome.relabelTarget (query : Bytes) : Outcome → Outcome
-  | .accept r n a => .accept r n { a with env := a.env.map (recoverTarget query) }
-  | .choice r d alts => .choice r d (alts.attach.map fun ⟨o, _⟩ => Outcome.relabelTarget query o)
-  | .discouraged r d o => .discouraged r d (Outcome.relabelTarget query o)
+def Outcome.relabelTarget (path : Option Bytes) (query : Bytes) : Outcome → Outcome
+  | .accept r n a => .accept r n { a with env := a.env.map (recoverTarget path query) }
+  | .choice r d alts => .choice r d (alts.attach.map fun ⟨o, _⟩ => Outcome.relabelTarget path query o)
+  | .discouraged r d o => .discouraged r d (Outcome.relabelTarget path query o)
   | o => o
 
 /-- Autocorrect an origin-form or hierarchical absolute-form target by stripping
@@ -2007,8 +2028,8 @@ def autocorrectTarget (t : Bytes) : Bytes :=
 
 /-- `decide`, and where an origin-form or hierarchical absolute-form target is
 invalid only for octets it should have encoded or a fragment it should not carry,
-also model delivery with a valid path and either the original or corrected
-query. RFC 9112 §3.2 recommends a 400 or 301 instead. -/
+also model delivery with either the original (fragment-stripped) or corrected
+path and query. RFC 9112 §3.2 recommends a 400 or 301 instead. -/
 def decideCorrecting (req : Request) (rest : Bytes) : Decision :=
   let line := req.line
   let corrected := autocorrectTarget line.target
@@ -2022,11 +2043,11 @@ def decideCorrecting (req : Request) (rest : Bytes) : Decision :=
       | .deliver a =>
         .refuse (.choice r d (alts ++
           [.discouraged Req.targetInvalid "processing an invalid request-target without a redirect"
-            (Outcome.relabelTarget (originalQuery line.target) (.accept req' 0 a))]))
+            (Outcome.relabelTarget (originalPath line.target) (originalQuery line.target) (.accept req' 0 a))]))
       | .refuse (.choice r' d' alts') =>
         .refuse (.choice r d (alts ++
           [.discouraged Req.targetInvalid "processing an invalid request-target without a redirect"
-            (Outcome.relabelTarget (originalQuery line.target) (.choice r' d' alts'))]))
+            (Outcome.relabelTarget (originalPath line.target) (originalQuery line.target) (.choice r' d' alts'))]))
       | _ => .refuse (.choice r d alts)
     else .refuse (.choice r d alts)
   | other => other

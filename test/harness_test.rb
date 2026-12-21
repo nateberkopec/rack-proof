@@ -2085,14 +2085,32 @@ class HarnessTest < Minitest::Test
     end
   end
 
+  def test_invalid_origin_path_can_reach_rack_unchanged_or_corrected
+    ["", "http://h"].each do |prefix|
+      { "/a[b]" => "/a%5Bb%5D", "/a\\b" => "/a%5Cb", "/p%zz" => "/p%25zz" }.each do |path, encoded|
+        input = "GET #{prefix}#{path} HTTP/1.1\nHost: h\n\n"
+        assert_empty check(input, response(400), [])
+        [path, encoded].each do |value|
+          rec = record(GOOD_ENV.merge("PATH_INFO" => value, "QUERY_STRING" => ""))
+          assert_equal ["HTTP-REQUEST-TARGET-INVALID"], check(input, response(200, rec), [rec]).map(&:requirement),
+                       "expected only HTTP-REQUEST-TARGET-INVALID for #{input.inspect} with PATH_INFO=#{value.inspect}"
+        end
+      end
+    end
+  end
+
   def test_invalid_query_preserves_rack_path_and_query_obligations
-    input = "GET /p%zz?q=% HTTP/1.1\nHost: h\n\n"
-    env = GOOD_ENV.merge("PATH_INFO" => "/p%25zz", "QUERY_STRING" => "q=%")
-    good = record(env)
-    assert_equal ["HTTP-REQUEST-TARGET-INVALID"], check(input, response(200, good), [good]).map(&:requirement)
-    bad = record(env.merge("PATH_INFO" => "/p%zz"))
-    assert_includes check(input, response(200, bad), [bad]).map(&:requirement), "RACK-PATH-INFO-FORM"
-    [env.except("QUERY_STRING"), env.merge("QUERY_STRING" => "other")].each do |wrong|
+    input = "GET /p%zz?q=%#frag HTTP/1.1\nHost: h\n\n"
+    env = GOOD_ENV.merge("PATH_INFO" => "/p%zz", "QUERY_STRING" => "q=%")
+    [env, env.merge("PATH_INFO" => "/p%25zz")].each do |good_env|
+      good = record(good_env)
+      assert_equal ["HTTP-REQUEST-TARGET-INVALID"], check(input, response(200, good), [good]).map(&:requirement)
+    end
+    [env.merge("PATH_INFO" => "/p%zz#frag"), env.merge("PATH_INFO" => "p%zz"), env.merge("PATH_INFO" => "/other")].each do |bad_env|
+      bad = record(bad_env)
+      assert_includes check(input, response(200, bad), [bad]).map(&:requirement), "RACK-PATH-INFO-FORM"
+    end
+    [env.except("QUERY_STRING"), env.merge("QUERY_STRING" => "other"), env.merge("QUERY_STRING" => "q=%#frag")].each do |wrong|
       rec = record(wrong)
       assert_includes check(input, response(200, rec), [rec]).map(&:requirement), "RACK-ENV-QUERY-STRING"
     end

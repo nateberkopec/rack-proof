@@ -211,7 +211,9 @@ module RackSpecSteps
           { intro: "The query component is indicated by the first question mark (\"?\") character and terminated by a number sign (\"#\") character or by the end of the URI.", code: "query       = *( pchar / \"/\" / \"?\" )" }
         ]
       },
-      lean: [["definition", "RackProof.Rack.decide"], ["definition", "RackProof.Rack.decideCorrecting"]],
+      lean: [["definition", "RackProof.Rack.decide"], ["definition", "RackProof.Rack.decideCorrecting"],
+             ["definition", "RackProof.Rack.originalPath"], ["definition", "RackProof.Rack.recoverTarget"],
+             ["theorem", "RackProof.Rack.originalPath_origin_form"]],
       input: "GET http://a@b@example.com/ HTTP/1.1\r\nHost: example.com\r\n\r\n"
     ),
 

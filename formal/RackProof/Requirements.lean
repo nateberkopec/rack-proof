@@ -768,7 +768,7 @@ def pathInfoForm : Requirement :=
       [Quote.mk "Rack SPEC" "PATH_INFO" "The PATH_INFO, if provided, must be a valid request target or an empty string, as defined by RFC9110. Only OPTIONS requests may have PATH_INFO set to * (asterisk-form). Only CONNECT requests may have PATH_INFO set to an authority (authority-form).",
        Quote.mk "Rack SPEC" "PATH_INFO" "Otherwise, PATH_INFO must start with a / and must not include a fragment part starting with # (origin-form).",
        Quote.mk "RFC 3986" "3.4" "The query component is indicated by the first question mark (\"?\") character and terminated by a number sign (\"#\") character or by the end of the URI. query = *( pchar / \"/\" / \"?\" ) The characters slash (\"/\") and question mark (\"?\") may represent data within the query component."],
-    text := "A request whose request-target is not valid for its method (not in origin-form, absolute-form, asterisk-form for OPTIONS or authority-form for CONNECT, or outside the RFC 3986 grammar) is not delivered with that target as PATH_INFO: the server refuses it, or, against RFC 9112's advice, delivers it with the target percent-encoded into a valid one." }
+    text := "PATH_INFO matches the form allowed for its method (* only for OPTIONS, authority only for CONNECT, and origin-form starting with / without a # fragment otherwise): an invalid origin-form or hierarchical absolute-form target is refused, or, against RFC 9112's advice, delivered with the original (fragment-stripped) or percent-encoded path." }
 
 def methodNotImplemented : Requirement :=
   { id := "HTTP-METHOD-NOT-IMPLEMENTED", category := .http, level := .should,

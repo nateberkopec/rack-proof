@@ -1213,11 +1213,12 @@ class OracleTest < Minitest::Test
 
   def test_absolute_form_autocorrection_matches_origin_form
     [
-      ["http://example.com/#frag", "/"],
-      ["http://example.com/{", "/%7B"],
-      ["http://example.com/a?b=c#frag", "/a"],
-      ["http://example.com#frag", "/"]
-    ].each do |target, expected_path|
+      ["http://example.com/#frag", ["/"]],
+      ["http://example.com/{", ["/{", "/%7B"]],
+      ["http://example.com/a[b]", ["/a[b]", "/a%5Bb%5D"]],
+      ["http://example.com/a?b=c#frag", ["/a"]],
+      ["http://example.com#frag", ["/"]]
+    ].each do |target, expected_paths|
       verdict = oracle.judge(crlf("GET #{target} HTTP/1.1\nHost: other.example\n\n"))
 
       assert_predicate verdict, :choice?, target
@@ -1225,9 +1226,26 @@ class OracleTest < Minitest::Test
              "expected 400/301 rejection for #{target}"
       discouraged = verdict.alternatives.find { |v| v.discouraged? && v.requirement == "HTTP-REQUEST-TARGET-INVALID" && v.outcome.accept? }
       refute_nil discouraged, "expected discouraged autocorrected accept for #{target}"
-      assert_includes discouraged.outcome.env.find { |e| e.key == "PATH_INFO" }.values, expected_path
+      path_expect = discouraged.outcome.env.find { |e| e.key == "PATH_INFO" }
+      assert_equal "RACK-PATH-INFO-FORM", path_expect.requirement
+      expected_paths.each do |expected_path|
+        assert_includes path_expect.values, expected_path
+      end
       assert_equal ["example.com"], discouraged.outcome.env.find { |e| e.key == "HTTP_HOST" }.values
     end
+  end
+
+  def test_origin_form_invalid_path_permits_raw_or_encoded_without_fragment
+    verdict = oracle.judge(crlf("GET /a[b]#frag HTTP/1.1\nHost: example.com\n\n"))
+    assert_predicate verdict, :choice?
+    discouraged = verdict.alternatives.find { |v| v.discouraged? && v.requirement == "HTTP-REQUEST-TARGET-INVALID" }
+    refute_nil discouraged
+    accept = discouraged.outcome.leaves.find(&:accept?)
+    path_expect = accept.env.find { |e| e.key == "PATH_INFO" }
+    assert_equal "RACK-PATH-INFO-FORM", path_expect.requirement
+    assert_includes path_expect.values, "/a[b]"
+    assert_includes path_expect.values, "/a%5Bb%5D"
+    refute_includes path_expect.values, "/a[b]#frag"
   end
 
   def test_head_enumerable_body_allows_close_without_each
