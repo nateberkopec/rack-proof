@@ -3154,7 +3154,7 @@
   ],
   "recommendations": {
     "HTTP-RESPONSE-CONTENT-TYPE": 425,
-    "HTTP-LINGERING-CLOSE": 2,
+    "HTTP-LINGERING-CLOSE": 5,
     "HTTP-PERSISTENT-CONNECTIONS": 2,
     "HTTP-1.0-POST-CONTENT-LENGTH": 7,
     "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
@@ -3178,8 +3178,11 @@
       "generated/20261202/599"
     ],
     "HTTP-LINGERING-CLOSE": [
-      "connection/close-ows-sequential",
-      "connection/error-with-unread-octets"
+      "connection/close-uppercase-sequential",
+      "connection/error-with-unread-octets",
+      "generated/20261202/110",
+      "generated/20261202/246",
+      "generated/20261202/544"
     ],
     "HTTP-MALFORMED-CLOSE": [
       "generated/20261202/83"
@@ -3900,7 +3903,7 @@
     "recommended": {
       "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
       "HTTP-1.0-POST-CONTENT-LENGTH": 7,
-      "HTTP-LINGERING-CLOSE": 2,
+      "HTTP-LINGERING-CLOSE": 5,
       "HTTP-MALFORMED-CLOSE": 1,
       "HTTP-PERSISTENT-CONNECTIONS": 2,
       "HTTP-REQUEST-TARGET-INVALID": 21,

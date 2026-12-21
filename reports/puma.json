@@ -7231,7 +7231,7 @@
           "source": "Rack Proof Security Policy (provisional) §21; cf. RFC 9112 §6.3; Rack SPEC (rack 3.2.9), rack.response_finished",
           "message": "the content is not the start of what the body produced before it raised",
           "expected": "\"partial content\"",
-          "observed": "\"partial contentHTTP/1.1 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 04:12:55 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
+          "observed": "\"partial contentHTTP/1.1 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 04:29:41 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
         }
       ]
     },
@@ -7314,7 +7314,7 @@
           "source": "Rack Proof Security Policy (provisional) §21; cf. RFC 9112 §6.3; Rack SPEC (rack 3.2.9), rack.response_finished",
           "message": "the content is not the start of what the body produced before it raised",
           "expected": "\"partial content\"",
-          "observed": "\"partial contentHTTP/1.1 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 04:12:55 GMT\\r\\nconnection: close\\r\\ncontent-length: 0\\r\\n\\r\\n\""
+          "observed": "\"partial contentHTTP/1.1 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 04:29:41 GMT\\r\\nconnection: close\\r\\ncontent-length: 0\\r\\n\\r\\n\""
         }
       ]
     },
@@ -7415,7 +7415,7 @@
           "source": "Rack Proof Security Policy (provisional) §21; cf. RFC 9112 §6.3; Rack SPEC (rack 3.2.9), rack.response_finished",
           "message": "the content is not the start of what the body produced before it raised",
           "expected": "\"partial content\"",
-          "observed": "\"partial contentHTTP/1.1 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 04:12:55 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
+          "observed": "\"partial contentHTTP/1.1 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 04:29:41 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
         }
       ]
     },
@@ -7526,7 +7526,7 @@
           "source": "Rack Proof Security Policy (provisional) §21; cf. RFC 9112 §6.3; Rack SPEC (rack 3.2.9), rack.response_finished",
           "message": "the content is not the start of what the body produced before it raised",
           "expected": "\"partial content\"",
-          "observed": "\"partial contentHTTP/1.0 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 04:12:55 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
+          "observed": "\"partial contentHTTP/1.0 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 04:29:41 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
         }
       ]
     },
@@ -7563,7 +7563,7 @@
           "source": "Rack Proof Security Policy (provisional) §21; cf. RFC 9112 §6.3; Rack SPEC (rack 3.2.9), rack.response_finished",
           "message": "the content is not the start of what the body produced before it raised",
           "expected": "\"partial content\"",
-          "observed": "\"partial contentHTTP/1.0 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 04:12:55 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
+          "observed": "\"partial contentHTTP/1.0 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 04:29:41 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
         }
       ]
     },
@@ -8353,7 +8353,7 @@
           "source": "Rack Proof Security Policy (provisional) §21; cf. RFC 9112 §6.3; Rack SPEC (rack 3.2.9), rack.response_finished",
           "message": "the content is not the start of what the body produced before it raised",
           "expected": "\"partial hijack\"",
-          "observed": "\"partial hijackHTTP/1.1 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 04:12:57 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
+          "observed": "\"partial hijackHTTP/1.1 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 04:29:42 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
         }
       ]
     },
@@ -8390,7 +8390,7 @@
           "source": "Rack Proof Security Policy (provisional) §21; cf. RFC 9112 §6.3; Rack SPEC (rack 3.2.9), rack.response_finished",
           "message": "the content is not the start of what the body produced before it raised",
           "expected": "\"\"",
-          "observed": "\"HTTP/1.1 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 04:12:57 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
+          "observed": "\"HTTP/1.1 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 04:29:42 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
         }
       ]
     },
@@ -22306,15 +22306,6 @@
           "message": "server.port.matches is not a permitted value",
           "expected": "\"true\"",
           "observed": "\"false\""
-        },
-        {
-          "requirement": "RACK-RESPONSE-DELIVERED",
-          "category": "rack",
-          "level": "must",
-          "source": "Rack SPEC (rack 3.2.9), The Response; RFC 3875 §6.4",
-          "message": "no complete response arrived",
-          "expected": "a response with status 200",
-          "observed": "connection closed without a response"
         }
       ]
     },
@@ -34545,15 +34536,6 @@
           "message": "server.port.matches is not a permitted value",
           "expected": "\"true\"",
           "observed": "\"false\""
-        },
-        {
-          "requirement": "RACK-RESPONSE-DELIVERED",
-          "category": "rack",
-          "level": "must",
-          "source": "Rack SPEC (rack 3.2.9), The Response; RFC 3875 §6.4",
-          "message": "no complete response arrived",
-          "expected": "a response with status 200",
-          "observed": "connection closed without a response"
         }
       ]
     },
@@ -35508,7 +35490,7 @@
   "recommendations": {
     "HTTP-RESPONSE-LENGTH-DELIMITED": 27,
     "HTTP-ERROR-RESPONSE-EXPLANATION": 531,
-    "HTTP-RESPONSE-VERSION": 126,
+    "HTTP-RESPONSE-VERSION": 127,
     "HTTP-PERSISTENT-CONNECTIONS": 12,
     "HTTP-LINGERING-CLOSE": 1,
     "HTTP-1.0-REQUEST-LINE-TOLERANT": 1,
@@ -36317,6 +36299,7 @@
       "generated/20261202/183",
       "generated/20261202/184",
       "generated/20261202/193",
+      "generated/20261202/201",
       "generated/20261202/209",
       "generated/20261202/212",
       "generated/20261202/217",
@@ -36591,7 +36574,7 @@
         "category": "rack"
       },
       "RACK-RESPONSE-DELIVERED": {
-        "count": 23,
+        "count": 21,
         "category": "rack"
       },
       "RACK-RESPONSE-FINISHED-ERROR": {
@@ -36649,7 +36632,7 @@
       "HTTP-REQUEST-TARGET-INVALID": 18,
       "HTTP-RESPONSE-CONTENT-TYPE": 10,
       "HTTP-RESPONSE-LENGTH-DELIMITED": 22,
-      "HTTP-RESPONSE-VERSION": 113,
+      "HTTP-RESPONSE-VERSION": 114,
       "HTTP-TARGET-USERINFO": 6,
       "HTTP-TRANSFER-CODING-UNKNOWN": 1,
       "RACK-URL-SCHEME-LAST-HOP": 1
