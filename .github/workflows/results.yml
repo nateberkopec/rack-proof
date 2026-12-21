@@ -65,7 +65,7 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             probes/${{ matrix.server }}/target
-          key: cargo-${{ runner.os }}-${{ matrix.server }}-${{ hashFiles('probes/*/Cargo.toml', 'probes/*/Cargo.lock', 'probes/*/src/**/*.rs') }}
+          key: cargo-${{ runner.os }}-${{ matrix.server }}-${{ hashFiles(format('probes/{0}/Cargo.*', matrix.server), format('probes/{0}/src/**/*.rs', matrix.server), 'probes/rust/Cargo.toml', 'probes/rust/src/**/*.rs') }}
           restore-keys: cargo-${{ runner.os }}-${{ matrix.server }}-
 
       - name: Update ${{ matrix.server }} with latest compatible releases

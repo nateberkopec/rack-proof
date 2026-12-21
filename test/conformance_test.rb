@@ -280,4 +280,36 @@ class ConformanceTest < Minitest::Test
              all_findings.map(&:requirement).inspect)
     end
   end
+
+  %w[hyper verilith].each do |name|
+    define_method("test_#{name}_scripted_responses") do
+      skip "cargo not available in PATH" unless system("which", "cargo", out: File::NULL, err: File::NULL)
+
+      server = RackProof::Server.new(RackProof::Adapters.fetch(name)).start
+      server.respond_with([
+        RackProof::Response.new(status: 201, headers: [%w[content-length 2], %w[x-test first]], body: "ok"),
+        RackProof::Response.new(status: 202, body: "next")
+      ])
+      # A sync marker must leave both scripted responses for the application.
+      input = crlf("GET /__rack_proof__/sync HTTP/1.1\nHost: h\n\n" \
+                   "POST /one HTTP/1.1\nHost: h\nContent-Length: 2\n\nhi" \
+                   "GET /two HTTP/1.1\nHost: h\nConnection: close\n\n")
+      plan = [RackProof::Step.new(parts: [[input, 0]])]
+      expect = RackProof::Client::Expectation.new(responses: 3, head: [false] * 3, close: true)
+      exchange = RackProof::Client.exchange(server.host, server.port, plan, expect: expect, timeout: 2, quiet: 0)
+      pos = 0
+      responses = 3.times.map do
+        response, pos = RackProof::ResponseParser.parse(exchange.raw, pos, head: false, closed: exchange.closed)
+        response
+      end
+      assert_equal [200, 201, 202], responses.map(&:status)
+      assert_equal ["first"], responses[1].header("x-test")
+      assert_equal %w[ok next], responses.drop(1).map(&:body)
+      records = File.readlines(server.observation_log).map { |line| JSON.parse(line) }
+      assert_equal 0, records.first.fetch("in_flight")
+      assert_equal RackProof::Bytes.hex("hi"), records[1].fetch("body")
+    ensure
+      server&.stop
+    end
+  end
 end
