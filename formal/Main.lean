@@ -20,7 +20,8 @@ A verdict describes the first request on the connection; `continuations`
 holds, for each offset at which a next request may start, the verdict for
 what follows.
 * `{"op":"check","id":…,"input":"<hex>",…}` — evaluate a recorded connection
-  transcript against the oracle's verdict tree.
+  transcript against the oracle's verdict tree. Set `"non_persistent": true`
+  only for a server known to lack support for persistent connections.
 * `{"op":"requirements"}` — list every requirement the oracle can cite.
 
 This file is input/output plumbing only. It makes no conformance decision.
@@ -401,6 +402,7 @@ private def parseTranscript (req : Json) : Except String Transcript := do
     waits := waits
     records := records
     appBodies := appBodiesOf req
+    nonPersistent := (req.getObjValAs? Bool "non_persistent").toOption.getD false
     judgeWritten := (req.getObjValAs? Bool "judge_written").toOption.getD true
   }
 

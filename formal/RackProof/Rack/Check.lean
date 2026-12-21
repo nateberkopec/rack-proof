@@ -58,6 +58,9 @@ structure Transcript where
   records : List Observation := []
   appBodies : List (Option Bytes) := []
   judgeWritten : Bool := true
+  /-- Set only when the server is independently known to lack persistence
+  support. An early close alone does not establish that (RFC 9112 §9.5). -/
+  nonPersistent : Bool := false
 
 /-- One conformance finding emitted by the checker. -/
 structure Finding where
@@ -1152,12 +1155,23 @@ private def leftoversFindings (state : CheckState) (req? : Option Requirement) :
           expected := "no further invocation"
           observed := s!"{state.records.length} more" }]
 
+private def missingCloseAnnouncement (req : Requirement) (resp : ParsedResponse) : List Finding :=
+  let obs := commaJoinStr ((resp.headerValues (ascii "connection")).map showOctets)
+  [{ requirement := req
+     message := "the response does not announce closure"
+     expected := "Connection: close"
+     observed := if obs.isEmpty then "(absent)" else obs }]
+
 private def closeOptionFindings (tx : Transcript) (resp? : Option ParsedResponse) (state : CheckState) :
     List Finding :=
   match resp? with
   | none => []
   | some resp =>
-    if !(resp.complete && resp.connectionOptions.contains (ascii "close")) then []
+    if !resp.complete then []
+    else if !resp.connectionOptions.contains (ascii "close") then
+      if tx.nonPersistent && resp.status.any (· ≥ Status.successMin) then
+        missingCloseAnnouncement afterRules.nonPersistentClose resp
+      else []
     else
       let moreF :=
         if !state.records.isEmpty || hasFurtherResponse tx.raw state.pos then
@@ -1175,7 +1189,7 @@ private def closeOptionFindings (tx : Transcript) (resp? : Option ParsedResponse
         else []
       moreF ++ openF
 
-private def earlyCloseFindings (resp? : Option ParsedResponse) (cont? : Option Conn) : List Finding :=
+private def earlyCloseFindings (tx : Transcript) (resp? : Option ParsedResponse) (cont? : Option Conn) : List Finding :=
   match cont? with
   | none => []
   | some c =>
@@ -1188,14 +1202,8 @@ private def earlyCloseFindings (resp? : Option ParsedResponse) (cont? : Option C
       let ann :=
         match resp? with
         | some r =>
-          if r.complete && !r.connectionOptions.contains (ascii "close") then
-            let obs := commaJoinStr ((r.headerValues (ascii "connection")).map showOctets)
-            let req := if r.status.any (fun s => 200 ≤ s && s < 400) then
-              afterRules.nonPersistentClose else afterRules.closeAnnounced
-            [{ requirement := req
-               message := "the response before the close does not announce it"
-               expected := "Connection: close"
-               observed := if obs.isEmpty then "(absent)" else obs }]
+          if !tx.nonPersistent && r.complete && !r.connectionOptions.contains (ascii "close") then
+            missingCloseAnnouncement afterRules.closeAnnounced r
           else []
         | none => []
       base ++ ann
@@ -1294,7 +1302,7 @@ private def evalAfter (tx : Transcript) (conts : List (Nat × Conn))
   | .next k =>
     let contEntry := findCont k conts
     if state.records.isEmpty && state.pos ≥ tx.raw.length && tx.closed then
-      [⟨findings ++ earlyCloseFindings (lookupResp state.responses offset) (contEntry.map (·.1)), false, false⟩]
+      [⟨findings ++ earlyCloseFindings tx (lookupResp state.responses offset) (contEntry.map (·.1)), false, false⟩]
     else
       match contEntry with
       | some ⟨nextConn, hmem⟩ =>
@@ -1384,7 +1392,14 @@ private def evalOutcome (mode : CheckMode) (tx : Transcript) (input : Bytes) (sp
           message := "the application was not invoked"
           expected := "one invocation"
           observed := describeStream tx.raw state.pos tx.closed }
-      [⟨notInvoked :: ownF, false, false⟩]
+      -- A missing invocation cannot erase a required close. Otherwise this
+      -- branch can outrank an observed refusal with an advisory status.
+      match a.after, parsed with
+      | .close _, some (resp, nextPos) =>
+        let resps := setResp state.responses offset (some resp)
+        evalAfter tx conts a.after offset { state with pos := nextPos, responses := resps }
+          (notInvoked :: ownF) evalCont
+      | _, _ => [⟨notInvoked :: ownF, false, false⟩]
     | rec_ :: restRecs =>
       let envF := checkEnvironment mode a rec_
       if contentEq a.response.content .abandoned then

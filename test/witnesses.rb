@@ -60,7 +60,7 @@ module RackProofTest
 
     STREAM_METHODS = "<<,close,close_read,close_write,closed?,flush,read,write"
 
-    Transcript = Data.define(:input, :raw, :records, :closed, :reset, :half_closed, :from, :to, :waits, :respond, :mode)
+    Transcript = Data.define(:input, :raw, :records, :closed, :reset, :half_closed, :from, :to, :waits, :respond, :mode, :non_persistent)
 
     module_function
 
@@ -85,10 +85,11 @@ module RackProofTest
     end
 
     def tx(input, raw, records = [], closed: true, reset: false, half_closed: false,
-           from: NOW, to: NOW, waits: nil, respond: nil, mode: :rack)
+           from: NOW, to: NOW, waits: nil, respond: nil, mode: :rack, non_persistent: false)
       Transcript.new(
         input: input.b, raw: raw.b, records: records, closed: closed, reset: reset,
-        half_closed: half_closed, from: from, to: to, waits: waits, respond: respond, mode: mode
+        half_closed: half_closed, from: from, to: to, waits: waits, respond: respond, mode: mode,
+        non_persistent: non_persistent
       )
     end
 
@@ -99,7 +100,7 @@ module RackProofTest
       )
       oracle.check(
         input: t.input, exchange: ex, records: t.records, respond: t.respond,
-        mode: t.mode, judge_written: true
+        mode: t.mode, judge_written: true, non_persistent: t.non_persistent
       )
     end
 
@@ -220,7 +221,7 @@ module RackProofTest
       # HTTP-NON-PERSISTENT-CLOSE
       direct["HTTP-NON-PERSISTENT-CLOSE"] = {
         pass: tx(two_gets, dated(200, r1) + dated(200, r2), [r1, r2], closed: false),
-        fail: tx(two_gets, dated(200, r1), [r1], closed: true)
+        fail: tx(get, ok, [good], non_persistent: true)
       }
 
       # HTTP-CLOSE-ANNOUNCED
@@ -1326,7 +1327,7 @@ module RackProofTest
       bad_of_in = "GET /bad%ZZ HTTP/1.1\r\nHost: h\r\n\r\n"
       direct["HTTP-ORIGIN-FORM-SYNTAX"] = {
         pass: tx(bad_of_in, bad400),
-        fail: tx(bad_of_in, ok_plain)
+        fail: tx(bad_of_in, err500)
       }
 
       # HTTP-AUTHORITY-FORM-SYNTAX

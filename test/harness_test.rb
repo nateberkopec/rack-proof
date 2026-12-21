@@ -325,13 +325,50 @@ class HarnessTest < Minitest::Test
     good = record(GOOD_ENV)
 
     assert_empty check(pipelined, response(200, good) + response(200, good), [good, good])
-    # Closing after a 200 before the second request without Connection: close violates HTTP-NON-PERSISTENT-CLOSE (MUST) and HTTP-PERSISTENT-CONNECTIONS (SHOULD).
-    assert_equal %w[HTTP-NON-PERSISTENT-CLOSE HTTP-PERSISTENT-CONNECTIONS],
+    assert_equal %w[HTTP-CLOSE-ANNOUNCED HTTP-PERSISTENT-CONNECTIONS],
                  check(pipelined, response(200, good), [good], closed: true).map(&:requirement).sort
     announced = response(200, good, { "content-type" => "application/json", "connection" => "close" })
     assert_equal %w[HTTP-PERSISTENT-CONNECTIONS], check(pipelined, announced, [good], closed: true).map(&:requirement)
     assert_includes check(pipelined, response(200, good), [good], closed: false).map(&:requirement),
                     "RACK-APP-INVOKED-ONCE"
+  end
+
+  def test_unannounced_close_after_reuse_is_advisory_for_any_final_status
+    good = record(GOOD_ENV)
+    [200, 300, 404].each do |status|
+      spec = RackProof::Response.new(headers: [%w[content-type application/json]], body: good)
+      raw = response(200, good) + response(status, good)
+      findings = check(REQUEST * 3, raw, [good, good], respond: [spec, spec.with(status: status)])
+      assert_equal %w[HTTP-CLOSE-ANNOUNCED HTTP-PERSISTENT-CONNECTIONS], findings.map(&:requirement).sort
+      assert findings.all? { |f| oracle.requirements.fetch(f.requirement).level == :should }
+    end
+  end
+
+  def test_known_non_persistent_server_must_announce_closure_even_on_a_single_request
+    good = record(GOOD_ENV)
+    [false, true].each do |announced|
+      headers = { "content-type" => "application/json" }
+      headers["connection"] = "close" if announced
+      findings, unsupported = oracle.check(input: crlf(REQUEST), exchange: exchange(response(200, good, headers)),
+                                           records: [good], judge_written: false, non_persistent: true)
+      refute unsupported
+      assert_equal (announced ? [] : ["HTTP-NON-PERSISTENT-CLOSE"]), findings.map(&:requirement)
+    end
+  end
+
+  def test_http10_transfer_encoding_refusal_status_is_advisory_but_close_is_required
+    input = "POST / HTTP/1.0\nHost: h\nTransfer-Encoding: chunked\n\n1\nx\n0\n\n"
+    assert_empty check(input, response(400), [])
+    [403, 501].each do |status|
+      findings = check(input, response(status), [])
+      assert_equal ["HTTP-1.0-POST-CONTENT-LENGTH"], findings.map(&:requirement)
+      assert_equal :should, oracle.requirements.fetch(findings.first.requirement).level
+      assert_includes check(input, response(status), [], closed: false).map(&:requirement), "HTTP-TRANSFER-ENCODING-CLOSE"
+    end
+    assert_equal ["HTTP-1.0-BODY-CONTENT-LENGTH"], check(input.sub("POST", "PUT"), response(403), []).map(&:requirement)
+    assert_empty check(input.sub("Host: h", "Content-Length: 1\nHost: h"), response(403), [])
+    assert_includes check(input.sub("chunked", "gzip"), response(403), []).map(&:requirement),
+                    "HTTP-TRANSFER-ENCODING-NOT-CHUNKED"
   end
 
   def test_connection_close_ends_the_connection
@@ -2032,6 +2069,32 @@ class HarnessTest < Minitest::Test
                                         "HTTP_HOST" => "example.com"))
       refute_empty check(req, response(200, delivered), [delivered], closed: true),
                    "expected delivery to fail for #{req.inspect}"
+    end
+  end
+
+  def test_invalid_query_can_reach_rack_unchanged_or_corrected
+    ["/p", "http://h/p"].each do |target|
+      { "q=100%" => "q=100%25", "q=%zz" => "q=%25zz", "[x]" => "%5Bx%5D" }.each do |query, encoded|
+        input = "GET #{target}?#{query} HTTP/1.1\nHost: h\n\n"
+        assert_empty check(input, response(400), [])
+        [query, encoded].each do |value|
+          rec = record(GOOD_ENV.merge("QUERY_STRING" => value))
+          assert_equal ["HTTP-REQUEST-TARGET-INVALID"], check(input, response(200, rec), [rec]).map(&:requirement)
+        end
+      end
+    end
+  end
+
+  def test_invalid_query_preserves_rack_path_and_query_obligations
+    input = "GET /p%zz?q=% HTTP/1.1\nHost: h\n\n"
+    env = GOOD_ENV.merge("PATH_INFO" => "/p%25zz", "QUERY_STRING" => "q=%")
+    good = record(env)
+    assert_equal ["HTTP-REQUEST-TARGET-INVALID"], check(input, response(200, good), [good]).map(&:requirement)
+    bad = record(env.merge("PATH_INFO" => "/p%zz"))
+    assert_includes check(input, response(200, bad), [bad]).map(&:requirement), "RACK-PATH-INFO-FORM"
+    [env.except("QUERY_STRING"), env.merge("QUERY_STRING" => "other")].each do |wrong|
+      rec = record(wrong)
+      assert_includes check(input, response(200, rec), [rec]).map(&:requirement), "RACK-ENV-QUERY-STRING"
     end
   end
 

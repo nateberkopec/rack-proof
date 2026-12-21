@@ -1130,6 +1130,17 @@ class OracleTest < Minitest::Test
     assert_equal ["ok"], switched.facts.find { |f| f.key == "protocol.echo" }.values
   end
 
+  def test_malformed_query_has_raw_and_encoded_values_without_relaxing_valid_escapes
+    assert_equal :should, oracle.requirements.fetch("HTTP-ORIGIN-FORM-SYNTAX").level
+    { "100%" => %w[100% 100%25], "%zz" => %w[%zz %25zz], "%41" => %w[%41 A] }.each do |raw, allowed|
+      verdict = oracle.judge(crlf("GET /a?q=#{raw} HTTP/1.1\nHost: h\n\n"))
+      accept = verdict.leaves.find(&:accept?)
+      query = accept.env.find { |e| e.key == "QUERY_STRING" }
+      assert_equal "RACK-ENV-QUERY-STRING", query.requirement
+      assert_equal allowed.map { |v| "q=#{v}" }.sort, query.values.sort
+    end
+  end
+
   def test_autocorrect_preserves_wrapped_deliveries
     req = crlf("POST //?#frag HTTP/1.1\nHost: example.com\nTransfer-Encoding: chunked\n\n5\nhello\n0\n\n")
     verdict = oracle.judge(req)
@@ -1138,7 +1149,9 @@ class OracleTest < Minitest::Test
     accept = verdict.leaves.find(&:accept?)
     refute_nil accept, "expected an autocorrected accept leaf even when wrapped by lengthRequired"
     assert_equal "RACK-PATH-INFO-FORM", accept.env.find { |e| e.key == "PATH_INFO" }.requirement
-    assert_equal "RACK-PATH-INFO-FORM", accept.env.find { |e| e.key == "QUERY_STRING" }.requirement
+    query = accept.env.find { |e| e.key == "QUERY_STRING" }
+    assert_equal "RACK-ENV-QUERY-STRING", query.requirement
+    assert_equal [""], query.values
   end
 
   def test_other_scheme_absolute_form_allows_4xx_or_delivery
