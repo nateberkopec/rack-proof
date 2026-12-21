@@ -2144,13 +2144,13 @@
           "observed": "\"hello\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -2589,13 +2589,13 @@
           "observed": "\"hello\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -3088,25 +3088,16 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"c586aae57c777337\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"985a603cfec73c70\",\"env\":{\"REMOTE_\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
-        },
-        {
-          "requirement": "HTTP-1.0-CLOSE",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §9.3; RFC 2119 §5",
-          "message": "a further response was sent",
-          "expected": "nothing more on the connection",
-          "observed": "an incomplete response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "{\"id\":\"985a603cfec73c70\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         }
       ]
     },
@@ -3367,25 +3358,16 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"055a9d3f692a6d89\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"133f80f55a875780\",\"env\":{\"REMOTE_\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
-        },
-        {
-          "requirement": "HTTP-1.0-CLOSE",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §9.3; RFC 2119 §5",
-          "message": "a further response was sent",
-          "expected": "nothing more on the connection",
-          "observed": "an incomplete response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "{\"id\":\"133f80f55a875780\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         }
       ]
     },
@@ -7811,16 +7793,16 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"2d625e769a99ae29\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"97f524c33212d6b8\",\"env\":{\"REMOTE_\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "{\"id\":\"97f524c33212d6b8\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -8072,7 +8054,7 @@
           "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
           "message": "the response head is incomplete",
           "expected": "a complete head",
-          "observed": "{\"id\":\"c46306febba5d341\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
+          "observed": "{\"id\":\"33a3767c080f1ee1\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         },
         {
           "requirement": "SEC-REQUEST-LINE-SYNTAX",
@@ -9564,13 +9546,13 @@
           "observed": "\"5\\r\\nhello\\r\\n0\\r\\n\\r\\n\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "5\r\nhello\r\n0\r\n\r\n"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -10398,13 +10380,13 @@
           "observed": "\"f\\r\\npartial content\\r\\nHTTP/1.1 500 Interna\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "f\r\npartial content\r\nHTTP/1.1 500 Internal Server Error\r\n\r\n"
         },
         {
           "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
@@ -10639,13 +10621,13 @@
           "observed": "\"f\\r\\n<!doctype html>\\r\\n0\\r\\n\\r\\n\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "f\r\n<!doctype html>\r\n0\r\n\r\n"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -12074,13 +12056,13 @@
           "observed": "\"hello\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -12129,13 +12111,13 @@
           "observed": "\"5\\r\\nhello\\r\\n0\\r\\n\\r\\n\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "5\r\nhello\r\n0\r\n\r\n"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -12967,13 +12949,13 @@
           "observed": "present"
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-NO-CONTENT-STATUS",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9112 §6.3; RFC 9110 §8.6; RFC 9112 §6.1; RFC 1945 §7.2",
+          "message": "a 204 response carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -13175,9 +13157,9 @@
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §15.3.6",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"hello\""
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -13447,12 +13429,12 @@
           "observed": "\"false\""
         },
         {
-          "requirement": "HTTP-RESPONSE-SYNTAX",
-          "category": "http",
+          "requirement": "RACK-RESPONSE-DELIVERED",
+          "category": "rack",
           "level": "must",
-          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "source": "Rack SPEC (rack 3.2.9), The Response; RFC 3875 §6.4",
           "message": "the response is malformed",
-          "expected": "a response with status 500",
+          "expected": "a response with status 200",
           "observed": "a malformed response (Content-Length [2abc])"
         },
         {
@@ -13642,22 +13624,13 @@
           "observed": "\"world\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-RESPONSE-SYNTAX",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
-        },
-        {
-          "requirement": "HTTP-CONNECTION-CLOSE",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §9.6; RFC 9110 §5.5",
-          "message": "a further response was sent",
-          "expected": "nothing more on the connection",
-          "observed": "an incomplete response"
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response body is longer than Content-Length",
+          "expected": "5 octets",
+          "observed": "10 octets"
         }
       ]
     },
@@ -13692,27 +13665,18 @@
           "category": "security",
           "level": "must",
           "source": "Rack Proof Security Policy (provisional) §20; cf. RFC 9112 §6.3",
-          "message": "octets of the application's body follow the content its Content-Length declared",
-          "expected": "nothing but the next response",
-          "observed": "\"world\""
+          "message": "the response is not an incomplete start of the application's body",
+          "expected": "fewer than 5 octets of \"hello\"",
+          "observed": "\"hello\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-RESPONSE-SYNTAX",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
-        },
-        {
-          "requirement": "RACK-APP-INVOKED-ONCE",
-          "category": "rack",
-          "level": "must",
-          "source": "Rack SPEC (rack 3.2.9), The Application",
-          "message": "an unsolicited response arrived when no further request was sent",
-          "expected": "no further response",
-          "observed": "an incomplete response"
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response body is longer than Content-Length",
+          "expected": "5 octets",
+          "observed": "10 octets"
         }
       ]
     },
@@ -13747,36 +13711,18 @@
           "category": "security",
           "level": "must",
           "source": "Rack Proof Security Policy (provisional) §20; cf. RFC 9112 §6.3",
-          "message": "octets of the application's body follow the content its Content-Length declared",
-          "expected": "nothing but the next response",
-          "observed": "\"world\""
-        },
-        {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
-        },
-        {
-          "requirement": "RACK-APP-INVOKED-ONCE",
-          "category": "rack",
-          "level": "must",
-          "source": "Rack SPEC (rack 3.2.9), The Application",
-          "message": "the application was not invoked",
-          "expected": "one invocation",
-          "observed": "an incomplete response"
+          "message": "the response is not an incomplete start of the application's body",
+          "expected": "fewer than 5 octets of \"hello\"",
+          "observed": "\"hello\""
         },
         {
           "requirement": "HTTP-RESPONSE-SYNTAX",
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
-          "message": "the response head is incomplete",
-          "expected": "a complete head",
-          "observed": "world"
+          "message": "the response body is longer than Content-Length",
+          "expected": "5 octets",
+          "observed": "10 octets"
         }
       ]
     },
@@ -13884,27 +13830,18 @@
           "category": "security",
           "level": "must",
           "source": "Rack Proof Security Policy (provisional) §20; cf. RFC 9112 §6.3",
-          "message": "octets of the application's body follow the content its Content-Length declared",
-          "expected": "nothing but the next response",
-          "observed": "\"world\""
+          "message": "the response is not an incomplete start of the application's body",
+          "expected": "fewer than 5 octets of \"hello\"",
+          "observed": "\"hello\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-RESPONSE-SYNTAX",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
-        },
-        {
-          "requirement": "RACK-APP-INVOKED-ONCE",
-          "category": "rack",
-          "level": "must",
-          "source": "Rack SPEC (rack 3.2.9), The Application",
-          "message": "an unsolicited response arrived when no further request was sent",
-          "expected": "no further response",
-          "observed": "an incomplete response"
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response body is longer than Content-Length",
+          "expected": "5 octets",
+          "observed": "10 octets"
         }
       ]
     },
@@ -13972,13 +13909,13 @@
           "observed": "\"hello\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -24063,13 +24000,13 @@
           "observed": "\"hello\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -24377,25 +24314,16 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"8119ab3c3eff84fa\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"f75308742505fabe\",\"env\":{\"REMOTE_\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
-        },
-        {
-          "requirement": "HTTP-1.0-CLOSE",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §9.3; RFC 2119 §5",
-          "message": "a further response was sent",
-          "expected": "nothing more on the connection",
-          "observed": "an incomplete response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "{\"id\":\"f75308742505fabe\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         }
       ]
     },
@@ -24551,16 +24479,16 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"1ec6d348cac3cc0a\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"984b20839dc54666\",\"env\":{\"REMOTE_\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "{\"id\":\"984b20839dc54666\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -25178,15 +25106,6 @@
           "observed": ""
         },
         {
-          "requirement": "HTTP-RESPONSE-TRANSFER-CODING-FINAL",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §6.1",
-          "message": "a transfer coding other than chunked is applied, chunked is not final, and the connection stays open",
-          "expected": "chunked as the final coding, or a close-delimited response",
-          "observed": ""
-        },
-        {
           "requirement": "HTTP-NO-CONTENT-STATUS",
           "category": "http",
           "level": "must",
@@ -25196,13 +25115,13 @@
           "observed": "present"
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-NO-CONTENT-STATUS",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9112 §6.3; RFC 9110 §8.6; RFC 9112 §6.1; RFC 1945 §7.2",
+          "message": "a 204 response carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -25376,13 +25295,13 @@
           "observed": "\"hello\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-NO-CONTENT-STATUS",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9112 §6.3; RFC 9110 §8.6; RFC 9112 §6.1; RFC 1945 §7.2",
+          "message": "a 304 response carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -25437,16 +25356,16 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"c4262aba71443d2b\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"04acf955291772d1\",\"env\":{\"REMOTE_\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "{\"id\":\"04acf955291772d1\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -25646,22 +25565,13 @@
           "observed": "103"
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
-        },
-        {
-          "requirement": "HTTP-1.0-CLOSE",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §9.3; RFC 2119 §5",
-          "message": "a further response was sent",
-          "expected": "nothing more on the connection",
-          "observed": "an incomplete response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "ok"
         }
       ]
     },
@@ -25870,13 +25780,13 @@
           "observed": "present"
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-NO-CONTENT-STATUS",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9112 §6.3; RFC 9110 §8.6; RFC 9112 §6.1; RFC 1945 §7.2",
+          "message": "a 204 response carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -25963,9 +25873,9 @@
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §15.3.6",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"hello\""
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -26156,22 +26066,13 @@
           "observed": "\"hello\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
-        },
-        {
-          "requirement": "HTTP-1.0-CLOSE",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §9.3; RFC 2119 §5",
-          "message": "a further response was sent",
-          "expected": "nothing more on the connection",
-          "observed": "an incomplete response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "hello"
         }
       ]
     },
@@ -26300,13 +26201,13 @@
           "observed": "\"hello\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "HTTP-OCTET-PARSING",
@@ -26854,16 +26755,16 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"120091f97f251808\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"e40726395f13a627\",\"env\":{\"REMOTE_\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "{\"id\":\"e40726395f13a627\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -27074,13 +26975,13 @@
           "observed": "present"
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-NO-CONTENT-STATUS",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9112 §6.3; RFC 9110 §8.6; RFC 9112 §6.1; RFC 1945 §7.2",
+          "message": "a 204 response carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -27370,13 +27271,13 @@
           "observed": "\"hello\""
         },
         {
-          "requirement": "HTTP-RESPONSE-TRANSFER-CODING-FINAL",
+          "requirement": "HTTP-NO-CONTENT-STATUS",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §6.1",
-          "message": "a transfer coding other than chunked is applied, chunked is not final, and the connection stays open",
-          "expected": "chunked as the final coding, or a close-delimited response",
-          "observed": "gzip"
+          "source": "RFC 9112 §6.3; RFC 9110 §8.6; RFC 9112 §6.1; RFC 1945 §7.2",
+          "message": "a 304 response carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "HTTP-RESPONSE-TE-NEGOTIATED",
@@ -27386,15 +27287,6 @@
           "message": "the response applies transfer coding gzip, which the request's TE field did not advertise",
           "expected": "only chunked or transfer codings accepted in TE",
           "observed": "gzip"
-        },
-        {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -27486,13 +27378,13 @@
           "observed": "\"hello\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-NO-CONTENT-STATUS",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9112 §6.3; RFC 9110 §8.6; RFC 9112 §6.1; RFC 1945 §7.2",
+          "message": "a 304 response carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -27712,15 +27604,6 @@
           "observed": "gzip"
         },
         {
-          "requirement": "HTTP-RESPONSE-TRANSFER-CODING-FINAL",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §6.1",
-          "message": "a transfer coding other than chunked is applied, chunked is not final, and the connection stays open",
-          "expected": "chunked as the final coding, or a close-delimited response",
-          "observed": "gzip"
-        },
-        {
           "requirement": "HTTP-NO-CONTENT-STATUS",
           "category": "http",
           "level": "must",
@@ -27730,6 +27613,15 @@
           "observed": "present"
         },
         {
+          "requirement": "HTTP-NO-CONTENT-STATUS",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9112 §6.3; RFC 9110 §8.6; RFC 9112 §6.1; RFC 1945 §7.2",
+          "message": "a 204 response carries content",
+          "expected": "no content",
+          "observed": "hello"
+        },
+        {
           "requirement": "HTTP-RESPONSE-TE-NEGOTIATED",
           "category": "http",
           "level": "must",
@@ -27737,15 +27629,6 @@
           "message": "the response applies transfer coding gzip, which the request's TE field did not advertise",
           "expected": "only chunked or transfer codings accepted in TE",
           "observed": "gzip"
-        },
-        {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -27859,13 +27742,13 @@
           "observed": "\"hello\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -27970,13 +27853,13 @@
           "observed": "present"
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-NO-CONTENT-STATUS",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9112 §6.3; RFC 9110 §8.6; RFC 9112 §6.1; RFC 1945 §7.2",
+          "message": "a 204 response carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -28207,16 +28090,16 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"8f33e4ff27d5d1e7\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"12bc1c12add04208\",\"env\":{\"REMOTE_\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "{\"id\":\"12bc1c12add04208\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -28234,7 +28117,7 @@
           "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
           "message": "the response head is incomplete",
           "expected": "a complete head",
-          "observed": "{\"id\":\"8f33e4ff27d5d1e7\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
+          "observed": "{\"id\":\"12bc1c12add04208\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         }
       ]
     },
@@ -28271,16 +28154,16 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"9ab3636635897fa3\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"e6742ca1171fcbee\",\"env\":{\"REMOTE_\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "{\"id\":\"e6742ca1171fcbee\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -28534,13 +28417,13 @@
           "observed": "\"hello\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -28652,13 +28535,13 @@
           "observed": "\"hello\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -28987,25 +28870,16 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"d1521844656d1aac\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"4cef602de3c18435\",\"env\":{\"REMOTE_\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
-        },
-        {
-          "requirement": "HTTP-1.0-CLOSE",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §9.3; RFC 2119 §5",
-          "message": "a further response was sent",
-          "expected": "nothing more on the connection",
-          "observed": "an incomplete response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "{\"id\":\"4cef602de3c18435\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         }
       ]
     },
@@ -29135,22 +29009,13 @@
           "observed": "\"false\""
         },
         {
-          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
-          "category": "http",
+          "requirement": "RACK-RESPONSE-DELIVERED",
+          "category": "rack",
           "level": "must",
-          "source": "RFC 9110 §15.3.6",
+          "source": "Rack SPEC (rack 3.2.9), The Response; RFC 3875 §6.4",
           "message": "no complete response arrived",
-          "expected": "a response with status 500",
+          "expected": "a response with status 205",
           "observed": "an incomplete response"
-        },
-        {
-          "requirement": "HTTP-RESPONSE-SYNTAX",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
-          "message": "the response body is shorter than Content-Length",
-          "expected": "10 octets",
-          "observed": "5 octets"
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -29395,16 +29260,16 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"e4be11a7f216e537\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"3e8e94068dd271f9\",\"env\":{\"REMOTE_\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "{\"id\":\"3e8e94068dd271f9\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -29422,7 +29287,7 @@
           "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
           "message": "the response head is incomplete",
           "expected": "a complete head",
-          "observed": "{\"id\":\"e4be11a7f216e537\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
+          "observed": "{\"id\":\"3e8e94068dd271f9\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         }
       ]
     },
@@ -29546,13 +29411,13 @@
           "observed": "\"hello\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-NO-CONTENT-STATUS",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9112 §6.3; RFC 9110 §8.6; RFC 9112 §6.1; RFC 1945 §7.2",
+          "message": "a 304 response carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -29612,16 +29477,16 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"3e792308a69b184a\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"8a0600639849436a\",\"env\":{\"REMOTE_\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "{\"id\":\"8a0600639849436a\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -29670,16 +29535,16 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"b97891254ea0b09c\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"88714f52ad3c0420\",\"env\":{\"REMOTE_\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "{\"id\":\"88714f52ad3c0420\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -29836,13 +29701,13 @@
           "observed": "\"2\\r\\nok\\r\\n0\\r\\n\\r\\n\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "2\r\nok\r\n0\r\n\r\n"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -29982,15 +29847,6 @@
           "observed": "gzip"
         },
         {
-          "requirement": "HTTP-RESPONSE-TRANSFER-CODING-FINAL",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §6.1",
-          "message": "a transfer coding other than chunked is applied, chunked is not final, and the connection stays open",
-          "expected": "chunked as the final coding, or a close-delimited response",
-          "observed": "gzip"
-        },
-        {
           "requirement": "HTTP-NO-CONTENT-STATUS",
           "category": "http",
           "level": "must",
@@ -30000,6 +29856,15 @@
           "observed": "present"
         },
         {
+          "requirement": "HTTP-NO-CONTENT-STATUS",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9112 §6.3; RFC 9110 §8.6; RFC 9112 §6.1; RFC 1945 §7.2",
+          "message": "a 204 response carries content",
+          "expected": "no content",
+          "observed": "hello"
+        },
+        {
           "requirement": "HTTP-RESPONSE-TE-NEGOTIATED",
           "category": "http",
           "level": "must",
@@ -30007,15 +29872,6 @@
           "message": "the response applies transfer coding gzip, which the request's TE field did not advertise",
           "expected": "only chunked or transfer codings accepted in TE",
           "observed": "gzip"
-        },
-        {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -30156,13 +30012,13 @@
           "observed": "\"hello\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -30266,13 +30122,13 @@
           "observed": "\"hello\""
         },
         {
-          "requirement": "HTTP-RESPONSE-TRANSFER-CODING-FINAL",
+          "requirement": "HTTP-NO-CONTENT-STATUS",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §6.1",
-          "message": "a transfer coding other than chunked is applied, chunked is not final, and the connection stays open",
-          "expected": "chunked as the final coding, or a close-delimited response",
-          "observed": "gzip"
+          "source": "RFC 9112 §6.3; RFC 9110 §8.6; RFC 9112 §6.1; RFC 1945 §7.2",
+          "message": "a 304 response carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "HTTP-RESPONSE-TE-NEGOTIATED",
@@ -30282,15 +30138,6 @@
           "message": "the response applies transfer coding gzip, which the request's TE field did not advertise",
           "expected": "only chunked or transfer codings accepted in TE",
           "observed": "gzip"
-        },
-        {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -30361,15 +30208,6 @@
           "observed": "gzip"
         },
         {
-          "requirement": "HTTP-RESPONSE-TRANSFER-CODING-FINAL",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §6.1",
-          "message": "a transfer coding other than chunked is applied, chunked is not final, and the connection stays open",
-          "expected": "chunked as the final coding, or a close-delimited response",
-          "observed": "gzip"
-        },
-        {
           "requirement": "HTTP-NO-CONTENT-STATUS",
           "category": "http",
           "level": "must",
@@ -30379,6 +30217,15 @@
           "observed": "present"
         },
         {
+          "requirement": "HTTP-NO-CONTENT-STATUS",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9112 §6.3; RFC 9110 §8.6; RFC 9112 §6.1; RFC 1945 §7.2",
+          "message": "a 204 response carries content",
+          "expected": "no content",
+          "observed": "hello"
+        },
+        {
           "requirement": "HTTP-RESPONSE-TE-NEGOTIATED",
           "category": "http",
           "level": "must",
@@ -30386,15 +30233,6 @@
           "message": "the response applies transfer coding gzip, which the request's TE field did not advertise",
           "expected": "only chunked or transfer codings accepted in TE",
           "observed": "gzip"
-        },
-        {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -30531,13 +30369,13 @@
           "observed": "present"
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-NO-CONTENT-STATUS",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9112 §6.3; RFC 9110 §8.6; RFC 9112 §6.1; RFC 1945 §7.2",
+          "message": "a 204 response carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -30979,13 +30817,13 @@
           "observed": "\"hello\""
         },
         {
-          "requirement": "HTTP-RESPONSE-TRANSFER-CODING-FINAL",
+          "requirement": "HTTP-NO-CONTENT-STATUS",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §6.1",
-          "message": "a transfer coding other than chunked is applied, chunked is not final, and the connection stays open",
-          "expected": "chunked as the final coding, or a close-delimited response",
-          "observed": "gzip"
+          "source": "RFC 9112 §6.3; RFC 9110 §8.6; RFC 9112 §6.1; RFC 1945 §7.2",
+          "message": "a 304 response carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "HTTP-RESPONSE-TE-NEGOTIATED",
@@ -30995,15 +30833,6 @@
           "message": "the response applies transfer coding gzip, which the request's TE field did not advertise",
           "expected": "only chunked or transfer codings accepted in TE",
           "observed": "gzip"
-        },
-        {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -31228,13 +31057,13 @@
           "observed": "\"hello\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -31403,16 +31232,16 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"22eb5ddbed7b2141\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"2b4cceb91d740f24\",\"env\":{\"REMOTE_\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "{\"id\":\"2b4cceb91d740f24\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -31826,13 +31655,13 @@
           "observed": "\"hello\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-NO-CONTENT-STATUS",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9112 §6.3; RFC 9110 §8.6; RFC 9112 §6.1; RFC 1945 §7.2",
+          "message": "a 304 response carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -31935,12 +31764,12 @@
           "observed": "\"false\""
         },
         {
-          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
-          "category": "http",
+          "requirement": "RACK-RESPONSE-DELIVERED",
+          "category": "rack",
           "level": "must",
-          "source": "RFC 9110 §15.3.6",
+          "source": "Rack SPEC (rack 3.2.9), The Response; RFC 3875 §6.4",
           "message": "no complete response arrived",
-          "expected": "a response with status 500",
+          "expected": "a response with status 205",
           "observed": "an incomplete response"
         },
         {
@@ -32260,13 +32089,13 @@
           "observed": "\"hello\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -32368,15 +32197,6 @@
           "observed": ""
         },
         {
-          "requirement": "HTTP-RESPONSE-TRANSFER-CODING-FINAL",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §6.1",
-          "message": "a transfer coding other than chunked is applied, chunked is not final, and the connection stays open",
-          "expected": "chunked as the final coding, or a close-delimited response",
-          "observed": ""
-        },
-        {
           "requirement": "HTTP-NO-CONTENT-STATUS",
           "category": "http",
           "level": "must",
@@ -32386,13 +32206,13 @@
           "observed": "present"
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-NO-CONTENT-STATUS",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9112 §6.3; RFC 9110 §8.6; RFC 9112 §6.1; RFC 1945 §7.2",
+          "message": "a 204 response carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -32853,9 +32673,18 @@
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §15.3.6",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"he\""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response body is longer than Content-Length",
+          "expected": "2 octets",
+          "observed": "5 octets"
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -32865,15 +32694,6 @@
           "message": "the 205 (Reset Content) response carries content",
           "expected": "no content (zero-length body)",
           "observed": "he"
-        },
-        {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -33150,13 +32970,13 @@
           "observed": "\"hello\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-NO-CONTENT-STATUS",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9112 §6.3; RFC 9110 §8.6; RFC 9112 §6.1; RFC 1945 §7.2",
+          "message": "a 304 response carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -33242,13 +33062,13 @@
           "observed": "\"false\""
         },
         {
-          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "requirement": "HTTP-NO-CONTENT-STATUS",
           "category": "http",
           "level": "must",
-          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "304"
+          "source": "RFC 9112 §6.3; RFC 9110 §8.6; RFC 9112 §6.1; RFC 1945 §7.2",
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"hello\""
         },
         {
           "requirement": "HTTP-RESPONSE-SYNTAX",
@@ -33260,13 +33080,13 @@
           "observed": "2abc"
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-NO-CONTENT-STATUS",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9112 §6.3; RFC 9110 §8.6; RFC 9112 §6.1; RFC 1945 §7.2",
+          "message": "a 304 response carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -33356,13 +33176,13 @@
           "observed": "\"hello\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-NO-CONTENT-STATUS",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9112 §6.3; RFC 9110 §8.6; RFC 9112 §6.1; RFC 1945 §7.2",
+          "message": "a 304 response carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -33505,13 +33325,13 @@
           "observed": "\"hello\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -33708,13 +33528,13 @@
           "observed": "\"hello\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -33775,13 +33595,13 @@
           "observed": "\"hello\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "HTTP-OCTET-PARSING",
@@ -34330,9 +34150,9 @@
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §15.3.6",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"hello\""
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -34631,13 +34451,13 @@
           "observed": "present"
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-NO-CONTENT-STATUS",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9112 §6.3; RFC 9110 §8.6; RFC 9112 §6.1; RFC 1945 §7.2",
+          "message": "a 204 response carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -34775,16 +34595,16 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"f1fdffbf0247599e\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"23300a7116813372\",\"env\":{\"REMOTE_\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "{\"id\":\"23300a7116813372\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -34965,13 +34785,13 @@
           "observed": "\"2\\r\\nok\\r\\n0\\r\\n\\r\\n\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "2\r\nok\r\n0\r\n\r\n"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -35358,12 +35178,12 @@
           "observed": "\"false\""
         },
         {
-          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
-          "category": "http",
+          "requirement": "RACK-RESPONSE-DELIVERED",
+          "category": "rack",
           "level": "must",
-          "source": "RFC 9110 §15.3.6",
+          "source": "Rack SPEC (rack 3.2.9), The Response; RFC 3875 §6.4",
           "message": "no complete response arrived",
-          "expected": "a response with status 500",
+          "expected": "a response with status 205",
           "observed": "an incomplete response"
         },
         {
@@ -35441,25 +35261,16 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"6f420273be185754\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"c379b1706f9bd0ff\",\"env\":{\"REMOTE_\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
-        },
-        {
-          "requirement": "HTTP-1.0-CLOSE",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §9.3; RFC 2119 §5",
-          "message": "a further response was sent",
-          "expected": "nothing more on the connection",
-          "observed": "an incomplete response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "{\"id\":\"c379b1706f9bd0ff\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         }
       ]
     },
@@ -35498,16 +35309,16 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"5051d7216f1b8520\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"0860e9742b06f13a\",\"env\":{\"REMOTE_\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "{\"id\":\"0860e9742b06f13a\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -35603,12 +35414,12 @@
           "observed": "\"false\""
         },
         {
-          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
-          "category": "http",
+          "requirement": "RACK-RESPONSE-DELIVERED",
+          "category": "rack",
           "level": "must",
-          "source": "RFC 9110 §15.3.6",
+          "source": "Rack SPEC (rack 3.2.9), The Response; RFC 3875 §6.4",
           "message": "no complete response arrived",
-          "expected": "a response with status 500",
+          "expected": "a response with status 205",
           "observed": "an incomplete response"
         },
         {
@@ -35700,13 +35511,13 @@
           "observed": "\"hello\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -35997,12 +35808,12 @@
           "observed": "\"false\""
         },
         {
-          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
-          "category": "http",
+          "requirement": "RACK-RESPONSE-DELIVERED",
+          "category": "rack",
           "level": "must",
-          "source": "RFC 9110 §15.3.6",
+          "source": "Rack SPEC (rack 3.2.9), The Response; RFC 3875 §6.4",
           "message": "no complete response arrived",
-          "expected": "a response with status 500",
+          "expected": "a response with status 205",
           "observed": "an incomplete response"
         },
         {
@@ -36391,25 +36202,16 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"5c098f4c4861e20b\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"d1b46a1b6e622a50\",\"env\":{\"REMOTE_\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
-        },
-        {
-          "requirement": "HTTP-1.0-CLOSE",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §9.3; RFC 2119 §5",
-          "message": "a further response was sent",
-          "expected": "nothing more on the connection",
-          "observed": "an incomplete response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "{\"id\":\"d1b46a1b6e622a50\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         }
       ]
     },
@@ -36511,13 +36313,13 @@
           "observed": "\"hello\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -36603,13 +36405,13 @@
           "observed": "\"hello\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-NO-CONTENT-STATUS",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9112 §6.3; RFC 9110 §8.6; RFC 9112 §6.1; RFC 1945 §7.2",
+          "message": "a 304 response carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -37107,13 +36909,13 @@
           "observed": "\"2\\r\\nok\\r\\n0\\r\\n\\r\\n\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "2\r\nok\r\n0\r\n\r\n"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -37395,16 +37197,16 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"64b1d9d7f1967501\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"ca797c759c915f09\",\"env\":{\"REMOTE_\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "{\"id\":\"ca797c759c915f09\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -37473,9 +37275,9 @@
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §15.3.6",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"hello\""
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -37615,9 +37417,9 @@
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §15.3.6",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"hello\""
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -37737,13 +37539,13 @@
           "observed": "both"
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-NO-CONTENT-STATUS",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9112 §6.3; RFC 9110 §8.6; RFC 9112 §6.1; RFC 1945 §7.2",
+          "message": "a 304 response carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -37886,36 +37688,18 @@
           "category": "security",
           "level": "must",
           "source": "Rack Proof Security Policy (provisional) §20; cf. RFC 9112 §6.3",
-          "message": "octets of the application's body follow the content its Content-Length declared",
-          "expected": "nothing but the next response",
-          "observed": "\"llo\""
-        },
-        {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
-        },
-        {
-          "requirement": "RACK-APP-INVOKED-ONCE",
-          "category": "rack",
-          "level": "must",
-          "source": "Rack SPEC (rack 3.2.9), The Application",
-          "message": "the application was not invoked",
-          "expected": "one invocation",
-          "observed": "an incomplete response"
+          "message": "the response is not an incomplete start of the application's body",
+          "expected": "fewer than 2 octets of \"he\"",
+          "observed": "\"he\""
         },
         {
           "requirement": "HTTP-RESPONSE-SYNTAX",
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
-          "message": "the response head is incomplete",
-          "expected": "a complete head",
-          "observed": "llo"
+          "message": "the response body is longer than Content-Length",
+          "expected": "2 octets",
+          "observed": "5 octets"
         }
       ]
     },
@@ -38292,13 +38076,13 @@
           "observed": "\"2\\r\\nok\\r\\n0\\r\\n\\r\\n\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "2\r\nok\r\n0\r\n\r\n"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -38614,16 +38398,16 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"fa44b008233bcab2\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"9a0e42a7eb6b5028\",\"env\":{\"REMOTE_\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "{\"id\":\"9a0e42a7eb6b5028\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -38818,9 +38602,18 @@
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §15.3.6",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"he\""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response body is longer than Content-Length",
+          "expected": "2 octets",
+          "observed": "5 octets"
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -38830,15 +38623,6 @@
           "message": "the 205 (Reset Content) response carries content",
           "expected": "no content (zero-length body)",
           "observed": "he"
-        },
-        {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -38996,22 +38780,13 @@
           "observed": "103"
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
-        },
-        {
-          "requirement": "HTTP-1.0-CLOSE",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §9.3; RFC 2119 §5",
-          "message": "a further response was sent",
-          "expected": "nothing more on the connection",
-          "observed": "an incomplete response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "ok"
         }
       ]
     },
@@ -39111,13 +38886,13 @@
           "observed": "\"5\\r\\nhello\\r\\n0\\r\\n\\r\\n\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "5\r\nhello\r\n0\r\n\r\n"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -39320,13 +39095,13 @@
           "observed": "present"
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-NO-CONTENT-STATUS",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9112 §6.3; RFC 9110 §8.6; RFC 9112 §6.1; RFC 1945 §7.2",
+          "message": "a 204 response carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -39576,12 +39351,12 @@
           "observed": "\"false\""
         },
         {
-          "requirement": "HTTP-RESPONSE-SYNTAX",
-          "category": "http",
+          "requirement": "RACK-RESPONSE-DELIVERED",
+          "category": "rack",
           "level": "must",
-          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "source": "Rack SPEC (rack 3.2.9), The Response; RFC 3875 §6.4",
           "message": "the response is malformed",
-          "expected": "a response with status 500",
+          "expected": "a response with status 200",
           "observed": "a malformed response (Content-Length [2abc])"
         },
         {
@@ -39631,13 +39406,13 @@
           "observed": "\"hello\""
         },
         {
-          "requirement": "HTTP-RESPONSE-TRANSFER-CODING-FINAL",
+          "requirement": "HTTP-NO-CONTENT-STATUS",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §6.1",
-          "message": "a transfer coding other than chunked is applied, chunked is not final, and the connection stays open",
-          "expected": "chunked as the final coding, or a close-delimited response",
-          "observed": "gzip"
+          "source": "RFC 9112 §6.3; RFC 9110 §8.6; RFC 9112 §6.1; RFC 1945 §7.2",
+          "message": "a 304 response carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "HTTP-RESPONSE-TE-NEGOTIATED",
@@ -39647,15 +39422,6 @@
           "message": "the response applies transfer coding gzip, which the request's TE field did not advertise",
           "expected": "only chunked or transfer codings accepted in TE",
           "observed": "gzip"
-        },
-        {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -39704,12 +39470,12 @@
           "observed": "\"false\""
         },
         {
-          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
-          "category": "http",
+          "requirement": "RACK-RESPONSE-DELIVERED",
+          "category": "rack",
           "level": "must",
-          "source": "RFC 9110 §15.3.6",
+          "source": "Rack SPEC (rack 3.2.9), The Response; RFC 3875 §6.4",
           "message": "no complete response arrived",
-          "expected": "a response with status 500",
+          "expected": "a response with status 205",
           "observed": "an incomplete response"
         },
         {
@@ -39817,13 +39583,13 @@
           "observed": "present"
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-NO-CONTENT-STATUS",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9112 §6.3; RFC 9110 §8.6; RFC 9112 §6.1; RFC 1945 §7.2",
+          "message": "a 204 response carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -39938,13 +39704,13 @@
           "observed": "\"hello\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -39997,12 +39763,12 @@
           "observed": "\"false\""
         },
         {
-          "requirement": "HTTP-RESPONSE-SYNTAX",
-          "category": "http",
+          "requirement": "RACK-RESPONSE-DELIVERED",
+          "category": "rack",
           "level": "must",
-          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "source": "Rack SPEC (rack 3.2.9), The Response; RFC 3875 §6.4",
           "message": "the response is malformed",
-          "expected": "a response with status 500",
+          "expected": "a response with status 205",
           "observed": "a malformed response (Content-Length [2abc])"
         },
         {
@@ -40399,16 +40165,16 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"b8454f57b05c0c1d\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"8aca08120126227f\",\"env\":{\"REMOTE_\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "{\"id\":\"8aca08120126227f\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -40456,9 +40222,18 @@
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §15.3.6",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"he\""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response body is longer than Content-Length",
+          "expected": "2 octets",
+          "observed": "5 octets"
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -40468,15 +40243,6 @@
           "message": "the 205 (Reset Content) response carries content",
           "expected": "no content (zero-length body)",
           "observed": "he"
-        },
-        {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -40717,13 +40483,13 @@
           "observed": "present"
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-NO-CONTENT-STATUS",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9112 §6.3; RFC 9110 §8.6; RFC 9112 §6.1; RFC 1945 §7.2",
+          "message": "a 204 response carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -40874,6 +40640,15 @@
       "reproduce": "bundle exec rack-proof run --server pitchfork --input-hex 48454144202f434b25343148362f242532303b723f2c43532829756b5728764d20485454502f312e310d0a486f73743a5b313a323a333a343a353a363a373a383a395d200d0a0d0a --splits 69,71",
       "findings": [
         {
+          "requirement": "HTTP-HEAD-NO-CONTENT",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "{\"id\":\"e9c5a3fbbaec772b\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
+        },
+        {
           "requirement": "HTTP-HOST-INVALID",
           "category": "http",
           "level": "must",
@@ -40890,15 +40665,6 @@
           "message": "the application was invoked",
           "expected": "no invocation (the Host value is not a host with an optional port)",
           "observed": "an invocation"
-        },
-        {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -41016,22 +40782,13 @@
           "observed": "\"hello\""
         },
         {
-          "requirement": "HTTP-RESPONSE-TRANSFER-CODING-FINAL",
+          "requirement": "HTTP-NO-CONTENT-STATUS",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §6.1",
-          "message": "a transfer coding other than chunked is applied, chunked is not final, and the connection stays open",
-          "expected": "chunked as the final coding, or a close-delimited response",
-          "observed": ""
-        },
-        {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9112 §6.3; RFC 9110 §8.6; RFC 9112 §6.1; RFC 1945 §7.2",
+          "message": "a 304 response carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -41461,16 +41218,16 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"5e3a9c99ec012cfc\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"b86c32c7bfa3a27d\",\"env\":{\"REMOTE_\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "{\"id\":\"b86c32c7bfa3a27d\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -41727,13 +41484,13 @@
           "observed": "\"hello\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -41789,9 +41546,9 @@
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §15.3.6",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"hello\""
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -42071,13 +41828,13 @@
           "observed": "\"hello\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "HTTP-OCTET-PARSING",
@@ -42158,9 +41915,9 @@
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §15.3.6",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"hello\""
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -42664,22 +42421,13 @@
           "observed": "\"hello\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
-        },
-        {
-          "requirement": "HTTP-1.0-CLOSE",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §9.3; RFC 2119 §5",
-          "message": "a further response was sent",
-          "expected": "nothing more on the connection",
-          "observed": "an incomplete response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "hello"
         }
       ]
     },
@@ -42816,36 +42564,18 @@
           "category": "security",
           "level": "must",
           "source": "Rack Proof Security Policy (provisional) §20; cf. RFC 9112 §6.3",
-          "message": "octets of the application's body follow the content its Content-Length declared",
-          "expected": "nothing but the next response",
-          "observed": "\"llo\""
-        },
-        {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
-        },
-        {
-          "requirement": "RACK-APP-INVOKED-ONCE",
-          "category": "rack",
-          "level": "must",
-          "source": "Rack SPEC (rack 3.2.9), The Application",
-          "message": "the application was not invoked",
-          "expected": "one invocation",
-          "observed": "an incomplete response"
+          "message": "the response is not an incomplete start of the application's body",
+          "expected": "fewer than 2 octets of \"he\"",
+          "observed": "\"he\""
         },
         {
           "requirement": "HTTP-RESPONSE-SYNTAX",
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
-          "message": "the response head is incomplete",
-          "expected": "a complete head",
-          "observed": "llo"
+          "message": "the response body is longer than Content-Length",
+          "expected": "2 octets",
+          "observed": "5 octets"
         }
       ]
     },
@@ -42884,9 +42614,9 @@
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §15.3.6",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"hello\""
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -42896,15 +42626,6 @@
           "message": "the 205 (Reset Content) response carries content",
           "expected": "no content (zero-length body)",
           "observed": "hello"
-        },
-        {
-          "requirement": "HTTP-RESPONSE-LIST-NO-EMPTY-ELEMENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §5.6.1.1; RFC 1945 §2.1",
-          "message": "the transfer-encoding field the server generated has an empty list element",
-          "expected": "no empty element",
-          "observed": ""
         }
       ]
     },
@@ -43069,13 +42790,13 @@
           "observed": "both"
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-NO-CONTENT-STATUS",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9112 §6.3; RFC 9110 §8.6; RFC 9112 §6.1; RFC 1945 §7.2",
+          "message": "a 304 response carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -43915,15 +43636,6 @@
           "observed": ""
         },
         {
-          "requirement": "HTTP-RESPONSE-TRANSFER-CODING-FINAL",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §6.1",
-          "message": "a transfer coding other than chunked is applied, chunked is not final, and the connection stays open",
-          "expected": "chunked as the final coding, or a close-delimited response",
-          "observed": ""
-        },
-        {
           "requirement": "HTTP-NO-CONTENT-STATUS",
           "category": "http",
           "level": "must",
@@ -43933,13 +43645,13 @@
           "observed": "present"
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-NO-CONTENT-STATUS",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9112 §6.3; RFC 9110 §8.6; RFC 9112 §6.1; RFC 1945 §7.2",
+          "message": "a 204 response carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -44115,6 +43827,15 @@
       "reproduce": "bundle exec rack-proof run --server pitchfork --input-hex 48454144202f42462f72492436652f78747437323f593d6a20485454502f312e310d0a0d0a --splits 4,21,25,36",
       "findings": [
         {
+          "requirement": "HTTP-HEAD-NO-CONTENT",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "{\"id\":\"edbe07dae7f368f6\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
+        },
+        {
           "requirement": "HTTP-HOST-MISSING",
           "category": "http",
           "level": "must",
@@ -44131,15 +43852,6 @@
           "message": "the application was invoked",
           "expected": "no invocation (HTTP/1.1 request without a Host field)",
           "observed": "an invocation"
-        },
-        {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -44185,36 +43897,18 @@
           "category": "security",
           "level": "must",
           "source": "Rack Proof Security Policy (provisional) §20; cf. RFC 9112 §6.3",
-          "message": "octets of the application's body follow the content its Content-Length declared",
-          "expected": "nothing but the next response",
-          "observed": "\"llo\""
-        },
-        {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
-        },
-        {
-          "requirement": "RACK-APP-INVOKED-ONCE",
-          "category": "rack",
-          "level": "must",
-          "source": "Rack SPEC (rack 3.2.9), The Application",
-          "message": "the application was not invoked",
-          "expected": "one invocation",
-          "observed": "an incomplete response"
+          "message": "the response is not an incomplete start of the application's body",
+          "expected": "fewer than 2 octets of \"he\"",
+          "observed": "\"he\""
         },
         {
           "requirement": "HTTP-RESPONSE-SYNTAX",
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
-          "message": "the response head is incomplete",
-          "expected": "a complete head",
-          "observed": "llo"
+          "message": "the response body is longer than Content-Length",
+          "expected": "2 octets",
+          "observed": "5 octets"
         }
       ]
     },
@@ -44848,22 +44542,13 @@
           "observed": "\"false\""
         },
         {
-          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
-          "category": "http",
+          "requirement": "RACK-RESPONSE-DELIVERED",
+          "category": "rack",
           "level": "must",
-          "source": "RFC 9110 §15.3.6",
+          "source": "Rack SPEC (rack 3.2.9), The Response; RFC 3875 §6.4",
           "message": "no complete response arrived",
-          "expected": "a response with status 500",
+          "expected": "a response with status 205",
           "observed": "an incomplete response"
-        },
-        {
-          "requirement": "HTTP-RESPONSE-SYNTAX",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
-          "message": "the response body is shorter than Content-Length",
-          "expected": "10 octets",
-          "observed": "5 octets"
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -44985,13 +44670,13 @@
           "observed": "present"
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-NO-CONTENT-STATUS",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9112 §6.3; RFC 9110 §8.6; RFC 9112 §6.1; RFC 1945 §7.2",
+          "message": "a 204 response carries content",
+          "expected": "no content",
+          "observed": "hello"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -45259,8 +44944,7 @@
     "HTTP-METHOD-NOT-IMPLEMENTED": 10,
     "HTTP-REQUEST-TARGET-INVALID": 9,
     "HTTP-TARGET-USERINFO": 5,
-    "HTTP-RESPONSE-CONTENT-TYPE": 15,
-    "HTTP-RESPONSE-OPTIONS-ALLOW": 2
+    "HTTP-RESPONSE-CONTENT-TYPE": 1
   },
   "recommendation_scenarios": {
     "HTTP-1.0-BODY-CONTENT-LENGTH": [
@@ -45926,21 +45610,7 @@
       "generated/20261202/572"
     ],
     "HTTP-RESPONSE-CONTENT-TYPE": [
-      "responses/205-app-content-length-and-body",
-      "length-mismatch/long-body-smuggled-response",
-      "generated/20261202/59",
-      "generated/20261202/149",
-      "generated/20261202/249",
-      "generated/20261202/292",
-      "generated/20261202/381",
-      "generated/20261202/385",
-      "generated/20261202/420",
-      "generated/20261202/450",
-      "generated/20261202/463",
-      "generated/20261202/500",
-      "generated/20261202/511",
-      "generated/20261202/531",
-      "generated/20261202/591"
+      "length-mismatch/long-body-smuggled-response"
     ],
     "HTTP-RESPONSE-LENGTH-DELIMITED": [
       "concurrent/streamed-bodies",
@@ -46245,10 +45915,6 @@
       "generated/20261202/537",
       "generated/20261202/565",
       "generated/20261202/597"
-    ],
-    "HTTP-RESPONSE-OPTIONS-ALLOW": [
-      "generated/20261202/214",
-      "generated/20261202/361"
     ],
     "HTTP-TARGET-USERINFO": [
       "http11/absolute-form-userinfo",
@@ -47258,13 +46924,13 @@
     "unsupported": 4,
     "requirements": {
       "total": 161,
-      "passed": 109,
-      "violated": 52,
+      "passed": 113,
+      "violated": 48,
       "categories": {
         "http": {
           "total": 88,
-          "passed": 54,
-          "violated": 34
+          "passed": 58,
+          "violated": 30
         },
         "rack": {
           "total": 54,
@@ -47284,10 +46950,6 @@
       "security": 49
     },
     "violated": {
-      "HTTP-1.0-CLOSE": {
-        "count": 10,
-        "category": "http"
-      },
       "HTTP-1.0-RESPONSE-EMPTY-CONTENT-LENGTH": {
         "count": 11,
         "category": "http"
@@ -47305,15 +46967,11 @@
         "category": "http"
       },
       "HTTP-CLOSE-AFTER-CLOSE-SENT": {
-        "count": 100,
+        "count": 3,
         "category": "http"
       },
       "HTTP-CONNECT-RESPONSE": {
         "count": 2,
-        "category": "http"
-      },
-      "HTTP-CONNECTION-CLOSE": {
-        "count": 1,
         "category": "http"
       },
       "HTTP-DATE-ORIGIN": {
@@ -47325,7 +46983,7 @@
         "category": "http"
       },
       "HTTP-HEAD-NO-CONTENT": {
-        "count": 55,
+        "count": 57,
         "category": "http"
       },
       "HTTP-HOST-DUPLICATE": {
@@ -47353,7 +47011,7 @@
         "category": "http"
       },
       "HTTP-NO-CONTENT-STATUS": {
-        "count": 44,
+        "count": 45,
         "category": "http"
       },
       "HTTP-OBS-FOLD": {
@@ -47369,15 +47027,11 @@
         "category": "http"
       },
       "HTTP-RESPONSE-205-NO-CONTENT": {
-        "count": 19,
+        "count": 14,
         "category": "http"
       },
       "HTTP-RESPONSE-HOP-FIELD-LISTED": {
         "count": 9,
-        "category": "http"
-      },
-      "HTTP-RESPONSE-LIST-NO-EMPTY-ELEMENT": {
-        "count": 1,
         "category": "http"
       },
       "HTTP-RESPONSE-NO-CONTENT-LENGTH-WITH-TE": {
@@ -47385,15 +47039,11 @@
         "category": "http"
       },
       "HTTP-RESPONSE-SYNTAX": {
-        "count": 78,
+        "count": 79,
         "category": "http"
       },
       "HTTP-RESPONSE-TE-NEGOTIATED": {
         "count": 16,
-        "category": "http"
-      },
-      "HTTP-RESPONSE-TRANSFER-CODING-FINAL": {
-        "count": 11,
         "category": "http"
       },
       "HTTP-TARGET-ABSOLUTE-FORM": {
@@ -47421,7 +47071,7 @@
         "category": "http"
       },
       "RACK-APP-INVOKED-ONCE": {
-        "count": 86,
+        "count": 80,
         "category": "rack"
       },
       "RACK-ENV-HTTP-FIELDS": {
@@ -47449,7 +47099,7 @@
         "category": "rack"
       },
       "RACK-RESPONSE-DELIVERED": {
-        "count": 6,
+        "count": 16,
         "category": "rack"
       },
       "RACK-RESPONSE-RACK-HEADERS-HIDDEN": {
@@ -47508,9 +47158,8 @@
       "HTTP-REQUEST-LINE-8000": 1,
       "HTTP-REQUEST-TARGET-INVALID": 9,
       "HTTP-RESPONSE-CONTENT-LENGTH-KNOWN": 81,
-      "HTTP-RESPONSE-CONTENT-TYPE": 15,
+      "HTTP-RESPONSE-CONTENT-TYPE": 1,
       "HTTP-RESPONSE-LENGTH-DELIMITED": 302,
-      "HTTP-RESPONSE-OPTIONS-ALLOW": 2,
       "HTTP-TARGET-USERINFO": 5,
       "HTTP-TRANSFER-CODING-UNKNOWN": 1,
       "RACK-ENV-HTTP-CORRESPONDENCE": 968,

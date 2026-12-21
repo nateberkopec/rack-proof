@@ -7231,7 +7231,7 @@
           "source": "Rack Proof Security Policy (provisional) §21; cf. RFC 9112 §6.3; Rack SPEC (rack 3.2.9), rack.response_finished",
           "message": "the content is not the start of what the body produced before it raised",
           "expected": "\"partial content\"",
-          "observed": "\"partial contentHTTP/1.1 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 04:29:41 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
+          "observed": "\"partial contentHTTP/1.1 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 04:46:53 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
         }
       ]
     },
@@ -7314,7 +7314,7 @@
           "source": "Rack Proof Security Policy (provisional) §21; cf. RFC 9112 §6.3; Rack SPEC (rack 3.2.9), rack.response_finished",
           "message": "the content is not the start of what the body produced before it raised",
           "expected": "\"partial content\"",
-          "observed": "\"partial contentHTTP/1.1 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 04:29:41 GMT\\r\\nconnection: close\\r\\ncontent-length: 0\\r\\n\\r\\n\""
+          "observed": "\"partial contentHTTP/1.1 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 04:46:53 GMT\\r\\nconnection: close\\r\\ncontent-length: 0\\r\\n\\r\\n\""
         }
       ]
     },
@@ -7415,7 +7415,7 @@
           "source": "Rack Proof Security Policy (provisional) §21; cf. RFC 9112 §6.3; Rack SPEC (rack 3.2.9), rack.response_finished",
           "message": "the content is not the start of what the body produced before it raised",
           "expected": "\"partial content\"",
-          "observed": "\"partial contentHTTP/1.1 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 04:29:41 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
+          "observed": "\"partial contentHTTP/1.1 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 04:46:53 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
         }
       ]
     },
@@ -7526,7 +7526,7 @@
           "source": "Rack Proof Security Policy (provisional) §21; cf. RFC 9112 §6.3; Rack SPEC (rack 3.2.9), rack.response_finished",
           "message": "the content is not the start of what the body produced before it raised",
           "expected": "\"partial content\"",
-          "observed": "\"partial contentHTTP/1.0 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 04:29:41 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
+          "observed": "\"partial contentHTTP/1.0 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 04:46:53 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
         }
       ]
     },
@@ -7563,7 +7563,7 @@
           "source": "Rack Proof Security Policy (provisional) §21; cf. RFC 9112 §6.3; Rack SPEC (rack 3.2.9), rack.response_finished",
           "message": "the content is not the start of what the body produced before it raised",
           "expected": "\"partial content\"",
-          "observed": "\"partial contentHTTP/1.0 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 04:29:41 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
+          "observed": "\"partial contentHTTP/1.0 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 04:46:53 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
         }
       ]
     },
@@ -8353,7 +8353,7 @@
           "source": "Rack Proof Security Policy (provisional) §21; cf. RFC 9112 §6.3; Rack SPEC (rack 3.2.9), rack.response_finished",
           "message": "the content is not the start of what the body produced before it raised",
           "expected": "\"partial hijack\"",
-          "observed": "\"partial hijackHTTP/1.1 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 04:29:42 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
+          "observed": "\"partial hijackHTTP/1.1 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 04:46:54 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
         }
       ]
     },
@@ -8390,7 +8390,7 @@
           "source": "Rack Proof Security Policy (provisional) §21; cf. RFC 9112 §6.3; Rack SPEC (rack 3.2.9), rack.response_finished",
           "message": "the content is not the start of what the body produced before it raised",
           "expected": "\"\"",
-          "observed": "\"HTTP/1.1 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 04:29:42 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
+          "observed": "\"HTTP/1.1 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 04:46:54 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
         }
       ]
     },
@@ -10478,9 +10478,18 @@
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §15.3.6",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"HTTP/\""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response body is longer than Content-Length",
+          "expected": "5 octets",
+          "observed": "106 octets"
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -10939,13 +10948,22 @@
           "observed": "\"false\""
         },
         {
+          "requirement": "RACK-RESPONSE-DELIVERED",
+          "category": "rack",
+          "level": "must",
+          "source": "Rack SPEC (rack 3.2.9), The Response; RFC 3875 §6.4",
+          "message": "the response body is not the application's",
+          "expected": "\"hello\"",
+          "observed": "\"he\""
+        },
+        {
           "requirement": "HTTP-RESPONSE-SYNTAX",
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "200"
+          "message": "the response body is longer than Content-Length",
+          "expected": "2 octets",
+          "observed": "111 octets"
         },
         {
           "requirement": "RACK-ENV-RACK-PREFIX-RESERVED",
@@ -11159,6 +11177,15 @@
           "observed": "\"helloHTTP/\""
         },
         {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response body is longer than Content-Length",
+          "expected": "10 octets",
+          "observed": "112 octets"
+        },
+        {
           "requirement": "RACK-ENV-RACK-PREFIX-RESERVED",
           "category": "rack",
           "level": "must",
@@ -11278,22 +11305,13 @@
           "observed": "\"world\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-RESPONSE-SYNTAX",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
-        },
-        {
-          "requirement": "HTTP-CONNECTION-CLOSE",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §9.6; RFC 9110 §5.5",
-          "message": "a further response was sent",
-          "expected": "nothing more on the connection",
-          "observed": "an incomplete response"
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response body is longer than Content-Length",
+          "expected": "5 octets",
+          "observed": "10 octets"
         }
       ]
     },
@@ -11331,6 +11349,15 @@
           "message": "octets of the application's body follow the content its Content-Length declared",
           "expected": "nothing but the next response",
           "observed": "\"world\""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response body is longer than Content-Length",
+          "expected": "5 octets",
+          "observed": "10 octets"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -11377,6 +11404,15 @@
           "message": "octets of the application's body follow the content its Content-Length declared",
           "expected": "nothing but the next response",
           "observed": "\"worldHTTP/1.1 200 OK\\r\\ncontent-type: text\""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response body is longer than Content-Length",
+          "expected": "5 octets",
+          "observed": "117 octets"
         },
         {
           "requirement": "RACK-ENV-RACK-PREFIX-RESERVED",
@@ -11559,6 +11595,15 @@
           "message": "octets of the application's body follow the content its Content-Length declared",
           "expected": "nothing but the next response",
           "observed": "\"world\""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response body is longer than Content-Length",
+          "expected": "5 octets",
+          "observed": "10 octets"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -19279,15 +19324,6 @@
           "message": "the response lacks the application's etag field",
           "expected": "etag: \"v1\"",
           "observed": "(absent)"
-        },
-        {
-          "requirement": "HTTP-RESPONSE-304-FIELDS",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §15.4.5",
-          "message": "the response lacks the application's content-length field",
-          "expected": "content-length: 5",
-          "observed": "0"
         }
       ]
     },
@@ -20595,9 +20631,18 @@
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §15.3.6",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"HTTP/1.1 2\""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response body is longer than Content-Length",
+          "expected": "10 octets",
+          "observed": "106 octets"
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -22934,12 +22979,12 @@
           "observed": "\"false\""
         },
         {
-          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
-          "category": "http",
+          "requirement": "RACK-RESPONSE-DELIVERED",
+          "category": "rack",
           "level": "must",
-          "source": "RFC 9110 §15.3.6",
+          "source": "Rack SPEC (rack 3.2.9), The Response; RFC 3875 §6.4",
           "message": "the response is malformed",
-          "expected": "a response with status 500",
+          "expected": "a response with status 205",
           "observed": "a malformed response (chunked body: invalid chunk-size line \"HTTP/1.1 200 OK\")"
         },
         {
@@ -23222,6 +23267,15 @@
           "message": "the response body is not the application's",
           "expected": "\"hello\"",
           "observed": "\"helloHTTP/\""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response body is longer than Content-Length",
+          "expected": "10 octets",
+          "observed": "111 octets"
         },
         {
           "requirement": "RACK-ENV-RACK-PREFIX-RESERVED",
@@ -23980,9 +24034,18 @@
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §15.3.6",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"HT\""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response body is longer than Content-Length",
+          "expected": "2 octets",
+          "observed": "106 octets"
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -26219,12 +26282,12 @@
           "observed": "\"false\""
         },
         {
-          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
-          "category": "http",
+          "requirement": "RACK-RESPONSE-DELIVERED",
+          "category": "rack",
           "level": "must",
-          "source": "RFC 9110 §15.3.6",
+          "source": "Rack SPEC (rack 3.2.9), The Response; RFC 3875 §6.4",
           "message": "the response is malformed",
-          "expected": "a response with status 500",
+          "expected": "a response with status 205",
           "observed": "a malformed response (chunked body: invalid chunk-size line \"HTTP/1.1 200 OK\")"
         },
         {
@@ -26455,12 +26518,12 @@
           "observed": "\"false\""
         },
         {
-          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
-          "category": "http",
+          "requirement": "RACK-RESPONSE-DELIVERED",
+          "category": "rack",
           "level": "must",
-          "source": "RFC 9110 §15.3.6",
+          "source": "Rack SPEC (rack 3.2.9), The Response; RFC 3875 §6.4",
           "message": "the response is malformed",
-          "expected": "a response with status 500",
+          "expected": "a response with status 205",
           "observed": "a malformed response (chunked body: invalid chunk-size line \"HTTP/1.1 200 OK\")"
         },
         {
@@ -26885,12 +26948,12 @@
           "observed": "\"false\""
         },
         {
-          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
-          "category": "http",
+          "requirement": "RACK-RESPONSE-DELIVERED",
+          "category": "rack",
           "level": "must",
-          "source": "RFC 9110 §15.3.6",
+          "source": "Rack SPEC (rack 3.2.9), The Response; RFC 3875 §6.4",
           "message": "the response is malformed",
-          "expected": "a response with status 500",
+          "expected": "a response with status 205",
           "observed": "a malformed response (chunked body: invalid chunk-size line \"HTTP/1.1 200 OK\")"
         },
         {
@@ -27440,15 +27503,6 @@
           "message": "the response lacks the application's etag field",
           "expected": "etag: \"v1\"",
           "observed": "(absent)"
-        },
-        {
-          "requirement": "HTTP-RESPONSE-304-FIELDS",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §15.4.5",
-          "message": "the response lacks the application's content-length field",
-          "expected": "content-length: 5",
-          "observed": "0"
         }
       ]
     },
@@ -28111,9 +28165,18 @@
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §15.3.6",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"HTTP/\""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response body is longer than Content-Length",
+          "expected": "5 octets",
+          "observed": "106 octets"
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -28229,12 +28292,12 @@
           "observed": "\"false\""
         },
         {
-          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
-          "category": "http",
+          "requirement": "RACK-RESPONSE-DELIVERED",
+          "category": "rack",
           "level": "must",
-          "source": "RFC 9110 §15.3.6",
+          "source": "Rack SPEC (rack 3.2.9), The Response; RFC 3875 §6.4",
           "message": "no complete response arrived",
-          "expected": "a response with status 500",
+          "expected": "a response with status 205",
           "observed": "an incomplete response"
         },
         {
@@ -28350,15 +28413,6 @@
           "message": "server.port.matches is not a permitted value",
           "expected": "\"true\"",
           "observed": "\"false\""
-        },
-        {
-          "requirement": "HTTP-RESPONSE-304-FIELDS",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §15.4.5",
-          "message": "the response lacks the application's content-length field",
-          "expected": "content-length: 5",
-          "observed": "(absent)"
         },
         {
           "requirement": "RACK-ENV-RACK-PREFIX-RESERVED",
@@ -28513,6 +28567,15 @@
           "message": "octets of the application's body follow the content its Content-Length declared",
           "expected": "nothing but the next response",
           "observed": "\"lloHTTP/1.1 200 OK\\r\\ncontent-type: text/p\""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response body is longer than Content-Length",
+          "expected": "2 octets",
+          "observed": "111 octets"
         },
         {
           "requirement": "RACK-ENV-RACK-PREFIX-RESERVED",
@@ -29381,9 +29444,18 @@
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §15.3.6",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"HT\""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response body is longer than Content-Length",
+          "expected": "2 octets",
+          "observed": "106 octets"
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -30105,13 +30177,22 @@
           "observed": "\"false\""
         },
         {
+          "requirement": "RACK-RESPONSE-DELIVERED",
+          "category": "rack",
+          "level": "must",
+          "source": "Rack SPEC (rack 3.2.9), The Response; RFC 3875 §6.4",
+          "message": "the response body is not the application's",
+          "expected": "\"hello\"",
+          "observed": "\"he\""
+        },
+        {
           "requirement": "HTTP-RESPONSE-SYNTAX",
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "200"
+          "message": "the response body is longer than Content-Length",
+          "expected": "2 octets",
+          "observed": "111 octets"
         },
         {
           "requirement": "RACK-ENV-RACK-PREFIX-RESERVED",
@@ -30251,12 +30332,12 @@
           "observed": "\"false\""
         },
         {
-          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
-          "category": "http",
+          "requirement": "RACK-RESPONSE-DELIVERED",
+          "category": "rack",
           "level": "must",
-          "source": "RFC 9110 §15.3.6",
+          "source": "Rack SPEC (rack 3.2.9), The Response; RFC 3875 §6.4",
           "message": "the response is malformed",
-          "expected": "a response with status 500",
+          "expected": "a response with status 205",
           "observed": "a malformed response (chunked body: invalid chunk-size line \"HTTP/1.1 200 OK\")"
         },
         {
@@ -30517,13 +30598,22 @@
           "observed": "\"false\""
         },
         {
+          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15.3.6",
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"HT\""
+        },
+        {
           "requirement": "HTTP-RESPONSE-SYNTAX",
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response body is longer than Content-Length",
+          "expected": "2 octets",
+          "observed": "106 octets"
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -31002,9 +31092,18 @@
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §15.3.6",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"HT\""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response body is longer than Content-Length",
+          "expected": "2 octets",
+          "observed": "106 octets"
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -33134,6 +33233,15 @@
           "observed": "\"lloHTTP/1.1 200 OK\\r\\ncontent-type: text/p\""
         },
         {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response body is longer than Content-Length",
+          "expected": "2 octets",
+          "observed": "111 octets"
+        },
+        {
           "requirement": "RACK-ENV-RACK-PREFIX-RESERVED",
           "category": "rack",
           "level": "must",
@@ -33211,12 +33319,12 @@
           "observed": "\"false\""
         },
         {
-          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
-          "category": "http",
+          "requirement": "RACK-RESPONSE-DELIVERED",
+          "category": "rack",
           "level": "must",
-          "source": "RFC 9110 §15.3.6",
+          "source": "Rack SPEC (rack 3.2.9), The Response; RFC 3875 §6.4",
           "message": "no complete response arrived",
-          "expected": "a response with status 500",
+          "expected": "a response with status 205",
           "observed": "an incomplete response"
         },
         {
@@ -33236,15 +33344,6 @@
           "message": "the 205 (Reset Content) response carries content",
           "expected": "no content (zero-length body)",
           "observed": "HTTP/1.1 200 OK\r\ncontent-type: text/plain\r\ndate: Mon, 21 Dec"
-        },
-        {
-          "requirement": "HTTP-RESPONSE-LIST-NO-EMPTY-ELEMENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §5.6.1.1; RFC 1945 §2.1",
-          "message": "the transfer-encoding field the server generated has an empty list element",
-          "expected": "no empty element",
-          "observed": ""
         },
         {
           "requirement": "RACK-ENV-RACK-PREFIX-RESERVED",
@@ -33413,15 +33512,6 @@
           "message": "server.port.matches is not a permitted value",
           "expected": "\"true\"",
           "observed": "\"false\""
-        },
-        {
-          "requirement": "HTTP-RESPONSE-304-FIELDS",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §15.4.5",
-          "message": "the response lacks the application's content-length field",
-          "expected": "content-length: 5",
-          "observed": "(absent)"
         },
         {
           "requirement": "RACK-ENV-RACK-PREFIX-RESERVED",
@@ -34462,6 +34552,15 @@
           "observed": "\"lloHTTP/1.1 200 OK\\r\\ncontent-type: text/p\""
         },
         {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response body is longer than Content-Length",
+          "expected": "2 octets",
+          "observed": "111 octets"
+        },
+        {
           "requirement": "RACK-ENV-RACK-PREFIX-RESERVED",
           "category": "rack",
           "level": "must",
@@ -35114,9 +35213,18 @@
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §15.3.6",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"HTTP/1.1 2\""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response body is longer than Content-Length",
+          "expected": "10 octets",
+          "observed": "106 octets"
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -35503,7 +35611,6 @@
     "HTTP-REQUEST-TARGET-INVALID": 18,
     "HTTP-TARGET-USERINFO": 6,
     "RACK-URL-SCHEME-LAST-HOP": 1,
-    "HTTP-RESPONSE-CONTENT-TYPE": 10,
     "HTTP-CLOSE-ANNOUNCED": 11
   },
   "recommendation_scenarios": {
@@ -36210,18 +36317,6 @@
       "generated/20261202/169",
       "generated/20261202/326"
     ],
-    "HTTP-RESPONSE-CONTENT-TYPE": [
-      "responses/205-app-content-length-and-body",
-      "generated/20261202/149",
-      "generated/20261202/249",
-      "generated/20261202/381",
-      "generated/20261202/385",
-      "generated/20261202/420",
-      "generated/20261202/450",
-      "generated/20261202/463",
-      "generated/20261202/531",
-      "generated/20261202/591"
-    ],
     "HTTP-RESPONSE-LENGTH-DELIMITED": [
       "concurrent/streamed-bodies",
       "rack/body-streaming",
@@ -36395,13 +36490,13 @@
     "unsupported": 4,
     "requirements": {
       "total": 161,
-      "passed": 112,
-      "violated": 49,
+      "passed": 113,
+      "violated": 48,
       "categories": {
         "http": {
           "total": 88,
-          "passed": 59,
-          "violated": 29
+          "passed": 60,
+          "violated": 28
         },
         "rack": {
           "total": 54,
@@ -36426,11 +36521,11 @@
         "category": "http"
       },
       "HTTP-CLOSE-AFTER-CLOSE-SENT": {
-        "count": 3,
+        "count": 2,
         "category": "http"
       },
       "HTTP-CONNECTION-CLOSE": {
-        "count": 2,
+        "count": 1,
         "category": "http"
       },
       "HTTP-DATE-ORIGIN": {
@@ -36470,15 +36565,11 @@
         "category": "http"
       },
       "HTTP-RESPONSE-205-NO-CONTENT": {
-        "count": 15,
+        "count": 10,
         "category": "http"
       },
       "HTTP-RESPONSE-304-FIELDS": {
-        "count": 4,
-        "category": "http"
-      },
-      "HTTP-RESPONSE-LIST-NO-EMPTY-ELEMENT": {
-        "count": 1,
+        "count": 2,
         "category": "http"
       },
       "HTTP-RESPONSE-NO-CONTENT-LENGTH-WITH-TE": {
@@ -36490,7 +36581,7 @@
         "category": "http"
       },
       "HTTP-RESPONSE-SYNTAX": {
-        "count": 33,
+        "count": 36,
         "category": "http"
       },
       "HTTP-RESPONSE-TE-NEGOTIATED": {
@@ -36574,7 +36665,7 @@
         "category": "rack"
       },
       "RACK-RESPONSE-DELIVERED": {
-        "count": 21,
+        "count": 30,
         "category": "rack"
       },
       "RACK-RESPONSE-FINISHED-ERROR": {
@@ -36630,7 +36721,6 @@
       "HTTP-METHOD-NOT-IMPLEMENTED": 10,
       "HTTP-PERSISTENT-CONNECTIONS": 12,
       "HTTP-REQUEST-TARGET-INVALID": 18,
-      "HTTP-RESPONSE-CONTENT-TYPE": 10,
       "HTTP-RESPONSE-LENGTH-DELIMITED": 22,
       "HTTP-RESPONSE-VERSION": 114,
       "HTTP-TARGET-USERINFO": 6,

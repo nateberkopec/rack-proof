@@ -5,15 +5,15 @@
   "pass": false,
   "counts": {
     "scenarios": 1500,
-    "passed": 1235,
-    "failed": 130,
-    "new_failures": 130,
+    "passed": 1241,
+    "failed": 124,
+    "new_failures": 124,
     "known_failures": 0,
     "unsupported": 135
   },
   "categories": {
     "http": {
-      "new": 121,
+      "new": 116,
       "known": 0
     },
     "rack": {
@@ -21,7 +21,7 @@
       "known": 0
     },
     "security": {
-      "new": 9,
+      "new": 8,
       "known": 0
     }
   },
@@ -526,15 +526,6 @@
       "reproduce": "bundle exec rack-proof run --server verilith --input-hex 434f4e4e454354206578616d706c652e636f6d3a34343320485454502f312e310d0a486f73743a206578616d706c652e636f6d3a3434330d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
       "findings": [
         {
-          "requirement": "HTTP-RESPONSE-405-ALLOW",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §10.2.1; RFC 9110 §15.5.6",
-          "message": "the 405 response carries no Allow field",
-          "expected": "an Allow field",
-          "observed": "(absent)"
-        },
-        {
           "requirement": "HTTP-CONNECT-REJECT-CLOSE",
           "category": "http",
           "level": "must",
@@ -732,25 +723,6 @@
       ]
     },
     {
-      "scenario": "responses/304-matching-content-length",
-      "input_hex": "474554202f7061676520485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a474554202f7061676520485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a49662d4e6f6e652d4d617463683a20227631220d0a0d0a",
-      "splits": [],
-      "connections": 1,
-      "known": false,
-      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 474554202f7061676520485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a474554202f7061676520485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a49662d4e6f6e652d4d617463683a20227631220d0a0d0a",
-      "findings": [
-        {
-          "requirement": "HTTP-RESPONSE-304-FIELDS",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §15.4.5",
-          "message": "the response lacks the application's content-length field",
-          "expected": "content-length: 5",
-          "observed": "(absent)"
-        }
-      ]
-    },
-    {
       "scenario": "responses/205-app-content-length-and-body",
       "input_hex": "474554202f726573657420485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
       "splits": [],
@@ -763,9 +735,9 @@
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §15.3.6",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"hello\""
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -2129,29 +2101,6 @@
       ]
     },
     {
-      "scenario": "generated/20261202/43",
-      "input_hex": "474554202f666972737420485454502f312e310d0a486f73743a20206578616d706c652e636f6d2009200d0a49662d4e6f6e652d4d617463683a20227631222009200d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a6578616d706c652e636f6d0d0a0d0a",
-      "splits": [
-        67,
-        92,
-        110
-      ],
-      "connections": 1,
-      "known": false,
-      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 474554202f666972737420485454502f312e310d0a486f73743a20206578616d706c652e636f6d2009200d0a49662d4e6f6e652d4d617463683a20227631222009200d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a6578616d706c652e636f6d0d0a0d0a --splits 67,92,110",
-      "findings": [
-        {
-          "requirement": "HTTP-RESPONSE-304-FIELDS",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §15.4.5",
-          "message": "the response lacks the application's content-length field",
-          "expected": "content-length: 10",
-          "observed": "(absent)"
-        }
-      ]
-    },
-    {
       "scenario": "generated/20261202/83",
       "input_hex": "48454144202f3779786c2b57624d3f6d5a4f56637a2e67683d554f4f410d0a436f6f6b69653a20684e50200d0a486f73743a206578616d706c652e636f6d0d0a4163636570742d4c616e67756167653a0928376248316f2f4e5a6c4aff0d0a436f6e6e656374696f6e3a200920494d5879456a28776b6b75090d0a557365722d4167656e743a20207a706f200d0a526566657265723a203d4428200d0a0d0a",
       "splits": [
@@ -2164,13 +2113,13 @@
       "reproduce": "bundle exec rack-proof run --server verilith --input-hex 48454144202f3779786c2b57624d3f6d5a4f56637a2e67683d554f4f410d0a436f6f6b69653a20684e50200d0a486f73743a206578616d706c652e636f6d0d0a4163636570742d4c616e67756167653a0928376248316f2f4e5a6c4aff0d0a436f6e6e656374696f6e3a200920494d5879456a28776b6b75090d0a557365722d4167656e743a20207a706f200d0a526566657265723a203d4428200d0a0d0a --splits 58,122,152",
       "findings": [
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "Bad Request"
         }
       ]
     },
@@ -2210,9 +2159,9 @@
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §15.3.6",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"hello\""
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -2239,13 +2188,13 @@
       "reproduce": "bundle exec rack-proof run --server verilith --input-hex 48454144202f402f43426320485454502f312e310a4163636570742d4c616e67756167653a2020514770683163704fff0d0a686f73743a2009206578616d706c652e636f6d090d0a582d466f727761726465642d466f723a09734a3d6155200d0a436f6e6e656374696f6e3a20204262e96d61476a552009200d0a582d466f727761726465642d466f723a207a6a6147ff38452d200d0a582d55505045523a20092062484245786e282f48610d0a0d0a --splits 103,150,161,175",
       "findings": [
         {
-          "requirement": "HTTP-OCTET-PARSING",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §2.2",
-          "message": "the application was not invoked",
-          "expected": "one invocation",
-          "observed": "response with status 400"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "Bad Request"
         }
       ]
     },
@@ -2261,13 +2210,13 @@
       "reproduce": "bundle exec rack-proof run --server verilith --input-hex 48454144202f2e61782563332561392c2f6f2f38643f2c4e657837456a406269795f6474274420485454502f312e310a484f53543a20206578616d706c652e636f6d2009200d0a436f6e74656e742d547970653a09200d0a782d6c6f7765723a38676e410970315931090d0a417574686f72697a6174696f6e3a20092066e96e4c447375792f79200d0a436f6e74656e742d547970653a20092073200d0a0d0a --splits 11,154",
       "findings": [
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "Bad Request"
         }
       ]
     },
@@ -2335,9 +2284,9 @@
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §15.3.6",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"hello\""
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -2393,9 +2342,9 @@
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §15.3.6",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"hello\""
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -2405,49 +2354,6 @@
           "message": "the 205 (Reset Content) response carries content",
           "expected": "no content (zero-length body)",
           "observed": "hello"
-        }
-      ]
-    },
-    {
-      "scenario": "generated/20261202/258",
-      "input_hex": "474554202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d2009200d0a49662d4e6f6e652d4d617463683a2022763122200d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a6578616d706c652e636f6d090d0a0d0a",
-      "splits": [
-        64,
-        101
-      ],
-      "connections": 1,
-      "known": false,
-      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 474554202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d2009200d0a49662d4e6f6e652d4d617463683a2022763122200d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a6578616d706c652e636f6d090d0a0d0a --splits 64,101",
-      "findings": [
-        {
-          "requirement": "HTTP-RESPONSE-304-FIELDS",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §15.4.5",
-          "message": "the response lacks the application's content-length field",
-          "expected": "content-length: 2",
-          "observed": "(absent)"
-        }
-      ]
-    },
-    {
-      "scenario": "generated/20261202/262",
-      "input_hex": "474554202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d090d0a49662d4e6f6e652d4d617463683a09227631222009200d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a206578616d706c652e636f6d090d0a0d0a",
-      "splits": [
-        35
-      ],
-      "connections": 1,
-      "known": false,
-      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 474554202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d090d0a49662d4e6f6e652d4d617463683a09227631222009200d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a206578616d706c652e636f6d090d0a0d0a --splits 35",
-      "findings": [
-        {
-          "requirement": "HTTP-RESPONSE-304-FIELDS",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §15.4.5",
-          "message": "the response lacks the application's content-length field",
-          "expected": "content-length: 5",
-          "observed": "(absent)"
         }
       ]
     },
@@ -2520,9 +2426,9 @@
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §15.3.6",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"hello\""
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -2553,9 +2459,9 @@
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §15.3.6",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"hello\""
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -2586,9 +2492,9 @@
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §15.3.6",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"hello\""
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -2614,13 +2520,13 @@
       "reproduce": "bundle exec rack-proof run --server verilith --input-hex 48454144202f2c25324625343120485454502f312e310d0a417574686f72697a6174696f6e3a20526c2a59666366692900790d0a486f73743a206578616d706c652e636f6d0d0a0d0a --splits 4,41,72",
       "findings": [
         {
-          "requirement": "SEC-FIELD-VALUE-CONTROL",
-          "category": "security",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
+          "category": "http",
           "level": "must",
-          "source": "Rack Proof Security Policy (provisional) §9; cf. RFC 9110 §5.5",
-          "message": "the server took an RFC-permitted course forbidden by security policy (delivering a request with a NUL, bare CR, or control octet in a field value)",
-          "expected": "refusal",
-          "observed": "delivery"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "Bad Request"
         }
       ]
     },
@@ -2660,9 +2566,9 @@
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §15.3.6",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"hello\""
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -2691,9 +2597,9 @@
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §15.3.6",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"hello\""
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -2703,29 +2609,6 @@
           "message": "the 205 (Reset Content) response carries content",
           "expected": "no content (zero-length body)",
           "observed": "hello"
-        }
-      ]
-    },
-    {
-      "scenario": "generated/20261202/388",
-      "input_hex": "474554202f666972737420485454502f312e310d0a486f73743a096578616d706c652e636f6d2009200d0a49662d4e6f6e652d4d617463683a20092022763122090d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a206578616d706c652e636f6d200d0a0d0a",
-      "splits": [
-        14,
-        69,
-        109
-      ],
-      "connections": 1,
-      "known": false,
-      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 474554202f666972737420485454502f312e310d0a486f73743a096578616d706c652e636f6d2009200d0a49662d4e6f6e652d4d617463683a20092022763122090d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a206578616d706c652e636f6d200d0a0d0a --splits 14,69,109",
-      "findings": [
-        {
-          "requirement": "HTTP-RESPONSE-304-FIELDS",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §15.4.5",
-          "message": "the response lacks the application's content-length field",
-          "expected": "content-length: 5",
-          "observed": "(absent)"
         }
       ]
     },
@@ -2832,9 +2715,9 @@
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §15.3.6",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"hello\""
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -2884,9 +2767,9 @@
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §15.3.6",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"hello\""
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -2912,13 +2795,13 @@
       "reproduce": "bundle exec rack-proof run --server verilith --input-hex 474554202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d20200d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a2009206578616d706c652e636f6d200d0a0d0a --splits 41,47,87",
       "findings": [
         {
-          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "source": "RFC 9110 §15.3.6",
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"hello\""
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -2948,9 +2831,9 @@
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §15.3.6",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"hello\""
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -3060,9 +2943,9 @@
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §15.3.6",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"hello\""
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -3072,30 +2955,6 @@
           "message": "the 205 (Reset Content) response carries content",
           "expected": "no content (zero-length body)",
           "observed": "hello"
-        }
-      ]
-    },
-    {
-      "scenario": "generated/20261202/536",
-      "input_hex": "474554202f666972737420485454502f312e310d0a486f73743a6578616d706c652e636f6d0d0a49662d4e6f6e652d4d617463683a2020227631222009200d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a096578616d706c652e636f6d0d0a0d0a",
-      "splits": [
-        20,
-        28,
-        59,
-        86
-      ],
-      "connections": 1,
-      "known": false,
-      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 474554202f666972737420485454502f312e310d0a486f73743a6578616d706c652e636f6d0d0a49662d4e6f6e652d4d617463683a2020227631222009200d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a096578616d706c652e636f6d0d0a0d0a --splits 20,28,59,86",
-      "findings": [
-        {
-          "requirement": "HTTP-RESPONSE-304-FIELDS",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §15.4.5",
-          "message": "the response lacks the application's content-length field",
-          "expected": "content-length: 5",
-          "observed": "(absent)"
         }
       ]
     },
@@ -3113,13 +2972,13 @@
       "reproduce": "bundle exec rack-proof run --server verilith --input-hex 48454144202f42462f72492436652f78747437323f593d6a20485454502f312e310d0a0d0a --splits 4,21,25,36",
       "findings": [
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "Bad Request"
         }
       ]
     },
@@ -3136,9 +2995,9 @@
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §15.3.6",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"hello\""
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -3153,16 +3012,15 @@
     }
   ],
   "recommendations": {
-    "HTTP-RESPONSE-CONTENT-TYPE": 425,
-    "HTTP-LINGERING-CLOSE": 5,
+    "HTTP-RESPONSE-CONTENT-TYPE": 410,
+    "HTTP-LINGERING-CLOSE": 3,
     "HTTP-PERSISTENT-CONNECTIONS": 2,
     "HTTP-1.0-POST-CONTENT-LENGTH": 7,
     "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
     "HTTP-TRANSFER-CODING-UNKNOWN": 1,
     "HTTP-VERSION-MAJOR": 8,
     "HTTP-REQUEST-TARGET-INVALID": 21,
-    "HTTP-TARGET-USERINFO": 6,
-    "HTTP-MALFORMED-CLOSE": 1
+    "HTTP-TARGET-USERINFO": 6
   },
   "recommendation_scenarios": {
     "HTTP-1.0-BODY-CONTENT-LENGTH": [
@@ -3178,14 +3036,9 @@
       "generated/20261202/599"
     ],
     "HTTP-LINGERING-CLOSE": [
-      "connection/close-uppercase-sequential",
-      "connection/error-with-unread-octets",
-      "generated/20261202/110",
-      "generated/20261202/246",
-      "generated/20261202/544"
-    ],
-    "HTTP-MALFORMED-CLOSE": [
-      "generated/20261202/83"
+      "connection/close-keep-alive-list-sequential",
+      "connection/close-ows-sequential",
+      "connection/error-with-unread-octets"
     ],
     "HTTP-PERSISTENT-CONNECTIONS": [
       "connection/rejected-then-get",
@@ -3324,7 +3177,6 @@
       "http11/absolute-form-without-host",
       "http11/version-0.9",
       "regressions/puma-duplicate-host",
-      "responses/205-app-content-length-and-body",
       "security/nul-in-target",
       "security/escape-in-target",
       "security/del-in-target",
@@ -3568,7 +3420,6 @@
       "generated/20261202/130",
       "generated/20261202/135",
       "generated/20261202/142",
-      "generated/20261202/149",
       "generated/20261202/151",
       "generated/20261202/166",
       "generated/20261202/177",
@@ -3577,11 +3428,9 @@
       "generated/20261202/198",
       "generated/20261202/203",
       "generated/20261202/214",
-      "generated/20261202/223",
       "generated/20261202/225",
       "generated/20261202/237",
       "generated/20261202/242",
-      "generated/20261202/249",
       "generated/20261202/255",
       "generated/20261202/257",
       "generated/20261202/267",
@@ -3591,29 +3440,20 @@
       "generated/20261202/302",
       "generated/20261202/313",
       "generated/20261202/317",
-      "generated/20261202/321",
-      "generated/20261202/327",
-      "generated/20261202/338",
       "generated/20261202/339",
       "generated/20261202/347",
       "generated/20261202/361",
       "generated/20261202/366",
       "generated/20261202/377",
       "generated/20261202/380",
-      "generated/20261202/381",
       "generated/20261202/382",
       "generated/20261202/384",
-      "generated/20261202/385",
       "generated/20261202/386",
       "generated/20261202/395",
       "generated/20261202/408",
-      "generated/20261202/420",
       "generated/20261202/438",
-      "generated/20261202/442",
-      "generated/20261202/450",
       "generated/20261202/455",
       "generated/20261202/456",
-      "generated/20261202/463",
       "generated/20261202/465",
       "generated/20261202/466",
       "generated/20261202/467",
@@ -3624,7 +3464,6 @@
       "generated/20261202/490",
       "generated/20261202/504",
       "generated/20261202/506",
-      "generated/20261202/531",
       "generated/20261202/532",
       "generated/20261202/535",
       "generated/20261202/537",
@@ -3633,7 +3472,6 @@
       "generated/20261202/557",
       "generated/20261202/565",
       "generated/20261202/582",
-      "generated/20261202/591",
       "generated/20261202/597"
     ],
     "HTTP-TARGET-USERINFO": [
@@ -3804,18 +3642,18 @@
     "server_version": "0.1.0 (verilith-http 0.1.0)",
     "scope": "http",
     "scenarios": 1500,
-    "passed": 1235,
-    "failed": 130,
+    "passed": 1241,
+    "failed": 124,
     "unsupported": 135,
     "requirements": {
       "total": 107,
-      "passed": 91,
-      "violated": 16,
+      "passed": 96,
+      "violated": 11,
       "categories": {
         "http": {
           "total": 88,
-          "passed": 74,
-          "violated": 14
+          "passed": 78,
+          "violated": 10
         },
         "rack": {
           "total": null,
@@ -3824,21 +3662,17 @@
         },
         "security": {
           "total": 19,
-          "passed": 17,
-          "violated": 2
+          "passed": 18,
+          "violated": 1
         }
       }
     },
     "category_failures": {
-      "http": 121,
+      "http": 116,
       "rack": 0,
-      "security": 9
+      "security": 8
     },
     "violated": {
-      "HTTP-CLOSE-AFTER-CLOSE-SENT": {
-        "count": 3,
-        "category": "http"
-      },
       "HTTP-CONNECT-REJECT-CLOSE": {
         "count": 24,
         "category": "http"
@@ -3855,6 +3689,10 @@
         "count": 1,
         "category": "http"
       },
+      "HTTP-HEAD-NO-CONTENT": {
+        "count": 5,
+        "category": "http"
+      },
       "HTTP-HOST-INVALID": {
         "count": 42,
         "category": "http"
@@ -3863,24 +3701,8 @@
         "count": 3,
         "category": "http"
       },
-      "HTTP-OCTET-PARSING": {
-        "count": 1,
-        "category": "http"
-      },
       "HTTP-RESPONSE-205-NO-CONTENT": {
         "count": 15,
-        "category": "http"
-      },
-      "HTTP-RESPONSE-304-FIELDS": {
-        "count": 6,
-        "category": "http"
-      },
-      "HTTP-RESPONSE-405-ALLOW": {
-        "count": 1,
-        "category": "http"
-      },
-      "HTTP-RESPONSE-SYNTAX": {
-        "count": 1,
         "category": "http"
       },
       "HTTP-TARGET-ABSOLUTE-FORM": {
@@ -3894,20 +3716,15 @@
       "SEC-FIELD-NAME-UNDERSCORE": {
         "count": 8,
         "category": "security"
-      },
-      "SEC-FIELD-VALUE-CONTROL": {
-        "count": 1,
-        "category": "security"
       }
     },
     "recommended": {
       "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
       "HTTP-1.0-POST-CONTENT-LENGTH": 7,
-      "HTTP-LINGERING-CLOSE": 5,
-      "HTTP-MALFORMED-CLOSE": 1,
+      "HTTP-LINGERING-CLOSE": 3,
       "HTTP-PERSISTENT-CONNECTIONS": 2,
       "HTTP-REQUEST-TARGET-INVALID": 21,
-      "HTTP-RESPONSE-CONTENT-TYPE": 420,
+      "HTTP-RESPONSE-CONTENT-TYPE": 405,
       "HTTP-TARGET-USERINFO": 6,
       "HTTP-TRANSFER-CODING-UNKNOWN": 1,
       "HTTP-VERSION-MAJOR": 8

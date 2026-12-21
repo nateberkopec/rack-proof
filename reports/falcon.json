@@ -21,7 +21,7 @@
       "known": 0
     },
     "security": {
-      "new": 60,
+      "new": 52,
       "known": 0
     }
   },
@@ -8975,15 +8975,6 @@
           "message": "the response is not permitted (HTTP major version other than 1)",
           "expected": "a response with status 505",
           "observed": "an incomplete response"
-        },
-        {
-          "requirement": "SEC-VERSION-MAJOR",
-          "category": "security",
-          "level": "must",
-          "source": "Rack Proof Security Policy (provisional) §7; cf. RFC 9110 §6.2",
-          "message": "a further response was sent",
-          "expected": "nothing more on the connection",
-          "observed": "an incomplete response"
         }
       ]
     },
@@ -11868,12 +11859,12 @@
           "observed": "(absent)"
         },
         {
-          "requirement": "SEC-RESPONSE-FIELD-INJECTION",
-          "category": "security",
+          "requirement": "RACK-RESPONSE-DELIVERED",
+          "category": "rack",
           "level": "must",
-          "source": "Rack Proof Security Policy (provisional) §18; cf. RFC 9110 §5.5; RFC 9110 §2.2",
+          "source": "Rack SPEC (rack 3.2.9), The Response; RFC 3875 §6.4",
           "message": "no complete response arrived",
-          "expected": "a response with status 500",
+          "expected": "a response with status 200",
           "observed": "an incomplete response"
         },
         {
@@ -11905,12 +11896,12 @@
           "observed": "(absent)"
         },
         {
-          "requirement": "SEC-RESPONSE-FIELD-INJECTION",
-          "category": "security",
+          "requirement": "RACK-RESPONSE-DELIVERED",
+          "category": "rack",
           "level": "must",
-          "source": "Rack Proof Security Policy (provisional) §18; cf. RFC 9110 §5.5; RFC 9110 §2.2",
+          "source": "Rack SPEC (rack 3.2.9), The Response; RFC 3875 §6.4",
           "message": "no complete response arrived",
-          "expected": "a response with status 500",
+          "expected": "a response with status 200",
           "observed": "an incomplete response"
         },
         {
@@ -11942,12 +11933,12 @@
           "observed": "(absent)"
         },
         {
-          "requirement": "SEC-RESPONSE-FIELD-INJECTION",
-          "category": "security",
+          "requirement": "RACK-RESPONSE-DELIVERED",
+          "category": "rack",
           "level": "must",
-          "source": "Rack Proof Security Policy (provisional) §18; cf. RFC 9110 §5.5; RFC 9110 §2.2",
+          "source": "Rack SPEC (rack 3.2.9), The Response; RFC 3875 §6.4",
           "message": "no complete response arrived",
-          "expected": "a response with status 500",
+          "expected": "a response with status 200",
           "observed": "an incomplete response"
         },
         {
@@ -11979,12 +11970,12 @@
           "observed": "(absent)"
         },
         {
-          "requirement": "SEC-RESPONSE-FIELD-INJECTION",
-          "category": "security",
+          "requirement": "RACK-RESPONSE-DELIVERED",
+          "category": "rack",
           "level": "must",
-          "source": "Rack Proof Security Policy (provisional) §18; cf. RFC 9110 §5.5; RFC 9110 §2.2",
+          "source": "Rack SPEC (rack 3.2.9), The Response; RFC 3875 §6.4",
           "message": "no complete response arrived",
-          "expected": "a response with status 500",
+          "expected": "a response with status 200",
           "observed": "an incomplete response"
         },
         {
@@ -12016,12 +12007,12 @@
           "observed": "(absent)"
         },
         {
-          "requirement": "SEC-RESPONSE-FIELD-INJECTION",
-          "category": "security",
+          "requirement": "RACK-RESPONSE-DELIVERED",
+          "category": "rack",
           "level": "must",
-          "source": "Rack Proof Security Policy (provisional) §18; cf. RFC 9110 §5.5; RFC 9110 §2.2",
+          "source": "Rack SPEC (rack 3.2.9), The Response; RFC 3875 §6.4",
           "message": "no complete response arrived",
-          "expected": "a response with status 500",
+          "expected": "a response with status 200",
           "observed": "an incomplete response"
         },
         {
@@ -12053,12 +12044,12 @@
           "observed": "(absent)"
         },
         {
-          "requirement": "SEC-RESPONSE-FIELD-INJECTION",
-          "category": "security",
+          "requirement": "RACK-RESPONSE-DELIVERED",
+          "category": "rack",
           "level": "must",
-          "source": "Rack Proof Security Policy (provisional) §18; cf. RFC 9110 §5.5; RFC 9110 §2.2",
+          "source": "Rack SPEC (rack 3.2.9), The Response; RFC 3875 §6.4",
           "message": "no complete response arrived",
-          "expected": "a response with status 500",
+          "expected": "a response with status 200",
           "observed": "an incomplete response"
         },
         {
@@ -12090,12 +12081,12 @@
           "observed": "(absent)"
         },
         {
-          "requirement": "SEC-RESPONSE-FIELD-INJECTION",
-          "category": "security",
+          "requirement": "RACK-RESPONSE-DELIVERED",
+          "category": "rack",
           "level": "must",
-          "source": "Rack Proof Security Policy (provisional) §18; cf. RFC 9110 §5.5; RFC 9110 §2.2",
+          "source": "Rack SPEC (rack 3.2.9), The Response; RFC 3875 §6.4",
           "message": "no complete response arrived",
-          "expected": "a response with status 500",
+          "expected": "a response with status 200",
           "observed": "an incomplete response"
         },
         {
@@ -12127,12 +12118,12 @@
           "observed": "(absent)"
         },
         {
-          "requirement": "SEC-RESPONSE-FIELD-INJECTION",
-          "category": "security",
+          "requirement": "RACK-RESPONSE-DELIVERED",
+          "category": "rack",
           "level": "must",
-          "source": "Rack Proof Security Policy (provisional) §18; cf. RFC 9110 §5.5; RFC 9110 §2.2",
+          "source": "Rack SPEC (rack 3.2.9), The Response; RFC 3875 §6.4",
           "message": "no complete response arrived",
-          "expected": "a response with status 500",
+          "expected": "a response with status 200",
           "observed": "an incomplete response"
         },
         {
@@ -13306,15 +13297,6 @@
           "message": "SERVER_PORT is absent",
           "expected": "a value matching /\\A[0-9]+\\z/",
           "observed": "(absent)"
-        },
-        {
-          "requirement": "HTTP-RESPONSE-304-FIELDS",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §15.4.5",
-          "message": "the response lacks the application's content-length field",
-          "expected": "content-length: 5",
-          "observed": "0"
         },
         {
           "requirement": "HTTP-RESPONSE-CONTENT-LENGTH-304",
@@ -29552,15 +29534,6 @@
           "observed": "(absent)"
         },
         {
-          "requirement": "HTTP-RESPONSE-304-FIELDS",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §15.4.5",
-          "message": "the response lacks the application's content-length field",
-          "expected": "content-length: 10",
-          "observed": "0"
-        },
-        {
           "requirement": "HTTP-DATE-ORIGIN",
           "category": "http",
           "level": "must",
@@ -31792,13 +31765,13 @@
           "observed": "(absent)"
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "Protocol::HTTP1::InvalidRequest"
         }
       ]
     },
@@ -32694,15 +32667,6 @@
           "message": "SERVER_PORT is absent",
           "expected": "a value matching /\\A[0-9]+\\z/",
           "observed": "(absent)"
-        },
-        {
-          "requirement": "HTTP-RESPONSE-304-FIELDS",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §15.4.5",
-          "message": "the response lacks the application's content-length field",
-          "expected": "content-length: 5",
-          "observed": "0"
         },
         {
           "requirement": "HTTP-DATE-ORIGIN",
@@ -36781,15 +36745,6 @@
       "reproduce": "bundle exec rack-proof run --server falcon --input-hex 48454144202f402f43426320485454502f312e310a4163636570742d4c616e67756167653a2020514770683163704fff0d0a686f73743a2009206578616d706c652e636f6d090d0a582d466f727761726465642d466f723a09734a3d6155200d0a436f6e6e656374696f6e3a20204262e96d61476a552009200d0a582d466f727761726465642d466f723a207a6a6147ff38452d200d0a582d55505045523a20092062484245786e282f48610d0a0d0a --splits 103,150,161,175",
       "findings": [
         {
-          "requirement": "HTTP-OCTET-PARSING",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §2.2",
-          "message": "the application was not invoked",
-          "expected": "one invocation",
-          "observed": "response with status 400"
-        },
-        {
           "requirement": "HTTP-DATE-ORIGIN",
           "category": "http",
           "level": "must",
@@ -36797,6 +36752,15 @@
           "message": "the response carries no Date field",
           "expected": "a Date field",
           "observed": "(absent)"
+        },
+        {
+          "requirement": "HTTP-HEAD-NO-CONTENT",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "Protocol::HTTP1::InvalidRequest"
         }
       ]
     },
@@ -36812,15 +36776,6 @@
       "reproduce": "bundle exec rack-proof run --server falcon --input-hex 48454144202f2e61782563332561392c2f6f2f38643f2c4e657837456a406269795f6474274420485454502f312e310a484f53543a20206578616d706c652e636f6d2009200d0a436f6e74656e742d547970653a09200d0a782d6c6f7765723a38676e410970315931090d0a417574686f72697a6174696f6e3a20092066e96e4c447375792f79200d0a436f6e74656e742d547970653a20092073200d0a0d0a --splits 11,154",
       "findings": [
         {
-          "requirement": "HTTP-OCTET-PARSING",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §2.2",
-          "message": "the application was not invoked",
-          "expected": "one invocation",
-          "observed": "response with status 400"
-        },
-        {
           "requirement": "HTTP-DATE-ORIGIN",
           "category": "http",
           "level": "must",
@@ -36828,6 +36783,15 @@
           "message": "the response carries no Date field",
           "expected": "a Date field",
           "observed": "(absent)"
+        },
+        {
+          "requirement": "HTTP-HEAD-NO-CONTENT",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "Protocol::HTTP1::InvalidRequest"
         }
       ]
     },
@@ -42525,15 +42489,6 @@
           "observed": "(absent)"
         },
         {
-          "requirement": "HTTP-RESPONSE-304-FIELDS",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §15.4.5",
-          "message": "the response lacks the application's content-length field",
-          "expected": "content-length: 2",
-          "observed": "0"
-        },
-        {
           "requirement": "HTTP-DATE-ORIGIN",
           "category": "http",
           "level": "must",
@@ -42837,15 +42792,6 @@
           "message": "SERVER_PORT is absent",
           "expected": "a value matching /\\A[0-9]+\\z/",
           "observed": "(absent)"
-        },
-        {
-          "requirement": "HTTP-RESPONSE-304-FIELDS",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §15.4.5",
-          "message": "the response lacks the application's content-length field",
-          "expected": "content-length: 5",
-          "observed": "0"
         },
         {
           "requirement": "HTTP-DATE-ORIGIN",
@@ -49143,15 +49089,6 @@
           "observed": "(absent)"
         },
         {
-          "requirement": "HTTP-RESPONSE-304-FIELDS",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §15.4.5",
-          "message": "the response lacks the application's content-length field",
-          "expected": "content-length: 5",
-          "observed": "0"
-        },
-        {
           "requirement": "HTTP-DATE-ORIGIN",
           "category": "http",
           "level": "must",
@@ -49543,13 +49480,13 @@
           "observed": "(absent)"
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-HEAD-NO-CONTENT",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "Protocol::HTTP1::BadHeader"
         }
       ]
     },
@@ -50840,15 +50777,6 @@
           "message": "SERVER_PORT is absent",
           "expected": "a value matching /\\A[0-9]+\\z/",
           "observed": "(absent)"
-        },
-        {
-          "requirement": "HTTP-RESPONSE-304-FIELDS",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §15.4.5",
-          "message": "the response lacks the application's content-length field",
-          "expected": "content-length: 5",
-          "observed": "0"
         },
         {
           "requirement": "HTTP-DATE-ORIGIN",
@@ -58919,15 +58847,6 @@
           "observed": "(absent)"
         },
         {
-          "requirement": "HTTP-RESPONSE-304-FIELDS",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §15.4.5",
-          "message": "the response lacks the application's content-length field",
-          "expected": "content-length: 5",
-          "observed": "0"
-        },
-        {
           "requirement": "HTTP-DATE-ORIGIN",
           "category": "http",
           "level": "must",
@@ -62341,7 +62260,7 @@
     "HTTP-CLIENT-CLOSE-HONORED": 5,
     "HTTP-HEAD-SAME-FIELDS": 3,
     "HTTP-LINGERING-CLOSE": 1,
-    "HTTP-MALFORMED-CLOSE": 33,
+    "HTTP-MALFORMED-CLOSE": 31,
     "HTTP-1.0-REQUEST-LINE-TOLERANT": 1,
     "HTTP-1.0-POST-CONTENT-LENGTH": 7,
     "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
@@ -62353,8 +62272,7 @@
     "HTTP-METHOD-NOT-IMPLEMENTED": 11,
     "HTTP-REQUEST-TARGET-INVALID": 30,
     "HTTP-TARGET-USERINFO": 6,
-    "HTTP-PERSISTENT-CONNECTIONS": 13,
-    "HTTP-RESPONSE-OPTIONS-ALLOW": 1
+    "HTTP-PERSISTENT-CONNECTIONS": 13
   },
   "recommendation_scenarios": {
     "HTTP-1.0-BODY-CONTENT-LENGTH": [
@@ -62455,10 +62373,8 @@
       "grammar/chunk_size/chunk_size_size_bad_char_2",
       "grammar/chunk_size/chunk_size_size_bad_char_3",
       "grammar/chunk_size/chunk_size_ext_semi_missing_delim",
-      "generated/20261202/83",
       "generated/20261202/116",
-      "generated/20261202/190",
-      "generated/20261202/360"
+      "generated/20261202/190"
     ],
     "HTTP-METHOD-NOT-IMPLEMENTED": [
       "http11/connect-authority-form",
@@ -62520,9 +62436,6 @@
       "generated/20261202/169",
       "generated/20261202/326"
     ],
-    "HTTP-RESPONSE-OPTIONS-ALLOW": [
-      "generated/20261202/214"
-    ],
     "HTTP-TARGET-USERINFO": [
       "http11/absolute-form-userinfo",
       "grammar/request_target/request_target_absolute_userinfo_present",
@@ -62583,8 +62496,8 @@
       "categories": {
         "http": {
           "total": 88,
-          "passed": 53,
-          "violated": 35
+          "passed": 52,
+          "violated": 36
         },
         "rack": {
           "total": 54,
@@ -62593,15 +62506,15 @@
         },
         "security": {
           "total": 19,
-          "passed": 12,
-          "violated": 7
+          "passed": 13,
+          "violated": 6
         }
       }
     },
     "category_failures": {
       "http": 1347,
       "rack": 977,
-      "security": 60
+      "security": 52
     },
     "violated": {
       "HTTP-1.0-CLOSE": {
@@ -62629,7 +62542,7 @@
         "category": "http"
       },
       "HTTP-CLOSE-AFTER-CLOSE-SENT": {
-        "count": 3,
+        "count": 1,
         "category": "http"
       },
       "HTTP-CONNECTION-CLOSE": {
@@ -62656,6 +62569,10 @@
         "count": 2,
         "category": "http"
       },
+      "HTTP-HEAD-NO-CONTENT": {
+        "count": 4,
+        "category": "http"
+      },
       "HTTP-HOST-INVALID": {
         "count": 45,
         "category": "http"
@@ -62677,7 +62594,7 @@
         "category": "http"
       },
       "HTTP-OCTET-PARSING": {
-        "count": 82,
+        "count": 80,
         "category": "http"
       },
       "HTTP-RESPONSE-206-FIELDS": {
@@ -62685,7 +62602,7 @@
         "category": "http"
       },
       "HTTP-RESPONSE-304-FIELDS": {
-        "count": 9,
+        "count": 2,
         "category": "http"
       },
       "HTTP-RESPONSE-CONTENT-LENGTH-304": {
@@ -62785,7 +62702,7 @@
         "category": "rack"
       },
       "RACK-RESPONSE-DELIVERED": {
-        "count": 54,
+        "count": 62,
         "category": "rack"
       },
       "RACK-RESPONSE-FINISHED-ERROR": {
@@ -62828,10 +62745,6 @@
         "count": 13,
         "category": "security"
       },
-      "SEC-RESPONSE-FIELD-INJECTION": {
-        "count": 8,
-        "category": "security"
-      },
       "SEC-RESPONSE-STATUS-INVALID": {
         "count": 1,
         "category": "security"
@@ -62856,11 +62769,10 @@
       "HTTP-HEAD-SAME-FIELDS": 3,
       "HTTP-LEADING-EMPTY-LINE": 3,
       "HTTP-LINGERING-CLOSE": 1,
-      "HTTP-MALFORMED-CLOSE": 33,
+      "HTTP-MALFORMED-CLOSE": 31,
       "HTTP-METHOD-NOT-IMPLEMENTED": 11,
       "HTTP-PERSISTENT-CONNECTIONS": 13,
       "HTTP-REQUEST-TARGET-INVALID": 30,
-      "HTTP-RESPONSE-OPTIONS-ALLOW": 1,
       "HTTP-TARGET-USERINFO": 6,
       "HTTP-TRANSFER-CODING-UNKNOWN": 1,
       "RACK-RESPONSE-PROTOCOL-UPGRADE": 7,

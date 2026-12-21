@@ -13,7 +13,7 @@
   },
   "categories": {
     "http": {
-      "new": 609,
+      "new": 610,
       "known": 0
     },
     "rack": {
@@ -3133,9 +3133,9 @@
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §15.3.6",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"hello\""
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -3344,6 +3344,15 @@
           "observed": "\"helloHTTP/\""
         },
         {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response body is longer than Content-Length",
+          "expected": "10 octets",
+          "observed": "159 octets"
+        },
+        {
           "requirement": "HTTP-PIPELINE-ORDER",
           "category": "http",
           "level": "must",
@@ -3409,22 +3418,13 @@
           "observed": "\"world\""
         },
         {
-          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "requirement": "HTTP-RESPONSE-SYNTAX",
           "category": "http",
           "level": "must",
-          "source": "RFC 9112 §9.6",
-          "message": "the server went on after a response with the close option",
-          "expected": "nothing more on the connection",
-          "observed": "a further invocation or response"
-        },
-        {
-          "requirement": "HTTP-CONNECTION-CLOSE",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §9.6; RFC 9110 §5.5",
-          "message": "a further response was sent",
-          "expected": "nothing more on the connection",
-          "observed": "an incomplete response"
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response body is longer than Content-Length",
+          "expected": "5 octets",
+          "observed": "10 octets"
         }
       ]
     },
@@ -3444,6 +3444,15 @@
           "message": "octets of the application's body follow the content its Content-Length declared",
           "expected": "nothing but the next response",
           "observed": "\"world\""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response body is longer than Content-Length",
+          "expected": "5 octets",
+          "observed": "10 octets"
         }
       ]
     },
@@ -3463,6 +3472,15 @@
           "message": "octets of the application's body follow the content its Content-Length declared",
           "expected": "nothing but the next response",
           "observed": "\"worldHTTP/1.1 200 OK\\r\\ncontent-type: text\""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response body is longer than Content-Length",
+          "expected": "5 octets",
+          "observed": "164 octets"
         },
         {
           "requirement": "HTTP-PIPELINE-ORDER",
@@ -9409,13 +9427,13 @@
       "reproduce": "bundle exec rack-proof run --server node --input-hex 44454c455445202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a2009206578616d706c652e636f6d200d0a0d0a --splits 65",
       "findings": [
         {
-          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "requirement": "HTTP-NO-CONTENT-STATUS",
           "category": "http",
           "level": "must",
-          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "204"
+          "source": "RFC 9112 §6.3; RFC 9110 §8.6; RFC 9112 §6.1; RFC 1945 §7.2",
+          "message": "the response carries content-length",
+          "expected": "no content-length field",
+          "observed": "2abc"
         },
         {
           "requirement": "HTTP-RESPONSE-SYNTAX",
@@ -10164,9 +10182,18 @@
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §15.3.6",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"helloHTTP/\""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response body is longer than Content-Length",
+          "expected": "10 octets",
+          "observed": "158 octets"
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -10846,9 +10873,9 @@
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §15.3.6",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"hello\""
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -10927,6 +10954,15 @@
           "message": "the response body is not the application's",
           "expected": "\"hello\"",
           "observed": "\"helloHTTP/\""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response body is longer than Content-Length",
+          "expected": "10 octets",
+          "observed": "158 octets"
         },
         {
           "requirement": "HTTP-PIPELINE-ORDER",
@@ -11142,9 +11178,18 @@
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §15.3.6",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"he\""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response body is longer than Content-Length",
+          "expected": "2 octets",
+          "observed": "158 octets"
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -11696,9 +11741,9 @@
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §15.3.6",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"hello\""
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -11729,9 +11774,9 @@
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §15.3.6",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"hello\""
         },
         {
           "requirement": "HTTP-RESPONSE-NO-CONTENT-LENGTH-WITH-TE",
@@ -11799,9 +11844,9 @@
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §15.3.6",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"hello\""
         },
         {
           "requirement": "HTTP-RESPONSE-NO-CONTENT-LENGTH-WITH-TE",
@@ -12102,9 +12147,9 @@
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §15.3.6",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"hello\""
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -12325,6 +12370,15 @@
           "observed": "\"lloHTTP/1.1 200 OK\\r\\ncontent-type: text/p\""
         },
         {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response body is longer than Content-Length",
+          "expected": "2 octets",
+          "observed": "158 octets"
+        },
+        {
           "requirement": "HTTP-PIPELINE-ORDER",
           "category": "http",
           "level": "must",
@@ -12510,9 +12564,18 @@
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §15.3.6",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"he\""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response body is longer than Content-Length",
+          "expected": "2 octets",
+          "observed": "158 octets"
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -12755,9 +12818,9 @@
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §15.3.6",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"hello\""
         },
         {
           "requirement": "HTTP-RESPONSE-NO-CONTENT-LENGTH-WITH-TE",
@@ -13005,9 +13068,18 @@
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §15.3.6",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"he\""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response body is longer than Content-Length",
+          "expected": "2 octets",
+          "observed": "158 octets"
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -13629,6 +13701,15 @@
           "observed": "\"lloHTTP/1.1 200 OK\\r\\ncontent-type: text/p\""
         },
         {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response body is longer than Content-Length",
+          "expected": "2 octets",
+          "observed": "158 octets"
+        },
+        {
           "requirement": "HTTP-PIPELINE-ORDER",
           "category": "http",
           "level": "must",
@@ -13985,6 +14066,15 @@
           "observed": "\"lloHTTP/1.1 200 OK\\r\\ncontent-type: text/p\""
         },
         {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response body is longer than Content-Length",
+          "expected": "2 octets",
+          "observed": "158 octets"
+        },
+        {
           "requirement": "HTTP-PIPELINE-ORDER",
           "category": "http",
           "level": "must",
@@ -14119,9 +14209,18 @@
           "category": "http",
           "level": "must",
           "source": "RFC 9110 §15.3.6",
-          "message": "the response status is not a 5xx server error",
-          "expected": "5xx",
-          "observed": "205"
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"helloHTTP/\""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response body is longer than Content-Length",
+          "expected": "10 octets",
+          "observed": "158 octets"
         },
         {
           "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
@@ -14394,9 +14493,9 @@
     }
   ],
   "recommendations": {
-    "HTTP-ERROR-RESPONSE-EXPLANATION": 419,
+    "HTTP-ERROR-RESPONSE-EXPLANATION": 409,
     "HTTP-RESPONSE-LENGTH-DELIMITED": 310,
-    "HTTP-RESPONSE-CONTENT-LENGTH-KNOWN": 98,
+    "HTTP-RESPONSE-CONTENT-LENGTH-KNOWN": 110,
     "HTTP-LINGERING-CLOSE": 1,
     "HTTP-1.0-POST-CONTENT-LENGTH": 7,
     "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
@@ -14405,7 +14504,6 @@
     "HTTP-VERSION-MAJOR": 4,
     "HTTP-REQUEST-TARGET-INVALID": 20,
     "HTTP-TARGET-USERINFO": 6,
-    "HTTP-RESPONSE-CONTENT-TYPE": 12,
     "HTTP-PERSISTENT-CONNECTIONS": 7
   },
   "recommendation_scenarios": {
@@ -14428,11 +14526,9 @@
     "HTTP-ERROR-RESPONSE-EXPLANATION": [
       "concurrent/mixed-outcomes",
       "connection/http12-persistent",
-      "connection/rejected-then-get",
       "connection/te-cl-smuggled-get",
       "connection/te-cl-poison-byte",
       "connection/body-short-then-half-close",
-      "connection/error-with-unread-octets",
       "connection/cl-te-smuggled-get",
       "connection/cl-te-vtab-desync",
       "connection/cl-te-obs-fold-desync",
@@ -14529,14 +14625,6 @@
       "http11/authority-form-not-connect",
       "http11/version-1.2",
       "http11/non-ascii-url",
-      "rack/response-field-crlf-injects-field",
-      "rack/response-field-crlf-injects-response",
-      "rack/response-field-bare-lf",
-      "rack/response-field-bare-cr",
-      "rack/response-field-nul",
-      "rack/response-field-name-with-space",
-      "rack/response-field-name-with-colon",
-      "rack/response-field-name-with-crlf",
       "rack/response-status-99",
       "rack/response-status-1000",
       "security/nul-in-target",
@@ -14885,11 +14973,14 @@
       "connection/http10-default-close",
       "connection/http10-keep-alive",
       "connection/http10-te-keep-alive-closes",
+      "connection/rejected-then-get",
       "connection/http10-post-keep-alive",
+      "connection/error-with-unread-octets",
       "http10/simple-get",
       "http10/with-host",
       "http10/with-fields",
       "http10/keep-alive",
+      "http10/duplicate-host",
       "http10/upgrade-ignored",
       "http10/post-without-content-length",
       "http10/put-body-without-content-length",
@@ -14897,9 +14988,14 @@
       "http10/transfer-encoding",
       "http10/body-content-length",
       "http11/connection-empty-element",
+      "http11/missing-version",
+      "http11/version-2",
+      "http11/version-0.9",
+      "regressions/puma-duplicate-host",
       "responses/http10-unknown-length",
       "responses/http10-expect-continue",
       "responses/http10-empty-body",
+      "security/version-major-2",
       "grammar/http_version/http_version_minor_boundary_0",
       "grammar/content_length/content_length_boundary_0",
       "generated/20261202/4",
@@ -14941,8 +15037,10 @@
       "generated/20261202/351",
       "generated/20261202/362",
       "generated/20261202/372",
+      "generated/20261202/377",
       "generated/20261202/383",
       "generated/20261202/399",
+      "generated/20261202/400",
       "generated/20261202/406",
       "generated/20261202/407",
       "generated/20261202/409",
@@ -14959,6 +15057,7 @@
       "generated/20261202/488",
       "generated/20261202/492",
       "generated/20261202/493",
+      "generated/20261202/503",
       "generated/20261202/505",
       "generated/20261202/510",
       "generated/20261202/514",
@@ -14968,26 +15067,13 @@
       "generated/20261202/535",
       "generated/20261202/547",
       "generated/20261202/553",
+      "generated/20261202/557",
       "generated/20261202/564",
       "generated/20261202/574",
       "generated/20261202/587",
       "generated/20261202/592",
       "generated/20261202/594",
       "generated/20261202/599"
-    ],
-    "HTTP-RESPONSE-CONTENT-TYPE": [
-      "responses/205-app-content-length-and-body",
-      "generated/20261202/149",
-      "generated/20261202/223",
-      "generated/20261202/249",
-      "generated/20261202/321",
-      "generated/20261202/327",
-      "generated/20261202/338",
-      "generated/20261202/381",
-      "generated/20261202/420",
-      "generated/20261202/442",
-      "generated/20261202/463",
-      "generated/20261202/591"
     ],
     "HTTP-RESPONSE-LENGTH-DELIMITED": [
       "connection/close-uppercase-pipelined",
@@ -15470,13 +15556,13 @@
     "unsupported": 135,
     "requirements": {
       "total": 107,
-      "passed": 80,
-      "violated": 27,
+      "passed": 81,
+      "violated": 26,
       "categories": {
         "http": {
           "total": 88,
-          "passed": 65,
-          "violated": 23
+          "passed": 66,
+          "violated": 22
         },
         "rack": {
           "total": null,
@@ -15491,7 +15577,7 @@
       }
     },
     "category_failures": {
-      "http": 609,
+      "http": 610,
       "rack": 0,
       "security": 37
     },
@@ -15509,11 +15595,7 @@
         "category": "http"
       },
       "HTTP-CLOSE-AFTER-CLOSE-SENT": {
-        "count": 18,
-        "category": "http"
-      },
-      "HTTP-CONNECTION-CLOSE": {
-        "count": 1,
+        "count": 17,
         "category": "http"
       },
       "HTTP-DATE-ORIGIN": {
@@ -15553,7 +15635,7 @@
         "category": "http"
       },
       "HTTP-RESPONSE-SYNTAX": {
-        "count": 17,
+        "count": 19,
         "category": "http"
       },
       "HTTP-RESPONSE-TE-NEGOTIATED": {
@@ -15609,12 +15691,11 @@
       "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
       "HTTP-1.0-POST-CONTENT-LENGTH": 7,
       "HTTP-COMPRESSION-CODING-PARAMS": 2,
-      "HTTP-ERROR-RESPONSE-EXPLANATION": 414,
+      "HTTP-ERROR-RESPONSE-EXPLANATION": 404,
       "HTTP-LINGERING-CLOSE": 1,
       "HTTP-PERSISTENT-CONNECTIONS": 7,
       "HTTP-REQUEST-TARGET-INVALID": 20,
-      "HTTP-RESPONSE-CONTENT-LENGTH-KNOWN": 98,
-      "HTTP-RESPONSE-CONTENT-TYPE": 12,
+      "HTTP-RESPONSE-CONTENT-LENGTH-KNOWN": 110,
       "HTTP-RESPONSE-LENGTH-DELIMITED": 310,
       "HTTP-TARGET-USERINFO": 6,
       "HTTP-TRANSFER-CODING-UNKNOWN": 1,
