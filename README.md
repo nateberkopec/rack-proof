@@ -19,14 +19,16 @@ Everything in between can be a black box, and we can still write a lot of tests 
 
 - **Lean 4 oracle:** A complete implementation of a Rack application server in Lean 4, created from the RFCs and Rack spec.
 - **Rack server tests:** Compares Ruby Rack servers against the oracle to find bugs.
-- **Differential test suite:** Compares the oracle against popular Rack servers and HTTP parsers (`hyper`, Go, `nginx`) to make sure we've formalized the source specifications correctly.
+- **Differential test suite:** Checks the oracle against Rack servers and five HTTP-only probes (Node.js, Go, Hyper, NGINX, and [Verilith](https://docs.rs/verilith-server/latest/verilith_server/)) to catch mistakes in the formalization.
 
 ## We publish the results!
 
-Conformance results for Puma, Falcon, Pitchfork, Raptor, Node.js, Go, Hyper, and NGINX are published daily and on every push to `main`, using the latest compatible releases.
+We publish conformance results for Puma, Falcon, Pitchfork, Raptor, and the five HTTP-only probes daily and on every push to `main`, using the latest compatible releases.
 
 - [Human-readable report](https://nateberkopec.github.io/rack-proof/)
 - [Machine-readable JSON](https://nateberkopec.github.io/rack-proof/results.json)
+
+Run `bundle exec rake report:verilith` to write `tmp/reports/verilith.json`. Verilith sets response framing from the body, so the probe omits app-supplied `Content-Length` and `Transfer-Encoding` fields when calling the server API.
 
 ## How do we formalize an RFC?
 

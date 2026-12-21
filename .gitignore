@@ -5,5 +5,5 @@
 /RESULTS.md
 /tmp-results.md
 /vendor/
-/probes/hyper/target/
+/probes/*/target/
 /web/node_modules/
