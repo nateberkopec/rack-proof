@@ -1,0 +1,114 @@
+name: Pages PR preview
+
+# Builds and publishes a live GitHub Pages preview for pull requests at
+# https://<owner>.github.io/<repo>/pr-preview/pr-<number>/ on the gh-pages
+# branch, and removes the preview automatically when the PR is closed.
+# Reuses the latest published server reports from the live site so previews
+# build in ~1-2 minutes without re-running all 8 conformance suites.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+    paths:
+      - "web/**"
+      - "docs/**"
+      - "lib/rack_proof/spec_viewer.rb"
+      - "lib/rack_proof/site_nav.rb"
+      - "lib/rack_proof/report.rb"
+      - "lib/rack_proof/scope_manifest.rb"
+      - "script/build-spec-viewer"
+      - ".github/workflows/pages-preview.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: pages-preview-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BUNDLE_PATH: vendor/bundle
+    steps:
+      - name: Checkout PR head
+        if: github.event.action != 'closed'
+        uses: actions/checkout@v4
+
+      - name: Setup toolchains
+        if: github.event.action != 'closed'
+        uses: jdx/mise-action@v2
+
+      - name: Cache Lean build
+        if: github.event.action != 'closed'
+        uses: actions/cache@v4
+        with:
+          path: formal/.lake
+          key: lake-${{ runner.os }}-${{ hashFiles('mise.toml', 'formal/lakefile.toml') }}-${{ hashFiles('formal/**/*.lean') }}
+          restore-keys: lake-${{ runner.os }}-${{ hashFiles('mise.toml', 'formal/lakefile.toml') }}-
+
+      - name: Cache Ruby gems
+        if: github.event.action != 'closed'
+        uses: actions/cache@v4
+        with:
+          path: vendor/bundle
+          key: gems-${{ runner.os }}-${{ hashFiles('mise.toml', 'Gemfile.lock') }}
+
+      - name: Install gems
+        if: github.event.action != 'closed'
+        run: bundle install --jobs 4
+
+      - name: Build Lean oracle
+        if: github.event.action != 'closed'
+        run: bundle exec rake oracle
+
+      - name: Install web dependencies
+        if: github.event.action != 'closed'
+        run: npm --prefix web install --no-audit --no-fund
+
+      - name: Fetch latest published conformance reports
+        if: github.event.action != 'closed'
+        run: |
+          mkdir -p tmp/reports tmp/site/reports
+          SITE_URL="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
+          for server in puma falcon pitchfork raptor node go hyper nginx; do
+            if curl -fsSL "$SITE_URL/reports/${server}.json" -o "tmp/reports/${server}.json"; then
+              cp "tmp/reports/${server}.json" "tmp/site/reports/${server}.json"
+            else
+              rm -f "tmp/reports/${server}.json"
+            fi
+          done
+          curl -fsSL "$SITE_URL/RESULTS.md" -o tmp/site/RESULTS.md || rm -f tmp/site/RESULTS.md
+          curl -fsSL "$SITE_URL/results.json" -o tmp/site/results.json || rm -f tmp/site/results.json
+
+      - name: Build preview site
+        if: github.event.action != 'closed'
+        run: |
+          PR_NUM="${{ github.event.pull_request.number }}"
+          if [ -n "$PR_NUM" ]; then
+            BASE="/${{ github.event.repository.name }}/pr-preview/pr-${PR_NUM}/"
+          else
+            BASE="/${{ github.event.repository.name }}/"
+          fi
+          REF="${{ github.event.pull_request.head.sha || github.sha }}"
+          bundle exec ruby script/build-spec-viewer -r tmp/reports --ref "$REF" --base "$BASE"
+          touch tmp/site/.nojekyll
+
+      - name: Upload preview artifact
+        if: github.event.action != 'closed'
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-preview
+          path: tmp/site/
+
+      - name: Deploy PR preview to gh-pages
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: rossjrw/pr-preview-action@v1
+        with:
+          source-dir: tmp/site
+          preview-branch: gh-pages
+          umbrella-dir: pr-preview
+          action: auto

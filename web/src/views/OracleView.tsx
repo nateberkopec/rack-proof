@@ -421,7 +421,8 @@ export function OracleView({ route, manifest, rules, onNavigate, onOpenPalette }
               Rack env contract
               <span class="oracle-block-count">{v.env.length} keys</span>
             </h3>
-            <table class="env-table">
+            <div class="table-wrap">
+              <table class="env-table">
               <thead>
                 <tr>
                   <th>Key</th>
@@ -455,6 +456,7 @@ export function OracleView({ route, manifest, rules, onNavigate, onOpenPalette }
                 })}
               </tbody>
             </table>
+            </div>
           </div>
         )}
 
@@ -556,6 +558,22 @@ export function OracleView({ route, manifest, rules, onNavigate, onOpenPalette }
     </span>
   );
 
+  const [respOpenMobile, setRespOpenMobile] = useState(
+    () =>
+      Boolean(
+        route.status !== undefined ||
+          route.body ||
+          (route.headers && route.headers.length > 0) ||
+          route.readsBody === false,
+      ),
+  );
+
+  const hasCustomResp =
+    (respStatus.trim() !== "" && respStatus.trim() !== "200") ||
+    respHeaders.trim() !== "" ||
+    respBody !== "" ||
+    !respReads;
+
   return (
     <div class="app-shell">
       <SiteNav active="oracle" onNavigate={onNavigate} onOpenPalette={onOpenPalette} trailing={engineTrailing} />
@@ -567,9 +585,12 @@ export function OracleView({ route, manifest, rules, onNavigate, onOpenPalette }
         <div class="oracle-workbench">
           <section class="oracle-composer">
             <div class="oracle-preset-row">
-              <label class="oracle-label" for="oracle-preset">
-                Preset or rule probe
-              </label>
+              <div class="oracle-preset-head">
+                <label class="oracle-label" for="oracle-preset">
+                  Preset or rule probe
+                </label>
+                <span class="oracle-mobile-status">{engineTrailing}</span>
+              </div>
               <select
                 id="oracle-preset"
                 class="oracle-select"
@@ -706,12 +727,26 @@ export function OracleView({ route, manifest, rules, onNavigate, onOpenPalette }
               )}
             </div>
 
-            <div class="rack-resp-card">
+            <div class={`rack-resp-card${respOpenMobile || hasCustomResp ? " is-expanded" : ""}`}>
               <div class="rack-resp-bar">
-                <span class="rack-resp-title">Rack app response</span>
                 <button
                   type="button"
-                  class="oracle-tool-btn"
+                  class="rack-resp-toggle"
+                  aria-expanded={respOpenMobile || hasCustomResp}
+                  onClick={() => setRespOpenMobile((o) => !o)}
+                >
+                  <span class="rack-resp-title">Rack app response</span>
+                  <span class="rack-resp-summary">
+                    {respStatus || "200"} · {respHeaders.trim() ? "custom headers" : "{}"} ·{" "}
+                    {respBody ? `"${respBody.slice(0, 12)}"` : '[""]'}
+                  </span>
+                  <span class="rack-resp-caret" aria-hidden="true">
+                    {respOpenMobile || hasCustomResp ? "▾" : "▸"}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  class="oracle-tool-btn rack-resp-reset"
                   onClick={() => {
                     setRespStatus("200");
                     setRespHeaders("");
@@ -723,6 +758,7 @@ export function OracleView({ route, manifest, rules, onNavigate, onOpenPalette }
                   Reset
                 </button>
               </div>
+              <div class="rack-resp-collapsible">
               <div class="rack-resp-code">
                 <div class="rack-punct">[</div>
                 <div class="rack-resp-row">
@@ -833,6 +869,7 @@ export function OracleView({ route, manifest, rules, onNavigate, onOpenPalette }
                   />
                   App reads request body
                 </label>
+              </div>
               </div>
             </div>
           </section>

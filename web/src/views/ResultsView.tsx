@@ -237,7 +237,7 @@ export function ResultsView({ route, manifest, rules, onNavigate, onOpenPalette 
               ))}
             </div>
 
-            <div class="table-wrap">
+            <div class="table-wrap results-desktop-table">
               <table class="results-table">
                 <thead>
                   <tr>
@@ -288,6 +288,65 @@ export function ResultsView({ route, manifest, rules, onNavigate, onOpenPalette 
                   })}
                 </tbody>
               </table>
+            </div>
+
+            <div class="server-cards">
+              {visibleServers.map((s) => {
+                const reqs = s.requirements;
+                const pctNum =
+                  reqs && reqs.total && reqs.passed !== null
+                    ? Math.round((reqs.passed * 100) / reqs.total)
+                    : null;
+                return (
+                  <div key={s.server} class="server-card">
+                    <div class="server-card-head">
+                      <div class="server-card-title">
+                        <strong>{s.server}</strong>
+                        {s.version && <code class="server-card-version">{s.version}</code>}
+                      </div>
+                      <div class="server-card-score">
+                        {reqs && reqs.total !== null ? (
+                          <>
+                            <strong>
+                              {reqs.passed}/{reqs.total}
+                            </strong>
+                            {pctNum !== null && <span class="server-card-pct">{pctNum}%</span>}
+                          </>
+                        ) : (
+                          `${Object.keys(s.violated).length} violated`
+                        )}
+                      </div>
+                    </div>
+                    {pctNum !== null && (
+                      <div class="server-card-bar" aria-hidden="true">
+                        <div
+                          class={`server-card-bar-fill${pctNum >= 95 ? " is-high" : ""}`}
+                          style={`width:${pctNum}%`}
+                        />
+                      </div>
+                    )}
+                    <div class="server-card-cats">
+                      <span class="server-card-cat">
+                        <span class="server-card-cat-label">HTTP</span>
+                        {renderCategoryBadge(s, "http")}
+                      </span>
+                      <span class="server-card-cat">
+                        <span class="server-card-cat-label">Rack</span>
+                        {renderCategoryBadge(s, "rack")}
+                      </span>
+                      <span class="server-card-cat">
+                        <span class="server-card-cat-label">Security</span>
+                        {renderCategoryBadge(s, "security")}
+                      </span>
+                    </div>
+                    <div class="server-card-meta">
+                      <span>{s.scenarios ?? "—"} scenarios</span>
+                      <span>·</span>
+                      <span>{s.unsupported ?? "—"} unsupported</span>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
 
             <div class="results-filters" style="margin-top:1.5rem">
@@ -370,8 +429,8 @@ export function ResultsView({ route, manifest, rules, onNavigate, onOpenPalette 
                 <p class="results-section-note">
                   Numbers are failing scenarios for each violated requirement. Click any requirement ID to inspect its spec clause and Lean 4 proof.
                 </p>
-                <div class="table-wrap">
-                  <table class="results-table">
+                <div class="table-wrap results-desktop-table">
+                  <table class="results-table results-matrix-table">
                     <thead>
                       <tr>
                         <th>Requirement</th>
@@ -429,6 +488,41 @@ export function ResultsView({ route, manifest, rules, onNavigate, onOpenPalette 
                     </tbody>
                   </table>
                 </div>
+                <div class="finding-cards">
+                  {filteredViolated.map((id) => {
+                    const cat =
+                      rules[id]?.category ||
+                      data.servers.find((s) => s.violated[id])?.violated[id]?.category ||
+                      "http";
+                    const failing = visibleServers.filter(
+                      (s) => !(s.scope === "http" && cat === "rack") && (s.violated[id]?.count || 0) > 0,
+                    );
+                    return (
+                      <div
+                        key={id}
+                        class={`finding-card${route.req === id ? " is-highlighted" : ""}`}
+                      >
+                        <div class="finding-card-head">
+                          <div class="finding-card-req">{renderReqCell(id)}</div>
+                          <span class="finding-card-cat">{CATEGORY_LABELS[cat]}</span>
+                        </div>
+                        <div class="finding-card-servers">
+                          {failing.map((s) => (
+                            <span key={s.server} class="finding-server-pill is-fail">
+                              <span class="finding-server-name">{s.server}</span>
+                              <span class="finding-server-count">{s.violated[id]!.count}</span>
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                  {filteredViolated.length === 0 && (
+                    <div class="finding-card-empty">
+                      No violated requirements match the current filters.
+                    </div>
+                  )}
+                </div>
               </section>
             )}
 
@@ -438,8 +532,8 @@ export function ResultsView({ route, manifest, rules, onNavigate, onOpenPalette 
                 <p class="results-section-note">
                   These are &ldquo;should&rdquo;-level requirements. They do not affect a server&rsquo;s pass/fail result.
                 </p>
-                <div class="table-wrap">
-                  <table class="results-table">
+                <div class="table-wrap results-desktop-table">
+                  <table class="results-table results-matrix-table">
                     <thead>
                       <tr>
                         <th>Recommendation</th>
@@ -488,6 +582,36 @@ export function ResultsView({ route, manifest, rules, onNavigate, onOpenPalette 
                       )}
                     </tbody>
                   </table>
+                </div>
+                <div class="finding-cards">
+                  {filteredRecommended.map((id) => {
+                    const failing = visibleServers.filter(
+                      (s) => !(s.scope === "http" && id.startsWith("RACK-")) && (s.recommended[id] || 0) > 0,
+                    );
+                    return (
+                      <div
+                        key={id}
+                        class={`finding-card${route.req === id ? " is-highlighted" : ""}`}
+                      >
+                        <div class="finding-card-head">
+                          <div class="finding-card-req">{renderReqCell(id)}</div>
+                        </div>
+                        <div class="finding-card-servers">
+                          {failing.map((s) => (
+                            <span key={s.server} class="finding-server-pill is-warn">
+                              <span class="finding-server-name">{s.server}</span>
+                              <span class="finding-server-count">{s.recommended[id]}</span>
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                  {filteredRecommended.length === 0 && (
+                    <div class="finding-card-empty">
+                      No recommendations match the current filters.
+                    </div>
+                  )}
                 </div>
               </section>
             )}

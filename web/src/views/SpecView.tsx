@@ -607,7 +607,25 @@ export function SpecView({ route, manifest, rules, onNavigate, onOpenPalette }: 
       />
 
       <div class="workbench">
+        {mobileOpen && (
+          <div
+            class="mobile-backdrop"
+            aria-hidden="true"
+            onClick={() => setMobileOpen(false)}
+          />
+        )}
         <aside class={`outline${mobileOpen ? " is-open" : ""}`} id="outline" aria-label="Specification documents">
+          <div class="mobile-drawer-head">
+            <span class="mobile-drawer-title">Specifications</span>
+            <button
+              type="button"
+              class="mobile-drawer-close"
+              aria-label="Close specifications menu"
+              onClick={() => setMobileOpen(false)}
+            >
+              Close
+            </button>
+          </div>
           <nav class="doc-tree" aria-label="Specification documents">
             {(() => {
               const renderDocLink = (d: DocSummary, labelTitle?: string, sub?: string) => {
@@ -862,7 +880,64 @@ export function SpecView({ route, manifest, rules, onNavigate, onOpenPalette }: 
           title="Drag to resize (double-click to reset)"
         />
 
-        <aside class="inspector" id="inspector" aria-live="polite">
+        {(() => {
+          const activeGap =
+            !activeRule && route.gap && docContent?.gaps
+              ? docContent.gaps[route.gap] || docContent.gaps[`${activeDocId}--${route.gap}`]
+              : null;
+          const hasSelection = Boolean(
+            activeRule || activeGap || (route.lean && leanReverseIndex.has(route.lean)),
+          );
+          const closeInspector = () =>
+            onNavigate(
+              {
+                ...route,
+                view: "spec",
+                doc: activeDocId,
+                rule: undefined,
+                gap: undefined,
+                lean: undefined,
+                oracle: undefined,
+                expand: undefined,
+              },
+              { replace: true },
+            );
+          const sheetTitle = activeRule
+            ? activeRule.id
+            : activeGap
+              ? activeGap.title
+              : route.lean || "Inspector";
+
+          return (
+            <>
+              {hasSelection && (
+                <div
+                  class="mobile-inspector-backdrop"
+                  aria-hidden="true"
+                  onClick={closeInspector}
+                />
+              )}
+              <aside
+                class={`inspector${hasSelection ? " is-mobile-open" : ""}`}
+                id="inspector"
+                aria-live="polite"
+              >
+                {hasSelection && (
+                  <div class="mobile-inspector-bar">
+                    <div class="mobile-inspector-handle" aria-hidden="true" />
+                    <div class="mobile-inspector-bar-row">
+                      <span class="mobile-inspector-title">{sheetTitle}</span>
+                      <button
+                        type="button"
+                        class="mobile-drawer-close"
+                        aria-label="Close inspector"
+                        onClick={closeInspector}
+                      >
+                        Close
+                      </button>
+                    </div>
+                  </div>
+                )}
           {route.lean && leanReverseIndex.has(route.lean) && (() => {
             const info = leanReverseIndex.get(route.lean)!;
             return (
@@ -1311,7 +1386,10 @@ export function SpecView({ route, manifest, rules, onNavigate, onOpenPalette }: 
               </div>
             </div>
           )}
-        </aside>
+              </aside>
+            </>
+          );
+        })()}
       </div>
     </div>
   );
