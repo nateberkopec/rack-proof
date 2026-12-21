@@ -2890,22 +2890,22 @@ theorem writable_allAfter (P : After → Prop) (spec : ResponseSpec) (r : Reques
           intro o ho
           simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
           rcases ho with rfl | rfl
-          · simpa only [Outcome.AllAfter, refusedResponse] using h
           · simpa only [Outcome.AllAfter] using h
+          · simpa only [Outcome.AllAfter, refusedResponse] using h
         · split
           · simp only [Outcome.AllAfter]
             intro o ho
             simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
             rcases ho with rfl | rfl
-            · simpa only [Outcome.AllAfter, refusedResponse] using h
             · simpa only [Outcome.AllAfter] using h
+            · simpa only [Outcome.AllAfter, refusedResponse] using h
           · split
             · simp only [Outcome.AllAfter]
               intro o ho
               simp only [List.mem_cons, List.not_mem_nil, or_false] at ho
               rcases ho with rfl | rfl
-              · simpa only [Outcome.AllAfter, refusedResponse] using h
               · simpa only [Outcome.AllAfter] using h
+              · simpa only [Outcome.AllAfter, refusedResponse] using h
             · simpa only [Outcome.AllAfter] using h
 
 /-- **CONNECT never continues on the connection:** For any `CONNECT` request
@@ -3253,18 +3253,18 @@ private theorem writable_headersDisjointForbidden (spec : ResponseSpec) (r : Req
       · split
         · simp only [Outcome.AllAccepts, List.mem_cons, List.not_mem_nil, or_false]
           rintro _ (rfl | rfl)
-          · simpa only [Outcome.AllAccepts] using href _
           · simpa only [Outcome.AllAccepts] using h
+          · simpa only [Outcome.AllAccepts] using href _
         · split
           · simp only [Outcome.AllAccepts, List.mem_cons, List.not_mem_nil, or_false]
             rintro _ (rfl | rfl)
-            · simpa only [Outcome.AllAccepts] using href _
             · simpa only [Outcome.AllAccepts] using h
+            · simpa only [Outcome.AllAccepts] using href _
           · split
             · simp only [Outcome.AllAccepts, List.mem_cons, List.not_mem_nil, or_false]
               rintro _ (rfl | rfl)
-              · simpa only [Outcome.AllAccepts] using href _
               · simpa only [Outcome.AllAccepts] using h
+              · simpa only [Outcome.AllAccepts] using href _
             · simpa only [Outcome.AllAccepts] using h
 
 private theorem respond_headersDisjointForbidden (spec : ResponseSpec) :
