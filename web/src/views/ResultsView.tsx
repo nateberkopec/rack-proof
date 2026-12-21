@@ -425,10 +425,7 @@ export function ResultsView({ route, manifest, rules, onNavigate, onOpenPalette 
 
             {route.level !== "should" && (
               <section class="results-section">
-                <h2>Requirements violated ({filteredViolated.length})</h2>
-                <p class="results-section-note">
-                  Numbers are failing scenarios for each violated requirement. Click any requirement ID to inspect its spec clause and Lean 4 proof.
-                </p>
+                <h2>"MUST" ({filteredViolated.length})</h2>
                 <div class="table-wrap results-desktop-table">
                   <table class="results-table results-matrix-table">
                     <thead>
@@ -528,9 +525,9 @@ export function ResultsView({ route, manifest, rules, onNavigate, onOpenPalette 
 
             {route.level !== "must" && recommendedIds.length > 0 && (
               <section class="results-section">
-                <h2>Recommendations not followed ({filteredRecommended.length})</h2>
+                <h2>"SHOULD" ({filteredRecommended.length})</h2>
                 <p class="results-section-note">
-                  These are &ldquo;should&rdquo;-level requirements. They do not affect a server&rsquo;s pass/fail result.
+                  They do not affect a server&rsquo;s pass/fail result.
                 </p>
                 <div class="table-wrap results-desktop-table">
                   <table class="results-table results-matrix-table">
