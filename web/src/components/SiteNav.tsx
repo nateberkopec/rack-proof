@@ -59,9 +59,23 @@ export function SiteNav({ active, onNavigate, onOpenPalette, leading, trailing }
             type="button"
             class="palette-trigger"
             title="Command palette (Cmd+K / Ctrl+K)"
+            aria-label="Search or jump to requirement"
             onClick={onOpenPalette}
           >
-            <kbd>⌘K</kbd>
+            <svg
+              class="palette-trigger-icon"
+              width="15"
+              height="15"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              aria-hidden="true"
+            >
+              <circle cx="7" cy="7" r="4.8" />
+              <path d="M10.7 10.7L14 14" stroke-linecap="round" />
+            </svg>
+            <kbd class="palette-trigger-kbd">⌘K</kbd>
           </button>
         )}
       </div>

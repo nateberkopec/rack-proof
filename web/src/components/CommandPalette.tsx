@@ -184,6 +184,14 @@ export function CommandPalette({ open, onClose, manifest, rules, onNavigate }: C
             }}
           />
           <kbd class="palette-kbd">Esc</kbd>
+          <button
+            type="button"
+            class="palette-close-btn"
+            aria-label="Close search"
+            onClick={onClose}
+          >
+            Cancel
+          </button>
         </div>
 
         <div class="palette-list">
