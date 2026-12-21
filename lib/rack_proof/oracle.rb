@@ -273,13 +273,15 @@ module RackProof
 
     # Evaluate a recorded connection transcript against the oracle's verdict
     # tree in Lean (`RackProof.Rack.checkConnection`). Returns
-    # [findings, unsupported?].
-    def check(input:, exchange:, records:, respond: nil, mode: :rack, judge_written: true)
+    # [findings, unsupported?]. Set non_persistent only for a server known
+    # to have no support for persistent connections.
+    def check(input:, exchange:, records:, respond: nil, mode: :rack, judge_written: true, non_persistent: false)
       payload = {
         "op" => "check",
         "input" => Bytes.hex(input),
         "mode" => mode.to_s,
         "judge_written" => judge_written,
+        "non_persistent" => non_persistent,
         "raw" => Bytes.hex(exchange.raw),
         "closed" => !!exchange.closed,
         "reset" => !!exchange.reset,

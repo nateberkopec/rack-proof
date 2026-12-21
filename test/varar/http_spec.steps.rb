@@ -2248,6 +2248,11 @@ module HttpSpecSteps
       sentences: [
         "The most common form of request-target is the \"origin-form\"."
       ],
+      extra_specs: {
+        "http/rfc9112.md#32-request-target" => [
+          "Recipients of an invalid request-line SHOULD respond with either a 400 (Bad Request) error or a 301 (Moved Permanently) redirect with the request-target properly encoded."
+        ]
+      },
       code_blocks: {
         "http/rfc9112.md#321-origin-form" => [
           { intro: "The most common form of request-target is the \"origin-form\".", code: "origin-form    = absolute-path [ \"?\" query ]" }

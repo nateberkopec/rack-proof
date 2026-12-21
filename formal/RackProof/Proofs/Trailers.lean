@@ -185,16 +185,8 @@ private theorem decideCorrecting_trailers_not_merged (req : Request) (rest : Byt
   apply decideCorrecting_allAccepts (hdec req)
   exact Decision.AllAccepts.mono (hdec { req with line := { req.line with target := autocorrectTarget req.line.target } }) fun _ _ a h => by
     intro content trailers wire cl pres fRej close lenient hfr t ht
-    have hkeys : (a.env.map fun e =>
-        if e.key = "PATH_INFO" ∨ e.key = "QUERY_STRING" then { e with requirement := Req.pathInfoForm } else e).map (·.key) =
-        a.env.map (·.key) := by
-      rw [List.map_map]
-      apply List.map_congr_left
-      intro e _
-      dsimp only [Function.comp_apply]
-      split <;> rfl
     have := h content trailers wire cl pres fRej close lenient hfr t ht
-    simpa [hkeys] using this
+    simpa only [recoverTarget_keys] using this
 
 /-- Every delivery `interpret` can reach leaves the trailer section of its
 body unmerged. -/

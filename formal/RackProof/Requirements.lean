@@ -1215,7 +1215,7 @@ def nonPersistentClose : Requirement :=
   { id := "HTTP-NON-PERSISTENT-CLOSE", category := .http, level := .must,
     quotes :=
       [Quote.mk "RFC 9112" "9.3" "A server that does not support persistent connections MUST send the \"close\" connection option in every response message that does not have a 1xx (Informational) status code."],
-    text := "A server that closes a persistent connection after a non-1xx response before answering a further request sends the close connection option in that response." }
+    text := "A server known to lack support for persistent connections sends the close connection option in every non-1xx response." }
 
 def closeAnnounced : Requirement :=
   { id := "HTTP-CLOSE-ANNOUNCED", category := .http, level := .should,
@@ -1556,11 +1556,12 @@ def rfc3875MetaVarCase : Requirement :=
     text := "The Rack environment contains no two CGI meta-variables whose names differ only in case, and meta-variable values preserve their exact case." }
 
 def originFormSyntax : Requirement :=
-  { id := "HTTP-ORIGIN-FORM-SYNTAX", category := .http, level := .must,
+  { id := "HTTP-ORIGIN-FORM-SYNTAX", category := .http, level := .should,
     quotes :=
       [Quote.mk "RFC 9112" "3.2.1" "The most common form of request-target is the \"origin-form\".",
-       Quote.mk "RFC 9112" "3.2.1" "origin-form    = absolute-path [ \"?\" query ]"],
-    text := "A request whose target starts with '/' but does not match origin-form (absolute-path [ \"?\" query ]) is rejected and not delivered as given." }
+       Quote.mk "RFC 9112" "3.2.1" "origin-form    = absolute-path [ \"?\" query ]",
+       Quote.mk "RFC 9112" "3.2" "Recipients of an invalid request-line SHOULD respond with either a 400 (Bad Request) error or a 301 (Moved Permanently) redirect with the request-target properly encoded."],
+    text := "A server should answer a malformed origin-form target with 400 or redirect with 301 and a properly encoded target." }
 
 def authorityFormSyntax : Requirement :=
   { id := "HTTP-AUTHORITY-FORM-SYNTAX", category := .http, level := .must,

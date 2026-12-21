@@ -1769,7 +1769,7 @@ def decide (req : Request) (rest : Bytes) : Decision :=
         "authority-form is only for CONNECT and asterisk-form is only for OPTIONS"
         (afterRefusal Req.methodSpecificTargetForms)
     else if line.target.head? = some 47 then
-      refuseAdvising Req.originFormSyntax [Status.badRequest, Status.movedPermanently] Req.targetInvalid
+      refuseAdvising Req.originFormSyntax [Status.badRequest, Status.movedPermanently] Req.originFormSyntax
         "the request-target does not match origin-form"
         (afterRefusal Req.originFormSyntax)
     else if line.minor = 48 ∧ (stripHierarchicalScheme line.target).isNone then
@@ -1881,8 +1881,12 @@ def decide (req : Request) (rest : Bytes) : Decision :=
     framingRejects.map (fun (r, response, detail) =>
       if r.id = Req.chunkedParams.id then
         ⟨r, detail, [.reject r response detail (framingAfter r)], true⟩
-      else if r.id = Req.teHttp10.id then
-        ⟨r, detail, advising r response [Status.badRequest] r detail (framingAfter r), false⟩
+      else if r.id = Req.teHttp10.id ∧ fieldValues fs (ascii "content-length") = [] ∧
+          (line.method = ascii "POST" ∨ content ≠ []) then
+        -- RFC 1945 §§7.2.2 and 8.3 recommend 400 when the server cannot
+        -- determine the length. RFC 9112 §6.1 requires closure regardless.
+        let advice := if line.method = ascii "POST" then Req.http10PostCl else Req.http10BodyCl
+        ⟨r, detail, advising r response [Status.badRequest] advice detail (framingAfter r), false⟩
       else if r.id = Req.teUnknown.id then
         ⟨r, detail, advising r response [Status.notImplemented] r detail (framingAfter r), false⟩
       else mayReject r response detail (framingAfter r)) ++
@@ -1968,14 +1972,22 @@ where
     | b :: rest =>
       if (isPcharByte b && b != 37) || b == 47 || b == 63 then b :: go rest else encode b ++ go rest
 
-/-- Relabel `PATH_INFO` and `QUERY_STRING` expectations on every accept leaf
-within an outcome to `Req.pathInfoForm`. -/
-def Outcome.relabelTarget : Outcome → Outcome
-  | .accept r n a =>
-    .accept r n { a with env := a.env.map fun e =>
-      if e.key = "PATH_INFO" ∨ e.key = "QUERY_STRING" then { e with requirement := Req.pathInfoForm } else e }
-  | .choice r d alts => .choice r d (alts.attach.map fun ⟨o, _⟩ => Outcome.relabelTarget o)
-  | .discouraged r d o => .discouraged r d (Outcome.relabelTarget o)
+/-- The query ends before any fragment, even on a malformed target. -/
+def originalQuery (target : Bytes) : Bytes :=
+  ((target.takeWhile (· != 35)).dropWhile (· != 63)).drop 1
+
+/-- Rack requires valid PATH_INFO. QUERY_STRING must be present, but the
+application may receive the original query bytes as well as the encoded form. -/
+def recoverTarget (query : Bytes) (e : EnvExpect) : EnvExpect :=
+  { e with
+    requirement := if e.key = "PATH_INFO" then Req.pathInfoForm else e.requirement
+    permitted := if e.key = "QUERY_STRING" ∧ ¬ e.permitted.contains [query] then
+      [query] :: e.permitted else e.permitted }
+
+def Outcome.relabelTarget (query : Bytes) : Outcome → Outcome
+  | .accept r n a => .accept r n { a with env := a.env.map (recoverTarget query) }
+  | .choice r d alts => .choice r d (alts.attach.map fun ⟨o, _⟩ => Outcome.relabelTarget query o)
+  | .discouraged r d o => .discouraged r d (Outcome.relabelTarget query o)
   | o => o
 
 /-- Autocorrect an origin-form or hierarchical absolute-form target by stripping
@@ -1995,8 +2007,8 @@ def autocorrectTarget (t : Bytes) : Bytes :=
 
 /-- `decide`, and where an origin-form or hierarchical absolute-form target is
 invalid only for octets it should have encoded or a fragment it should not carry,
-the further alternative of delivering it autocorrected, which RFC 9112 §3.2
-advises against. -/
+also model delivery with a valid path and either the original or corrected
+query. RFC 9112 §3.2 recommends a 400 or 301 instead. -/
 def decideCorrecting (req : Request) (rest : Bytes) : Decision :=
   let line := req.line
   let corrected := autocorrectTarget line.target
@@ -2009,12 +2021,12 @@ def decideCorrecting (req : Request) (rest : Bytes) : Decision :=
       match decide req' rest with
       | .deliver a =>
         .refuse (.choice r d (alts ++
-          [.discouraged Req.targetInvalid "an invalid request-target, autocorrected"
-            (Outcome.relabelTarget (.accept req' 0 a))]))
+          [.discouraged Req.targetInvalid "processing an invalid request-target without a redirect"
+            (Outcome.relabelTarget (originalQuery line.target) (.accept req' 0 a))]))
       | .refuse (.choice r' d' alts') =>
         .refuse (.choice r d (alts ++
-          [.discouraged Req.targetInvalid "an invalid request-target, autocorrected"
-            (Outcome.relabelTarget (.choice r' d' alts'))]))
+          [.discouraged Req.targetInvalid "processing an invalid request-target without a redirect"
+            (Outcome.relabelTarget (originalQuery line.target) (.choice r' d' alts'))]))
       | _ => .refuse (.choice r d alts)
     else .refuse (.choice r d alts)
   | other => other

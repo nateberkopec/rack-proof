@@ -859,7 +859,8 @@ theorem decide_allAccepts_core (req : Request) (rest : Bytes)
                         · rw [ite_eq_left_of_eq_true _ _ (eq_true hcp)] at ho
                           simp only [List.mem_singleton] at ho; subst ho; simp
                         · rw [ite_eq_right_of_eq_false _ _ (eq_false hcp)] at ho
-                          by_cases h10 : r.id = Req.teHttp10.id
+                          by_cases h10 : r.id = Req.teHttp10.id ∧ fieldValues req.fields (ascii "content-length") = [] ∧
+                              (req.line.method = ascii "POST" ∨ content ≠ [])
                           · rw [ite_eq_left_of_eq_true _ _ (eq_true h10)] at ho
                             exact (advising_noAccept _ _ _ _ _ _ o ho).toAllAccepts
                           · rw [ite_eq_right_of_eq_false _ _ (eq_false h10)] at ho
@@ -1007,47 +1008,50 @@ theorem Decision.AllAccepts.mono {P Q : Request → Nat → Accept → Prop} {re
   | .deliver _, h, hm => hm _ _ _ h
   | .refuse _, h, hm => Outcome.AllAccepts.mono hm h
 
-theorem relabelTarget_allAccepts {P : Request → Nat → Accept → Prop} :
+theorem recoverTarget_keys (env : List EnvExpect) (query : Bytes) :
+    (env.map (recoverTarget query)).map (·.key) = env.map (·.key) := by
+  rw [List.map_map]
+  rfl
+
+theorem relabelTarget_allAccepts {query : Bytes} {P : Request → Nat → Accept → Prop} :
     ∀ {o : Outcome},
-      o.AllAccepts (fun r n a => P r n { a with env := a.env.map fun e =>
-        if e.key = "PATH_INFO" ∨ e.key = "QUERY_STRING" then { e with requirement := Req.pathInfoForm } else e }) →
-      (Outcome.relabelTarget o).AllAccepts P
+      o.AllAccepts (fun r n a => P r n { a with env := a.env.map (recoverTarget query) }) →
+      (Outcome.relabelTarget query o).AllAccepts P
   | .incomplete _, _ => by simp [Outcome.relabelTarget]
   | .reject _ _ _ _, _ => by simp [Outcome.relabelTarget]
   | .unsupported _, _ => by simp [Outcome.relabelTarget]
   | .accept _ _ _, h => by simp only [Outcome.relabelTarget, Outcome.AllAccepts] at h ⊢; exact h
   | .discouraged _ _ o, h => by
     simp only [Outcome.relabelTarget, Outcome.AllAccepts] at h ⊢
-    exact relabelTarget_allAccepts h
+    exact relabelTarget_allAccepts (query := query) h
   | .choice _ _ alts, h => by
     simp only [Outcome.relabelTarget, Outcome.AllAccepts, List.mem_map, List.mem_attach, true_and,
       Subtype.exists] at h ⊢
     rintro _ ⟨o, ho, rfl⟩
-    exact relabelTarget_allAccepts (h o ho)
+    exact relabelTarget_allAccepts (query := query) (h o ho)
 termination_by o => o
 
-theorem relabelTarget_allAfter {P : After → Prop} :
-    ∀ {o : Outcome}, o.AllAfter P → (Outcome.relabelTarget o).AllAfter P
+theorem relabelTarget_allAfter {query : Bytes} {P : After → Prop} :
+    ∀ {o : Outcome}, o.AllAfter P → (Outcome.relabelTarget query o).AllAfter P
   | .incomplete _, _ => by simp [Outcome.relabelTarget]
   | .reject _ _ _ _, h => by simp only [Outcome.relabelTarget, Outcome.AllAfter] at h ⊢; exact h
   | .unsupported _, _ => by simp [Outcome.relabelTarget]
   | .accept _ _ _, h => by simp only [Outcome.relabelTarget, Outcome.AllAfter] at h ⊢; exact h
   | .discouraged _ _ o, h => by
     simp only [Outcome.relabelTarget, Outcome.AllAfter] at h ⊢
-    exact relabelTarget_allAfter h
+    exact relabelTarget_allAfter (query := query) h
   | .choice _ _ alts, h => by
     simp only [Outcome.relabelTarget, Outcome.AllAfter, List.mem_map, List.mem_attach, true_and,
       Subtype.exists] at h ⊢
     rintro _ ⟨o, ho, rfl⟩
-    exact relabelTarget_allAfter (h o ho)
+    exact relabelTarget_allAfter (query := query) (h o ho)
 termination_by o => o
 
 theorem decideCorrecting_allAccepts {req : Request} {rest : Bytes}
     {P : Request → Nat → Accept → Prop}
     (h1 : (decide req rest).AllAccepts P req)
     (h2 : (decide { req with line := { req.line with target := autocorrectTarget req.line.target } } rest).AllAccepts
-      (fun r m a => P r m { a with env := a.env.map fun e =>
-        if e.key = "PATH_INFO" ∨ e.key = "QUERY_STRING" then { e with requirement := Req.pathInfoForm } else e })
+      (fun r m a => P r m { a with env := a.env.map (recoverTarget (originalQuery req.line.target)) })
       { req with line := { req.line with target := autocorrectTarget req.line.target } }) :
     (decideCorrecting req rest).AllAccepts P req := by
   unfold decideCorrecting
@@ -1082,7 +1086,7 @@ theorem decideCorrecting_allAccepts {req : Request} {rest : Bytes}
             simp only [List.mem_append, List.mem_singleton] at ho
             rcases ho with ho | rfl
             · exact h1 o ho
-            · simpa [Outcome.AllAccepts] using relabelTarget_allAccepts (o := .choice r' d' alts') (by simpa [Outcome.AllAccepts] using h2)
+            · simpa [Outcome.AllAccepts] using relabelTarget_allAccepts (query := originalQuery req.line.target) (o := .choice r' d' alts') (by simpa [Outcome.AllAccepts] using h2)
       · exact h1
 
 theorem interpret_allAccepts {req : Request} {n : Nat} {rest : Bytes}
@@ -1820,11 +1824,7 @@ theorem judge_env_absent_disjoint (bs : Bytes) :
     exact Decision.AllAccepts.mono (hdec { req with line := { req.line with target := autocorrectTarget req.line.target } }) fun _ _ _ h e he hreq p hp => by
       simp only [List.mem_map] at he
       rcases he with ⟨e', he', rfl⟩
-      by_cases hc : e'.key = "PATH_INFO" ∨ e'.key = "QUERY_STRING"
-      · simp only [hc, ↓reduceIte] at hreq ⊢
-        exact h e' he' hreq p hp
-      · simp only [hc, ↓reduceIte] at hreq ⊢
-        exact h e' he' hreq p hp
+      exact h e' he' hreq p hp
   exact judge_allAccepts (fun h n _ => hinterp _ _ _) (fun _ req n rest _ _ => hinterp _ _ _)
 
 theorem expectations_rack3_core_keys (s : Shape) :
@@ -1905,15 +1905,7 @@ theorem judge_rack3_core_keys (bs : Bytes) :
     apply interpret_allAccepts (fun _ _ _ hp => hp)
     apply decideCorrecting_allAccepts (hdec req)
     exact Decision.AllAccepts.mono (hdec { req with line := { req.line with target := autocorrectTarget req.line.target } }) fun _ _ a h => by
-      have hkeys : (a.env.map fun e =>
-          if e.key = "PATH_INFO" ∨ e.key = "QUERY_STRING" then { e with requirement := Req.pathInfoForm } else e).map (·.key) =
-          a.env.map (·.key) := by
-        rw [List.map_map]
-        apply List.map_congr_left
-        intro e _
-        dsimp only [Function.comp_apply]
-        split <;> rfl
-      simpa [hkeys] using h
+      simpa only [recoverTarget_keys] using h
   exact judge_allAccepts (fun h n _ => hinterp _ _ _) (fun _ req n rest _ _ => hinterp _ _ _)
 
 /-! ## 3. Bounds on `judge` -/
@@ -2452,7 +2444,8 @@ private theorem decide_allAfter_le (req : Request) (rest : Bytes) :
                         · rw [ite_eq_left_of_eq_true _ _ (eq_true hcp)] at ho
                           simp only [List.mem_singleton] at ho; subst ho; simp only [Outcome.AllAfter]; exact hfrAfter _ r
                         · rw [ite_eq_right_of_eq_false _ _ (eq_false hcp)] at ho
-                          by_cases h10 : r.id = Req.teHttp10.id
+                          by_cases h10 : r.id = Req.teHttp10.id ∧ fieldValues req.fields (ascii "content-length") = [] ∧
+                              (req.line.method = ascii "POST" ∨ content ≠ [])
                           · rw [ite_eq_left_of_eq_true _ _ (eq_true h10)] at ho
                             exact advising_allAfter _ _ _ _ _ (hfrAfter _ r) o ho
                           · rw [ite_eq_right_of_eq_false _ _ (eq_false h10)] at ho
@@ -2667,7 +2660,7 @@ theorem judge_after_bounds (bs : Bytes) :
                 simp only [List.mem_append, List.mem_singleton] at ho
                 rcases ho with ho | rfl
                 · exact hd1 o ho
-                · simpa [Outcome.AllAfter] using relabelTarget_allAfter (o := .choice r' d' alts') (by simpa [Outcome.AllAfter] using hd2')
+                · simpa [Outcome.AllAfter] using relabelTarget_allAfter (query := originalQuery req.line.target) (o := .choice r' d' alts') (by simpa [Outcome.AllAfter] using hd2')
           · exact hd1
     have hshift : ∀ af : After, (∀ k, af = .next k → k ≤ rest.length) → Q (af.shift n) := by
       intro af haf k hk
@@ -3681,11 +3674,8 @@ theorem judge_server_port_required (bs : Bytes) :
     apply decideCorrecting_allAccepts (hdec req)
     exact Decision.AllAccepts.mono (hdec { req with line := { req.line with target := autocorrectTarget req.line.target } }) fun _ _ _ h => by
       rcases h with ⟨e, he, hk, hr, hreq, hrx⟩
-      refine ⟨if e.key = "PATH_INFO" ∨ e.key = "QUERY_STRING" then { e with requirement := Req.pathInfoForm } else e,
-        List.mem_map.mpr ⟨e, he, rfl⟩, ?_⟩
-      have hne : ¬ (e.key = "PATH_INFO" ∨ e.key = "QUERY_STRING") := by rw [hk]; decide
-      simp only [hne, ↓reduceIte]
-      exact ⟨hk, hr, hreq, hrx⟩
+      refine ⟨recoverTarget (originalQuery req.line.target) e, List.mem_map.mpr ⟨e, he, rfl⟩, hk, ?_, hreq, hrx⟩
+      simp [recoverTarget, hk, hr]
   exact judge_allAccepts (fun h n _ => hinterp _ _ _) (fun _ req n rest _ _ => hinterp _ _ _)
 
 /-- **Compression transfer-coding parameters never accepted (RFC 9112 §7.2):**
