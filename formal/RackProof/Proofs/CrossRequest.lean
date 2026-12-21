@@ -238,23 +238,6 @@ theorem partialContent_allAccepts {P Q : Request → Nat → Accept → Prop} {s
     exact partialContent_allAccepts h hp
 termination_by o => o
 
-theorem mapAccepts_allAccepts {P Q : Request → Nat → Accept → Prop} {f : Accept → Accept}
-    (h : ∀ q n a, P q n a → Q q n (f a)) :
-    ∀ {o : Outcome}, o.AllAccepts P → (mapAccepts f o).AllAccepts Q
-  | .incomplete _, _ => by simp [mapAccepts]
-  | .reject _ _ _ _, _ => by simp [mapAccepts]
-  | .unsupported _, _ => by simp [mapAccepts]
-  | .accept q n a, hp => by simp only [mapAccepts, Outcome.AllAccepts] at hp ⊢; exact h q n a hp
-  | .choice _ _ alts, hp => by
-    simp only [mapAccepts, Outcome.AllAccepts, List.mem_map, List.mem_attach, true_and,
-      Subtype.exists] at hp ⊢
-    rintro _ ⟨o, ho, rfl⟩
-    exact mapAccepts_allAccepts h (hp o ho)
-  | .discouraged _ _ o, hp => by
-    simp only [mapAccepts, Outcome.AllAccepts] at hp ⊢
-    exact mapAccepts_allAccepts h hp
-termination_by o => o
-
 /-! ## One request on the connection -/
 
 /-- Whatever a request is judged to be, the rules `judgeConnectionGo`

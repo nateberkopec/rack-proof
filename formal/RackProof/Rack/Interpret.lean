@@ -2264,11 +2264,33 @@ def firstLineInvalid (bs : Bytes) : Bool :=
   let line := skipped.takeWhile (fun b => b != 13 && b != 10)
   line ≠ [] && line.length < skipped.length && (lenientRequestLine line).isNone
 
+/-- Apply `f` to every delivery in `o`. -/
+def mapAccepts (f : Accept → Accept) : Outcome → Outcome
+  | .accept q n a => .accept q n (f a)
+  | .choice q d alts => .choice q d (alts.attach.map fun ⟨o, _⟩ => mapAccepts f o)
+  | .discouraged q d o => .discouraged q d (mapAccepts f o)
+  | o => o
+
+def Outcome.reuseOffsets : Outcome → List Nat
+  | .accept _ _ a => match a.after with | .next k => [k] | _ => []
+  | .choice _ _ alts => alts.attach.flatMap fun ⟨o, _⟩ => o.reuseOffsets
+  | .discouraged _ _ o => o.reuseOffsets
+  | _ => []
+
+def Accept.closeOnConflict (a : Accept) : Accept :=
+  match a.after with
+  | .next _ => { a with after := .close Req.secFramingAgreement }
+  | _ => a
+
+def Outcome.requireAgreement (o : Outcome) : Outcome :=
+  let offsets := o.reuseOffsets
+  if offsets.all (· == offsets.headD 0) then o else mapAccepts Accept.closeOnConflict o
+
 /-- The outcome a server is held to, given the syntactic verdict on `bs`. -/
 def ofParse (p : Parse) (bs : Bytes) : Outcome :=
   match p with
   | .incomplete => .incomplete (if firstLineInvalid bs then Req.requestLineSyntax else Req.incompleteHead)
-  | .invalid _ => lenientOutcome bs
+  | .invalid _ => (lenientOutcome bs).requireAgreement
   | .head h consumed => interpret (Request.ofHead h) consumed (bs.drop consumed)
 
 /-- The executable oracle: the outcome a server is held to for a byte stream. -/

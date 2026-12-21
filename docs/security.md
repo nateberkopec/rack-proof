@@ -77,3 +77,11 @@ When the client goes away before a response is complete, the server stops consum
 What a server delivers to the application and writes to a client on one connection is that connection's alone. While other connections are open, no request, environment value, request body or response octet of one connection may reach the application or the client of another.
 
 Rack Proof opens several connections at once, each sending a request that carries a token of its own in its target, a header field and its content, and holds every invocation of the application for a moment so that they overlap. Each connection is judged as it would be alone; a token found in the octets another connection received, or in what the application observed for another connection, is reported under this requirement.
+
+## SEC-FRAMING-AGREEMENT
+
+If accepting interpretations permit connection reuse at different byte offsets, a server that accepts the request must close the connection after its response.
+
+The offset counts the request head and the body as sent on the wire, including any chunk framing and trailers. Rack Proof compares all accepting alternatives that allow another request, including discouraged alternatives. A refusal or a delivery that already ends the connection offers no next offset.
+
+For a single parsed head, Lean proves that every reusable delivery ends at the same offset. When lenient parsing yields several readings, Rack Proof keeps each reading and requires a close only if their reusable offsets disagree. This is a project policy. RFC 9112 §9.3 supplies the rationale for consuming a whole request before reuse.

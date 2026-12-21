@@ -664,6 +664,11 @@ def secClientAbortStopsBody : Requirement :=
        Quote.mk "RFC 9112" "9.5" "A client, server, or proxy MAY close the transport connection at any time."],
     text := "When the client goes away before a response is complete, the server stops consuming the application's body rather than run it to its end for nobody, and still closes the body and runs the rack.response_finished callables." }
 
+def secFramingAgreement : Requirement :=
+  { id := "SEC-FRAMING-AGREEMENT", category := .security, level := .must, policy := some "24",
+    quotes := [Quote.mk "RFC 9112" "9.3" "A server MUST read the entire request message body or close the connection after sending its response; otherwise, the remaining data on a persistent connection would be misinterpreted as the next request."],
+    text := "If accepting interpretations permit connection reuse at different byte offsets, a server that accepts the request must close the connection after its response." }
+
 def secConnectionIsolation : Requirement :=
   { id := "SEC-CONNECTION-ISOLATION", category := .security, level := .must, policy := some "16",
     quotes :=
@@ -1839,7 +1844,7 @@ def all : List Requirement :=
    secResponseFieldInjection,
    secResponseStatusInvalid,
    secClientAbortStopsBody,
-   secConnectionIsolation]
+   secConnectionIsolation, secFramingAgreement]
 
 end Req
 

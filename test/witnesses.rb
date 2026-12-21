@@ -1552,6 +1552,13 @@ module RackProofTest
         fail: tx(get, ok_plain, [ab_bad], closed: true, respond: ab_resp)
       }
 
+      ambiguous = "GET / HTTP/1.1\r\nHost: h\r\nX-Test: ok\n\r\n\r\n"
+      delivered = rec(GOOD_ENV.merge("HTTP_X_TEST" => "ok"))
+      direct["SEC-FRAMING-AGREEMENT"] = {
+        pass: tx(ambiguous, dated(200, delivered), [delivered], closed: true),
+        fail: tx(ambiguous, dated(200, delivered), [delivered], closed: false)
+      }
+
       # SEC-CONNECTION-ISOLATION (cross-connection harness check)
       direct["SEC-CONNECTION-ISOLATION"] = {
         kind: :cross_talk,
