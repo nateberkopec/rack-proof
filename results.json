@@ -1,7 +1,7 @@
 {
   "rack_proof_version": "1.0.0",
-  "commit": "d391d786338ae617d46c8907ea1adc67faa708df",
-  "generated_at": "2026-12-21T04:11:14Z",
+  "commit": "7dc467b9fb439055a51b5d5a7b747e3e7ca14088",
+  "generated_at": "2026-12-21T04:16:14Z",
   "seed": 20261202,
   "servers": [
     {
@@ -193,7 +193,7 @@
           "category": "rack"
         },
         "RACK-RESPONSE-DELIVERED": {
-          "count": 21,
+          "count": 23,
           "category": "rack"
         },
         "RACK-RESPONSE-FINISHED-ERROR": {
@@ -251,7 +251,7 @@
         "HTTP-REQUEST-TARGET-INVALID": 18,
         "HTTP-RESPONSE-CONTENT-TYPE": 10,
         "HTTP-RESPONSE-LENGTH-DELIMITED": 22,
-        "HTTP-RESPONSE-VERSION": 114,
+        "HTTP-RESPONSE-VERSION": 113,
         "HTTP-TARGET-USERINFO": 6,
         "HTTP-TRANSFER-CODING-UNKNOWN": 1,
         "RACK-URL-SCHEME-LAST-HOP": 1
@@ -1698,7 +1698,7 @@
   "requirements": {
     "HTTP-1.0-CLOSE": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9112.md#93-persistence",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9112.md#93-persistence",
       "counts": {
         "puma": 0,
         "falcon": 1,
@@ -1713,7 +1713,7 @@
     },
     "HTTP-1.0-FULL-MESSAGE-FORMAT": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc1945.md#41-message-types",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc1945.md#41-message-types",
       "counts": {
         "puma": 0,
         "falcon": 1,
@@ -1728,7 +1728,7 @@
     },
     "HTTP-1.0-RESPONSE-EMPTY-CONTENT-LENGTH": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc1945.md#72-entity-body",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc1945.md#72-entity-body",
       "counts": {
         "puma": 0,
         "falcon": 0,
@@ -1743,7 +1743,7 @@
     },
     "HTTP-AUTHORITY-FORM-SYNTAX": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9112.md#323-authority-form",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9112.md#323-authority-form",
       "counts": {
         "puma": 0,
         "falcon": 0,
@@ -1758,7 +1758,7 @@
     },
     "HTTP-BODY-INCOMPLETE": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9112.md#63-message-body-length",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9112.md#63-message-body-length",
       "counts": {
         "puma": 0,
         "falcon": 7,
@@ -1773,7 +1773,7 @@
     },
     "HTTP-CHUNK-EXT-IGNORED": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9112.md#711-chunk-extensions",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9112.md#711-chunk-extensions",
       "counts": {
         "puma": 0,
         "falcon": 10,
@@ -1788,7 +1788,7 @@
     },
     "HTTP-CHUNK-SIZE-OVERFLOW": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9112.md#71-chunked-transfer-coding",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9112.md#71-chunked-transfer-coding",
       "counts": {
         "puma": 0,
         "falcon": 4,
@@ -1803,7 +1803,7 @@
     },
     "HTTP-CHUNKED-MALFORMED": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9112.md#71-chunked-transfer-coding",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9112.md#71-chunked-transfer-coding",
       "counts": {
         "puma": 1,
         "falcon": 43,
@@ -1818,7 +1818,7 @@
     },
     "HTTP-CLOSE-AFTER-CLOSE-SENT": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9112.md#96-tear-down",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9112.md#96-tear-down",
       "counts": {
         "puma": 3,
         "falcon": 3,
@@ -1833,7 +1833,7 @@
     },
     "HTTP-CONNECT-REJECT-CLOSE": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9931.md#8-requirements-for-http-connect",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9931.md#8-requirements-for-http-connect",
       "counts": {
         "puma": 0,
         "falcon": 0,
@@ -1848,7 +1848,7 @@
     },
     "HTTP-CONNECT-RESPONSE": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9110.md#936-connect",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9110.md#936-connect",
       "counts": {
         "puma": 0,
         "falcon": 0,
@@ -1863,7 +1863,7 @@
     },
     "HTTP-CONNECTION-CLOSE": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9112.md#96-tear-down",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9112.md#96-tear-down",
       "counts": {
         "puma": 2,
         "falcon": 11,
@@ -1878,7 +1878,7 @@
     },
     "HTTP-CONTENT-LENGTH-REPEATED": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9110.md#86-content-length",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9110.md#86-content-length",
       "counts": {
         "puma": 0,
         "falcon": 0,
@@ -1893,7 +1893,7 @@
     },
     "HTTP-DATE-ORIGIN": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9110.md#661-date",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9110.md#661-date",
       "counts": {
         "puma": 1,
         "falcon": 1257,
@@ -1908,7 +1908,7 @@
     },
     "HTTP-EXPECT-CONTINUE": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9110.md#1011-expect",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9110.md#1011-expect",
       "counts": {
         "puma": 7,
         "falcon": 8,
@@ -1923,7 +1923,7 @@
     },
     "HTTP-FIELDS-TOO-LARGE": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9110.md#54-field-limits",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9110.md#54-field-limits",
       "counts": {
         "puma": 0,
         "falcon": 7,
@@ -1938,7 +1938,7 @@
     },
     "HTTP-FRAMING-ERROR-CLOSE": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9112.md#63-message-body-length",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9112.md#63-message-body-length",
       "counts": {
         "puma": 0,
         "falcon": 46,
@@ -1953,7 +1953,7 @@
     },
     "HTTP-HEAD-CONTENT-LENGTH": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9110.md#86-content-length",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9110.md#86-content-length",
       "counts": {
         "puma": 0,
         "falcon": 2,
@@ -1968,7 +1968,7 @@
     },
     "HTTP-HEAD-NO-CONTENT": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9110.md#932-head",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9110.md#932-head",
       "counts": {
         "puma": 0,
         "falcon": 0,
@@ -1983,7 +1983,7 @@
     },
     "HTTP-HOST-DUPLICATE": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9112.md#32-request-target",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9112.md#32-request-target",
       "counts": {
         "puma": 0,
         "falcon": 0,
@@ -1998,7 +1998,7 @@
     },
     "HTTP-HOST-INVALID": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9112.md#32-request-target",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9112.md#32-request-target",
       "counts": {
         "puma": 4,
         "falcon": 45,
@@ -2013,7 +2013,7 @@
     },
     "HTTP-HOST-MISSING": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9112.md#32-request-target",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9112.md#32-request-target",
       "counts": {
         "puma": 0,
         "falcon": 7,
@@ -2028,7 +2028,7 @@
     },
     "HTTP-LIST-EMPTY-ELEMENTS": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9110.md#5612-recipient-requirements",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9110.md#5612-recipient-requirements",
       "counts": {
         "puma": 5,
         "falcon": 0,
@@ -2043,7 +2043,7 @@
     },
     "HTTP-METHOD-SPECIFIC-TARGET-FORMS": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9110.md#71-determining-the-target-resource",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9110.md#71-determining-the-target-resource",
       "counts": {
         "puma": 1,
         "falcon": 2,
@@ -2058,7 +2058,7 @@
     },
     "HTTP-MISDIRECTED-HTTPS": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9110.md#74-rejecting-misdirected-requests",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9110.md#74-rejecting-misdirected-requests",
       "counts": {
         "puma": 0,
         "falcon": 0,
@@ -2073,7 +2073,7 @@
     },
     "HTTP-NO-1XX-TO-1.0": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9110.md#152-informational-1xx",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9110.md#152-informational-1xx",
       "counts": {
         "puma": 3,
         "falcon": 0,
@@ -2088,7 +2088,7 @@
     },
     "HTTP-NO-CONTENT-STATUS": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9112.md#63-message-body-length",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9112.md#63-message-body-length",
       "counts": {
         "puma": 21,
         "falcon": 28,
@@ -2103,7 +2103,7 @@
     },
     "HTTP-NON-PERSISTENT-CLOSE": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9112.md#93-persistence",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9112.md#93-persistence",
       "counts": {
         "puma": 0,
         "falcon": 7,
@@ -2118,7 +2118,7 @@
     },
     "HTTP-OBS-FOLD": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9112.md#52-obsolete-line-folding",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9112.md#52-obsolete-line-folding",
       "counts": {
         "puma": 0,
         "falcon": 0,
@@ -2133,7 +2133,7 @@
     },
     "HTTP-OCTET-PARSING": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9112.md#22-message-parsing",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9112.md#22-message-parsing",
       "counts": {
         "puma": 1,
         "falcon": 82,
@@ -2148,7 +2148,7 @@
     },
     "HTTP-PIPELINE-ORDER": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9112.md#932-pipelining",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9112.md#932-pipelining",
       "counts": {
         "puma": 48,
         "falcon": 0,
@@ -2163,7 +2163,7 @@
     },
     "HTTP-READ-BODY-OR-CLOSE": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9112.md#93-persistence",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9112.md#93-persistence",
       "counts": {
         "puma": 0,
         "falcon": 0,
@@ -2178,7 +2178,7 @@
     },
     "HTTP-RESPONSE-205-NO-CONTENT": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9110.md#1536-205-reset-content",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9110.md#1536-205-reset-content",
       "counts": {
         "puma": 15,
         "falcon": 0,
@@ -2193,7 +2193,7 @@
     },
     "HTTP-RESPONSE-206-FIELDS": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9110.md#1537-206-partial-content",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9110.md#1537-206-partial-content",
       "counts": {
         "puma": 0,
         "falcon": 2,
@@ -2208,7 +2208,7 @@
     },
     "HTTP-RESPONSE-304-FIELDS": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9110.md#1545-304-not-modified",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9110.md#1545-304-not-modified",
       "counts": {
         "puma": 4,
         "falcon": 9,
@@ -2223,7 +2223,7 @@
     },
     "HTTP-RESPONSE-405-ALLOW": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9110.md#1021-allow",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9110.md#1021-allow",
       "counts": {
         "puma": 0,
         "falcon": 0,
@@ -2238,7 +2238,7 @@
     },
     "HTTP-RESPONSE-CHUNKED-ONCE": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9112.md#61-transfer-encoding",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9112.md#61-transfer-encoding",
       "counts": {
         "puma": 0,
         "falcon": 0,
@@ -2253,7 +2253,7 @@
     },
     "HTTP-RESPONSE-CONTENT-LENGTH-304": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9110.md#86-content-length",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9110.md#86-content-length",
       "counts": {
         "puma": 0,
         "falcon": 2,
@@ -2268,7 +2268,7 @@
     },
     "HTTP-RESPONSE-HOP-FIELD-LISTED": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9110.md#761-connection",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9110.md#761-connection",
       "counts": {
         "puma": 0,
         "falcon": 0,
@@ -2283,7 +2283,7 @@
     },
     "HTTP-RESPONSE-LIST-NO-EMPTY-ELEMENT": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9110.md#5611-sender-requirements",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9110.md#5611-sender-requirements",
       "counts": {
         "puma": 1,
         "falcon": 0,
@@ -2298,7 +2298,7 @@
     },
     "HTTP-RESPONSE-NO-CONTENT-LENGTH-WITH-TE": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9112.md#62-content-length",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9112.md#62-content-length",
       "counts": {
         "puma": 5,
         "falcon": 0,
@@ -2313,7 +2313,7 @@
     },
     "HTTP-RESPONSE-STATUS-RANGE": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9110.md#15-status-codes",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9110.md#15-status-codes",
       "counts": {
         "puma": 1,
         "falcon": 1,
@@ -2328,7 +2328,7 @@
     },
     "HTTP-RESPONSE-SYNTAX": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9110.md#22-requirements-notation",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9110.md#22-requirements-notation",
       "counts": {
         "puma": 33,
         "falcon": 13,
@@ -2343,7 +2343,7 @@
     },
     "HTTP-RESPONSE-TE-NEGOTIATED": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9110.md#1014-te",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9110.md#1014-te",
       "counts": {
         "puma": 16,
         "falcon": 0,
@@ -2358,7 +2358,7 @@
     },
     "HTTP-RESPONSE-TRANSFER-CODING-FINAL": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9112.md#61-transfer-encoding",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9112.md#61-transfer-encoding",
       "counts": {
         "puma": 23,
         "falcon": 0,
@@ -2373,7 +2373,7 @@
     },
     "HTTP-RESPONSE-VERSION-CONFORMANT": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9110.md#62-control-data",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9110.md#62-control-data",
       "counts": {
         "puma": 14,
         "falcon": 0,
@@ -2388,7 +2388,7 @@
     },
     "HTTP-TARGET-ABSOLUTE-FORM": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9112.md#322-absolute-form",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9112.md#322-absolute-form",
       "counts": {
         "puma": 12,
         "falcon": 6,
@@ -2403,7 +2403,7 @@
     },
     "HTTP-TARGET-TOO-LONG": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9112.md#3-request-line",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9112.md#3-request-line",
       "counts": {
         "puma": 1,
         "falcon": 1,
@@ -2418,7 +2418,7 @@
     },
     "HTTP-TRAILER-NOT-MERGED": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9110.md#651-limitations-on-use-of-trailers",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9110.md#651-limitations-on-use-of-trailers",
       "counts": {
         "puma": 0,
         "falcon": 1,
@@ -2433,7 +2433,7 @@
     },
     "HTTP-TRANSFER-ENCODING-AND-CONTENT-LENGTH": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9112.md#63-message-body-length",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9112.md#63-message-body-length",
       "counts": {
         "puma": 0,
         "falcon": 0,
@@ -2448,7 +2448,7 @@
     },
     "HTTP-TRANSFER-ENCODING-CLOSE": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9112.md#61-transfer-encoding",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9112.md#61-transfer-encoding",
       "counts": {
         "puma": 1,
         "falcon": 3,
@@ -2463,7 +2463,7 @@
     },
     "HTTP-TRANSFER-ENCODING-IN-1.0": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9112.md#61-transfer-encoding",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9112.md#61-transfer-encoding",
       "counts": {
         "puma": 1,
         "falcon": 3,
@@ -2478,7 +2478,7 @@
     },
     "HTTP-TRANSFER-ENCODING-NOT-CHUNKED": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9112.md#63-message-body-length",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9112.md#63-message-body-length",
       "counts": {
         "puma": 25,
         "falcon": 46,
@@ -2493,7 +2493,7 @@
     },
     "HTTP-UPGRADE-101-HEADER": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9110.md#78-upgrade",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9110.md#78-upgrade",
       "counts": {
         "puma": 2,
         "falcon": 3,
@@ -2508,7 +2508,7 @@
     },
     "HTTP-UPGRADE-IGNORED-IN-1.0": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9110.md#78-upgrade",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9110.md#78-upgrade",
       "counts": {
         "puma": 0,
         "falcon": 1,
@@ -2523,7 +2523,7 @@
     },
     "HTTP-UPGRADE-ONLY-OFFERED": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9110.md#78-upgrade",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9110.md#78-upgrade",
       "counts": {
         "puma": 2,
         "falcon": 4,
@@ -2538,7 +2538,7 @@
     },
     "HTTP-URI-EMPTY-HOST": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9110.md#421-http-uri-scheme",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9110.md#421-http-uri-scheme",
       "counts": {
         "puma": 6,
         "falcon": 4,
@@ -2553,7 +2553,7 @@
     },
     "HTTP-VERSION-SYNTAX": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9112.md#23-http-version",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9112.md#23-http-version",
       "counts": {
         "puma": 0,
         "falcon": 1,
@@ -2568,7 +2568,7 @@
     },
     "RACK-APP-INVOKED-ONCE": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/rack/SPEC.md#the-application",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/rack/SPEC.md#the-application",
       "counts": {
         "puma": 9,
         "falcon": 27,
@@ -2583,7 +2583,7 @@
     },
     "RACK-BODY-CLOSED": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/rack/SPEC.md#the-body",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/rack/SPEC.md#the-body",
       "counts": {
         "puma": 0,
         "falcon": 4,
@@ -2598,7 +2598,7 @@
     },
     "RACK-EARLY-HINTS-PAYLOAD": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/rack/SPEC.md#early-hints",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/rack/SPEC.md#early-hints",
       "counts": {
         "puma": 2,
         "falcon": 0,
@@ -2613,7 +2613,7 @@
     },
     "RACK-ENV-CGI-STRING-VALUES": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/rack/SPEC.md#cgi-variables",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/rack/SPEC.md#cgi-variables",
       "counts": {
         "puma": 0,
         "falcon": 27,
@@ -2628,7 +2628,7 @@
     },
     "RACK-ENV-CONTENT-FIELDS": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/rack/SPEC.md#content_type",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/rack/SPEC.md#content_type",
       "counts": {
         "puma": 7,
         "falcon": 23,
@@ -2643,7 +2643,7 @@
     },
     "RACK-ENV-HTTP-FIELDS": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/rack/SPEC.md#http_-headers",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/rack/SPEC.md#http_-headers",
       "counts": {
         "puma": 3,
         "falcon": 418,
@@ -2658,7 +2658,7 @@
     },
     "RACK-ENV-NO-HTTP-CONTENT": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/rack/SPEC.md#http_-headers",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/rack/SPEC.md#http_-headers",
       "counts": {
         "puma": 4,
         "falcon": 9,
@@ -2673,7 +2673,7 @@
     },
     "RACK-ENV-PATH-INFO": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/rack/SPEC.md#path_info",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/rack/SPEC.md#path_info",
       "counts": {
         "puma": 5,
         "falcon": 5,
@@ -2688,7 +2688,7 @@
     },
     "RACK-ENV-RACK-PREFIX-RESERVED": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/rack/SPEC.md#cgi-variables",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/rack/SPEC.md#cgi-variables",
       "counts": {
         "puma": 931,
         "falcon": 0,
@@ -2703,7 +2703,7 @@
     },
     "RACK-INPUT-BODY": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/rack/SPEC.md#the-input-stream",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/rack/SPEC.md#the-input-stream",
       "counts": {
         "puma": 7,
         "falcon": 51,
@@ -2718,7 +2718,7 @@
     },
     "RACK-INPUT-CLOSE": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/rack/SPEC.md#the-input-stream",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/rack/SPEC.md#the-input-stream",
       "counts": {
         "puma": 0,
         "falcon": 0,
@@ -2733,7 +2733,7 @@
     },
     "RACK-PATH-INFO-FORM": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/rack/SPEC.md#path_info",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/rack/SPEC.md#path_info",
       "counts": {
         "puma": 12,
         "falcon": 26,
@@ -2748,7 +2748,7 @@
     },
     "RACK-PROTOCOL": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/rack/SPEC.md#rackprotocol",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/rack/SPEC.md#rackprotocol",
       "counts": {
         "puma": 0,
         "falcon": 7,
@@ -2763,9 +2763,9 @@
     },
     "RACK-RESPONSE-DELIVERED": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/rack/SPEC.md#the-response",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/rack/SPEC.md#the-response",
       "counts": {
-        "puma": 21,
+        "puma": 23,
         "falcon": 54,
         "pitchfork": 6,
         "raptor": 0,
@@ -2778,7 +2778,7 @@
     },
     "RACK-RESPONSE-FINISHED-ERROR": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/rack/SPEC.md#rackresponse_finished",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/rack/SPEC.md#rackresponse_finished",
       "counts": {
         "puma": 7,
         "falcon": 5,
@@ -2793,7 +2793,7 @@
     },
     "RACK-RESPONSE-RACK-HEADERS-HIDDEN": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/rack/SPEC.md#the-headers",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/rack/SPEC.md#the-headers",
       "counts": {
         "puma": 0,
         "falcon": 0,
@@ -2808,7 +2808,7 @@
     },
     "RACK-RESPONSE-STATUS-INTEGER": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/rack/SPEC.md#the-status",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/rack/SPEC.md#the-status",
       "counts": {
         "puma": 1,
         "falcon": 1,
@@ -2823,7 +2823,7 @@
     },
     "RACK-RFC3875-SERVER-PORT": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/rack/rfc3875.md#4115-server_port",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/rack/rfc3875.md#4115-server_port",
       "counts": {
         "puma": 911,
         "falcon": 936,
@@ -2838,7 +2838,7 @@
     },
     "RACK-SERVER-NAME": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/rack/SPEC.md#server_name",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/rack/SPEC.md#server_name",
       "counts": {
         "puma": 0,
         "falcon": 381,
@@ -2853,7 +2853,7 @@
     },
     "RACK-SERVER-PORT": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/rack/SPEC.md#server_port",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/rack/SPEC.md#server_port",
       "counts": {
         "puma": 3,
         "falcon": 22,
@@ -2868,7 +2868,7 @@
     },
     "RACK-STREAMING-BODY-CALL": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/rack/SPEC.md#streaming-body",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/rack/SPEC.md#streaming-body",
       "counts": {
         "puma": 0,
         "falcon": 4,
@@ -2883,7 +2883,7 @@
     },
     "RACK-URL-SCHEME": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/rack/SPEC.md#rackurl_scheme",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/rack/SPEC.md#rackurl_scheme",
       "counts": {
         "puma": 0,
         "falcon": 8,
@@ -2898,7 +2898,7 @@
     },
     "SEC-BODY-ERROR-NOT-COMPLETED": {
       "category": "security",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/security.md#sec-body-error-not-completed",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/security.md#sec-body-error-not-completed",
       "counts": {
         "puma": 11,
         "falcon": 7,
@@ -2913,7 +2913,7 @@
     },
     "SEC-FIELD-LINE-SYNTAX": {
       "category": "security",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/security.md#sec-field-line-syntax",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/security.md#sec-field-line-syntax",
       "counts": {
         "puma": 0,
         "falcon": 0,
@@ -2928,7 +2928,7 @@
     },
     "SEC-FIELD-NAME-UNDERSCORE": {
       "category": "security",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/security.md#sec-field-name-underscore",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/security.md#sec-field-name-underscore",
       "counts": {
         "puma": 0,
         "falcon": 12,
@@ -2943,7 +2943,7 @@
     },
     "SEC-FIELD-VALUE-CONTROL": {
       "category": "security",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/security.md#sec-field-value-control",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/security.md#sec-field-value-control",
       "counts": {
         "puma": 3,
         "falcon": 13,
@@ -2958,7 +2958,7 @@
     },
     "SEC-FRAMING-AGREEMENT": {
       "category": "security",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/security.md#sec-framing-agreement",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/security.md#sec-framing-agreement",
       "counts": {
         "puma": 0,
         "falcon": 0,
@@ -2973,7 +2973,7 @@
     },
     "SEC-OBS-FOLD": {
       "category": "security",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/security.md#sec-obs-fold",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/security.md#sec-obs-fold",
       "counts": {
         "puma": 1,
         "falcon": 0,
@@ -2988,7 +2988,7 @@
     },
     "SEC-REQUEST-LINE-SYNTAX": {
       "category": "security",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/security.md#sec-request-line-syntax",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/security.md#sec-request-line-syntax",
       "counts": {
         "puma": 0,
         "falcon": 0,
@@ -3003,7 +3003,7 @@
     },
     "SEC-REQUEST-STREAMING-NOT-BUFFERED": {
       "category": "security",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/security.md#sec-request-streaming-not-buffered",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/security.md#sec-request-streaming-not-buffered",
       "counts": {
         "puma": 6,
         "falcon": 0,
@@ -3018,7 +3018,7 @@
     },
     "SEC-RESPONSE-FIELD-INJECTION": {
       "category": "security",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/security.md#sec-response-field-injection",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/security.md#sec-response-field-injection",
       "counts": {
         "puma": 0,
         "falcon": 8,
@@ -3033,7 +3033,7 @@
     },
     "SEC-RESPONSE-LENGTH-MISMATCH": {
       "category": "security",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/security.md#sec-response-length-mismatch",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/security.md#sec-response-length-mismatch",
       "counts": {
         "puma": 13,
         "falcon": 0,
@@ -3048,7 +3048,7 @@
     },
     "SEC-RESPONSE-STATUS-INVALID": {
       "category": "security",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/security.md#sec-response-status-invalid",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/security.md#sec-response-status-invalid",
       "counts": {
         "puma": 1,
         "falcon": 1,
@@ -3063,7 +3063,7 @@
     },
     "SEC-TARGET-CONTROL-OCTET": {
       "category": "security",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/security.md#sec-target-control-octet",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/security.md#sec-target-control-octet",
       "counts": {
         "puma": 0,
         "falcon": 11,
@@ -3078,7 +3078,7 @@
     },
     "SEC-TRANSFER-ENCODING-AND-CONTENT-LENGTH": {
       "category": "security",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/security.md#sec-transfer-encoding-and-content-length",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/security.md#sec-transfer-encoding-and-content-length",
       "counts": {
         "puma": 0,
         "falcon": 0,
@@ -3093,7 +3093,7 @@
     },
     "SEC-VERSION-MAJOR": {
       "category": "security",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/security.md#sec-version-major",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/security.md#sec-version-major",
       "counts": {
         "puma": 0,
         "falcon": 8,
@@ -3109,7 +3109,7 @@
   },
   "recommendations": {
     "HTTP-1.0-BODY-CONTENT-LENGTH": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc1945.md#722-length",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc1945.md#722-length",
       "counts": {
         "puma": 1,
         "falcon": 1,
@@ -3123,7 +3123,7 @@
       }
     },
     "HTTP-1.0-POST-CONTENT-LENGTH": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc1945.md#83-post",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc1945.md#83-post",
       "counts": {
         "puma": 7,
         "falcon": 7,
@@ -3137,7 +3137,7 @@
       }
     },
     "HTTP-1.0-REQUEST-LINE-TOLERANT": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc1945.md#b-tolerant-applications",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc1945.md#b-tolerant-applications",
       "counts": {
         "puma": 1,
         "falcon": 1,
@@ -3151,7 +3151,7 @@
       }
     },
     "HTTP-CHUNKED-PARAMETERS": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9112.md#71-chunked-transfer-coding",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9112.md#71-chunked-transfer-coding",
       "counts": {
         "puma": 0,
         "falcon": 15,
@@ -3165,7 +3165,7 @@
       }
     },
     "HTTP-CLIENT-CLOSE-HONORED": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9112.md#95-failures-and-timeouts",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9112.md#95-failures-and-timeouts",
       "counts": {
         "puma": 0,
         "falcon": 5,
@@ -3179,7 +3179,7 @@
       }
     },
     "HTTP-CLOSE-ANNOUNCED": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9110.md#1011-expect",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9110.md#1011-expect",
       "counts": {
         "puma": 11,
         "falcon": 0,
@@ -3193,7 +3193,7 @@
       }
     },
     "HTTP-COMPRESSION-CODING-PARAMS": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9112.md#72-transfer-codings-for-compression",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9112.md#72-transfer-codings-for-compression",
       "counts": {
         "puma": 0,
         "falcon": 2,
@@ -3207,7 +3207,7 @@
       }
     },
     "HTTP-CONNECTION-CLOSE-ANNOUNCED": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9112.md#96-tear-down",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9112.md#96-tear-down",
       "counts": {
         "puma": 0,
         "falcon": 10,
@@ -3221,7 +3221,7 @@
       }
     },
     "HTTP-ERROR-RESPONSE-EXPLANATION": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9110.md#155-client-error-4xx",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9110.md#155-client-error-4xx",
       "counts": {
         "puma": 526,
         "falcon": 0,
@@ -3235,7 +3235,7 @@
       }
     },
     "HTTP-HEAD-SAME-FIELDS": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9110.md#932-head",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9110.md#932-head",
       "counts": {
         "puma": 0,
         "falcon": 3,
@@ -3249,7 +3249,7 @@
       }
     },
     "HTTP-LEADING-EMPTY-LINE": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9112.md#22-message-parsing",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9112.md#22-message-parsing",
       "counts": {
         "puma": 3,
         "falcon": 3,
@@ -3263,7 +3263,7 @@
       }
     },
     "HTTP-LINGERING-CLOSE": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc1945.md#94-client-error-4xx",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc1945.md#94-client-error-4xx",
       "counts": {
         "puma": 1,
         "falcon": 1,
@@ -3277,7 +3277,7 @@
       }
     },
     "HTTP-MALFORMED-CLOSE": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9112.md#22-message-parsing",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9112.md#22-message-parsing",
       "counts": {
         "puma": 91,
         "falcon": 33,
@@ -3291,7 +3291,7 @@
       }
     },
     "HTTP-METHOD-NOT-IMPLEMENTED": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9110.md#91-overview",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9110.md#91-overview",
       "counts": {
         "puma": 10,
         "falcon": 11,
@@ -3305,7 +3305,7 @@
       }
     },
     "HTTP-PERSISTENT-CONNECTIONS": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9112.md#93-persistence",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9112.md#93-persistence",
       "counts": {
         "puma": 12,
         "falcon": 13,
@@ -3319,7 +3319,7 @@
       }
     },
     "HTTP-REQUEST-LINE-8000": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9110.md#41-uri-references",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9110.md#41-uri-references",
       "counts": {
         "puma": 0,
         "falcon": 0,
@@ -3333,7 +3333,7 @@
       }
     },
     "HTTP-REQUEST-TARGET-INVALID": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9112.md#32-request-target",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9112.md#32-request-target",
       "counts": {
         "puma": 18,
         "falcon": 30,
@@ -3347,7 +3347,7 @@
       }
     },
     "HTTP-RESPONSE-206-IF-RANGE": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9110.md#1537-206-partial-content",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9110.md#1537-206-partial-content",
       "counts": {
         "puma": 0,
         "falcon": 0,
@@ -3361,7 +3361,7 @@
       }
     },
     "HTTP-RESPONSE-COMMON-FORM": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9110.md#563-whitespace",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9110.md#563-whitespace",
       "counts": {
         "puma": 0,
         "falcon": 0,
@@ -3375,7 +3375,7 @@
       }
     },
     "HTTP-RESPONSE-CONTENT-LENGTH-KNOWN": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9110.md#86-content-length",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9110.md#86-content-length",
       "counts": {
         "puma": 0,
         "falcon": 0,
@@ -3389,7 +3389,7 @@
       }
     },
     "HTTP-RESPONSE-CONTENT-TYPE": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9110.md#83-content-type",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9110.md#83-content-type",
       "counts": {
         "puma": 10,
         "falcon": 0,
@@ -3403,7 +3403,7 @@
       }
     },
     "HTTP-RESPONSE-LENGTH-DELIMITED": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9112.md#63-message-body-length",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9112.md#63-message-body-length",
       "counts": {
         "puma": 22,
         "falcon": 0,
@@ -3417,7 +3417,7 @@
       }
     },
     "HTTP-RESPONSE-OPTIONS-ALLOW": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9110.md#937-options",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9110.md#937-options",
       "counts": {
         "puma": 0,
         "falcon": 1,
@@ -3431,9 +3431,9 @@
       }
     },
     "HTTP-RESPONSE-VERSION": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9110.md#62-control-data",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9110.md#62-control-data",
       "counts": {
-        "puma": 114,
+        "puma": 113,
         "falcon": 0,
         "pitchfork": 0,
         "raptor": 115,
@@ -3445,7 +3445,7 @@
       }
     },
     "HTTP-TARGET-USERINFO": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9110.md#424-deprecation-of-userinfo-in-https-uris",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9110.md#424-deprecation-of-userinfo-in-https-uris",
       "counts": {
         "puma": 6,
         "falcon": 6,
@@ -3459,7 +3459,7 @@
       }
     },
     "HTTP-TRANSFER-CODING-UNKNOWN": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9112.md#61-transfer-encoding",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9112.md#61-transfer-encoding",
       "counts": {
         "puma": 1,
         "falcon": 1,
@@ -3473,7 +3473,7 @@
       }
     },
     "HTTP-VERSION-MAJOR": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/http/rfc9110.md#1566-505-http-version-not-supported",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/http/rfc9110.md#1566-505-http-version-not-supported",
       "counts": {
         "puma": 0,
         "falcon": 0,
@@ -3487,7 +3487,7 @@
       }
     },
     "RACK-ENV-HTTP-CORRESPONDENCE": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/rack/SPEC.md#http_-headers",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/rack/SPEC.md#http_-headers",
       "counts": {
         "puma": 0,
         "falcon": 0,
@@ -3501,7 +3501,7 @@
       }
     },
     "RACK-RESPONSE-PROTOCOL-UPGRADE": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/rack/SPEC.md#the-rackprotocol-header",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/rack/SPEC.md#the-rackprotocol-header",
       "counts": {
         "puma": 0,
         "falcon": 7,
@@ -3515,7 +3515,7 @@
       }
     },
     "RACK-URL-SCHEME-LAST-HOP": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/d391d786338ae617d46c8907ea1adc67faa708df/docs/rack/SPEC.md#rackurl_scheme",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/7dc467b9fb439055a51b5d5a7b747e3e7ca14088/docs/rack/SPEC.md#rackurl_scheme",
       "counts": {
         "puma": 1,
         "falcon": 14,
