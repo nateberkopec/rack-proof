@@ -173,11 +173,14 @@ def responseFor (spec : ResponseSpec) (req : Request) (after : After) : Response
        [(ascii "content-length", Req.noContentStatus), (ascii "transfer-encoding", Req.noContentStatus)]
      else [])
   -- A field that cannot be written, is forbidden on this response, is a
-  -- malformed Content-Length, or is a Content-Length on 205 is not expected:
-  -- a server leaves it out or replaces it.
+  -- malformed Content-Length, or is a Content-Length on 205 or 304 is not
+  -- expected: a server leaves it out or replaces it (RFC 9110 §15.4.5 only
+  -- mandates Content-Location, Date, ETag, Vary, Cache-Control, and Expires
+  -- on 304, and advises against other representation metadata).
   let kept := spec.headers.filter fun f =>
     ¬ removable spec f.1 ∧ ¬ invalidField f ∧ ¬ invalidContentLength f ∧
-      ¬ (spec.status == Status.resetContent && f.1 == ascii "content-length") ∧ ¬ forbidden.any (·.1 = f.1)
+      ¬ ((spec.status == Status.resetContent || spec.status == Status.notModified) && f.1 == ascii "content-length") ∧
+      ¬ forbidden.any (·.1 = f.1)
   let joinable := ((kept.map (·.1)).eraseDups).filter fun n =>
     n ≠ ascii "set-cookie" ∧ (kept.filter (·.1 = n)).length > 1
   let hints := spec.earlyHints.map fun hs => hs.filter fun (n, _) => ¬ (ascii "rack.").isPrefixOf n
@@ -446,14 +449,14 @@ def writable (spec : ResponseSpec) (r : Request) (n : Nat) (a : Accept) : Outcom
   else if spec.status > Status.validMax then .accept r n (refusedResponse Req.secResponseStatusInvalid a)
   else if spec.invalidFields ≠ [] then
     .choice Req.secResponseFieldInjection "the application returns a field that cannot be written as a field line"
-      [.accept r n (refusedResponse Req.secResponseFieldInjection a), .accept r n a]
-  else if spec.invalidContentLengths ≠ [] then
-    .choice Req.respSyntax "the application returns a Content-Length that is not a decimal number"
-      [.accept r n (refusedResponse Req.respSyntax a), .accept r n a]
+      [.accept r n a, .accept r n (refusedResponse Req.secResponseFieldInjection a)]
   else if spec.status = Status.resetContent ∧ (spec.bodyLength.any (· > 0) ∨
       spec.headers.any (fun (nm, v) => nm = ascii "content-length" ∧ v ≠ ascii "0")) then
     .choice Req.resp205NoContent "the application returns content or a non-zero Content-Length for a 205 (Reset Content) response"
-      [.accept r n (refusedResponse Req.resp205NoContent a), .accept r n a]
+      [.accept r n a, .accept r n (refusedResponse Req.resp205NoContent a)]
+  else if spec.invalidContentLengths ≠ [] then
+    .choice Req.respSyntax "the application returns a Content-Length that is not a decimal number"
+      [.accept r n a, .accept r n (refusedResponse Req.respSyntax a)]
   else .accept r n a
 
 /-- Fill in the response every delivery must produce. An application that does

@@ -982,7 +982,7 @@ class OracleTest < Minitest::Test
 
       assert_predicate verdict, :choice?, [name, value].inspect
       assert_equal "SEC-RESPONSE-FIELD-INJECTION", verdict.requirement
-      refused, delivered = verdict.alternatives
+      delivered, refused = verdict.alternatives
       assert_equal :server_error, refused.expected_response.content
       assert_equal "SEC-RESPONSE-FIELD-INJECTION", refused.response_requirement
       assert_equal 200, delivered.expected_response.status
@@ -1762,5 +1762,72 @@ class OracleTest < Minitest::Test
     findings_421, unsupported_421 = oracle.check(input: https_req, exchange: make_ex.call(resp_421), records: [])
     refute unsupported_421
     assert_empty findings_421
+  end
+
+  def test_304_may_omit_application_content_length
+    req = crlf("GET /page HTTP/1.1\nHost: example.com\nIf-None-Match: \"v1\"\n\n")
+    respond = RackProof::Response.new(status: 304, headers: [["etag", "\"v1\""], ["content-length", "5"]], body: "")
+    verdict = oracle.judge(req, respond: respond)
+    assert_predicate verdict, :accept?
+    assert_includes verdict.expected_response.headers, ["etag", "\"v1\""]
+    refute_includes verdict.expected_response.headers, ["content-length", "5"]
+  end
+
+  def test_head_rejection_with_body_is_head_no_content_not_close_or_octet_parsing
+    make_ex = ->(raw, closed: true) do
+      RackProof::Client::Exchange.new(raw: raw, closed: closed, reset: false, half_closed: false,
+                                      timed_out: false, write_error: false,
+                                      from: 1_445_412_480, to: 1_445_412_480)
+    end
+    resp_400_body = "HTTP/1.1 400 Bad Request\r\nDate: Wed, 21 Oct 2015 07:28:00 GMT\r\n" \
+                    "Connection: close\r\nContent-Length: 11\r\n\r\nBad Request"
+
+    # Missing Host on HEAD: body on 400 violates HTTP-HEAD-NO-CONTENT, not HTTP-CLOSE-AFTER-CLOSE-SENT.
+    missing_host = "HEAD /missing-host HTTP/1.1\r\n\r\n"
+    reqs = oracle.check(input: missing_host, exchange: make_ex.call(resp_400_body), records: []).first.map(&:requirement)
+    assert_includes reqs, "HTTP-HEAD-NO-CONTENT"
+    refute_includes reqs, "HTTP-CLOSE-AFTER-CLOSE-SENT"
+
+    # Bare LF + obs-text on HEAD: rejecting bare LF with a 400 body must not blame HTTP-OCTET-PARSING.
+    bare_lf_obs = "HEAD /obs HTTP/1.1\nHost: example.com\r\nX-Bin: a\xFFb\r\n\r\n".b
+    reqs_obs = oracle.check(input: bare_lf_obs, exchange: make_ex.call(resp_400_body), records: []).first.map(&:requirement)
+    assert_includes reqs_obs, "HTTP-HEAD-NO-CONTENT"
+    refute_includes reqs_obs, "HTTP-OCTET-PARSING"
+    refute_includes reqs_obs, "HTTP-CLOSE-AFTER-CLOSE-SENT"
+  end
+
+  def test_205_with_body_and_invalid_content_length_blames_205_not_syntax
+    req = crlf("GET /reset HTTP/1.1\nHost: example.com\n\n")
+    respond = RackProof::Response.new(status: 205, headers: [%w[content-length 2abc]], body: "hello")
+    raw = "HTTP/1.1 205 Reset Content\r\nDate: Wed, 21 Oct 2015 07:28:00 GMT\r\nContent-Length: 5\r\n\r\nhello"
+    ex = RackProof::Client::Exchange.new(raw: raw, closed: false, reset: false, half_closed: false,
+                                         timed_out: false, write_error: false,
+                                         from: 1_445_412_480, to: 1_445_412_480)
+    rec = JSON.generate({ "http" => { "method" => "474554", "target" => "2f7265736574", "protocol" => "485454502f312e31",
+                                      "fields" => [["686f7374", "6578616d706c652e636f6d"]] }, "body" => "" })
+    findings, _ = oracle.check(input: req, exchange: ex, records: [rec], respond: [respond], mode: :http)
+    reqs = findings.map(&:requirement)
+    assert_includes reqs, "HTTP-RESPONSE-205-NO-CONTENT"
+    refute_includes reqs, "HTTP-RESPONSE-SYNTAX"
+  end
+
+  def test_connect_app_405_without_allow_does_not_blame_server_for_405_allow
+    req = crlf("CONNECT example.com:443 HTTP/1.1\nHost: example.com:443\n\nGET /after HTTP/1.1\nHost: example.com\n\n")
+    respond = RackProof::Response.new(status: 405, headers: [%w[content-type text/plain], %w[content-length 2]], body: "no")
+    raw = "HTTP/1.1 405 Method Not Allowed\r\nDate: Wed, 21 Oct 2015 07:28:00 GMT\r\nContent-Type: text/plain\r\nContent-Length: 2\r\n\r\nno" \
+          "HTTP/1.1 200 OK\r\nDate: Wed, 21 Oct 2015 07:28:00 GMT\r\nContent-Type: text/plain\r\nContent-Length: 2\r\n\r\nok"
+    ex = RackProof::Client::Exchange.new(raw: raw, closed: false, reset: false, half_closed: false,
+                                         timed_out: false, write_error: false,
+                                         from: 1_445_412_480, to: 1_445_412_480)
+    recs = [
+      JSON.generate({ "http" => { "method" => "434f4e4e454354", "target" => "6578616d706c652e636f6d3a343433",
+                                  "protocol" => "485454502f312e31", "fields" => [["686f7374", "6578616d706c652e636f6d3a343433"]] }, "body" => "" }),
+      JSON.generate({ "http" => { "method" => "474554", "target" => "2f6166746572",
+                                  "protocol" => "485454502f312e31", "fields" => [["686f7374", "6578616d706c652e636f6d"]] }, "body" => "" })
+    ]
+    findings, _ = oracle.check(input: req, exchange: ex, records: recs, respond: [respond], mode: :http)
+    reqs = findings.map(&:requirement)
+    assert_includes reqs, "HTTP-CONNECT-REJECT-CLOSE"
+    refute_includes reqs, "HTTP-RESPONSE-405-ALLOW"
   end
 end

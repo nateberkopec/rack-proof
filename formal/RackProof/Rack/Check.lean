@@ -514,6 +514,11 @@ private def trailingContent (raw : Bytes) (pos : Nat) : Bool :=
   let rest := raw.drop pos
   !rest.isEmpty && !(ascii "HTTP/").isPrefixOf rest
 
+/-- Whether an HTTP response begins at `pos` (as opposed to trailing content
+from the previous response, such as a body on a HEAD error response). -/
+private def hasFurtherResponse (raw : Bytes) (pos : Nat) : Bool :=
+  (ascii "HTTP/").isPrefixOf (raw.drop pos)
+
 private def headerDelivered (headers : List (Bytes × Bytes)) (name value : Bytes) (joinable : Bool) : Bool :=
   let lo := name.map lower
   let vals := (headers.filter fun (n, _) => n.map lower = lo).map (·.2)
@@ -1155,8 +1160,7 @@ private def closeOptionFindings (tx : Transcript) (resp? : Option ParsedResponse
     if !(resp.complete && resp.connectionOptions.contains (ascii "close")) then []
     else
       let moreF :=
-        if !state.records.isEmpty ||
-           (state.pos < tx.raw.length && (parseResponseAt tx.raw state.pos .normal tx.closed).isSome) then
+        if !state.records.isEmpty || hasFurtherResponse tx.raw state.pos then
           [{ requirement := afterRules.closeOption
              message := "the server went on after a response with the close option"
              expected := "nothing more on the connection"
@@ -1299,7 +1303,7 @@ private def evalAfter (tx : Transcript) (conts : List (Nat × Conn))
       | none =>
         let extra := leftoversFindings state none
         let extra :=
-          if state.pos < tx.raw.length then
+          if hasFurtherResponse tx.raw state.pos then
             match parseResponseAt tx.raw state.pos .normal tx.closed with
             | some (further, _) =>
               extra ++ [{ requirement := Req.responseDelivered, message := "a further response was sent",
@@ -1311,7 +1315,7 @@ private def evalAfter (tx : Transcript) (conts : List (Nat × Conn))
   | .close req =>
     let extra := leftoversFindings state (some req)
     let extra :=
-      if state.pos < tx.raw.length then
+      if hasFurtherResponse tx.raw state.pos then
         match parseResponseAt tx.raw state.pos .normal tx.closed with
         | some (further, _) =>
           extra ++ [{ requirement := req, message := "a further response was sent",
@@ -1329,7 +1333,7 @@ private def evalAfter (tx : Transcript) (conts : List (Nat × Conn))
   | .stop req =>
     let extra := leftoversFindings state (some req)
     let extra :=
-      if state.pos < tx.raw.length then
+      if hasFurtherResponse tx.raw state.pos then
         match parseResponseAt tx.raw state.pos .normal tx.closed with
         | some (further, _) =>
           extra ++ [{ requirement := req, message := "a further response was sent",
@@ -1403,7 +1407,8 @@ private def evalOutcome (mode : CheckMode) (tx : Transcript) (input : Bytes) (sp
             if !contentEq a.response.content .verbatim &&
                !(r.status.isNone && spec.bodyKind = .earlyHintsRaises) then
               writtenFindings tx input specs a.respondIndex offset state.pos
-                (if r.complete then nextPos else tx.raw.length) (contentEq a.response.content .serverError)
+                (if r.complete && !trailingContent tx.raw nextPos then nextPos else tx.raw.length)
+                (contentEq a.response.content .serverError)
             else []
           | none => []
         evalAfter tx conts a.after offset { records := restRecs, pos := nextPos, responses := resps' }
@@ -1422,7 +1427,8 @@ private def evalOutcome (mode : CheckMode) (tx : Transcript) (input : Bytes) (sp
       match resp? with
       | some r =>
         writtenFindings tx input specs 0 offset state.pos
-          (if r.complete then nextPos else tx.raw.length) true
+          (if r.complete && !trailingContent tx.raw nextPos then nextPos else tx.raw.length)
+          state.records.isEmpty
       | none => []
     let announceF :=
       match af, resp? with
