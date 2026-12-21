@@ -1,6 +1,7 @@
 {
   "scenarios": [
     {"id":"http11/one-bare-lf","expect":"choice","description":"an LF is a terminator, or SP, or invalid: never part of a value","input":"GET / HTTP/1.1\r\nHost: example.com\nAccept: */*\r\n\r\n"},
+    {"id":"http11/framing-agreement","expect":"choice","description":"acceptance requires closing when the two readings disagree on the next offset","input":"GET / HTTP/1.1\r\nHost: h\r\nX-Test: ok\n\r\n\r\n"},
     {"id":"http11/bare-cr-in-value","expect":"choice","description":"a bare CR is invalid or becomes SP","input":"GET / HTTP/1.1\r\nHost: example.com\r\nX-Odd: a\rb\r\n\r\n"},
     {"id":"http11/bare-cr-in-request-line","expect":"choice","description":"a bare CR in the request line is invalid or treated as SP, not a field-value control octet","input":"GET\r/\rHTTP/1.1\r\nHost: example.com\r\n\r\n"},
     {"id":"http11/two-leading-empty-lines","expect":"choice","input":"\r\n\r\nGET / HTTP/1.1\r\nHost: example.com\r\n\r\n"},

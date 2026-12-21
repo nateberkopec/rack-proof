@@ -54,7 +54,12 @@ theorem judge_accept_sound {bs : Bytes} {req : Request} {n : Nat} {a : Accept}
   | incomplete =>
     rw [hp] at hj
     by_cases hf : firstLineInvalid bs <;> simp [hf] at hj
-  | invalid why => rw [hp] at hj; exact absurd hj (lenientOutcome_ne_accept bs)
+  | invalid why =>
+    rw [hp] at hj
+    have hn := @lenientOutcome_ne_accept bs
+    cases he : lenientOutcome bs with
+    | accept q m b => exact absurd he hn
+    | _ => simp only [he, Outcome.requireAgreement, mapAccepts] at hj <;> split at hj <;> cases hj
   | head h₀ n₀ =>
     rw [hp] at hj
     obtain ⟨rfl, rfl⟩ := interpret_accept hj

@@ -739,13 +739,6 @@ def sameFields (gets : List (Bytes × Nat)) : Outcome → Outcome
   | .discouraged q d o => .discouraged q d (sameFields gets o)
   | o => o
 
-/-- Apply `f` to every delivery in `o`. -/
-def mapAccepts (f : Accept → Accept) : Outcome → Outcome
-  | .accept q n a => .accept q n (f a)
-  | .choice q d alts => .choice q d (alts.attach.map fun ⟨o, _⟩ => mapAccepts f o)
-  | .discouraged q d o => .discouraged q d (mapAccepts f o)
-  | o => o
-
 /-- The client abandons the response to an endless body while the body is
 still yielding: nothing about the response's completion is checked, and
 nothing follows on the connection. -/

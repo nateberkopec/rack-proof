@@ -299,6 +299,20 @@ module SecurityPolicySteps
       respond: "The application returns a \"endless\" body."
     ),
     Rule.new(
+      id: "SEC-FRAMING-AGREEMENT",
+      spec: "security.md#sec-framing-agreement",
+      sentences: [
+        "If accepting interpretations permit connection reuse at different byte offsets, a server that accepts the request must close the connection after its response."
+      ],
+      extra_specs: {
+        "http/rfc9112.md#93-persistence" => [
+          "A server MUST read the entire request message body or close the connection after sending its response; otherwise, the remaining data on a persistent connection would be misinterpreted as the next request."
+        ]
+      },
+      lean: [["definition", "RackProof.Rack.Outcome.requireAgreement"], ["theorem", "RackProof.Rack.judge_reuse_unique"]],
+      input: "GET / HTTP/1.1\r\nHost: h\r\nX-Test: ok\n\r\n\r\n"
+    ),
+    Rule.new(
       id: "SEC-CONNECTION-ISOLATION",
       spec: "security.md#sec-connection-isolation",
       sentences: [

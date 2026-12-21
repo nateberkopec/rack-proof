@@ -2709,7 +2709,7 @@
       ]
     },
     "docs/security.md": {
-      "sourceHash": "fnv1a:f55150ce",
+      "sourceHash": "fnv1a:4a51af11",
       "examples": [
         {
           "name": "A message whose first line is not a request line, even under the lenient whitespace parsing RFC 9112 permits, must not be delivered to the application",
@@ -2782,6 +2782,10 @@
         {
           "name": "What a server delivers to the application and writes to a client on one connection is that connection's alone. While other connections are open, no request, environment value, request body or response octet of one connection may reach the application or the client of another",
           "line": 77
+        },
+        {
+          "name": "If accepting interpretations permit connection reuse at different byte offsets, a server that accepts the request must close the connection after its response",
+          "line": 83
         }
       ]
     }

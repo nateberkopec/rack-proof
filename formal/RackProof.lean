@@ -16,6 +16,7 @@ import RackProof.Proofs.Subparsers
 import RackProof.Proofs.Response
 import RackProof.Proofs.Lenient
 import RackProof.Proofs.Invariants
+import RackProof.Proofs.Framing
 import RackProof.Proofs.Trailers
 import RackProof.Proofs.CrossRequest
 import RackProof.Rack.Check
