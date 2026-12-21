@@ -1,7 +1,7 @@
 name: Conformance results
 
 # On main, run the conformance suite against Rack servers (Puma, Falcon,
-# Pitchfork, Raptor) and HTTP-only reference servers (Node.js, Go, Hyper, NGINX),
+# Pitchfork, Raptor) and HTTP-only reference servers (Node.js, Go, Hyper, NGINX, Verilith),
 # write human-readable and machine-readable results, and publish them as a
 # CI artifact, job summary, and GitHub Pages site.
 on:
@@ -25,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        server: [puma, falcon, pitchfork, raptor, node, go, hyper, nginx]
+        server: [puma, falcon, pitchfork, raptor, node, go, hyper, nginx, verilith]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -58,19 +58,19 @@ jobs:
         run: bundle update --conservative ${{ matrix.server }}
 
       - name: Cache Cargo dependencies
-        if: matrix.server == 'hyper'
+        if: matrix.server == 'hyper' || matrix.server == 'verilith'
         uses: actions/cache@v4
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            probes/hyper/target
-          key: cargo-${{ runner.os }}-${{ hashFiles('probes/hyper/Cargo.toml', 'probes/hyper/Cargo.lock', 'probes/hyper/src/main.rs') }}
-          restore-keys: cargo-${{ runner.os }}-
+            probes/${{ matrix.server }}/target
+          key: cargo-${{ runner.os }}-${{ matrix.server }}-${{ hashFiles(format('probes/{0}/Cargo.*', matrix.server), format('probes/{0}/src/**/*.rs', matrix.server), 'probes/protocol.rs') }}
+          restore-keys: cargo-${{ runner.os }}-${{ matrix.server }}-
 
-      - name: Update Hyper with latest compatible releases
-        if: matrix.server == 'hyper'
-        run: cargo update --manifest-path probes/hyper/Cargo.toml
+      - name: Update ${{ matrix.server }} with latest compatible releases
+        if: matrix.server == 'hyper' || matrix.server == 'verilith'
+        run: cargo update --manifest-path probes/${{ matrix.server }}/Cargo.toml
 
       - name: Read NGINX version from mise
         if: matrix.server == 'nginx'

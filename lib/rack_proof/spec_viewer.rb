@@ -13,7 +13,7 @@ module RackProof
     DEFAULT_SITE_DIR_REL = "tmp/site"
     DEFAULT_REPORTS_REL = "tmp/reports"
     SECURITY_DOC_REL = "docs/security.md"
-    PREFERRED_SERVER_ORDER = %w[puma falcon pitchfork raptor nginx go hyper node].freeze
+    PREFERRED_SERVER_ORDER = %w[puma falcon pitchfork raptor nginx go hyper node verilith].freeze
 
     ORACLE_PRESETS = [
       {

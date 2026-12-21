@@ -4,7 +4,7 @@ name: Pages PR preview
 # https://<owner>.github.io/<repo>/pr-preview/pr-<number>/ on the gh-pages
 # branch, and removes the preview automatically when the PR is closed.
 # Reuses the latest published server reports from the live site so previews
-# build in ~1-2 minutes without re-running all 8 conformance suites.
+# build in ~1-2 minutes without re-running the conformance suites.
 on:
   pull_request:
     types: [opened, synchronize, reopened, closed]
@@ -80,7 +80,7 @@ jobs:
         run: |
           mkdir -p tmp/reports tmp/site/reports
           SITE_URL="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
-          for server in puma falcon pitchfork raptor node go hyper nginx; do
+          for server in puma falcon pitchfork raptor node go hyper nginx verilith; do
             if curl -fsSL "$SITE_URL/reports/${server}.json" -o "tmp/reports/${server}.json"; then
               cp "tmp/reports/${server}.json" "tmp/site/reports/${server}.json"
             else

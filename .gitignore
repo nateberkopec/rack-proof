@@ -6,4 +6,5 @@
 /tmp-results.md
 /vendor/
 /probes/hyper/target/
+/probes/verilith/target/
 /web/node_modules/
