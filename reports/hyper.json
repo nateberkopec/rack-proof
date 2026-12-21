@@ -5,15 +5,15 @@
   "pass": false,
   "counts": {
     "scenarios": 1500,
-    "passed": 1182,
-    "failed": 183,
-    "new_failures": 183,
+    "passed": 1186,
+    "failed": 179,
+    "new_failures": 179,
     "known_failures": 0,
     "unsupported": 135
   },
   "categories": {
     "http": {
-      "new": 148,
+      "new": 144,
       "known": 0
     },
     "rack": {
@@ -3287,25 +3287,6 @@
       ]
     },
     {
-      "scenario": "generated/20261202/63",
-      "input_hex": "5041544348202f20485454502f312e310d0a684f73543a6578616d706c652e636f6d0d0a582d55505045523a793a6545666a7653330d0a582142616e673a20202f315830200d0a5472616e736665722d456e636f64696e673a6368756e6b65642009200d0a0d0a320d0a756e0d0a330d0a7265610d0a320d0a64200d0a393b6578743d310d0a6368756e6b656420700d0a320d0a61790d0a320d0a6c6f0d0a310d0a610d0a310d0a640d0a300d0a0d0a474554202f3f25343167643044746a28516b6e674e616f20485454502f312e310d0a436f6f6b69653a09573b664fff6a3068094a0d0a49662d4e6f6e652d4d617463683a203042200d0a484f53543a20206578616d706c652e636f6d200d0a557365722d4167656e743a2079363d782242665251560d0a0d0a",
-      "splits": [],
-      "connections": 1,
-      "known": false,
-      "reproduce": "bundle exec rack-proof run --server hyper --input-hex 5041544348202f20485454502f312e310d0a684f73543a6578616d706c652e636f6d0d0a582d55505045523a793a6545666a7653330d0a582142616e673a20202f315830200d0a5472616e736665722d456e636f64696e673a6368756e6b65642009200d0a0d0a320d0a756e0d0a330d0a7265610d0a320d0a64200d0a393b6578743d310d0a6368756e6b656420700d0a320d0a61790d0a320d0a6c6f0d0a310d0a610d0a310d0a640d0a300d0a0d0a474554202f3f25343167643044746a28516b6e674e616f20485454502f312e310d0a436f6f6b69653a09573b664fff6a3068094a0d0a49662d4e6f6e652d4d617463683a203042200d0a484f53543a20206578616d706c652e636f6d200d0a557365722d4167656e743a2079363d782242665251560d0a0d0a",
-      "findings": [
-        {
-          "requirement": "HTTP-NON-PERSISTENT-CLOSE",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §9.3",
-          "message": "the response before the close does not announce it",
-          "expected": "Connection: close",
-          "observed": "(absent)"
-        }
-      ]
-    },
-    {
       "scenario": "generated/20261202/68",
       "input_hex": "474554202f3f327620485454502f312e310d0a557365722d4167656e743a2044292009200d0a526566657265723a206277560d0a436f6f6b69653a20092046795134200d0a582d413a20206e31643065657020200d0a0d0a",
       "splits": [],
@@ -3358,29 +3339,6 @@
           "message": "a further response was sent",
           "expected": "nothing more on the connection",
           "observed": "response with status 200"
-        }
-      ]
-    },
-    {
-      "scenario": "generated/20261202/105",
-      "input_hex": "504f5354202f455f712f494736392f442a5f273f412534314f20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a436f6e74656e742d4c656e6774683a20203338200d0a0d0a474554202f736d7567676c656420485454502f312e310d0a486f73743a206576696c0d0a0d0a474554202f626d2f6f396b20485454502f312e310d0a526566657265723a09284737534d6836396b3d6f48200d0a686f73743a6578616d706c652e636f6d0d0a436f6f6b69653a096374696162735763647134090d0a0d0a",
-      "splits": [
-        69,
-        99,
-        204
-      ],
-      "connections": 1,
-      "known": false,
-      "reproduce": "bundle exec rack-proof run --server hyper --input-hex 504f5354202f455f712f494736392f442a5f273f412534314f20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a436f6e74656e742d4c656e6774683a20203338200d0a0d0a474554202f736d7567676c656420485454502f312e310d0a486f73743a206576696c0d0a0d0a474554202f626d2f6f396b20485454502f312e310d0a526566657265723a09284737534d6836396b3d6f48200d0a686f73743a6578616d706c652e636f6d0d0a436f6f6b69653a096374696162735763647134090d0a0d0a --splits 69,99,204",
-      "findings": [
-        {
-          "requirement": "HTTP-NON-PERSISTENT-CLOSE",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §9.3",
-          "message": "the response before the close does not announce it",
-          "expected": "Connection: close",
-          "observed": "(absent)"
         }
       ]
     },
@@ -4502,30 +4460,6 @@
       ]
     },
     {
-      "scenario": "generated/20261202/524",
-      "input_hex": "505554202f2534312a2f48334f734a20485454502f312e310d0a557365722d4167656e743a202076346f3d6e3844ff0d0a417574686f72697a6174696f6e3a31334170792f4629552c6220200d0a484f53543a206578616d706c652e636f6d2009200d0a43616368652d436f6e74726f6c3a09506d766d797178206155530d0a5472616e736665722d456e636f64696e673a206368756e6b65642009200d0a0d0a323b6578743d310d0a756e0d0a360d0a7265616420630d0a310d0a680d0a320d0a756e0d0a370d0a6b6564207061790d0a330d0a6c6f610d0a313b6578743d310d0a640d0a300d0a582d547261696c65723a20740d0a0d0a474554202f49532469396c6c313f244f735362793450672e2c545820485454502f312e310d0a49662d4e6f6e652d4d617463683a204420096120200d0a4163636570743a20372820446f296d7a200d0a486f73743a6578616d706c652e636f6d20200d0a582d55505045523a2020453a20200d0a0d0a",
-      "splits": [
-        82,
-        144,
-        190,
-        249
-      ],
-      "connections": 1,
-      "known": false,
-      "reproduce": "bundle exec rack-proof run --server hyper --input-hex 505554202f2534312a2f48334f734a20485454502f312e310d0a557365722d4167656e743a202076346f3d6e3844ff0d0a417574686f72697a6174696f6e3a31334170792f4629552c6220200d0a484f53543a206578616d706c652e636f6d2009200d0a43616368652d436f6e74726f6c3a09506d766d797178206155530d0a5472616e736665722d456e636f64696e673a206368756e6b65642009200d0a0d0a323b6578743d310d0a756e0d0a360d0a7265616420630d0a310d0a680d0a320d0a756e0d0a370d0a6b6564207061790d0a330d0a6c6f610d0a313b6578743d310d0a640d0a300d0a582d547261696c65723a20740d0a0d0a474554202f49532469396c6c313f244f735362793450672e2c545820485454502f312e310d0a49662d4e6f6e652d4d617463683a204420096120200d0a4163636570743a20372820446f296d7a200d0a486f73743a6578616d706c652e636f6d20200d0a582d55505045523a2020453a20200d0a0d0a --splits 82,144,190,249",
-      "findings": [
-        {
-          "requirement": "HTTP-NON-PERSISTENT-CLOSE",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §9.3",
-          "message": "the response before the close does not announce it",
-          "expected": "Connection: close",
-          "observed": "(absent)"
-        }
-      ]
-    },
-    {
       "scenario": "generated/20261202/530",
       "input_hex": "474554202f666972737420485454502f312e310d0a486f73743a6578616d706c652e636f6d20200d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a2009206578616d706c652e636f6d2009200d0a0d0a",
       "splits": [
@@ -4622,30 +4556,6 @@
           "message": "the transfer-encoding field the server generated has an empty list element",
           "expected": "no empty element",
           "observed": ", chunked"
-        }
-      ]
-    },
-    {
-      "scenario": "generated/20261202/556",
-      "input_hex": "504f5354202f755055394855412f3b733d343f46333320485454502f312e310d0a582d413a0970292c436d4d53090d0a686f73743a6578616d706c652e636f6d200d0a4163636570742d4c616e67756167653a584244690d0a5472616e736665722d456e636f64696e673a206368756e6b65640d0a0d0a330d0a756e720d0a330d0a6561640d0a370d0a206368756e6b650d0a340d0a642070610d0a340d0a796c6f610d0a310d0a640d0a300d0a0d0a474554202f6a472563332561393120485454502f312e310d0a684f73543a206578616d706c652e636f6d0d0a0d0a",
-      "splits": [
-        50,
-        79,
-        88,
-        207
-      ],
-      "connections": 1,
-      "known": false,
-      "reproduce": "bundle exec rack-proof run --server hyper --input-hex 504f5354202f755055394855412f3b733d343f46333320485454502f312e310d0a582d413a0970292c436d4d53090d0a686f73743a6578616d706c652e636f6d200d0a4163636570742d4c616e67756167653a584244690d0a5472616e736665722d456e636f64696e673a206368756e6b65640d0a0d0a330d0a756e720d0a330d0a6561640d0a370d0a206368756e6b650d0a340d0a642070610d0a340d0a796c6f610d0a310d0a640d0a300d0a0d0a474554202f6a472563332561393120485454502f312e310d0a684f73543a206578616d706c652e636f6d0d0a0d0a --splits 50,79,88,207",
-      "findings": [
-        {
-          "requirement": "HTTP-NON-PERSISTENT-CLOSE",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §9.3",
-          "message": "the response before the close does not announce it",
-          "expected": "Connection: close",
-          "observed": "(absent)"
         }
       ]
     },
@@ -4846,7 +4756,7 @@
     "HTTP-REQUEST-TARGET-INVALID": 21,
     "HTTP-TARGET-USERINFO": 6,
     "HTTP-PERSISTENT-CONNECTIONS": 15,
-    "HTTP-CLOSE-ANNOUNCED": 2
+    "HTTP-CLOSE-ANNOUNCED": 6
   },
   "recommendation_scenarios": {
     "HTTP-1.0-BODY-CONTENT-LENGTH": [
@@ -4862,7 +4772,11 @@
       "generated/20261202/599"
     ],
     "HTTP-CLOSE-ANNOUNCED": [
+      "generated/20261202/63",
+      "generated/20261202/105",
       "generated/20261202/320",
+      "generated/20261202/524",
+      "generated/20261202/556",
       "generated/20261202/598"
     ],
     "HTTP-COMPRESSION-CODING-PARAMS": [
@@ -5510,18 +5424,18 @@
     "server_version": "1.13.1 (httparse 1.10.1)",
     "scope": "http",
     "scenarios": 1500,
-    "passed": 1182,
-    "failed": 183,
+    "passed": 1186,
+    "failed": 179,
     "unsupported": 135,
     "requirements": {
-      "total": 107,
+      "total": 106,
       "passed": 81,
-      "violated": 26,
+      "violated": 25,
       "categories": {
         "http": {
-          "total": 88,
+          "total": 87,
           "passed": 66,
-          "violated": 22
+          "violated": 21
         },
         "rack": {
           "total": null,
@@ -5536,7 +5450,7 @@
       }
     },
     "category_failures": {
-      "http": 148,
+      "http": 144,
       "rack": 0,
       "security": 44
     },
@@ -5579,10 +5493,6 @@
       },
       "HTTP-METHOD-SPECIFIC-TARGET-FORMS": {
         "count": 3,
-        "category": "http"
-      },
-      "HTTP-NON-PERSISTENT-CLOSE": {
-        "count": 4,
         "category": "http"
       },
       "HTTP-PIPELINE-ORDER": {
@@ -5649,7 +5559,7 @@
     "recommended": {
       "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
       "HTTP-1.0-POST-CONTENT-LENGTH": 7,
-      "HTTP-CLOSE-ANNOUNCED": 2,
+      "HTTP-CLOSE-ANNOUNCED": 6,
       "HTTP-COMPRESSION-CODING-PARAMS": 2,
       "HTTP-ERROR-RESPONSE-EXPLANATION": 285,
       "HTTP-MALFORMED-CLOSE": 38,

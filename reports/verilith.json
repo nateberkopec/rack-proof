@@ -3036,10 +3036,10 @@
       "generated/20261202/599"
     ],
     "HTTP-LINGERING-CLOSE": [
-      "connection/close-duplicate-sequential",
+      "connection/close-uppercase-sequential",
+      "connection/close-keep-alive-list-sequential",
       "connection/close-ows-sequential",
-      "connection/error-with-unread-octets",
-      "generated/20261202/246"
+      "connection/error-with-unread-octets"
     ],
     "HTTP-PERSISTENT-CONNECTIONS": [
       "connection/rejected-then-get",
@@ -3647,13 +3647,13 @@
     "failed": 124,
     "unsupported": 135,
     "requirements": {
-      "total": 107,
-      "passed": 96,
+      "total": 106,
+      "passed": 95,
       "violated": 11,
       "categories": {
         "http": {
-          "total": 88,
-          "passed": 78,
+          "total": 87,
+          "passed": 77,
           "violated": 10
         },
         "rack": {

@@ -7079,15 +7079,6 @@
           "message": "the response applies transfer coding gzip, which the request's TE field did not advertise",
           "expected": "only chunked or transfer codings accepted in TE",
           "observed": "gzip"
-        },
-        {
-          "requirement": "HTTP-NON-PERSISTENT-CLOSE",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §9.3",
-          "message": "the response before the close does not announce it",
-          "expected": "Connection: close",
-          "observed": "keep-alive"
         }
       ]
     },
@@ -7947,7 +7938,7 @@
     "HTTP-REQUEST-TARGET-INVALID": 9,
     "HTTP-RESPONSE-COMMON-FORM": 1,
     "HTTP-RESPONSE-LENGTH-DELIMITED": 5,
-    "HTTP-CLOSE-ANNOUNCED": 4
+    "HTTP-CLOSE-ANNOUNCED": 5
   },
   "recommendation_scenarios": {
     "HTTP-1.0-BODY-CONTENT-LENGTH": [
@@ -7964,6 +7955,7 @@
       "generated/20261202/200",
       "generated/20261202/239",
       "generated/20261202/389",
+      "generated/20261202/468",
       "generated/20261202/523"
     ],
     "HTTP-MALFORMED-CLOSE": [
@@ -8177,14 +8169,14 @@
     "failed": 255,
     "unsupported": 135,
     "requirements": {
-      "total": 107,
+      "total": 106,
       "passed": 73,
-      "violated": 34,
+      "violated": 33,
       "categories": {
         "http": {
-          "total": 88,
+          "total": 87,
           "passed": 61,
-          "violated": 27
+          "violated": 26
         },
         "rack": {
           "total": null,
@@ -8242,10 +8234,6 @@
       },
       "HTTP-NO-CONTENT-STATUS": {
         "count": 12,
-        "category": "http"
-      },
-      "HTTP-NON-PERSISTENT-CLOSE": {
-        "count": 1,
         "category": "http"
       },
       "HTTP-OCTET-PARSING": {
@@ -8344,7 +8332,7 @@
     "recommended": {
       "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
       "HTTP-1.0-POST-CONTENT-LENGTH": 5,
-      "HTTP-CLOSE-ANNOUNCED": 4,
+      "HTTP-CLOSE-ANNOUNCED": 5,
       "HTTP-MALFORMED-CLOSE": 21,
       "HTTP-PERSISTENT-CONNECTIONS": 8,
       "HTTP-REQUEST-TARGET-INVALID": 9,

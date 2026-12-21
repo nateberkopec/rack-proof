@@ -24800,10 +24800,10 @@
       "reproduce": "bundle exec rack-proof run --server falcon --input-hex 474554202f706174683f6b3d762320485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
       "findings": [
         {
-          "requirement": "RACK-PATH-INFO-FORM",
+          "requirement": "RACK-ENV-QUERY-STRING",
           "category": "rack",
           "level": "must",
-          "source": "Rack SPEC (rack 3.2.9), PATH_INFO; RFC 3986 §3.4",
+          "source": "Rack SPEC (rack 3.2.9), QUERY_STRING; RFC 3986 §3.4; RFC 3875 §4.1.7",
           "message": "QUERY_STRING is not a permitted value",
           "expected": "\"k=v\"",
           "observed": "\"k=v#\""
@@ -26691,10 +26691,10 @@
       "reproduce": "bundle exec rack-proof run --server falcon --input-hex 474554202f28373f72594d364a4d415178506f544c4266236672616720485454502f312e310d0a782d6c6f7765723ae929303679536e207a4220200d0a486f73743a206578616d706c652e636f6d200d0a557365722d4167656e743a20564951653720200d0a0d0a --splits 34,97",
       "findings": [
         {
-          "requirement": "RACK-PATH-INFO-FORM",
+          "requirement": "RACK-ENV-QUERY-STRING",
           "category": "rack",
           "level": "must",
-          "source": "Rack SPEC (rack 3.2.9), PATH_INFO; RFC 3986 §3.4",
+          "source": "Rack SPEC (rack 3.2.9), QUERY_STRING; RFC 3986 §3.4; RFC 3875 §4.1.7",
           "message": "QUERY_STRING is not a permitted value",
           "expected": "\"rYM6JMAQxPoTLBf\"",
           "observed": "\"rYM6JMAQxPoTLBf#frag\""
@@ -35539,15 +35539,6 @@
           "message": "the response carries no Date field",
           "expected": "a Date field",
           "observed": "(absent)"
-        },
-        {
-          "requirement": "HTTP-NON-PERSISTENT-CLOSE",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §9.3",
-          "message": "the response before the close does not announce it",
-          "expected": "Connection: close",
-          "observed": "(absent)"
         }
       ]
     },
@@ -36646,15 +36637,6 @@
           "message": "the response carries no Date field",
           "expected": "a Date field",
           "observed": "(absent)"
-        },
-        {
-          "requirement": "HTTP-NON-PERSISTENT-CLOSE",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §9.3",
-          "message": "the response before the close does not announce it",
-          "expected": "Connection: close",
-          "observed": "(absent)"
         }
       ]
     },
@@ -37052,15 +37034,6 @@
       "known": false,
       "reproduce": "bundle exec rack-proof run --server falcon --input-hex 5041544348202f543850286e302f253431522b56584d2f665f67393b463f2f3a397626724b362c787440304e2a257a7a20485454502f312e310d0a486f73743a20206578616d706c652e636f6d200d0a436f6e74656e742d547970653a09090d0a582d526571756573742d49643a20503229200d0a43616368652d436f6e74726f6c3a206b704e29200d0a582d466f727761726465642d466f723a092c68586158587654596461200d0a0d0a --splits 44,60,79,121",
       "findings": [
-        {
-          "requirement": "RACK-PATH-INFO-FORM",
-          "category": "rack",
-          "level": "must",
-          "source": "Rack SPEC (rack 3.2.9), PATH_INFO; RFC 3986 §3.4",
-          "message": "QUERY_STRING is not a permitted value",
-          "expected": "\"/:9v&rK6,xt@0N*%25zz\"",
-          "observed": "\"/:9v&rK6,xt@0N*%zz\""
-        },
         {
           "requirement": "RACK-ENV-HTTP-FIELDS",
           "category": "rack",
@@ -47651,15 +47624,6 @@
           "message": "the response carries no Date field",
           "expected": "a Date field",
           "observed": "(absent)"
-        },
-        {
-          "requirement": "HTTP-NON-PERSISTENT-CLOSE",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §9.3",
-          "message": "the response before the close does not announce it",
-          "expected": "Connection: close",
-          "observed": "(absent)"
         }
       ]
     },
@@ -51287,15 +51251,6 @@
           "message": "the response carries no Date field",
           "expected": "a Date field",
           "observed": "(absent)"
-        },
-        {
-          "requirement": "HTTP-NON-PERSISTENT-CLOSE",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §9.3",
-          "message": "the response before the close does not announce it",
-          "expected": "Connection: close",
-          "observed": "(absent)"
         }
       ]
     },
@@ -52363,15 +52318,6 @@
           "source": "RFC 9110 §6.6.1; RFC 9110 §15.3.7; RFC 1945 §10.6",
           "message": "the response carries no Date field",
           "expected": "a Date field",
-          "observed": "(absent)"
-        },
-        {
-          "requirement": "HTTP-NON-PERSISTENT-CLOSE",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §9.3",
-          "message": "the response before the close does not announce it",
-          "expected": "Connection: close",
           "observed": "(absent)"
         }
       ]
@@ -54404,15 +54350,6 @@
           "source": "RFC 9110 §6.6.1; RFC 9110 §15.3.7; RFC 1945 §10.6",
           "message": "the response carries no Date field",
           "expected": "a Date field",
-          "observed": "(absent)"
-        },
-        {
-          "requirement": "HTTP-NON-PERSISTENT-CLOSE",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §9.3",
-          "message": "the response before the close does not announce it",
-          "expected": "Connection: close",
           "observed": "(absent)"
         }
       ]
@@ -61835,15 +61772,6 @@
           "message": "the response carries no Date field",
           "expected": "a Date field",
           "observed": "(absent)"
-        },
-        {
-          "requirement": "HTTP-NON-PERSISTENT-CLOSE",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §9.3",
-          "message": "the response before the close does not announce it",
-          "expected": "Connection: close",
-          "observed": "(absent)"
         }
       ]
     },
@@ -62272,7 +62200,8 @@
     "HTTP-METHOD-NOT-IMPLEMENTED": 11,
     "HTTP-REQUEST-TARGET-INVALID": 30,
     "HTTP-TARGET-USERINFO": 6,
-    "HTTP-PERSISTENT-CONNECTIONS": 13
+    "HTTP-PERSISTENT-CONNECTIONS": 13,
+    "HTTP-CLOSE-ANNOUNCED": 7
   },
   "recommendation_scenarios": {
     "HTTP-1.0-BODY-CONTENT-LENGTH": [
@@ -62313,6 +62242,15 @@
       "generated/20261202/290",
       "generated/20261202/445",
       "generated/20261202/569"
+    ],
+    "HTTP-CLOSE-ANNOUNCED": [
+      "generated/20261202/144",
+      "generated/20261202/160",
+      "generated/20261202/332",
+      "generated/20261202/399",
+      "generated/20261202/421",
+      "generated/20261202/457",
+      "generated/20261202/592"
     ],
     "HTTP-COMPRESSION-CODING-PARAMS": [
       "http11/transfer-encoding-gzip-params",
@@ -62490,19 +62428,19 @@
     "failed": 1406,
     "unsupported": 4,
     "requirements": {
-      "total": 161,
-      "passed": 101,
+      "total": 160,
+      "passed": 100,
       "violated": 60,
       "categories": {
         "http": {
-          "total": 88,
+          "total": 87,
           "passed": 52,
-          "violated": 36
+          "violated": 35
         },
         "rack": {
           "total": 54,
-          "passed": 36,
-          "violated": 18
+          "passed": 35,
+          "violated": 19
         },
         "security": {
           "total": 19,
@@ -62587,10 +62525,6 @@
       },
       "HTTP-NO-CONTENT-STATUS": {
         "count": 28,
-        "category": "http"
-      },
-      "HTTP-NON-PERSISTENT-CLOSE": {
-        "count": 7,
         "category": "http"
       },
       "HTTP-OCTET-PARSING": {
@@ -62689,12 +62623,16 @@
         "count": 5,
         "category": "rack"
       },
+      "RACK-ENV-QUERY-STRING": {
+        "count": 2,
+        "category": "rack"
+      },
       "RACK-INPUT-BODY": {
         "count": 51,
         "category": "rack"
       },
       "RACK-PATH-INFO-FORM": {
-        "count": 26,
+        "count": 23,
         "category": "rack"
       },
       "RACK-PROTOCOL": {
@@ -62764,6 +62702,7 @@
       "HTTP-1.0-REQUEST-LINE-TOLERANT": 1,
       "HTTP-CHUNKED-PARAMETERS": 15,
       "HTTP-CLIENT-CLOSE-HONORED": 5,
+      "HTTP-CLOSE-ANNOUNCED": 7,
       "HTTP-COMPRESSION-CODING-PARAMS": 2,
       "HTTP-CONNECTION-CLOSE-ANNOUNCED": 10,
       "HTTP-HEAD-SAME-FIELDS": 3,
