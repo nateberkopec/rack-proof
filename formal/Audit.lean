@@ -130,6 +130,8 @@ def headlineTheorems : List Name := [
   ``RackProof.Rack.judge_rack3_core_keys,
   ``RackProof.Rack.judge_server_port_required,
   ``RackProof.Rack.interpret_compression_coding_params_no_accept,
+  ``RackProof.Rack.interpret_framing,
+  ``RackProof.Rack.judge_next_eq_consumed,
   ``RackProof.Rack.judge_accept_bounds,
   ``RackProof.Rack.judge_after_bounds,
   ``RackProof.Rack.respond_connect_no_continuation,

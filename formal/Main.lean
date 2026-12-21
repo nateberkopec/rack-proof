@@ -183,7 +183,7 @@ partial def outcomeJson : Outcome → List (String × Json)
     [("verdict", "discouraged"), ("requirement", r.id), ("detail", detail),
      ("outcome", Json.mkObj (outcomeJson o))]
   | .accept req headLength a =>
-    [("verdict", "accept"), ("consumed", toJson (headLength + a.bodyWire)),
+    [("verdict", "accept"), ("consumed", toJson (a.consumed headLength)),
      ("head_length", toJson headLength), ("request", requestJson req),
      ("env", Json.arr (a.env.map envExpectJson).toArray),
      ("facts", Json.arr (a.facts.map envExpectJson).toArray),

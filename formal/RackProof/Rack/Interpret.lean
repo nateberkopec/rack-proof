@@ -308,6 +308,8 @@ structure Accept where
   the application answers the requests on a connection in turn. -/
   respondIndex : Nat := 0
 
+def Accept.consumed (a : Accept) (headLength : Nat) : Nat := headLength + a.bodyWire
+
 inductive Outcome where
   /-- More input is needed. The application must not complete; any response
   is an error status. -/

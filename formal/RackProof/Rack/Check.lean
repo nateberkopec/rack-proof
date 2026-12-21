@@ -1102,7 +1102,7 @@ private def checkResponseFindings (tx : Transcript) (req : Request) (headLen : N
             match expect.expectContinue, tx.waits.find? (·.1 = headEnd) with
             | some _, some (_, wbytes) => checkExpectContinue tx req a conts resp wbytes
             | _, _ => []
-          let consumed := headLen + a.bodyWire
+          let consumed := a.consumed headLen
           let erF :=
             match expect.earlyResponse, tx.waits.find? (fun (s, _) => s < offset + consumed) with
             | some _, some (_, wbytes) => checkEarlyResponse tx req expect wbytes
