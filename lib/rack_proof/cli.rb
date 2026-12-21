@@ -239,6 +239,8 @@ module RackProof
       @out.puts "node       Node.js http module (llhttp, HTTP-only)"
       @out.puts "go         Go net/http (HTTP-only)"
       @out.puts "hyper      Rust hyper (httparse, HTTP-only)"
+      @out.puts "nginx      NGINX (HTTP-only)"
+      @out.puts "verilith   Rust verilith-server (verilith-http, HTTP-only)"
       @out.puts "toy        a small server used to test the suite itself"
       ToyServer::MUTATIONS.each { |name, text| @out.puts format("  toy:%-24s %s", name, text) }
       0

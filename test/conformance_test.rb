@@ -255,7 +255,7 @@ class ConformanceTest < Minitest::Test
     end
   end
 
-  { "node" => "node", "go" => "go", "hyper" => "cargo", "nginx" => "cc" }.each do |server_name, bin|
+  { "node" => "node", "go" => "go", "hyper" => "cargo", "nginx" => "cc", "verilith" => "cargo" }.each do |server_name, bin|
     define_method("test_http_only_adapter_smoke_#{server_name}") do
       skip "#{bin} not available in PATH" unless system("which", bin, out: File::NULL, err: File::NULL)
 

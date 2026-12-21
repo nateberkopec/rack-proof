@@ -87,7 +87,7 @@ task ci: %i[oracle oracle:cov] do
 end
 
 RACK_SERVERS = %w[puma falcon pitchfork raptor].freeze
-HTTP_SERVERS = %w[node go hyper nginx].freeze
+HTTP_SERVERS = %w[node go hyper nginx verilith].freeze
 SERVERS = (RACK_SERVERS + HTTP_SERVERS).freeze
 
 desc "Fail unless the Rack servers under test are at their latest released versions"

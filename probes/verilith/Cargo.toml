@@ -1,0 +1,8 @@
+[package]
+name = "rack-proof-verilith-probe"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+rack-proof-probe = { path = "../rust" }
+verilith-server = "0.1"
