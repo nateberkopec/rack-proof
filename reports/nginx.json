@@ -4,10 +4,10 @@
   "seed": 20261202,
   "pass": false,
   "counts": {
-    "scenarios": 1499,
+    "scenarios": 1500,
     "passed": 1111,
-    "failed": 253,
-    "new_failures": 253,
+    "failed": 254,
+    "new_failures": 254,
     "known_failures": 0,
     "unsupported": 135
   },
@@ -21,7 +21,7 @@
       "known": 0
     },
     "security": {
-      "new": 34,
+      "new": 35,
       "known": 0
     }
   },
@@ -80,6 +80,25 @@
           "message": "the application was not invoked",
           "expected": "one invocation",
           "observed": "response with status 501"
+        }
+      ]
+    },
+    {
+      "scenario": "http11/framing-agreement",
+      "input_hex": "474554202f20485454502f312e310d0a486f73743a20680d0a582d546573743a206f6b0a0d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server nginx --input-hex 474554202f20485454502f312e310d0a486f73743a20680d0a582d546573743a206f6b0a0d0a0d0a",
+      "findings": [
+        {
+          "requirement": "SEC-FRAMING-AGREEMENT",
+          "category": "security",
+          "level": "must",
+          "source": "Rack Proof Security Policy (provisional) §24; cf. RFC 9112 §9.3",
+          "message": "the connection was not closed",
+          "expected": "the server closes the connection after its response",
+          "observed": "it stayed open"
         }
       ]
     },
@@ -8062,14 +8081,14 @@
     "server": "nginx",
     "server_version": "1.31.11",
     "scope": "http",
-    "scenarios": 1499,
+    "scenarios": 1500,
     "passed": 1111,
-    "failed": 253,
+    "failed": 254,
     "unsupported": 135,
     "requirements": {
-      "total": 106,
+      "total": 107,
       "passed": 72,
-      "violated": 34,
+      "violated": 35,
       "categories": {
         "http": {
           "total": 88,
@@ -8082,16 +8101,16 @@
           "violated": 0
         },
         "security": {
-          "total": 18,
+          "total": 19,
           "passed": 12,
-          "violated": 6
+          "violated": 7
         }
       }
     },
     "category_failures": {
       "http": 230,
       "rack": 0,
-      "security": 34
+      "security": 35
     },
     "violated": {
       "HTTP-CHUNK-EXT-IGNORED": {
@@ -8212,6 +8231,10 @@
       },
       "SEC-FIELD-VALUE-CONTROL": {
         "count": 8,
+        "category": "security"
+      },
+      "SEC-FRAMING-AGREEMENT": {
+        "count": 1,
         "category": "security"
       },
       "SEC-OBS-FOLD": {

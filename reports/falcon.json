@@ -4,16 +4,16 @@
   "seed": 20261202,
   "pass": false,
   "counts": {
-    "scenarios": 1499,
+    "scenarios": 1500,
     "passed": 90,
-    "failed": 1405,
-    "new_failures": 1405,
+    "failed": 1406,
+    "new_failures": 1406,
     "known_failures": 0,
     "unsupported": 4
   },
   "categories": {
     "http": {
-      "new": 1346,
+      "new": 1347,
       "known": 0
     },
     "rack": {
@@ -3846,6 +3846,25 @@
       "connections": 1,
       "known": false,
       "reproduce": "bundle exec rack-proof run --server falcon --input-hex 474554202f20485454502f312e310d0a486f73743a206578616d706c652e636f6d0a4163636570743a202a2f2a0d0a0d0a",
+      "findings": [
+        {
+          "requirement": "HTTP-DATE-ORIGIN",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §6.6.1; RFC 9110 §15.3.7; RFC 1945 §10.6",
+          "message": "the response carries no Date field",
+          "expected": "a Date field",
+          "observed": "(absent)"
+        }
+      ]
+    },
+    {
+      "scenario": "http11/framing-agreement",
+      "input_hex": "474554202f20485454502f312e310d0a486f73743a20680d0a582d546573743a206f6b0a0d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server falcon --input-hex 474554202f20485454502f312e310d0a486f73743a20680d0a582d546573743a206f6b0a0d0a0d0a",
       "findings": [
         {
           "requirement": "HTTP-DATE-ORIGIN",
@@ -62553,13 +62572,13 @@
   "summary": {
     "server": "falcon",
     "server_version": "0.57.0",
-    "scenarios": 1499,
+    "scenarios": 1500,
     "passed": 90,
-    "failed": 1405,
+    "failed": 1406,
     "unsupported": 4,
     "requirements": {
-      "total": 160,
-      "passed": 100,
+      "total": 161,
+      "passed": 101,
       "violated": 60,
       "categories": {
         "http": {
@@ -62573,14 +62592,14 @@
           "violated": 18
         },
         "security": {
-          "total": 18,
-          "passed": 11,
+          "total": 19,
+          "passed": 12,
           "violated": 7
         }
       }
     },
     "category_failures": {
-      "http": 1346,
+      "http": 1347,
       "rack": 977,
       "security": 60
     },
@@ -62618,7 +62637,7 @@
         "category": "http"
       },
       "HTTP-DATE-ORIGIN": {
-        "count": 1256,
+        "count": 1257,
         "category": "http"
       },
       "HTTP-EXPECT-CONTINUE": {

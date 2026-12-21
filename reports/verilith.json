@@ -4,8 +4,8 @@
   "seed": 20261202,
   "pass": false,
   "counts": {
-    "scenarios": 1499,
-    "passed": 1234,
+    "scenarios": 1500,
+    "passed": 1235,
     "failed": 130,
     "new_failures": 130,
     "known_failures": 0,
@@ -3153,7 +3153,7 @@
     }
   ],
   "recommendations": {
-    "HTTP-RESPONSE-CONTENT-TYPE": 424,
+    "HTTP-RESPONSE-CONTENT-TYPE": 425,
     "HTTP-PERSISTENT-CONNECTIONS": 2,
     "HTTP-LINGERING-CLOSE": 2,
     "HTTP-1.0-POST-CONTENT-LENGTH": 7,
@@ -3179,7 +3179,7 @@
     ],
     "HTTP-LINGERING-CLOSE": [
       "connection/error-with-unread-octets",
-      "generated/20261202/548"
+      "generated/20261202/246"
     ],
     "HTTP-MALFORMED-CLOSE": [
       "generated/20261202/83"
@@ -3229,6 +3229,7 @@
       "http10/request-line-extra-whitespace",
       "http10/request-line-extra-whitespace-with-host",
       "http11/one-bare-lf",
+      "http11/framing-agreement",
       "http11/bare-cr-in-value",
       "http11/bare-cr-in-request-line",
       "http11/tab-in-request-line",
@@ -3799,13 +3800,13 @@
     "server": "verilith",
     "server_version": "0.1.0 (verilith-http 0.1.0)",
     "scope": "http",
-    "scenarios": 1499,
-    "passed": 1234,
+    "scenarios": 1500,
+    "passed": 1235,
     "failed": 130,
     "unsupported": 135,
     "requirements": {
-      "total": 106,
-      "passed": 90,
+      "total": 107,
+      "passed": 91,
       "violated": 16,
       "categories": {
         "http": {
@@ -3819,8 +3820,8 @@
           "violated": 0
         },
         "security": {
-          "total": 18,
-          "passed": 16,
+          "total": 19,
+          "passed": 17,
           "violated": 2
         }
       }
@@ -3903,7 +3904,7 @@
       "HTTP-MALFORMED-CLOSE": 1,
       "HTTP-PERSISTENT-CONNECTIONS": 2,
       "HTTP-REQUEST-TARGET-INVALID": 21,
-      "HTTP-RESPONSE-CONTENT-TYPE": 419,
+      "HTTP-RESPONSE-CONTENT-TYPE": 420,
       "HTTP-TARGET-USERINFO": 6,
       "HTTP-TRANSFER-CODING-UNKNOWN": 1,
       "HTTP-VERSION-MAJOR": 8

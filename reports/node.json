@@ -4,16 +4,16 @@
   "seed": 20261202,
   "pass": false,
   "counts": {
-    "scenarios": 1499,
+    "scenarios": 1500,
     "passed": 727,
-    "failed": 637,
-    "new_failures": 637,
+    "failed": 638,
+    "new_failures": 638,
     "known_failures": 0,
     "unsupported": 135
   },
   "categories": {
     "http": {
-      "new": 608,
+      "new": 609,
       "known": 0
     },
     "rack": {
@@ -683,6 +683,25 @@
       "connections": 1,
       "known": false,
       "reproduce": "bundle exec rack-proof run --server node --input-hex 474554202f20485454502f312e310d0a486f73743a206578616d706c652e636f6d0a4163636570743a202a2f2a0d0a0d0a",
+      "findings": [
+        {
+          "requirement": "HTTP-DATE-ORIGIN",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §6.6.1; RFC 9110 §15.3.7; RFC 1945 §10.6",
+          "message": "the response carries no Date field",
+          "expected": "a Date field",
+          "observed": "(absent)"
+        }
+      ]
+    },
+    {
+      "scenario": "http11/framing-agreement",
+      "input_hex": "474554202f20485454502f312e310d0a486f73743a20680d0a582d546573743a206f6b0a0d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server node --input-hex 474554202f20485454502f312e310d0a486f73743a20680d0a582d546573743a206f6b0a0d0a0d0a",
       "findings": [
         {
           "requirement": "HTTP-DATE-ORIGIN",
@@ -14375,8 +14394,8 @@
     }
   ],
   "recommendations": {
-    "HTTP-ERROR-RESPONSE-EXPLANATION": 418,
-    "HTTP-RESPONSE-LENGTH-DELIMITED": 309,
+    "HTTP-ERROR-RESPONSE-EXPLANATION": 419,
+    "HTTP-RESPONSE-LENGTH-DELIMITED": 310,
     "HTTP-RESPONSE-CONTENT-LENGTH-KNOWN": 98,
     "HTTP-LINGERING-CLOSE": 1,
     "HTTP-1.0-POST-CONTENT-LENGTH": 7,
@@ -14424,6 +14443,7 @@
       "http10/request-line-extra-whitespace",
       "http10/request-line-extra-whitespace-with-host",
       "http11/one-bare-lf",
+      "http11/framing-agreement",
       "http11/bare-cr-in-value",
       "http11/bare-cr-in-request-line",
       "http11/tab-in-request-line",
@@ -14988,6 +15008,7 @@
       "connection/cl0-conflict-body-poison",
       "connection/chunk-invalid-size-desync",
       "http11/one-bare-lf",
+      "http11/framing-agreement",
       "http11/bare-cr-in-value",
       "http11/bare-cr-in-request-line",
       "http11/tab-in-request-line",
@@ -15443,13 +15464,13 @@
     "server": "node",
     "server_version": "26.15.1 (llhttp 9.5.0)",
     "scope": "http",
-    "scenarios": 1499,
+    "scenarios": 1500,
     "passed": 727,
-    "failed": 637,
+    "failed": 638,
     "unsupported": 135,
     "requirements": {
-      "total": 106,
-      "passed": 79,
+      "total": 107,
+      "passed": 80,
       "violated": 27,
       "categories": {
         "http": {
@@ -15463,14 +15484,14 @@
           "violated": 0
         },
         "security": {
-          "total": 18,
-          "passed": 14,
+          "total": 19,
+          "passed": 15,
           "violated": 4
         }
       }
     },
     "category_failures": {
-      "http": 608,
+      "http": 609,
       "rack": 0,
       "security": 37
     },
@@ -15496,7 +15517,7 @@
         "category": "http"
       },
       "HTTP-DATE-ORIGIN": {
-        "count": 453,
+        "count": 454,
         "category": "http"
       },
       "HTTP-HOST-DUPLICATE": {
@@ -15588,13 +15609,13 @@
       "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
       "HTTP-1.0-POST-CONTENT-LENGTH": 7,
       "HTTP-COMPRESSION-CODING-PARAMS": 2,
-      "HTTP-ERROR-RESPONSE-EXPLANATION": 413,
+      "HTTP-ERROR-RESPONSE-EXPLANATION": 414,
       "HTTP-LINGERING-CLOSE": 1,
       "HTTP-PERSISTENT-CONNECTIONS": 7,
       "HTTP-REQUEST-TARGET-INVALID": 20,
       "HTTP-RESPONSE-CONTENT-LENGTH-KNOWN": 98,
       "HTTP-RESPONSE-CONTENT-TYPE": 12,
-      "HTTP-RESPONSE-LENGTH-DELIMITED": 309,
+      "HTTP-RESPONSE-LENGTH-DELIMITED": 310,
       "HTTP-TARGET-USERINFO": 6,
       "HTTP-TRANSFER-CODING-UNKNOWN": 1,
       "HTTP-VERSION-MAJOR": 4

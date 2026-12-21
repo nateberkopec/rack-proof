@@ -4,8 +4,8 @@
   "seed": 20261202,
   "pass": false,
   "counts": {
-    "scenarios": 1499,
-    "passed": 516,
+    "scenarios": 1500,
+    "passed": 517,
     "failed": 979,
     "new_failures": 979,
     "known_failures": 0,
@@ -7231,7 +7231,7 @@
           "source": "Rack Proof Security Policy (provisional) §21; cf. RFC 9112 §6.3; Rack SPEC (rack 3.2.9), rack.response_finished",
           "message": "the content is not the start of what the body produced before it raised",
           "expected": "\"partial content\"",
-          "observed": "\"partial contentHTTP/1.1 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 04:00:54 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
+          "observed": "\"partial contentHTTP/1.1 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 04:07:59 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
         }
       ]
     },
@@ -7314,7 +7314,7 @@
           "source": "Rack Proof Security Policy (provisional) §21; cf. RFC 9112 §6.3; Rack SPEC (rack 3.2.9), rack.response_finished",
           "message": "the content is not the start of what the body produced before it raised",
           "expected": "\"partial content\"",
-          "observed": "\"partial contentHTTP/1.1 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 04:00:54 GMT\\r\\nconnection: close\\r\\ncontent-length: 0\\r\\n\\r\\n\""
+          "observed": "\"partial contentHTTP/1.1 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 04:07:59 GMT\\r\\nconnection: close\\r\\ncontent-length: 0\\r\\n\\r\\n\""
         }
       ]
     },
@@ -7415,7 +7415,7 @@
           "source": "Rack Proof Security Policy (provisional) §21; cf. RFC 9112 §6.3; Rack SPEC (rack 3.2.9), rack.response_finished",
           "message": "the content is not the start of what the body produced before it raised",
           "expected": "\"partial content\"",
-          "observed": "\"partial contentHTTP/1.1 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 04:00:54 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
+          "observed": "\"partial contentHTTP/1.1 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 04:07:59 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
         }
       ]
     },
@@ -7526,7 +7526,7 @@
           "source": "Rack Proof Security Policy (provisional) §21; cf. RFC 9112 §6.3; Rack SPEC (rack 3.2.9), rack.response_finished",
           "message": "the content is not the start of what the body produced before it raised",
           "expected": "\"partial content\"",
-          "observed": "\"partial contentHTTP/1.0 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 04:00:54 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
+          "observed": "\"partial contentHTTP/1.0 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 04:07:59 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
         }
       ]
     },
@@ -7563,7 +7563,7 @@
           "source": "Rack Proof Security Policy (provisional) §21; cf. RFC 9112 §6.3; Rack SPEC (rack 3.2.9), rack.response_finished",
           "message": "the content is not the start of what the body produced before it raised",
           "expected": "\"partial content\"",
-          "observed": "\"partial contentHTTP/1.0 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 04:00:54 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
+          "observed": "\"partial contentHTTP/1.0 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 04:07:59 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
         }
       ]
     },
@@ -8353,7 +8353,7 @@
           "source": "Rack Proof Security Policy (provisional) §21; cf. RFC 9112 §6.3; Rack SPEC (rack 3.2.9), rack.response_finished",
           "message": "the content is not the start of what the body produced before it raised",
           "expected": "\"partial hijack\"",
-          "observed": "\"partial hijackHTTP/1.1 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 04:00:55 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
+          "observed": "\"partial hijackHTTP/1.1 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 04:08:00 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
         }
       ]
     },
@@ -8390,7 +8390,7 @@
           "source": "Rack Proof Security Policy (provisional) §21; cf. RFC 9112 §6.3; Rack SPEC (rack 3.2.9), rack.response_finished",
           "message": "the content is not the start of what the body produced before it raised",
           "expected": "\"\"",
-          "observed": "\"HTTP/1.1 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 04:00:55 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
+          "observed": "\"HTTP/1.1 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 04:08:00 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
         }
       ]
     },
@@ -35489,7 +35489,7 @@
   ],
   "recommendations": {
     "HTTP-RESPONSE-LENGTH-DELIMITED": 27,
-    "HTTP-ERROR-RESPONSE-EXPLANATION": 530,
+    "HTTP-ERROR-RESPONSE-EXPLANATION": 531,
     "HTTP-RESPONSE-VERSION": 127,
     "HTTP-PERSISTENT-CONNECTIONS": 12,
     "HTTP-LINGERING-CLOSE": 1,
@@ -35554,6 +35554,7 @@
       "http10/request-line-extra-whitespace",
       "http10/request-line-extra-whitespace-with-host",
       "http11/one-bare-lf",
+      "http11/framing-agreement",
       "http11/bare-cr-in-value",
       "http11/bare-cr-in-request-line",
       "http11/two-leading-empty-lines",
@@ -36388,13 +36389,13 @@
   "summary": {
     "server": "puma",
     "server_version": "8.2.0",
-    "scenarios": 1499,
-    "passed": 516,
+    "scenarios": 1500,
+    "passed": 517,
     "failed": 979,
     "unsupported": 4,
     "requirements": {
-      "total": 160,
-      "passed": 111,
+      "total": 161,
+      "passed": 112,
       "violated": 49,
       "categories": {
         "http": {
@@ -36408,8 +36409,8 @@
           "violated": 14
         },
         "security": {
-          "total": 18,
-          "passed": 12,
+          "total": 19,
+          "passed": 13,
           "violated": 6
         }
       }
@@ -36622,7 +36623,7 @@
       "HTTP-1.0-POST-CONTENT-LENGTH": 7,
       "HTTP-1.0-REQUEST-LINE-TOLERANT": 1,
       "HTTP-CLOSE-ANNOUNCED": 11,
-      "HTTP-ERROR-RESPONSE-EXPLANATION": 525,
+      "HTTP-ERROR-RESPONSE-EXPLANATION": 526,
       "HTTP-LEADING-EMPTY-LINE": 3,
       "HTTP-LINGERING-CLOSE": 1,
       "HTTP-MALFORMED-CLOSE": 91,

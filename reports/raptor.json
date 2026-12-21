@@ -4,8 +4,8 @@
   "seed": 20261202,
   "pass": false,
   "counts": {
-    "scenarios": 1499,
-    "passed": 1482,
+    "scenarios": 1500,
+    "passed": 1483,
     "failed": 13,
     "new_failures": 13,
     "known_failures": 0,
@@ -276,7 +276,7 @@
   ],
   "recommendations": {
     "HTTP-RESPONSE-LENGTH-DELIMITED": 18,
-    "HTTP-ERROR-RESPONSE-EXPLANATION": 565,
+    "HTTP-ERROR-RESPONSE-EXPLANATION": 566,
     "HTTP-RESPONSE-VERSION": 128,
     "HTTP-PERSISTENT-CONNECTIONS": 17,
     "HTTP-LINGERING-CLOSE": 1,
@@ -322,6 +322,7 @@
       "http10/request-line-extra-whitespace",
       "http10/request-line-extra-whitespace-with-host",
       "http11/one-bare-lf",
+      "http11/framing-agreement",
       "http11/bare-cr-in-value",
       "http11/bare-cr-in-request-line",
       "http11/two-leading-empty-lines",
@@ -1052,13 +1053,13 @@
   "summary": {
     "server": "raptor",
     "server_version": "0.29.4",
-    "scenarios": 1499,
-    "passed": 1482,
+    "scenarios": 1500,
+    "passed": 1483,
     "failed": 13,
     "unsupported": 4,
     "requirements": {
-      "total": 160,
-      "passed": 157,
+      "total": 161,
+      "passed": 158,
       "violated": 3,
       "categories": {
         "http": {
@@ -1072,8 +1073,8 @@
           "violated": 0
         },
         "security": {
-          "total": 18,
-          "passed": 16,
+          "total": 19,
+          "passed": 17,
           "violated": 2
         }
       }
@@ -1101,7 +1102,7 @@
       "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
       "HTTP-1.0-POST-CONTENT-LENGTH": 7,
       "HTTP-1.0-REQUEST-LINE-TOLERANT": 1,
-      "HTTP-ERROR-RESPONSE-EXPLANATION": 560,
+      "HTTP-ERROR-RESPONSE-EXPLANATION": 561,
       "HTTP-LEADING-EMPTY-LINE": 3,
       "HTTP-LINGERING-CLOSE": 1,
       "HTTP-METHOD-NOT-IMPLEMENTED": 1,
