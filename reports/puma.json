@@ -4,10 +4,10 @@
   "seed": 20261202,
   "pass": false,
   "counts": {
-    "scenarios": 1500,
+    "scenarios": 1506,
     "passed": 517,
-    "failed": 979,
-    "new_failures": 979,
+    "failed": 985,
+    "new_failures": 985,
     "known_failures": 0,
     "unsupported": 4
   },
@@ -17,7 +17,7 @@
       "known": 0
     },
     "rack": {
-      "new": 934,
+      "new": 940,
       "known": 0
     },
     "security": {
@@ -6761,6 +6761,62 @@
       ]
     },
     {
+      "scenario": "rack/body-echo-input-no-close",
+      "input_hex": "504f5354202f6563686f20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a436f6e74656e742d4c656e6774683a2031310d0a0d0a68656c6c6f20776f726c64",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server puma --input-hex 504f5354202f6563686f20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a436f6e74656e742d4c656e6774683a2031310d0a0d0a68656c6c6f20776f726c64",
+      "findings": [
+        {
+          "requirement": "RACK-ENV-RACK-PREFIX-RESERVED",
+          "category": "rack",
+          "level": "must",
+          "source": "Rack SPEC (rack 3.2.9), CGI Variables; Rack SPEC (rack 3.2.9), Rack-Specific Variables",
+          "message": "rack.keys is not a permitted value",
+          "expected": "a value matching /\\A(?:(?:rack\\.early_hints|rack\\.errors|rack\\.hijack|rack\\.hijack\\?|rack\\.hijack_io|rack\\.input|rack\\.logger|rack\\.multipart\\.buffer_size|rack\\.multipart\\.tempfile_factory|rack\\.multiprocess|rack\\.multithread|rack\\.protocol|rack\\.response_finished|rack\\.run_once|rack\\.session|rack\\.session\\.options|rack\\.tempfiles|rack\\.url_scheme|rack\\.version)(?:,(?!\\z)|\\z))*\\z/",
+          "observed": "\"rack.after_reply,rack.early_hints,rack.errors,rack.hijack,rack.hijack?,rack.input,rack.multiprocess,rack.multithread,rack.response_finished,rack.run_once,rack.url_scheme,rack.version\""
+        },
+        {
+          "requirement": "RACK-RFC3875-SERVER-PORT",
+          "category": "rack",
+          "level": "must",
+          "source": "RFC 3875 §4.1.15; Rack SPEC (rack 3.2.9), SERVER_PORT",
+          "message": "server.port.matches is not a permitted value",
+          "expected": "\"true\"",
+          "observed": "\"false\""
+        }
+      ]
+    },
+    {
+      "scenario": "rack/body-echo-input-get",
+      "input_hex": "474554202f6563686f20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a436f6e74656e742d4c656e6774683a2031310d0a0d0a68656c6c6f20776f726c64",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server puma --input-hex 474554202f6563686f20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a436f6e74656e742d4c656e6774683a2031310d0a0d0a68656c6c6f20776f726c64",
+      "findings": [
+        {
+          "requirement": "RACK-ENV-RACK-PREFIX-RESERVED",
+          "category": "rack",
+          "level": "must",
+          "source": "Rack SPEC (rack 3.2.9), CGI Variables; Rack SPEC (rack 3.2.9), Rack-Specific Variables",
+          "message": "rack.keys is not a permitted value",
+          "expected": "a value matching /\\A(?:(?:rack\\.early_hints|rack\\.errors|rack\\.hijack|rack\\.hijack\\?|rack\\.hijack_io|rack\\.input|rack\\.logger|rack\\.multipart\\.buffer_size|rack\\.multipart\\.tempfile_factory|rack\\.multiprocess|rack\\.multithread|rack\\.protocol|rack\\.response_finished|rack\\.run_once|rack\\.session|rack\\.session\\.options|rack\\.tempfiles|rack\\.url_scheme|rack\\.version)(?:,(?!\\z)|\\z))*\\z/",
+          "observed": "\"rack.after_reply,rack.early_hints,rack.errors,rack.hijack,rack.hijack?,rack.input,rack.multiprocess,rack.multithread,rack.response_finished,rack.run_once,rack.url_scheme,rack.version\""
+        },
+        {
+          "requirement": "RACK-RFC3875-SERVER-PORT",
+          "category": "rack",
+          "level": "must",
+          "source": "RFC 3875 §4.1.15; Rack SPEC (rack 3.2.9), SERVER_PORT",
+          "message": "server.port.matches is not a permitted value",
+          "expected": "\"true\"",
+          "observed": "\"false\""
+        }
+      ]
+    },
+    {
       "scenario": "rack/head-body-enumerable",
       "input_hex": "48454144202f20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
       "splits": [],
@@ -6818,6 +6874,62 @@
     },
     {
       "scenario": "rack/body-streaming",
+      "input_hex": "474554202f20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server puma --input-hex 474554202f20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "findings": [
+        {
+          "requirement": "RACK-ENV-RACK-PREFIX-RESERVED",
+          "category": "rack",
+          "level": "must",
+          "source": "Rack SPEC (rack 3.2.9), CGI Variables; Rack SPEC (rack 3.2.9), Rack-Specific Variables",
+          "message": "rack.keys is not a permitted value",
+          "expected": "a value matching /\\A(?:(?:rack\\.early_hints|rack\\.errors|rack\\.hijack|rack\\.hijack\\?|rack\\.hijack_io|rack\\.input|rack\\.logger|rack\\.multipart\\.buffer_size|rack\\.multipart\\.tempfile_factory|rack\\.multiprocess|rack\\.multithread|rack\\.protocol|rack\\.response_finished|rack\\.run_once|rack\\.session|rack\\.session\\.options|rack\\.tempfiles|rack\\.url_scheme|rack\\.version)(?:,(?!\\z)|\\z))*\\z/",
+          "observed": "\"rack.after_reply,rack.early_hints,rack.errors,rack.hijack,rack.hijack?,rack.input,rack.multiprocess,rack.multithread,rack.response_finished,rack.run_once,rack.url_scheme,rack.version\""
+        },
+        {
+          "requirement": "RACK-RFC3875-SERVER-PORT",
+          "category": "rack",
+          "level": "must",
+          "source": "RFC 3875 §4.1.15; Rack SPEC (rack 3.2.9), SERVER_PORT",
+          "message": "server.port.matches is not a permitted value",
+          "expected": "\"true\"",
+          "observed": "\"false\""
+        }
+      ]
+    },
+    {
+      "scenario": "rack/body-each-and-call-no-close",
+      "input_hex": "474554202f20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server puma --input-hex 474554202f20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "findings": [
+        {
+          "requirement": "RACK-ENV-RACK-PREFIX-RESERVED",
+          "category": "rack",
+          "level": "must",
+          "source": "Rack SPEC (rack 3.2.9), CGI Variables; Rack SPEC (rack 3.2.9), Rack-Specific Variables",
+          "message": "rack.keys is not a permitted value",
+          "expected": "a value matching /\\A(?:(?:rack\\.early_hints|rack\\.errors|rack\\.hijack|rack\\.hijack\\?|rack\\.hijack_io|rack\\.input|rack\\.logger|rack\\.multipart\\.buffer_size|rack\\.multipart\\.tempfile_factory|rack\\.multiprocess|rack\\.multithread|rack\\.protocol|rack\\.response_finished|rack\\.run_once|rack\\.session|rack\\.session\\.options|rack\\.tempfiles|rack\\.url_scheme|rack\\.version)(?:,(?!\\z)|\\z))*\\z/",
+          "observed": "\"rack.after_reply,rack.early_hints,rack.errors,rack.hijack,rack.hijack?,rack.input,rack.multiprocess,rack.multithread,rack.response_finished,rack.run_once,rack.url_scheme,rack.version\""
+        },
+        {
+          "requirement": "RACK-RFC3875-SERVER-PORT",
+          "category": "rack",
+          "level": "must",
+          "source": "RFC 3875 §4.1.15; Rack SPEC (rack 3.2.9), SERVER_PORT",
+          "message": "server.port.matches is not a permitted value",
+          "expected": "\"true\"",
+          "observed": "\"false\""
+        }
+      ]
+    },
+    {
+      "scenario": "rack/body-streaming-no-close",
       "input_hex": "474554202f20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
       "splits": [],
       "connections": 1,
@@ -6963,6 +7075,62 @@
       "connections": 1,
       "known": false,
       "reproduce": "bundle exec rack-proof run --server puma --input-hex 474554202f20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "findings": [
+        {
+          "requirement": "RACK-ENV-RACK-PREFIX-RESERVED",
+          "category": "rack",
+          "level": "must",
+          "source": "Rack SPEC (rack 3.2.9), CGI Variables; Rack SPEC (rack 3.2.9), Rack-Specific Variables",
+          "message": "rack.keys is not a permitted value",
+          "expected": "a value matching /\\A(?:(?:rack\\.early_hints|rack\\.errors|rack\\.hijack|rack\\.hijack\\?|rack\\.hijack_io|rack\\.input|rack\\.logger|rack\\.multipart\\.buffer_size|rack\\.multipart\\.tempfile_factory|rack\\.multiprocess|rack\\.multithread|rack\\.protocol|rack\\.response_finished|rack\\.run_once|rack\\.session|rack\\.session\\.options|rack\\.tempfiles|rack\\.url_scheme|rack\\.version)(?:,(?!\\z)|\\z))*\\z/",
+          "observed": "\"rack.after_reply,rack.early_hints,rack.errors,rack.hijack,rack.hijack?,rack.input,rack.multiprocess,rack.multithread,rack.response_finished,rack.run_once,rack.url_scheme,rack.version\""
+        },
+        {
+          "requirement": "RACK-RFC3875-SERVER-PORT",
+          "category": "rack",
+          "level": "must",
+          "source": "RFC 3875 §4.1.15; Rack SPEC (rack 3.2.9), SERVER_PORT",
+          "message": "server.port.matches is not a permitted value",
+          "expected": "\"true\"",
+          "observed": "\"false\""
+        }
+      ]
+    },
+    {
+      "scenario": "rack/hijack-full-bidirectional",
+      "input_hex": "474554202f6563686f20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a20757067726164650d0a557067726164653a20637573746f6d0d0a0d0a70696e67",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server puma --input-hex 474554202f6563686f20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a20757067726164650d0a557067726164653a20637573746f6d0d0a0d0a70696e67",
+      "findings": [
+        {
+          "requirement": "RACK-ENV-RACK-PREFIX-RESERVED",
+          "category": "rack",
+          "level": "must",
+          "source": "Rack SPEC (rack 3.2.9), CGI Variables; Rack SPEC (rack 3.2.9), Rack-Specific Variables",
+          "message": "rack.keys is not a permitted value",
+          "expected": "a value matching /\\A(?:(?:rack\\.early_hints|rack\\.errors|rack\\.hijack|rack\\.hijack\\?|rack\\.hijack_io|rack\\.input|rack\\.logger|rack\\.multipart\\.buffer_size|rack\\.multipart\\.tempfile_factory|rack\\.multiprocess|rack\\.multithread|rack\\.protocol|rack\\.response_finished|rack\\.run_once|rack\\.session|rack\\.session\\.options|rack\\.tempfiles|rack\\.url_scheme|rack\\.version)(?:,(?!\\z)|\\z))*\\z/",
+          "observed": "\"rack.after_reply,rack.early_hints,rack.errors,rack.hijack,rack.hijack?,rack.input,rack.multiprocess,rack.multithread,rack.response_finished,rack.run_once,rack.url_scheme,rack.version\""
+        },
+        {
+          "requirement": "RACK-RFC3875-SERVER-PORT",
+          "category": "rack",
+          "level": "must",
+          "source": "RFC 3875 §4.1.15; Rack SPEC (rack 3.2.9), SERVER_PORT",
+          "message": "server.port.matches is not a permitted value",
+          "expected": "\"true\"",
+          "observed": "\"false\""
+        }
+      ]
+    },
+    {
+      "scenario": "rack/hijack-partial-bidirectional",
+      "input_hex": "474554202f6563686f20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a20757067726164650d0a557067726164653a20637573746f6d0d0a0d0a70696e67",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server puma --input-hex 474554202f6563686f20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a20757067726164650d0a557067726164653a20637573746f6d0d0a0d0a70696e67",
       "findings": [
         {
           "requirement": "RACK-ENV-RACK-PREFIX-RESERVED",
@@ -7231,7 +7399,7 @@
           "source": "Rack Proof Security Policy (provisional) §21; cf. RFC 9112 §6.3; Rack SPEC (rack 3.2.9), rack.response_finished",
           "message": "the content is not the start of what the body produced before it raised",
           "expected": "\"partial content\"",
-          "observed": "\"partial contentHTTP/1.1 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 20:33:00 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
+          "observed": "\"partial contentHTTP/1.1 500 Internal Server Error\\r\\ndate: Tue, 22 Dec 2026 01:10:34 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
         }
       ]
     },
@@ -7314,7 +7482,7 @@
           "source": "Rack Proof Security Policy (provisional) §21; cf. RFC 9112 §6.3; Rack SPEC (rack 3.2.9), rack.response_finished",
           "message": "the content is not the start of what the body produced before it raised",
           "expected": "\"partial content\"",
-          "observed": "\"partial contentHTTP/1.1 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 20:33:00 GMT\\r\\nconnection: close\\r\\ncontent-length: 0\\r\\n\\r\\n\""
+          "observed": "\"partial contentHTTP/1.1 500 Internal Server Error\\r\\ndate: Tue, 22 Dec 2026 01:10:34 GMT\\r\\nconnection: close\\r\\ncontent-length: 0\\r\\n\\r\\n\""
         }
       ]
     },
@@ -7415,7 +7583,7 @@
           "source": "Rack Proof Security Policy (provisional) §21; cf. RFC 9112 §6.3; Rack SPEC (rack 3.2.9), rack.response_finished",
           "message": "the content is not the start of what the body produced before it raised",
           "expected": "\"partial content\"",
-          "observed": "\"partial contentHTTP/1.1 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 20:33:00 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
+          "observed": "\"partial contentHTTP/1.1 500 Internal Server Error\\r\\ndate: Tue, 22 Dec 2026 01:10:34 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
         }
       ]
     },
@@ -7526,7 +7694,7 @@
           "source": "Rack Proof Security Policy (provisional) §21; cf. RFC 9112 §6.3; Rack SPEC (rack 3.2.9), rack.response_finished",
           "message": "the content is not the start of what the body produced before it raised",
           "expected": "\"partial content\"",
-          "observed": "\"partial contentHTTP/1.0 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 20:33:00 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
+          "observed": "\"partial contentHTTP/1.0 500 Internal Server Error\\r\\ndate: Tue, 22 Dec 2026 01:10:34 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
         }
       ]
     },
@@ -7563,7 +7731,7 @@
           "source": "Rack Proof Security Policy (provisional) §21; cf. RFC 9112 §6.3; Rack SPEC (rack 3.2.9), rack.response_finished",
           "message": "the content is not the start of what the body produced before it raised",
           "expected": "\"partial content\"",
-          "observed": "\"partial contentHTTP/1.0 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 20:33:00 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
+          "observed": "\"partial contentHTTP/1.0 500 Internal Server Error\\r\\ndate: Tue, 22 Dec 2026 01:10:34 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
         }
       ]
     },
@@ -8353,7 +8521,7 @@
           "source": "Rack Proof Security Policy (provisional) §21; cf. RFC 9112 §6.3; Rack SPEC (rack 3.2.9), rack.response_finished",
           "message": "the content is not the start of what the body produced before it raised",
           "expected": "\"partial hijack\"",
-          "observed": "\"partial hijackHTTP/1.1 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 20:33:01 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
+          "observed": "\"partial hijackHTTP/1.1 500 Internal Server Error\\r\\ndate: Tue, 22 Dec 2026 01:10:35 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
         }
       ]
     },
@@ -8390,7 +8558,7 @@
           "source": "Rack Proof Security Policy (provisional) §21; cf. RFC 9112 §6.3; Rack SPEC (rack 3.2.9), rack.response_finished",
           "message": "the content is not the start of what the body produced before it raised",
           "expected": "\"\"",
-          "observed": "\"HTTP/1.1 500 Internal Server Error\\r\\ndate: Mon, 21 Dec 2026 20:33:01 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
+          "observed": "\"HTTP/1.1 500 Internal Server Error\\r\\ndate: Tue, 22 Dec 2026 01:10:35 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
         }
       ]
     },
@@ -28307,7 +28475,7 @@
           "source": "RFC 9110 §15.3.6",
           "message": "the 205 (Reset Content) response carries content",
           "expected": "no content (zero-length body)",
-          "observed": "HTTP/1.1 200 OK\r\ncontent-type: text/plain\r\ndate: Mon, 21 Dec"
+          "observed": "HTTP/1.1 200 OK\r\ncontent-type: text/plain\r\ndate: Tue, 22 Dec"
         },
         {
           "requirement": "HTTP-RESPONSE-TE-NEGOTIATED",
@@ -33334,7 +33502,7 @@
           "source": "RFC 9110 §15.3.6",
           "message": "the 205 (Reset Content) response carries content",
           "expected": "no content (zero-length body)",
-          "observed": "HTTP/1.1 200 OK\r\ncontent-type: text/plain\r\ndate: Mon, 21 Dec"
+          "observed": "HTTP/1.1 200 OK\r\ncontent-type: text/plain\r\ndate: Tue, 22 Dec"
         },
         {
           "requirement": "RACK-ENV-RACK-PREFIX-RESERVED",
@@ -35587,7 +35755,7 @@
     }
   ],
   "recommendations": {
-    "HTTP-RESPONSE-LENGTH-DELIMITED": 27,
+    "HTTP-RESPONSE-LENGTH-DELIMITED": 28,
     "HTTP-ERROR-RESPONSE-EXPLANATION": 531,
     "HTTP-RESPONSE-VERSION": 127,
     "HTTP-PERSISTENT-CONNECTIONS": 12,
@@ -36311,6 +36479,7 @@
     "HTTP-RESPONSE-LENGTH-DELIMITED": [
       "concurrent/streamed-bodies",
       "rack/body-streaming",
+      "rack/body-streaming-no-close",
       "rack/body-call-raises",
       "rack/body-call-raises-close",
       "rack/body-call-raises-response-finished",
@@ -36475,13 +36644,13 @@
   "summary": {
     "server": "puma",
     "server_version": "8.2.0",
-    "scenarios": 1500,
+    "scenarios": 1506,
     "passed": 517,
-    "failed": 979,
+    "failed": 985,
     "unsupported": 4,
     "requirements": {
-      "total": 160,
-      "passed": 112,
+      "total": 163,
+      "passed": 115,
       "violated": 48,
       "categories": {
         "http": {
@@ -36490,8 +36659,8 @@
           "violated": 28
         },
         "rack": {
-          "total": 54,
-          "passed": 40,
+          "total": 57,
+          "passed": 43,
           "violated": 14
         },
         "security": {
@@ -36503,7 +36672,7 @@
     },
     "category_failures": {
       "http": 144,
-      "rack": 934,
+      "rack": 940,
       "security": 35
     },
     "violated": {
@@ -36644,7 +36813,7 @@
         "category": "rack"
       },
       "RACK-ENV-RACK-PREFIX-RESERVED": {
-        "count": 931,
+        "count": 937,
         "category": "rack"
       },
       "RACK-INPUT-BODY": {
@@ -36668,7 +36837,7 @@
         "category": "rack"
       },
       "RACK-RFC3875-SERVER-PORT": {
-        "count": 911,
+        "count": 917,
         "category": "rack"
       },
       "RACK-SERVER-PORT": {
@@ -36712,7 +36881,7 @@
       "HTTP-METHOD-NOT-IMPLEMENTED": 10,
       "HTTP-PERSISTENT-CONNECTIONS": 12,
       "HTTP-REQUEST-TARGET-INVALID": 18,
-      "HTTP-RESPONSE-LENGTH-DELIMITED": 22,
+      "HTTP-RESPONSE-LENGTH-DELIMITED": 23,
       "HTTP-RESPONSE-VERSION": 114,
       "HTTP-TARGET-USERINFO": 6,
       "HTTP-TRANSFER-CODING-UNKNOWN": 1,
@@ -36723,55 +36892,19 @@
     "manifest": "docs/scope.md",
     "sections": {
       "total": 1139,
-      "in_scope": 232,
-      "partial": 4,
+      "in_scope": 235,
+      "partial": 1,
       "unmodeled": 0,
       "out_of_scope": 903
     },
     "chars": {
       "total": 1323576,
-      "in_scope": 348150,
-      "partial": 4900,
+      "in_scope": 351280,
+      "partial": 1770,
       "unmodeled": 0,
       "out_of_scope": 970526
     },
     "open_gaps": [
-      {
-        "doc_path": "docs/rack/SPEC.md",
-        "section": "Full Hijack",
-        "anchor": "full-hijack",
-        "scope": "partial",
-        "requirements": [
-          "RACK-FULL-HIJACK"
-        ],
-        "rationale": "Planned (`RACK-FULL-HIJACK-READ`): Exercise reading from the full-hijack IO on a bidirectional connection takeover rather than only writing a response",
-        "chars": 482
-      },
-      {
-        "doc_path": "docs/rack/SPEC.md",
-        "section": "Partial Hijack",
-        "anchor": "partial-hijack",
-        "scope": "partial",
-        "requirements": [
-          "RACK-PARTIAL-HIJACK"
-        ],
-        "rationale": "Planned (`RACK-PARTIAL-HIJACK-BIDIRECTIONAL`): Exercise bidirectional read+write (e.g. post-upgrade echo) on the partial-hijack stream rather than only one-way writes and `respond_to?(:read)`",
-        "chars": 954
-      },
-      {
-        "doc_path": "docs/rack/SPEC.md",
-        "section": "The Body",
-        "anchor": "the-body",
-        "scope": "partial",
-        "requirements": [
-          "RACK-BODY-CLOSED",
-          "RACK-BODY-EACH-PREFERRED",
-          "RACK-BODY-NOT-CONSUMED-AFTER-CLOSE",
-          "RACK-BODY-TO-PATH"
-        ],
-        "rationale": "Planned (`RACK-STREAMING-BODY-NO-CLOSE`): Consume a Streaming Body that does not respond to `#close` (e.g. a plain `Proc`) without calling close or raising",
-        "chars": 1694
-      },
       {
         "doc_path": "docs/http/rfc9112.md",
         "section": "9.5. Failures and Timeouts",

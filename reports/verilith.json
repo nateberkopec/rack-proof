@@ -4,12 +4,12 @@
   "seed": 20261202,
   "pass": false,
   "counts": {
-    "scenarios": 1500,
+    "scenarios": 1506,
     "passed": 1241,
     "failed": 124,
     "new_failures": 124,
     "known_failures": 0,
-    "unsupported": 135
+    "unsupported": 141
   },
   "categories": {
     "http": {
@@ -3013,7 +3013,7 @@
   ],
   "recommendations": {
     "HTTP-RESPONSE-CONTENT-TYPE": 410,
-    "HTTP-LINGERING-CLOSE": 4,
+    "HTTP-LINGERING-CLOSE": 5,
     "HTTP-PERSISTENT-CONNECTIONS": 2,
     "HTTP-1.0-POST-CONTENT-LENGTH": 7,
     "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
@@ -3036,10 +3036,11 @@
       "generated/20261202/599"
     ],
     "HTTP-LINGERING-CLOSE": [
-      "connection/close-uppercase-sequential",
       "connection/close-keep-alive-list-sequential",
-      "connection/close-ows-sequential",
-      "connection/error-with-unread-octets"
+      "connection/error-with-unread-octets",
+      "generated/20261202/110",
+      "generated/20261202/246",
+      "generated/20261202/590"
     ],
     "HTTP-PERSISTENT-CONNECTIONS": [
       "connection/rejected-then-get",
@@ -3498,7 +3499,7 @@
     ]
   },
   "unsupported": {
-    "": 131,
+    "": 137,
     "a known compression transfer coding with non-empty content": 4
   },
   "unsupported_scenarios": [
@@ -3584,6 +3585,7 @@
     "rack/body-close-raises-pipelined",
     "rack/body-close-raises-pipelined-streamed",
     "rack/body-each-and-call",
+    "rack/body-each-and-call-no-close",
     "rack/body-each-raises",
     "rack/body-each-raises-close",
     "rack/body-each-raises-empty",
@@ -3592,9 +3594,12 @@
     "rack/body-each-raises-pipelined",
     "rack/body-each-raises-response-finished",
     "rack/body-echo-input",
+    "rack/body-echo-input-get",
+    "rack/body-echo-input-no-close",
     "rack/body-enumerable",
     "rack/body-enumerable-no-close",
     "rack/body-streaming",
+    "rack/body-streaming-no-close",
     "rack/body-to-path",
     "rack/body-to-path-raises",
     "rack/early-hints",
@@ -3608,8 +3613,10 @@
     "rack/errors-write",
     "rack/head-body-enumerable",
     "rack/hijack-full",
+    "rack/hijack-full-bidirectional",
     "rack/hijack-full-raises",
     "rack/hijack-partial",
+    "rack/hijack-partial-bidirectional",
     "rack/hijack-partial-body-not-iterated",
     "rack/hijack-partial-nil-body",
     "rack/hijack-partial-raises",
@@ -3642,10 +3649,10 @@
     "server": "verilith",
     "server_version": "0.1.0 (verilith-http 0.1.0)",
     "scope": "http",
-    "scenarios": 1500,
+    "scenarios": 1506,
     "passed": 1241,
     "failed": 124,
-    "unsupported": 135,
+    "unsupported": 141,
     "requirements": {
       "total": 106,
       "passed": 95,
@@ -3722,7 +3729,7 @@
     "recommended": {
       "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
       "HTTP-1.0-POST-CONTENT-LENGTH": 7,
-      "HTTP-LINGERING-CLOSE": 4,
+      "HTTP-LINGERING-CLOSE": 5,
       "HTTP-PERSISTENT-CONNECTIONS": 2,
       "HTTP-REQUEST-TARGET-INVALID": 21,
       "HTTP-RESPONSE-CONTENT-TYPE": 405,
@@ -3735,55 +3742,19 @@
     "manifest": "docs/scope.md",
     "sections": {
       "total": 1139,
-      "in_scope": 232,
-      "partial": 4,
+      "in_scope": 235,
+      "partial": 1,
       "unmodeled": 0,
       "out_of_scope": 903
     },
     "chars": {
       "total": 1323576,
-      "in_scope": 348150,
-      "partial": 4900,
+      "in_scope": 351280,
+      "partial": 1770,
       "unmodeled": 0,
       "out_of_scope": 970526
     },
     "open_gaps": [
-      {
-        "doc_path": "docs/rack/SPEC.md",
-        "section": "Full Hijack",
-        "anchor": "full-hijack",
-        "scope": "partial",
-        "requirements": [
-          "RACK-FULL-HIJACK"
-        ],
-        "rationale": "Planned (`RACK-FULL-HIJACK-READ`): Exercise reading from the full-hijack IO on a bidirectional connection takeover rather than only writing a response",
-        "chars": 482
-      },
-      {
-        "doc_path": "docs/rack/SPEC.md",
-        "section": "Partial Hijack",
-        "anchor": "partial-hijack",
-        "scope": "partial",
-        "requirements": [
-          "RACK-PARTIAL-HIJACK"
-        ],
-        "rationale": "Planned (`RACK-PARTIAL-HIJACK-BIDIRECTIONAL`): Exercise bidirectional read+write (e.g. post-upgrade echo) on the partial-hijack stream rather than only one-way writes and `respond_to?(:read)`",
-        "chars": 954
-      },
-      {
-        "doc_path": "docs/rack/SPEC.md",
-        "section": "The Body",
-        "anchor": "the-body",
-        "scope": "partial",
-        "requirements": [
-          "RACK-BODY-CLOSED",
-          "RACK-BODY-EACH-PREFERRED",
-          "RACK-BODY-NOT-CONSUMED-AFTER-CLOSE",
-          "RACK-BODY-TO-PATH"
-        ],
-        "rationale": "Planned (`RACK-STREAMING-BODY-NO-CLOSE`): Consume a Streaming Body that does not respond to `#close` (e.g. a plain `Proc`) without calling close or raising",
-        "chars": 1694
-      },
       {
         "doc_path": "docs/http/rfc9112.md",
         "section": "9.5. Failures and Timeouts",

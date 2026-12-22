@@ -4,8 +4,8 @@
   "seed": 20261202,
   "pass": false,
   "counts": {
-    "scenarios": 1500,
-    "passed": 1483,
+    "scenarios": 1506,
+    "passed": 1489,
     "failed": 13,
     "new_failures": 13,
     "known_failures": 0,
@@ -275,7 +275,7 @@
     }
   ],
   "recommendations": {
-    "HTTP-RESPONSE-LENGTH-DELIMITED": 18,
+    "HTTP-RESPONSE-LENGTH-DELIMITED": 19,
     "HTTP-ERROR-RESPONSE-EXPLANATION": 566,
     "HTTP-RESPONSE-VERSION": 128,
     "HTTP-PERSISTENT-CONNECTIONS": 17,
@@ -908,6 +908,7 @@
     "HTTP-RESPONSE-LENGTH-DELIMITED": [
       "concurrent/streamed-bodies",
       "rack/body-streaming",
+      "rack/body-streaming-no-close",
       "rack/body-call-raises",
       "rack/body-call-raises-close",
       "rack/body-call-raises-response-finished",
@@ -1053,13 +1054,13 @@
   "summary": {
     "server": "raptor",
     "server_version": "0.29.4",
-    "scenarios": 1500,
-    "passed": 1483,
+    "scenarios": 1506,
+    "passed": 1489,
     "failed": 13,
     "unsupported": 4,
     "requirements": {
-      "total": 160,
-      "passed": 157,
+      "total": 163,
+      "passed": 160,
       "violated": 3,
       "categories": {
         "http": {
@@ -1068,8 +1069,8 @@
           "violated": 1
         },
         "rack": {
-          "total": 54,
-          "passed": 54,
+          "total": 57,
+          "passed": 57,
           "violated": 0
         },
         "security": {
@@ -1108,7 +1109,7 @@
       "HTTP-METHOD-NOT-IMPLEMENTED": 1,
       "HTTP-PERSISTENT-CONNECTIONS": 17,
       "HTTP-REQUEST-TARGET-INVALID": 6,
-      "HTTP-RESPONSE-LENGTH-DELIMITED": 13,
+      "HTTP-RESPONSE-LENGTH-DELIMITED": 14,
       "HTTP-RESPONSE-VERSION": 115,
       "RACK-URL-SCHEME-LAST-HOP": 1
     }
@@ -1117,55 +1118,19 @@
     "manifest": "docs/scope.md",
     "sections": {
       "total": 1139,
-      "in_scope": 232,
-      "partial": 4,
+      "in_scope": 235,
+      "partial": 1,
       "unmodeled": 0,
       "out_of_scope": 903
     },
     "chars": {
       "total": 1323576,
-      "in_scope": 348150,
-      "partial": 4900,
+      "in_scope": 351280,
+      "partial": 1770,
       "unmodeled": 0,
       "out_of_scope": 970526
     },
     "open_gaps": [
-      {
-        "doc_path": "docs/rack/SPEC.md",
-        "section": "Full Hijack",
-        "anchor": "full-hijack",
-        "scope": "partial",
-        "requirements": [
-          "RACK-FULL-HIJACK"
-        ],
-        "rationale": "Planned (`RACK-FULL-HIJACK-READ`): Exercise reading from the full-hijack IO on a bidirectional connection takeover rather than only writing a response",
-        "chars": 482
-      },
-      {
-        "doc_path": "docs/rack/SPEC.md",
-        "section": "Partial Hijack",
-        "anchor": "partial-hijack",
-        "scope": "partial",
-        "requirements": [
-          "RACK-PARTIAL-HIJACK"
-        ],
-        "rationale": "Planned (`RACK-PARTIAL-HIJACK-BIDIRECTIONAL`): Exercise bidirectional read+write (e.g. post-upgrade echo) on the partial-hijack stream rather than only one-way writes and `respond_to?(:read)`",
-        "chars": 954
-      },
-      {
-        "doc_path": "docs/rack/SPEC.md",
-        "section": "The Body",
-        "anchor": "the-body",
-        "scope": "partial",
-        "requirements": [
-          "RACK-BODY-CLOSED",
-          "RACK-BODY-EACH-PREFERRED",
-          "RACK-BODY-NOT-CONSUMED-AFTER-CLOSE",
-          "RACK-BODY-TO-PATH"
-        ],
-        "rationale": "Planned (`RACK-STREAMING-BODY-NO-CLOSE`): Consume a Streaming Body that does not respond to `#close` (e.g. a plain `Proc`) without calling close or raising",
-        "chars": 1694
-      },
       {
         "doc_path": "docs/http/rfc9112.md",
         "section": "9.5. Failures and Timeouts",

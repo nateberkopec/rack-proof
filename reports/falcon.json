@@ -4,20 +4,20 @@
   "seed": 20261202,
   "pass": false,
   "counts": {
-    "scenarios": 1500,
+    "scenarios": 1506,
     "passed": 90,
-    "failed": 1406,
-    "new_failures": 1406,
+    "failed": 1412,
+    "new_failures": 1412,
     "known_failures": 0,
     "unsupported": 4
   },
   "categories": {
     "http": {
-      "new": 1347,
+      "new": 1352,
       "known": 0
     },
     "rack": {
-      "new": 977,
+      "new": 983,
       "known": 0
     },
     "security": {
@@ -10094,6 +10094,62 @@
       ]
     },
     {
+      "scenario": "rack/body-echo-input-no-close",
+      "input_hex": "504f5354202f6563686f20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a436f6e74656e742d4c656e6774683a2031310d0a0d0a68656c6c6f20776f726c64",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server falcon --input-hex 504f5354202f6563686f20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a436f6e74656e742d4c656e6774683a2031310d0a0d0a68656c6c6f20776f726c64",
+      "findings": [
+        {
+          "requirement": "RACK-RFC3875-SERVER-PORT",
+          "category": "rack",
+          "level": "must",
+          "source": "RFC 3875 §4.1.15; Rack SPEC (rack 3.2.9), SERVER_PORT",
+          "message": "SERVER_PORT is absent",
+          "expected": "a value matching /\\A[0-9]+\\z/",
+          "observed": "(absent)"
+        },
+        {
+          "requirement": "HTTP-DATE-ORIGIN",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §6.6.1; RFC 9110 §15.3.7; RFC 1945 §10.6",
+          "message": "the response carries no Date field",
+          "expected": "a Date field",
+          "observed": "(absent)"
+        }
+      ]
+    },
+    {
+      "scenario": "rack/body-echo-input-get",
+      "input_hex": "474554202f6563686f20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a436f6e74656e742d4c656e6774683a2031310d0a0d0a68656c6c6f20776f726c64",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server falcon --input-hex 474554202f6563686f20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a436f6e74656e742d4c656e6774683a2031310d0a0d0a68656c6c6f20776f726c64",
+      "findings": [
+        {
+          "requirement": "RACK-RFC3875-SERVER-PORT",
+          "category": "rack",
+          "level": "must",
+          "source": "RFC 3875 §4.1.15; Rack SPEC (rack 3.2.9), SERVER_PORT",
+          "message": "SERVER_PORT is absent",
+          "expected": "a value matching /\\A[0-9]+\\z/",
+          "observed": "(absent)"
+        },
+        {
+          "requirement": "HTTP-DATE-ORIGIN",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §6.6.1; RFC 9110 §15.3.7; RFC 1945 §10.6",
+          "message": "the response carries no Date field",
+          "expected": "a Date field",
+          "observed": "(absent)"
+        }
+      ]
+    },
+    {
       "scenario": "rack/head-body-enumerable",
       "input_hex": "48454144202f20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
       "splits": [],
@@ -10160,6 +10216,62 @@
     },
     {
       "scenario": "rack/body-streaming",
+      "input_hex": "474554202f20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server falcon --input-hex 474554202f20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "findings": [
+        {
+          "requirement": "RACK-RFC3875-SERVER-PORT",
+          "category": "rack",
+          "level": "must",
+          "source": "RFC 3875 §4.1.15; Rack SPEC (rack 3.2.9), SERVER_PORT",
+          "message": "SERVER_PORT is absent",
+          "expected": "a value matching /\\A[0-9]+\\z/",
+          "observed": "(absent)"
+        },
+        {
+          "requirement": "HTTP-DATE-ORIGIN",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §6.6.1; RFC 9110 §15.3.7; RFC 1945 §10.6",
+          "message": "the response carries no Date field",
+          "expected": "a Date field",
+          "observed": "(absent)"
+        }
+      ]
+    },
+    {
+      "scenario": "rack/body-each-and-call-no-close",
+      "input_hex": "474554202f20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server falcon --input-hex 474554202f20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "findings": [
+        {
+          "requirement": "RACK-RFC3875-SERVER-PORT",
+          "category": "rack",
+          "level": "must",
+          "source": "RFC 3875 §4.1.15; Rack SPEC (rack 3.2.9), SERVER_PORT",
+          "message": "SERVER_PORT is absent",
+          "expected": "a value matching /\\A[0-9]+\\z/",
+          "observed": "(absent)"
+        },
+        {
+          "requirement": "HTTP-DATE-ORIGIN",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §6.6.1; RFC 9110 §15.3.7; RFC 1945 §10.6",
+          "message": "the response carries no Date field",
+          "expected": "a Date field",
+          "observed": "(absent)"
+        }
+      ]
+    },
+    {
+      "scenario": "rack/body-streaming-no-close",
       "input_hex": "474554202f20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
       "splits": [],
       "connections": 1,
@@ -10313,6 +10425,53 @@
           "source": "RFC 9110 §6.6.1; RFC 9110 §15.3.7; RFC 1945 §10.6",
           "message": "the response carries no Date field",
           "expected": "a Date field",
+          "observed": "(absent)"
+        }
+      ]
+    },
+    {
+      "scenario": "rack/hijack-full-bidirectional",
+      "input_hex": "474554202f6563686f20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a20757067726164650d0a557067726164653a20637573746f6d0d0a0d0a70696e67",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server falcon --input-hex 474554202f6563686f20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a20757067726164650d0a557067726164653a20637573746f6d0d0a0d0a70696e67",
+      "findings": [
+        {
+          "requirement": "RACK-RFC3875-SERVER-PORT",
+          "category": "rack",
+          "level": "must",
+          "source": "RFC 3875 §4.1.15; Rack SPEC (rack 3.2.9), SERVER_PORT",
+          "message": "SERVER_PORT is absent",
+          "expected": "a value matching /\\A[0-9]+\\z/",
+          "observed": "(absent)"
+        }
+      ]
+    },
+    {
+      "scenario": "rack/hijack-partial-bidirectional",
+      "input_hex": "474554202f6563686f20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a20757067726164650d0a557067726164653a20637573746f6d0d0a0d0a70696e67",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server falcon --input-hex 474554202f6563686f20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a20757067726164650d0a557067726164653a20637573746f6d0d0a0d0a70696e67",
+      "findings": [
+        {
+          "requirement": "RACK-RFC3875-SERVER-PORT",
+          "category": "rack",
+          "level": "must",
+          "source": "RFC 3875 §4.1.15; Rack SPEC (rack 3.2.9), SERVER_PORT",
+          "message": "SERVER_PORT is absent",
+          "expected": "a value matching /\\A[0-9]+\\z/",
+          "observed": "(absent)"
+        },
+        {
+          "requirement": "HTTP-UPGRADE-101-HEADER",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §7.8; RFC 9110 §15.2.2",
+          "message": "the 101 response carries no Upgrade field",
+          "expected": "an Upgrade field",
           "observed": "(absent)"
         }
       ]
@@ -62423,13 +62582,13 @@
   "summary": {
     "server": "falcon",
     "server_version": "0.57.0",
-    "scenarios": 1500,
+    "scenarios": 1506,
     "passed": 90,
-    "failed": 1406,
+    "failed": 1412,
     "unsupported": 4,
     "requirements": {
-      "total": 160,
-      "passed": 100,
+      "total": 163,
+      "passed": 103,
       "violated": 60,
       "categories": {
         "http": {
@@ -62438,8 +62597,8 @@
           "violated": 35
         },
         "rack": {
-          "total": 54,
-          "passed": 35,
+          "total": 57,
+          "passed": 38,
           "violated": 19
         },
         "security": {
@@ -62450,8 +62609,8 @@
       }
     },
     "category_failures": {
-      "http": 1347,
-      "rack": 977,
+      "http": 1352,
+      "rack": 983,
       "security": 52
     },
     "violated": {
@@ -62488,7 +62647,7 @@
         "category": "http"
       },
       "HTTP-DATE-ORIGIN": {
-        "count": 1257,
+        "count": 1261,
         "category": "http"
       },
       "HTTP-EXPECT-CONTINUE": {
@@ -62576,7 +62735,7 @@
         "category": "http"
       },
       "HTTP-UPGRADE-101-HEADER": {
-        "count": 3,
+        "count": 4,
         "category": "http"
       },
       "HTTP-UPGRADE-IGNORED-IN-1.0": {
@@ -62652,7 +62811,7 @@
         "category": "rack"
       },
       "RACK-RFC3875-SERVER-PORT": {
-        "count": 936,
+        "count": 942,
         "category": "rack"
       },
       "RACK-SERVER-NAME": {
@@ -62722,55 +62881,19 @@
     "manifest": "docs/scope.md",
     "sections": {
       "total": 1139,
-      "in_scope": 232,
-      "partial": 4,
+      "in_scope": 235,
+      "partial": 1,
       "unmodeled": 0,
       "out_of_scope": 903
     },
     "chars": {
       "total": 1323576,
-      "in_scope": 348150,
-      "partial": 4900,
+      "in_scope": 351280,
+      "partial": 1770,
       "unmodeled": 0,
       "out_of_scope": 970526
     },
     "open_gaps": [
-      {
-        "doc_path": "docs/rack/SPEC.md",
-        "section": "Full Hijack",
-        "anchor": "full-hijack",
-        "scope": "partial",
-        "requirements": [
-          "RACK-FULL-HIJACK"
-        ],
-        "rationale": "Planned (`RACK-FULL-HIJACK-READ`): Exercise reading from the full-hijack IO on a bidirectional connection takeover rather than only writing a response",
-        "chars": 482
-      },
-      {
-        "doc_path": "docs/rack/SPEC.md",
-        "section": "Partial Hijack",
-        "anchor": "partial-hijack",
-        "scope": "partial",
-        "requirements": [
-          "RACK-PARTIAL-HIJACK"
-        ],
-        "rationale": "Planned (`RACK-PARTIAL-HIJACK-BIDIRECTIONAL`): Exercise bidirectional read+write (e.g. post-upgrade echo) on the partial-hijack stream rather than only one-way writes and `respond_to?(:read)`",
-        "chars": 954
-      },
-      {
-        "doc_path": "docs/rack/SPEC.md",
-        "section": "The Body",
-        "anchor": "the-body",
-        "scope": "partial",
-        "requirements": [
-          "RACK-BODY-CLOSED",
-          "RACK-BODY-EACH-PREFERRED",
-          "RACK-BODY-NOT-CONSUMED-AFTER-CLOSE",
-          "RACK-BODY-TO-PATH"
-        ],
-        "rationale": "Planned (`RACK-STREAMING-BODY-NO-CLOSE`): Consume a Streaming Body that does not respond to `#close` (e.g. a plain `Proc`) without calling close or raising",
-        "chars": 1694
-      },
       {
         "doc_path": "docs/http/rfc9112.md",
         "section": "9.5. Failures and Timeouts",
