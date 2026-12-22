@@ -23,7 +23,7 @@ The scope inventory across all imported specifications is:
 
 | Specification | In-scope sections | Partial sections | Unmodeled sections | Out-of-scope sections | In-scope chars | Partial chars | Unmodeled chars | Out-of-scope chars |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `docs/rack/SPEC.md` | 34 | 3 | 0 | 7 | 12539 | 3130 | 0 | 1931 |
+| `docs/rack/SPEC.md` | 37 | 0 | 0 | 7 | 15669 | 0 | 0 | 1931 |
 | `docs/rack/rfc3875.md` | 18 | 0 | 0 | 70 | 16889 | 0 | 0 | 54599 |
 | `docs/http/rfc9112.md` | 27 | 1 | 0 | 54 | 51689 | 1770 | 0 | 47184 |
 | `docs/http/rfc9110.md` | 83 | 0 | 0 | 227 | 137327 | 0 | 0 | 317666 |
@@ -41,7 +41,7 @@ The scope inventory across all imported specifications is:
 | `docs/http/rfc8297.md` | 1 | 0 | 0 | 14 | 4055 | 0 | 0 | 7572 |
 | `docs/http/rfc9111.md` | 0 | 0 | 0 | 75 | 0 | 0 | 0 | 77094 |
 | `docs/http/rfc2119.md` | 1 | 0 | 0 | 11 | 703 | 0 | 0 | 3510 |
-| **Total** | 232 | 4 | 0 | 903 | 348150 | 4900 | 0 | 970526 |
+| **Total** | 235 | 1 | 0 | 903 | 351280 | 1770 | 0 | 970526 |
 
 ## Rack 3.2.9 Specification
 
@@ -80,8 +80,8 @@ The scope of "docs/rack/SPEC.md" is:
 | The Input Stream | in-scope | `RACK-INPUT-BODY`, `RACK-INPUT-CLOSE`, `RACK-INPUT-EACH`, `RACK-INPUT-EOF`, `RACK-INPUT-GETS`, `RACK-INPUT-INTERFACE`, `RACK-INPUT-READ` | — |
 | The Error Stream | in-scope | `RACK-ERRORS-INTERFACE`, `RACK-ERRORS-WRITABLE` | — |
 | Hijacking | out-of-scope | — | Overview of full and partial hijacking; normative rules in child subsections |
-| Full Hijack | partial | `RACK-FULL-HIJACK` | Planned (`RACK-FULL-HIJACK-READ`): Exercise reading from the full-hijack IO on a bidirectional connection takeover rather than only writing a response |
-| Partial Hijack | partial | `RACK-PARTIAL-HIJACK` | Planned (`RACK-PARTIAL-HIJACK-BIDIRECTIONAL`): Exercise bidirectional read+write (e.g. post-upgrade echo) on the partial-hijack stream rather than only one-way writes and `respond_to?(:read)` |
+| Full Hijack | in-scope | `RACK-FULL-HIJACK`, `RACK-FULL-HIJACK-READ` | — |
+| Partial Hijack | in-scope | `RACK-PARTIAL-HIJACK`, `RACK-PARTIAL-HIJACK-BIDIRECTIONAL` | — |
 | Early Hints | in-scope | `RACK-EARLY-HINTS-PAYLOAD` | — |
 | The Response | in-scope | `RACK-RESPONSE-DELIVERED` | — |
 | The Status | in-scope | `RACK-RESPONSE-STATUS-INTEGER` | — |
@@ -89,7 +89,7 @@ The scope of "docs/rack/SPEC.md" is:
 | The `content-type` Header | out-of-scope | — | Rack application response-tuple constraint (`Rack::Lint`); RFC 9110 does not forbid `Content-Type` on `204`/`304` |
 | The `content-length` Header | in-scope | — | No-content `1xx`/`204` `Content-Length` prohibition enforced by `HTTP-NO-CONTENT-STATUS` (app-side `304` rule belongs to `Rack::Lint`; RFC 9110 §8.6 permits `Content-Length` on `304`) |
 | The `rack.protocol` Header | in-scope | `RACK-RESPONSE-PROTOCOL-UPGRADE` | — |
-| The Body | partial | `RACK-BODY-CLOSED`, `RACK-BODY-EACH-PREFERRED`, `RACK-BODY-NOT-CONSUMED-AFTER-CLOSE`, `RACK-BODY-TO-PATH` | Planned (`RACK-STREAMING-BODY-NO-CLOSE`): Consume a Streaming Body that does not respond to `#close` (e.g. a plain `Proc`) without calling close or raising |
+| The Body | in-scope | `RACK-BODY-CLOSED`, `RACK-BODY-EACH-PREFERRED`, `RACK-BODY-NOT-CONSUMED-AFTER-CLOSE`, `RACK-BODY-TO-PATH`, `RACK-STREAMING-BODY-NO-CLOSE` | — |
 | Enumerable Body | in-scope | `RACK-BODY-EACH-ONCE` | — |
 | Streaming Body | in-scope | `RACK-STREAMING-BODY-CALL`, `RACK-STREAMING-BODY-STREAM`, `RACK-STREAMING-BODY-WRITE` | — |
 | Thanks | out-of-scope | — | Informative acknowledgements |

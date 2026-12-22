@@ -25,6 +25,19 @@ class ProbeAppTest < Minitest::Test
     assert_equal [{ "body.calls" => "each" }], recorded
   end
 
+  def test_bodies_without_close_report_a_server_that_calls_it_anyway
+    bodies = RackProof::ProbeApp
+    [bodies::EnumerableNoCloseBody, bodies::EachAndCallNoCloseBody, bodies::StreamingNoCloseBody,
+     bodies::EchoInputNoCloseBody].each do |klass|
+      recorded = []
+      body = klass.new(nil, ->(h) { recorded << h })
+
+      refute_respond_to body, :close
+      assert_raises(NoMethodError) { body.close }
+      assert_equal [{ "body.calls" => "close" }], recorded
+    end
+  end
+
   def test_closable_bodies_explicitly_respond_to_close
     recorded = []
     late = ->(h) { recorded << h }

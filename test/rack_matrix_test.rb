@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
 require_relative "test_helper"
+require "fileutils"
+require "json"
+require "tmpdir"
 
 class RackMatrixTest < Minitest::Test
   def test_rack_matrix_has_no_unrecognized_body_kinds
@@ -9,16 +12,25 @@ class RackMatrixTest < Minitest::Test
     assert_operator result[:covered].size, :>, 0
   end
 
-  def test_rack_matrix_exposes_known_rack_conform_gaps
+  def test_rack_matrix_has_no_open_gaps
     result = RackProof::RackMatrix.audit(RackProof::ROOT)
-    open_ids = result[:open].map { |e| e[:id] }
 
-    assert_includes open_ids, "body_close:streaming/no_close"
-    assert_includes open_ids, "body_close:each_and_call/no_close"
-    assert_includes open_ids, "body_close:echo_input/no_close"
-    assert_includes open_ids, "stream_direction:hijack_partial/bidirectional"
-    assert_includes open_ids, "stream_direction:hijack_full/bidirectional"
-    assert_includes open_ids, "request_echo:GET/echo_input"
+    assert_empty result[:open].map { |e| e[:id] }
+    assert_equal result[:total], result[:covered].size
+  end
+
+  # A cell no scenario reaches is reported as open.
+  def test_rack_matrix_reports_a_cell_without_scenarios_as_open
+    Dir.mktmpdir do |root|
+      FileUtils.mkdir_p(File.join(root, "scenarios"))
+      kept = RackProof::RackMatrix.load_scenarios
+                                  .reject { |s| s["respond"].is_a?(Hash) && s["respond"]["body_kind"] == "streaming_no_close" }
+      File.write(File.join(root, "scenarios/all.json"), JSON.generate("scenarios" => kept))
+      result = RackProof::RackMatrix.audit(root)
+
+      assert_equal ["body_close:streaming/no_close"], result[:open].map { |e| e[:id] }
+      assert_includes RackProof::RackMatrix.format_report(result), "[open] body_close:streaming/no_close"
+    end
   end
 
   def test_rack_matrix_covered_cells_reference_real_scenarios
@@ -36,13 +48,14 @@ class RackMatrixTest < Minitest::Test
     end
   end
 
-  def test_rack_matrix_format_report_includes_covered_and_open_sections
+  def test_rack_matrix_format_report_lists_covered_cells
     result = RackProof::RackMatrix.audit(RackProof::ROOT)
     report = RackProof::RackMatrix.format_report(result)
 
     assert_includes report, "Rack Body/Stream Interface Matrix:"
     assert_includes report, "[ok]   body_close:enumerable/no_close"
-    assert_includes report, "[open] body_close:streaming/no_close"
-    assert_includes report, "[open] stream_direction:hijack_partial/bidirectional"
+    assert_includes report, "[ok]   body_close:streaming/no_close"
+    assert_includes report, "[ok]   stream_direction:hijack_partial/bidirectional"
+    refute_includes report, "[open]"
   end
 end

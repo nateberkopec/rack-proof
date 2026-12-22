@@ -1291,6 +1291,13 @@ def bodyClosed : Requirement :=
        Quote.mk "Rack SPEC" "The Body" "In other words, close must always be called at least once; typically after the web server has sent the response to the client, but also in cases where the Rack application makes internal/virtual requests and discards the response."],
     text := "When the application returns a body that responds to close, the server calls close on it once it is done with the body. The probe's Enumerable and Streaming bodies report the calls they receive." }
 
+def streamingBodyNoClose : Requirement :=
+  { id := "RACK-STREAMING-BODY-NO-CLOSE", category := .rack, level := .must,
+    quotes :=
+      [Quote.mk "Rack SPEC" "The Body" "The Body is typically an Array of String values, an enumerable that yields String values, a Proc, or an IO-like object.",
+       Quote.mk "Rack SPEC" "The Body" "Then, if the Body responds to close, it must be called to release any resources associated with the generation of the body."],
+    text := "A Streaming Body need not respond to close, as a Proc does not: the server calls close only on a body that responds to it." }
+
 def bodyEachOnce : Requirement :=
   { id := "RACK-BODY-EACH-ONCE", category := .rack, level := .must,
     quotes :=
@@ -1335,11 +1342,24 @@ def fullHijack : Requirement :=
       [Quote.mk "Rack SPEC" "Full Hijack" "If rack.hijack is present in env, it must respond to call and return an IO object which can be used to read and write to the underlying connection using HTTP/1 semantics and formatting."],
     text := "When the environment offers rack.hijack and the application calls it, the call returns an IO on the client's connection: the octets the application writes to it are exactly what the client receives, and the server writes nothing of its own on that connection afterwards." }
 
+def fullHijackRead : Requirement :=
+  { id := "RACK-FULL-HIJACK-READ", category := .rack, level := .must,
+    quotes :=
+      [Quote.mk "Rack SPEC" "Full Hijack" "If rack.hijack is present in env, it must respond to call and return an IO object which can be used to read and write to the underlying connection using HTTP/1 semantics and formatting."],
+    text := "The IO a full hijack returns reads from the client's connection: the application receives the octets the client sends after the hijack." }
+
 def partialHijack : Requirement :=
   { id := "RACK-PARTIAL-HIJACK", category := .rack, level := .must,
     quotes :=
       [Quote.mk "Rack SPEC" "Partial Hijack" "After the response status and headers have been sent, this hijack callback will be called with a stream argument which follows the same interface as outlined in \"Streaming Body\". Servers must ignore the body part of the response tuple when the rack.hijack response header is present."],
     text := "When the environment offers hijacking and the application returns a rack.hijack response header with a body, the server sends the status and headers, then hands a stream responding to read, write, <<, flush, close, close_read, close_write and closed? to the callable and ignores the body without invoking each on it: the client receives what the callable writes, not the body." }
+
+def partialHijackBidirectional : Requirement :=
+  { id := "RACK-PARTIAL-HIJACK-BIDIRECTIONAL", category := .rack, level := .must,
+    quotes :=
+      [Quote.mk "Rack SPEC" "Partial Hijack" "Partial hijack is used for bi-directional streaming of the request and response body.",
+       Quote.mk "Rack SPEC" "Partial Hijack" "It is intended to be used when applications need bi-directional streaming."],
+    text := "The stream a partial hijack hands to the callable carries octets both ways: the callable reads what the client sends after the response head, and the client receives what the callable writes back." }
 
 def responseFinished : Requirement :=
   { id := "RACK-RESPONSE-FINISHED", category := .rack, level := .must,
@@ -1782,6 +1802,7 @@ def all : List Requirement :=
    setCookieNotFolded,
    websocketSubprotocol,
    bodyClosed,
+   streamingBodyNoClose,
    bodyEachOnce,
    bodyEachPreferred,
    bodyNotConsumedAfterClose,
@@ -1789,7 +1810,9 @@ def all : List Requirement :=
    streamingBodyStream,
    streamingBodyWrite,
    fullHijack,
+   fullHijackRead,
    partialHijack,
+   partialHijackBidirectional,
    responseFinished,
    responseFinishedOrder,
    responseFinishedError,

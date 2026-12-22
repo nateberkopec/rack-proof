@@ -392,6 +392,10 @@ def matchesRegex (re : String) (v : Bytes) : Bool :=
       hasSublistAfter v (ascii "close") (ascii "call"))
   else if re == "\\A(?!.*each)" then
     !containsBytes v (ascii "each")
+  else if re == "\\A(?!.*close)" then
+    !containsBytes v (ascii "close")
+  else if re == "\\A(?!.*call.*call)" then
+    !hasSublistAfter v (ascii "call") (ascii "call")
   else if re == "\\A(?:each,)?close(?:,close)*\\z" then
     match v.splitOn 44 with
     | [c] => c = ascii "close"
@@ -413,6 +417,10 @@ def matchesRegex (re : String) (v : Bytes) : Bool :=
   else if re == "\\Acall(?:,close)+\\z" then
     match v.splitOn 44 with
     | a :: rest => a = ascii "call" && !rest.isEmpty && rest.all (· = ascii "close")
+    | [] => false
+  else if re == "\\Acall(?:,close)*\\z" then
+    match v.splitOn 44 with
+    | a :: rest => a = ascii "call" && rest.all (· = ascii "close")
     | [] => false
   else if re.startsWith "\\A(?!(?i:" && re.endsWith ")\\z)" then
     let inner := String.ofList (unescapeRegexLiteral ((re.toList.drop 9).dropLast.dropLast.dropLast.dropLast))
@@ -528,17 +536,24 @@ private def headerDelivered (headers : List (Bytes × Bytes)) (name value : Byte
   vals.contains value ||
     (joinable && vals.any fun line => (line.splitOn 44).any fun part => trimOWS part = value)
 
+/-- Ruby's `headers.to_h`: the last value per name, in order of first appearance. -/
+private def lastPerName (headers : List (Bytes × Bytes)) : List (Bytes × Bytes) :=
+  headers.foldl (fun acc (n, v) =>
+    if acc.any (·.1 = n) then acc.map fun p => if p.1 = n then (n, v) else p
+    else acc ++ [(n, v)]) []
+
 /-- Canonical hijack wire octets matching `ProbeApp.hijack_octets`. -/
 def hijackOctets (status : Nat) (headers : List (Bytes × Bytes)) (content : Bytes) : Bytes :=
-  -- Ruby `headers.to_h` keeps the last value per key in first-appearance order.
-  let dedup : List (Bytes × Bytes) :=
-    headers.foldl (fun acc (n, v) =>
-      if acc.any (·.1 = n) then acc.map fun p => if p.1 = n then (n, v) else p
-      else acc ++ [(n, v)]) []
-  let lines := dedup.flatMap fun (n, v) => n ++ [58, 32] ++ v ++ [13, 10]
+  let lines := (lastPerName headers).flatMap fun (n, v) => n ++ [58, 32] ++ v ++ [13, 10]
   ascii "HTTP/1.1 " ++ decimalText status ++ ascii " Hijacked\r\n" ++
     lines ++ ascii "content-length: " ++ decimalText content.length ++
     ascii "\r\nconnection: close\r\n\r\n" ++ content
+
+/-- What a hijacking application that talks both ways writes: its own 101
+response, matching `ProbeApp.hijack_echo_head`, then the octets it read. -/
+def hijackEchoOctets (headers : List (Bytes × Bytes)) (content : Bytes) : Bytes :=
+  let lines := (lastPerName headers).flatMap fun (n, v) => n ++ [58, 32] ++ v ++ [13, 10]
+  ascii "HTTP/1.1 101 Switching Protocols\r\n" ++ lines ++ [13, 10] ++ content
 
 private def specAt (specs : List ResponseSpec) (idx : Nat) : ResponseSpec :=
   match specs with
@@ -889,7 +904,9 @@ private def checkResponseFindings (tx : Transcript) (req : Request) (headLen : N
           else []
         let appBodyFull := appBodyOpt.getD rawRecord
         if contentEq expect.content .verbatim then
-          let octets := hijackOctets spec.status spec.headers appBodyFull
+          let octets :=
+            if spec.bodyKind = .hijackFullEcho then hijackEchoOctets spec.headers appBodyFull
+            else hijackOctets spec.status spec.headers appBodyFull
           let slice := (tx.raw.drop respStart).take (octets.length + 1)
           if slice = octets then statusF
           else statusF ++ [{ requirement := expect.contentRequirement
@@ -897,8 +914,9 @@ private def checkResponseFindings (tx : Transcript) (req : Request) (headLen : N
                              expected := quoteOctets octets
                              observed := quoteOctets (tx.raw.drop respStart) }]
         else
-          let wsF :=
-            if contentEq expect.content .tunnel && spec.bodyKind = .websocketEcho &&
+          let echoF :=
+            if contentEq expect.content .tunnel &&
+               (spec.bodyKind = .websocketEcho || spec.bodyKind = .hijackPartialEcho) &&
                appBodyOpt.any (!·.isEmpty) then
               let expectedFrame := appBodyOpt.getD []
               let tunnelOctets :=
@@ -907,7 +925,10 @@ private def checkResponseFindings (tx : Transcript) (req : Request) (headLen : N
                 | none => []
               if tunnelOctets = expectedFrame then []
               else [{ requirement := expect.contentRequirement
-                      message := "the client did not receive the expected WebSocket frame after 101"
+                      message :=
+                        if spec.bodyKind = .websocketEcho then
+                          "the client did not receive the expected WebSocket frame after 101"
+                        else "the client did not receive what the callable wrote back after 101"
                       expected := quoteOctets expectedFrame
                       observed := quoteOctets tunnelOctets }]
             else []
@@ -1121,7 +1142,7 @@ private def checkResponseFindings (tx : Transcript) (req : Request) (headLen : N
                     message := "the response version is not HTTP/1.1"
                     expected := "HTTP/1.1"
                     observed := match resp.version with | some v => showOctets v | none => "(none)" }]
-          statusF ++ wsF ++ upgradeRaisesF ++ bodyF ++ surplusF ++ noneContentF ++ hdrF ++ hintsF ++ forbF ++
+          statusF ++ echoF ++ upgradeRaisesF ++ bodyF ++ surplusF ++ noneContentF ++ hdrF ++ hintsF ++ forbF ++
             lenAppF ++ noInterimF ++ annCloseF ++ clMustBeF ++ sameValF ++ sameFieldsF ++
             ecF ++ erF ++ verF
 

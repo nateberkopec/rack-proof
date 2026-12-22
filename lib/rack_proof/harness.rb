@@ -372,7 +372,7 @@ module RackProof
       merge_late(collected)
     end
 
-    # Post-response hooks (body.close, rack.response_finished, upgrade echo)
+    # Post-response hooks (body.close, rack.response_finished, upgrade and hijack echo)
     # run after ProbeApp#call has returned and often after the server has
     # flushed the final response octets to the socket. Wait briefly for those
     # late records to land before closing the observation window, without
@@ -423,6 +423,7 @@ module RackProof
         return false unless calls.include?("close") || facts["body.exhausted"] == "true"
       end
       return false if ProbeApp.expects_protocol_echo?(directive, facts) && !facts.key?("protocol.echo")
+      return false if ProbeApp.expects_hijack_echo?(directive, facts) && !facts.key?("hijack.echo")
       return false if ProbeApp.expects_response_finished?(facts) && facts["response_finished.calls"].to_i < 2
 
       true

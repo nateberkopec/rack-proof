@@ -2170,7 +2170,7 @@
       ]
     },
     "docs/rack/README.md": {
-      "sourceHash": "fnv1a:b97f4bbc",
+      "sourceHash": "fnv1a:cb3a3e23",
       "examples": []
     },
     "docs/rack/SPEC.md": {
@@ -2409,6 +2409,10 @@
           "line": 176
         },
         {
+          "name": "Partial hijack is used for bi-directional streaming of the request and response body. It occurs after the status and headers are written by the server and causes the server to ignore the Body of the response. It is intended to be used when applications need bi-directional streaming",
+          "line": 180
+        },
+        {
           "name": "After the response status and headers have been sent, this hijack callback will be called with a `stream` argument which follows the same interface as outlined in \"Streaming Body\". Servers must ignore the `body` part of the response tuple when the `rack.hijack` response header is present. Using an empty `Array` is recommended",
           "line": 184
         },
@@ -2443,6 +2447,10 @@
         {
           "name": "Setting this value informs the server that it should perform a connection upgrade. In HTTP/1, this is done using the `upgrade` header. In HTTP/2+, this is done by accepting the request",
           "line": 224
+        },
+        {
+          "name": "The Body is typically an `Array` of `String` values, an enumerable that yields `String` values, a `Proc`, or an `IO`-like object",
+          "line": 228
         },
         {
           "name": "A Body that responds to both `each` and `call` must be treated as an Enumerable Body, not a Streaming Body. If it responds to `each`, you must call `each` and not `call`. If the Body doesn't respond to `each`, then you can assume it responds to `call`",
@@ -2612,7 +2620,7 @@
       ]
     },
     "docs/scope.md": {
-      "sourceHash": "fnv1a:442bac4d",
+      "sourceHash": "fnv1a:1f7cb685",
       "examples": [
         {
           "name": "Every imported specification in docs/sources.json has a scope table in this manifest",

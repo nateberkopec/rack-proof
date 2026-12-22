@@ -172,8 +172,10 @@ class OracleTest < Minitest::Test
   # one authored scenario (issue #63).
   def test_rack_body_kinds_exercised_in_authored_scenarios
     expected_kinds = %w[
-      array enumerable enumerable_no_close echo_input each_and_call streaming
-      to_path hijack_full hijack_partial hijack_partial_nil protocol_echo
+      array enumerable enumerable_no_close echo_input echo_input_no_close
+      each_and_call each_and_call_no_close streaming streaming_no_close
+      to_path hijack_full hijack_full_echo hijack_partial hijack_partial_nil
+      hijack_partial_echo protocol_echo
       websocket_echo each_raises call_raises endless gated gated_stream
     ].sort
     observed = AUTHORED.flat_map { |s| Array(s.respond) }.compact.map(&:body_kind).uniq.sort
@@ -1128,6 +1130,49 @@ class OracleTest < Minitest::Test
     assert_equal 101, switched.expected_response.status
     assert_includes switched.expected_response.headers, %w[sec-websocket-accept s3pPLMBiTxaQ9kYGzzhZRbK+xOo=]
     assert_equal ["ok"], switched.facts.find { |f| f.key == "protocol.echo" }.values
+  end
+
+  def test_bodies_without_close
+    get = crlf("GET / HTTP/1.1\nHost: a\n\n")
+    head = crlf("HEAD / HTTP/1.1\nHost: a\n\n")
+    calls = lambda do |input, kind|
+      facts = oracle.judge(input, respond: RackProof::Response.new(body: "hello", body_kind: kind)).leaves.find(&:accept?).facts
+      refute facts.any? { |f| f.requirement == "RACK-BODY-CLOSED" }, kind
+      facts.select { |f| f.key == "body.calls" }.to_h { |f| [f.requirement, Regexp.new(f.regex)] }
+    end
+
+    assert_equal({ "RACK-BODY-EACH-PREFERRED" => /\Aeach\z/ }, calls.call(get, "each_and_call_no_close"))
+    assert_equal({ "RACK-BODY-EACH-ONCE" => /\Aeach\z/ }, calls.call(get, "echo_input_no_close"))
+
+    streaming = calls.call(get, "streaming_no_close")
+    assert_equal %w[RACK-STREAMING-BODY-CALL RACK-STREAMING-BODY-NO-CLOSE], streaming.keys.sort
+    assert(streaming.values.all? { |re| re.match?("call") })
+    refute_match streaming.fetch("RACK-STREAMING-BODY-CALL"), "call,call"
+    refute_match streaming.fetch("RACK-STREAMING-BODY-NO-CLOSE"), "call,close"
+    # Without content the body need not be called at all.
+    assert(calls.call(head, "streaming_no_close").values.all? { |re| re.match?("") })
+  end
+
+  def test_hijack_echo_requires_the_client_octets_both_ways
+    req = crlf("GET /echo HTTP/1.1\nHost: a\nConnection: upgrade\nUpgrade: custom\n\n")
+    { "hijack_full_echo" => ["full", :verbatim, "RACK-FULL-HIJACK-READ"],
+      "hijack_partial_echo" => ["partial", :tunnel, "RACK-PARTIAL-HIJACK-BIDIRECTIONAL"] }.each do |kind, (how, content, rule)|
+      respond = RackProof::Response.new(status: 200, headers: [%w[connection upgrade], %w[upgrade custom]],
+                                        body: "ping", body_kind: kind)
+      hijacked, fallback = oracle.judge(req, respond: respond).alternatives
+
+      assert_equal 101, hijacked.expected_response.status
+      assert_equal content, hijacked.expected_response.content
+      assert_equal :stop, hijacked.after.kind
+      assert_equal [how], hijacked.facts.find { |f| f.key == "hijack" }.values
+      echo = hijacked.facts.find { |f| f.key == "hijack.echo" }
+      assert_equal ["ok"], echo.values
+      assert_equal rule, echo.requirement
+
+      # A server without hijacking serves the application's own response.
+      assert_equal 200, fallback.expected_response.status
+      assert_equal ["unsupported"], fallback.facts.find { |f| f.key == "hijack" }.values
+    end
   end
 
   def test_malformed_query_has_raw_and_encoded_values_without_relaxing_valid_escapes

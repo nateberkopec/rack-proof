@@ -30,8 +30,16 @@ open RackProof RackProof.HTTP RackProof.Standards
 /-- What kind of body the application returns (Rack SPEC, The Body), or how
 it takes over the connection instead (Hijacking). -/
 inductive BodyKind where
-  | array | enumerable | enumerableNoClose | echoInput | eachAndCall | streaming | toPath | toPathRaises
+  | array | enumerable | enumerableNoClose | echoInput | echoInputNoClose | eachAndCall | eachAndCallNoClose
+  | streaming | streamingNoClose | toPath | toPathRaises
   | hijackFull | hijackFullRaises | hijackPartial | hijackPartialNil | hijackPartialRaises
+  /-- The application hijacks the connection of a client that offers an
+  upgrade, writes a 101 response itself, reads as many octets as its body is
+  long, and writes back what it read. -/
+  | hijackFullEcho
+  /-- The application answers a client that offers an upgrade with 101 and a
+  partial hijack whose callable reads and writes back likewise. -/
+  | hijackPartialEcho
   /-- An Enumerable Body that yields part of its content, waits until the
   client has received it (or a time limit passes), and yields the rest. -/
   | gated
@@ -248,10 +256,17 @@ def bodyFacts (spec : ResponseSpec) (req : Request) : List EnvExpect :=
   let noContent := req.line.method = ascii "HEAD" ∨ isNoContentStatus spec.status ∨ tunnel
   let eachCalls := if noContent then "\\A(?:each,)?close(?:,close)*\\z" else "\\Aeach(?:,close)+\\z"
   let eachNoCloseCalls := if noContent then "\\A(?:each)?\\z" else "\\Aeach\\z"
+  let streamNoCloseCalls := if noContent then "\\A(?!.*call.*call)" else "\\Acall(?:,close)*\\z"
   let streamCalls := if noContent then "\\A(?:call,)?close(?:,close)*\\z" else "\\Acall(?:,close)+\\z"
   (match spec.bodyKind with
    | .enumerable | .gated | .echoInput => [closed, calls Req.bodyEachOnce eachCalls, notAfterClose]
-   | .enumerableNoClose => [calls Req.bodyEachOnce eachNoCloseCalls]
+   | .enumerableNoClose | .echoInputNoClose => [calls Req.bodyEachOnce eachNoCloseCalls]
+   | .eachAndCallNoClose => [calls Req.bodyEachPreferred eachNoCloseCalls]
+   | .streamingNoClose =>
+     [calls Req.streamingBodyCall streamNoCloseCalls, calls Req.streamingBodyNoClose "\\A(?!.*close)",
+      ⟨"call.args", [[ascii "1"]], Req.streamingBodyCall, .optional, none⟩,
+      ⟨"stream.responds", [[ascii "<<,close,close_read,close_write,closed?,flush,read,write"]],
+        Req.streamingBodyStream, .optional, none⟩]
    | .eachAndCall => [closed, calls Req.bodyEachPreferred eachCalls, notAfterClose]
    | .streaming | .gatedStream =>
      [closed, calls Req.streamingBodyCall streamCalls, notAfterClose,
@@ -275,7 +290,7 @@ def bodyFacts (spec : ResponseSpec) (req : Request) : List EnvExpect :=
      -- not run it to its end, and must still close it.
      [closed, calls Req.bodyEachOnce "\\Aeach(?:,close)+\\z", notAfterClose,
       ⟨"body.exhausted", [[ascii "false"]], Req.secClientAbortStopsBody, .required, none⟩]
-   | .hijackPartial | .hijackPartialRaises =>
+   | .hijackPartial | .hijackPartialRaises | .hijackPartialEcho =>
      -- Partial hijack must ignore the body part of the response tuple and not iterate it.
      [calls Req.partialHijack "\\A(?!.*each)"]
    | _ => []) ++
@@ -366,7 +381,8 @@ def lengthMismatched (spec : ResponseSpec) (r : Request) (n : Nat) (base : Accep
         isNoContentStatus spec.status ∨ spec.status = Status.resetContent ∨ spec.protocol.isSome ∨
         spec.bodyKind = .hijackFull ∨ spec.bodyKind = .hijackFullRaises ∨
         spec.bodyKind = .hijackPartial ∨ spec.bodyKind = .hijackPartialNil ∨
-        spec.bodyKind = .hijackPartialRaises ∨ spec.bodyKind = .earlyHintsRaises then none
+        spec.bodyKind = .hijackPartialRaises ∨ spec.bodyKind = .hijackFullEcho ∨
+        spec.bodyKind = .hijackPartialEcho ∨ spec.bodyKind = .earlyHintsRaises then none
     else
       let rule := Req.secResponseLengthMismatch
       let withoutLength := base.response.headers.filter (·.1 ≠ ascii "content-length")
@@ -491,7 +507,8 @@ def respond (spec : ResponseSpec) : Outcome → Outcome
           expectContinueCloseAnnounced := if wantContinue then some Req.closeAnnounced else none
           earlyResponse := if earlyResp then some Req.requestStreamingNotBuffered else none
           contentRequirement :=
-            if spec.bodyKind = .streaming ∨ spec.bodyKind = .gatedStream then Req.streamingBodyWrite
+            if spec.bodyKind = .streaming ∨ spec.bodyKind = .streamingNoClose ∨
+                spec.bodyKind = .gatedStream then Req.streamingBodyWrite
             else if spec.bodyKind = .toPath then Req.bodyToPath
             else (responseFor spec r after).contentRequirement }
     let base : Accept := { a with
@@ -603,6 +620,34 @@ def respond (spec : ResponseSpec) : Outcome → Outcome
            fact "hijack.stream.responds" "<<,close,close_read,close_write,closed?,flush,read,write" Req.partialHijack] }
       .choice Req.partialHijack "the application's partial hijack callable raises after the head"
         [.accept r n (afterHead partialBase),
+         .accept r n { base with facts := base.facts ++ [fact "hijack" "unsupported" Req.partialHijack] }]
+    | .hijackFullEcho, _ =>
+      -- The application takes over only for a client that offers an upgrade;
+      -- it reports "unsupported" otherwise, as when the server has no hijack.
+      .choice Req.fullHijack "the application hijacks the connection and talks both ways"
+        [.accept r n { base with
+           facts := base.facts ++ [fact "hijack" "full" Req.fullHijack, fact "hijack.io" "true" Req.fullHijack,
+             fact "hijack.echo" "ok" Req.fullHijackRead]
+           response := { base.response with
+             status := Status.switchingProtocols
+             content := .verbatim
+             contentRequirement := Req.fullHijack }
+           responseRequirement := Req.fullHijack
+           after := .stop Req.fullHijack },
+         .accept r n { base with facts := base.facts ++ [fact "hijack" "unsupported" Req.fullHijack] }]
+    | .hijackPartialEcho, _ =>
+      .choice Req.partialHijack "the application switches protocols with a partial hijack and talks both ways"
+        [.accept r n { base with
+           facts := base.facts ++
+             [fact "hijack" "partial" Req.partialHijack,
+              fact "hijack.stream.responds" "<<,close,close_read,close_write,closed?,flush,read,write" Req.partialHijack,
+              fact "hijack.echo" "ok" Req.partialHijackBidirectional]
+           response := { base.response with
+             status := Status.switchingProtocols
+             content := .tunnel
+             contentRequirement := Req.partialHijackBidirectional }
+           responseRequirement := Req.partialHijack
+           after := .stop Req.partialHijack },
          .accept r n { base with facts := base.facts ++ [fact "hijack" "unsupported" Req.partialHijack] }]
     | _, some p =>
       if r.line.minor = 49 ∧ offered.contains (p.map lower) then

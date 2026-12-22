@@ -139,6 +139,9 @@ module RackProof
       "thin-stream" => "passes a stream without close_read to a Streaming Body",
       "stream-drops-write" => "drops what a Streaming Body writes with <<",
       "hijack-preamble" => "writes a line of its own before handing the connection to a hijacking application",
+      "hijack-write-only" => "hands a hijacking application an IO that reads nothing the client sends",
+      "partial-write-only" => "hands the rack.hijack callable a stream that reads nothing the client sends",
+      "closes-unasked" => "calls close on a Streaming Body without asking whether it responds to close",
       "partial-sends-body" => "sends the body as well as what the rack.hijack callable writes",
       "partial-iterates-body" => "calls each on the response body during partial hijack even though it discards the output",
       "finished-not-called" => "never calls the rack.response_finished callables",
@@ -672,6 +675,7 @@ module RackProof
       env["rack.hijack"] ||= lambda do
         @hijacked = true
         client.write("X-Toy: hijacked\r\n") if mutant?("hijack-preamble")
+        client.define_singleton_method(:read) { |*| nil } if mutant?("hijack-write-only")
         mutant?("500-after-hijack") ? client.dup : client
       end
       finished = env["rack.response_finished"] = []
@@ -774,13 +778,18 @@ module RackProof
       callable = headers["rack.hijack"] or return false
       lines = headers.reject { |n, _| n.downcase.start_with?("rack.") }.map { |n, v| "#{n}: #{v}\r\n" }.join
       @response_started = true
-      client.write("HTTP/1.1 #{status} OK\r\n#{date_line}#{lines}connection: close\r\n\r\n")
+      if status == 101
+        client.write("HTTP/1.1 101 Switching Protocols\r\n#{date_line}#{lines}\r\n")
+      else
+        client.write("HTTP/1.1 #{status} OK\r\n#{date_line}#{lines}connection: close\r\n\r\n")
+      end
       if mutant?("partial-sends-body")
         body.each { |part| client.write(part) }
       elsif mutant?("partial-iterates-body") && body.respond_to?(:each)
         body.each { |_part| nil }
       end
       body.close if body.respond_to?(:close)
+      client.define_singleton_method(:read) { |*| nil } if mutant?("partial-write-only")
       callable.call(client)
       true
     end
@@ -914,7 +923,8 @@ module RackProof
         raise
       end
       close_body = !mutant?("no-body-close") && !(used_to_path && mutant?("to-path-no-close"))
-      response_body.close if response_body.respond_to?(:close) && close_body && !mutant?("500-after-body-close")
+      closable = response_body.respond_to?(:close) || (mutant?("closes-unasked") && !response_body.respond_to?(:each))
+      response_body.close if closable && close_body && !mutant?("500-after-body-close")
       response_body.each { |part| part } if mutant?("each-after-close") && response_body.respond_to?(:each)
       head_request = env["REQUEST_METHOD"] == "HEAD"
       no_content = head_request || status == 204 || status == 304 || status < 200
