@@ -4,8 +4,8 @@
   "seed": 20261202,
   "pass": false,
   "counts": {
-    "scenarios": 1508,
-    "passed": 1112,
+    "scenarios": 1510,
+    "passed": 1114,
     "failed": 255,
     "new_failures": 255,
     "known_failures": 0,
@@ -7932,10 +7932,10 @@
   "recommendations": {
     "HTTP-PERSISTENT-CONNECTIONS": 8,
     "HTTP-MALFORMED-CLOSE": 21,
-    "HTTP-1.0-POST-CONTENT-LENGTH": 5,
+    "HTTP-1.0-POST-CONTENT-LENGTH": 1,
     "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
     "HTTP-VERSION-MAJOR": 4,
-    "HTTP-REQUEST-TARGET-INVALID": 10,
+    "HTTP-REQUEST-TARGET-INVALID": 11,
     "HTTP-RESPONSE-COMMON-FORM": 1,
     "HTTP-RESPONSE-LENGTH-DELIMITED": 5,
     "HTTP-CLOSE-ANNOUNCED": 5
@@ -7945,11 +7945,7 @@
       "http10/put-body-without-content-length"
     ],
     "HTTP-1.0-POST-CONTENT-LENGTH": [
-      "http10/post-without-content-length",
-      "generated/20261202/247",
-      "generated/20261202/477",
-      "generated/20261202/493",
-      "generated/20261202/599"
+      "http10/post-body-without-content-length"
     ],
     "HTTP-CLOSE-ANNOUNCED": [
       "generated/20261202/200",
@@ -7994,6 +7990,7 @@
     "HTTP-REQUEST-TARGET-INVALID": [
       "http11/fragment-in-target",
       "http11/url-backslash",
+      "http11/url-brackets",
       "http11/non-ascii-url",
       "http11/absolute-form-fragment",
       "http11/absolute-form-unencoded-brace",
@@ -8171,8 +8168,8 @@
     "server": "nginx",
     "server_version": "1.31.11",
     "scope": "http",
-    "scenarios": 1508,
-    "passed": 1112,
+    "scenarios": 1510,
+    "passed": 1114,
     "failed": 255,
     "unsupported": 141,
     "requirements": {
@@ -8338,11 +8335,11 @@
     },
     "recommended": {
       "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
-      "HTTP-1.0-POST-CONTENT-LENGTH": 5,
+      "HTTP-1.0-POST-CONTENT-LENGTH": 1,
       "HTTP-CLOSE-ANNOUNCED": 5,
       "HTTP-MALFORMED-CLOSE": 21,
       "HTTP-PERSISTENT-CONNECTIONS": 8,
-      "HTTP-REQUEST-TARGET-INVALID": 10,
+      "HTTP-REQUEST-TARGET-INVALID": 11,
       "HTTP-RESPONSE-COMMON-FORM": 1,
       "HTTP-RESPONSE-LENGTH-DELIMITED": 5,
       "HTTP-VERSION-MAJOR": 4

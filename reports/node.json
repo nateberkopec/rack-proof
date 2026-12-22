@@ -4,16 +4,16 @@
   "seed": 20261202,
   "pass": false,
   "counts": {
-    "scenarios": 1508,
-    "passed": 728,
-    "failed": 639,
-    "new_failures": 639,
+    "scenarios": 1510,
+    "passed": 729,
+    "failed": 640,
+    "new_failures": 640,
     "known_failures": 0,
     "unsupported": 141
   },
   "categories": {
     "http": {
-      "new": 611,
+      "new": 612,
       "known": 0
     },
     "rack": {
@@ -580,6 +580,34 @@
       "connections": 1,
       "known": false,
       "reproduce": "bundle exec rack-proof run --server node --input-hex 47455420202f7061746809485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "findings": [
+        {
+          "requirement": "HTTP-DATE-ORIGIN",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §6.6.1; RFC 9110 §15.3.7; RFC 1945 §10.6",
+          "message": "the response carries no Date field",
+          "expected": "a Date field",
+          "observed": "(absent)"
+        },
+        {
+          "requirement": "HTTP-1.0-RESPONSE-EMPTY-CONTENT-LENGTH",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 1945 §7.2",
+          "message": "an HTTP/1.0 response without content does not carry Content-Length: 0",
+          "expected": "Content-Length: 0",
+          "observed": "[]"
+        }
+      ]
+    },
+    {
+      "scenario": "http10/post-body-without-content-length",
+      "input_hex": "504f5354202f7375626d697420485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a0d0a68656c6c6f",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server node --input-hex 504f5354202f7375626d697420485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a0d0a68656c6c6f",
       "findings": [
         {
           "requirement": "HTTP-DATE-ORIGIN",
@@ -14514,14 +14542,14 @@
   "recommendations": {
     "HTTP-ERROR-RESPONSE-EXPLANATION": 410,
     "HTTP-RESPONSE-LENGTH-DELIMITED": 311,
-    "HTTP-RESPONSE-CONTENT-LENGTH-KNOWN": 110,
+    "HTTP-RESPONSE-CONTENT-LENGTH-KNOWN": 111,
     "HTTP-LINGERING-CLOSE": 1,
-    "HTTP-1.0-POST-CONTENT-LENGTH": 7,
+    "HTTP-1.0-POST-CONTENT-LENGTH": 1,
     "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
     "HTTP-TRANSFER-CODING-UNKNOWN": 1,
     "HTTP-COMPRESSION-CODING-PARAMS": 2,
     "HTTP-VERSION-MAJOR": 4,
-    "HTTP-REQUEST-TARGET-INVALID": 20,
+    "HTTP-REQUEST-TARGET-INVALID": 21,
     "HTTP-TARGET-USERINFO": 6,
     "HTTP-PERSISTENT-CONNECTIONS": 7
   },
@@ -14530,13 +14558,7 @@
       "http10/put-body-without-content-length"
     ],
     "HTTP-1.0-POST-CONTENT-LENGTH": [
-      "http10/post-without-content-length",
-      "generated/20261202/201",
-      "generated/20261202/247",
-      "generated/20261202/409",
-      "generated/20261202/477",
-      "generated/20261202/493",
-      "generated/20261202/599"
+      "http10/post-body-without-content-length"
     ],
     "HTTP-COMPRESSION-CODING-PARAMS": [
       "http11/transfer-encoding-gzip-params",
@@ -14965,6 +14987,7 @@
       "http11/fragment-in-target",
       "http11/invalid-percent-encoding",
       "http11/url-backslash",
+      "http11/url-brackets",
       "http11/absolute-form-fragment",
       "http11/absolute-form-unencoded-brace",
       "grammar/request_target/request_target_origin_seg_bad_char_1",
@@ -15003,6 +15026,7 @@
       "http10/duplicate-host",
       "http10/upgrade-ignored",
       "http10/post-without-content-length",
+      "http10/post-body-without-content-length",
       "http10/put-body-without-content-length",
       "http10/get-trailing-bytes",
       "http10/transfer-encoding",
@@ -15577,9 +15601,9 @@
     "server": "node",
     "server_version": "26.15.1 (llhttp 9.5.0)",
     "scope": "http",
-    "scenarios": 1508,
-    "passed": 728,
-    "failed": 639,
+    "scenarios": 1510,
+    "passed": 729,
+    "failed": 640,
     "unsupported": 141,
     "requirements": {
       "total": 106,
@@ -15604,13 +15628,13 @@
       }
     },
     "category_failures": {
-      "http": 611,
+      "http": 612,
       "rack": 0,
       "security": 37
     },
     "violated": {
       "HTTP-1.0-RESPONSE-EMPTY-CONTENT-LENGTH": {
-        "count": 23,
+        "count": 24,
         "category": "http"
       },
       "HTTP-CHUNK-EXT-IGNORED": {
@@ -15626,7 +15650,7 @@
         "category": "http"
       },
       "HTTP-DATE-ORIGIN": {
-        "count": 455,
+        "count": 456,
         "category": "http"
       },
       "HTTP-HOST-DUPLICATE": {
@@ -15716,13 +15740,13 @@
     },
     "recommended": {
       "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
-      "HTTP-1.0-POST-CONTENT-LENGTH": 7,
+      "HTTP-1.0-POST-CONTENT-LENGTH": 1,
       "HTTP-COMPRESSION-CODING-PARAMS": 2,
       "HTTP-ERROR-RESPONSE-EXPLANATION": 405,
       "HTTP-LINGERING-CLOSE": 1,
       "HTTP-PERSISTENT-CONNECTIONS": 7,
-      "HTTP-REQUEST-TARGET-INVALID": 20,
-      "HTTP-RESPONSE-CONTENT-LENGTH-KNOWN": 110,
+      "HTTP-REQUEST-TARGET-INVALID": 21,
+      "HTTP-RESPONSE-CONTENT-LENGTH-KNOWN": 111,
       "HTTP-RESPONSE-LENGTH-DELIMITED": 311,
       "HTTP-TARGET-USERINFO": 6,
       "HTTP-TRANSFER-CODING-UNKNOWN": 1,

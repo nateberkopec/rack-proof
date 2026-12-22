@@ -4,8 +4,8 @@
   "seed": 20261202,
   "pass": false,
   "counts": {
-    "scenarios": 1508,
-    "passed": 1491,
+    "scenarios": 1510,
+    "passed": 1493,
     "failed": 13,
     "new_failures": 13,
     "known_failures": 0,
@@ -276,12 +276,12 @@
   ],
   "recommendations": {
     "HTTP-RESPONSE-LENGTH-DELIMITED": 19,
-    "HTTP-ERROR-RESPONSE-EXPLANATION": 567,
-    "HTTP-RESPONSE-VERSION": 128,
+    "HTTP-ERROR-RESPONSE-EXPLANATION": 568,
+    "HTTP-RESPONSE-VERSION": 129,
     "HTTP-PERSISTENT-CONNECTIONS": 17,
-    "HTTP-LINGERING-CLOSE": 2,
+    "HTTP-LINGERING-CLOSE": 1,
     "HTTP-1.0-REQUEST-LINE-TOLERANT": 1,
-    "HTTP-1.0-POST-CONTENT-LENGTH": 7,
+    "HTTP-1.0-POST-CONTENT-LENGTH": 1,
     "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
     "HTTP-LEADING-EMPTY-LINE": 3,
     "HTTP-REQUEST-TARGET-INVALID": 6,
@@ -293,13 +293,7 @@
       "http10/put-body-without-content-length"
     ],
     "HTTP-1.0-POST-CONTENT-LENGTH": [
-      "http10/post-without-content-length",
-      "generated/20261202/201",
-      "generated/20261202/247",
-      "generated/20261202/409",
-      "generated/20261202/477",
-      "generated/20261202/493",
-      "generated/20261202/599"
+      "http10/post-body-without-content-length"
     ],
     "HTTP-1.0-REQUEST-LINE-TOLERANT": [
       "http10/request-line-extra-whitespace-with-host"
@@ -459,6 +453,7 @@
       "http11/absolute-form-double-at",
       "http11/absolute-form-bad-userinfo-pct",
       "http11/url-backslash",
+      "http11/url-brackets",
       "http11/non-ascii-url",
       "http11/connect-origin-form",
       "http11/connect-absolute-form",
@@ -874,8 +869,7 @@
       "generated/20261202/492"
     ],
     "HTTP-LINGERING-CLOSE": [
-      "connection/error-with-unread-octets",
-      "generated/20261202/548"
+      "connection/error-with-unread-octets"
     ],
     "HTTP-METHOD-NOT-IMPLEMENTED": [
       "http11/connect-ipv6"
@@ -935,6 +929,7 @@
       "http10/keep-alive",
       "http10/upgrade-ignored",
       "http10/post-without-content-length",
+      "http10/post-body-without-content-length",
       "http10/put-body-without-content-length",
       "http10/get-trailing-bytes",
       "http10/head-trailing-bytes",
@@ -1056,8 +1051,8 @@
   "summary": {
     "server": "raptor",
     "server_version": "0.29.4",
-    "scenarios": 1508,
-    "passed": 1491,
+    "scenarios": 1510,
+    "passed": 1493,
     "failed": 13,
     "unsupported": 4,
     "requirements": {
@@ -1103,16 +1098,16 @@
     },
     "recommended": {
       "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
-      "HTTP-1.0-POST-CONTENT-LENGTH": 7,
+      "HTTP-1.0-POST-CONTENT-LENGTH": 1,
       "HTTP-1.0-REQUEST-LINE-TOLERANT": 1,
-      "HTTP-ERROR-RESPONSE-EXPLANATION": 562,
+      "HTTP-ERROR-RESPONSE-EXPLANATION": 563,
       "HTTP-LEADING-EMPTY-LINE": 3,
-      "HTTP-LINGERING-CLOSE": 2,
+      "HTTP-LINGERING-CLOSE": 1,
       "HTTP-METHOD-NOT-IMPLEMENTED": 1,
       "HTTP-PERSISTENT-CONNECTIONS": 17,
       "HTTP-REQUEST-TARGET-INVALID": 6,
       "HTTP-RESPONSE-LENGTH-DELIMITED": 14,
-      "HTTP-RESPONSE-VERSION": 115,
+      "HTTP-RESPONSE-VERSION": 116,
       "RACK-URL-SCHEME-LAST-HOP": 1
     }
   },

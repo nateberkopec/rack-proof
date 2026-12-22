@@ -4,8 +4,8 @@
   "seed": 20261202,
   "pass": false,
   "counts": {
-    "scenarios": 1508,
-    "passed": 1243,
+    "scenarios": 1510,
+    "passed": 1245,
     "failed": 124,
     "new_failures": 124,
     "known_failures": 0,
@@ -3013,13 +3013,13 @@
   ],
   "recommendations": {
     "HTTP-RESPONSE-CONTENT-TYPE": 410,
-    "HTTP-LINGERING-CLOSE": 4,
     "HTTP-PERSISTENT-CONNECTIONS": 2,
-    "HTTP-1.0-POST-CONTENT-LENGTH": 7,
+    "HTTP-LINGERING-CLOSE": 2,
+    "HTTP-1.0-POST-CONTENT-LENGTH": 1,
     "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
     "HTTP-TRANSFER-CODING-UNKNOWN": 1,
     "HTTP-VERSION-MAJOR": 8,
-    "HTTP-REQUEST-TARGET-INVALID": 22,
+    "HTTP-REQUEST-TARGET-INVALID": 23,
     "HTTP-TARGET-USERINFO": 6
   },
   "recommendation_scenarios": {
@@ -3027,17 +3027,9 @@
       "http10/put-body-without-content-length"
     ],
     "HTTP-1.0-POST-CONTENT-LENGTH": [
-      "http10/post-without-content-length",
-      "generated/20261202/201",
-      "generated/20261202/247",
-      "generated/20261202/409",
-      "generated/20261202/477",
-      "generated/20261202/493",
-      "generated/20261202/599"
+      "http10/post-body-without-content-length"
     ],
     "HTTP-LINGERING-CLOSE": [
-      "connection/close-keep-alive-list-sequential",
-      "connection/close-then-sequential",
       "connection/error-with-unread-octets",
       "generated/20261202/246"
     ],
@@ -3049,6 +3041,7 @@
       "http11/fragment-in-target",
       "http11/invalid-percent-encoding",
       "http11/url-backslash",
+      "http11/url-brackets",
       "http11/non-ascii-url",
       "http11/absolute-form-fragment",
       "http11/absolute-form-unencoded-brace",
@@ -3649,8 +3642,8 @@
     "server": "verilith",
     "server_version": "0.1.0 (verilith-http 0.1.0)",
     "scope": "http",
-    "scenarios": 1508,
-    "passed": 1243,
+    "scenarios": 1510,
+    "passed": 1245,
     "failed": 124,
     "unsupported": 141,
     "requirements": {
@@ -3728,10 +3721,10 @@
     },
     "recommended": {
       "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
-      "HTTP-1.0-POST-CONTENT-LENGTH": 7,
-      "HTTP-LINGERING-CLOSE": 4,
+      "HTTP-1.0-POST-CONTENT-LENGTH": 1,
+      "HTTP-LINGERING-CLOSE": 2,
       "HTTP-PERSISTENT-CONNECTIONS": 2,
-      "HTTP-REQUEST-TARGET-INVALID": 22,
+      "HTTP-REQUEST-TARGET-INVALID": 23,
       "HTTP-RESPONSE-CONTENT-TYPE": 405,
       "HTTP-TARGET-USERINFO": 6,
       "HTTP-TRANSFER-CODING-UNKNOWN": 1,

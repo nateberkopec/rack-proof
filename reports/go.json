@@ -4,8 +4,8 @@
   "seed": 20261202,
   "pass": false,
   "counts": {
-    "scenarios": 1508,
-    "passed": 917,
+    "scenarios": 1510,
+    "passed": 919,
     "failed": 450,
     "new_failures": 450,
     "known_failures": 0,
@@ -9776,16 +9776,16 @@
   ],
   "recommendations": {
     "HTTP-RESPONSE-LENGTH-DELIMITED": 232,
-    "HTTP-RESPONSE-VERSION": 120,
+    "HTTP-RESPONSE-VERSION": 121,
     "HTTP-PERSISTENT-CONNECTIONS": 7,
     "HTTP-LINGERING-CLOSE": 2,
     "HTTP-MALFORMED-CLOSE": 37,
-    "HTTP-1.0-POST-CONTENT-LENGTH": 7,
+    "HTTP-1.0-POST-CONTENT-LENGTH": 1,
     "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
     "HTTP-ERROR-RESPONSE-EXPLANATION": 10,
     "HTTP-RESPONSE-CONTENT-LENGTH-KNOWN": 8,
     "HTTP-RESPONSE-OPTIONS-ALLOW": 2,
-    "HTTP-REQUEST-TARGET-INVALID": 11,
+    "HTTP-REQUEST-TARGET-INVALID": 12,
     "HTTP-TARGET-USERINFO": 6,
     "HTTP-RESPONSE-206-IF-RANGE": 1
   },
@@ -9794,13 +9794,7 @@
       "http10/put-body-without-content-length"
     ],
     "HTTP-1.0-POST-CONTENT-LENGTH": [
-      "http10/post-without-content-length",
-      "generated/20261202/201",
-      "generated/20261202/247",
-      "generated/20261202/409",
-      "generated/20261202/477",
-      "generated/20261202/493",
-      "generated/20261202/599"
+      "http10/post-body-without-content-length"
     ],
     "HTTP-ERROR-RESPONSE-EXPLANATION": [
       "http11/expect-other",
@@ -9869,6 +9863,7 @@
     "HTTP-REQUEST-TARGET-INVALID": [
       "http11/fragment-in-target",
       "http11/url-backslash",
+      "http11/url-brackets",
       "http11/non-ascii-url",
       "http11/absolute-form-fragment",
       "http11/absolute-form-unencoded-brace",
@@ -10137,6 +10132,7 @@
       "http10/keep-alive",
       "http10/upgrade-ignored",
       "http10/post-without-content-length",
+      "http10/post-body-without-content-length",
       "http10/put-body-without-content-length",
       "http10/get-trailing-bytes",
       "http10/head-trailing-bytes",
@@ -10394,8 +10390,8 @@
     "server": "go",
     "server_version": "1.27.5",
     "scope": "http",
-    "scenarios": 1508,
-    "passed": 917,
+    "scenarios": 1510,
+    "passed": 919,
     "failed": 450,
     "unsupported": 141,
     "requirements": {
@@ -10533,17 +10529,17 @@
     },
     "recommended": {
       "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
-      "HTTP-1.0-POST-CONTENT-LENGTH": 7,
+      "HTTP-1.0-POST-CONTENT-LENGTH": 1,
       "HTTP-ERROR-RESPONSE-EXPLANATION": 10,
       "HTTP-LINGERING-CLOSE": 2,
       "HTTP-MALFORMED-CLOSE": 37,
       "HTTP-PERSISTENT-CONNECTIONS": 7,
-      "HTTP-REQUEST-TARGET-INVALID": 11,
+      "HTTP-REQUEST-TARGET-INVALID": 12,
       "HTTP-RESPONSE-206-IF-RANGE": 1,
       "HTTP-RESPONSE-CONTENT-LENGTH-KNOWN": 8,
       "HTTP-RESPONSE-LENGTH-DELIMITED": 227,
       "HTTP-RESPONSE-OPTIONS-ALLOW": 2,
-      "HTTP-RESPONSE-VERSION": 107,
+      "HTTP-RESPONSE-VERSION": 108,
       "HTTP-TARGET-USERINFO": 6
     }
   },

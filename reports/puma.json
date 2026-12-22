@@ -4,10 +4,10 @@
   "seed": 20261202,
   "pass": false,
   "counts": {
-    "scenarios": 1508,
+    "scenarios": 1510,
     "passed": 518,
-    "failed": 986,
-    "new_failures": 986,
+    "failed": 988,
+    "new_failures": 988,
     "known_failures": 0,
     "unsupported": 4
   },
@@ -17,7 +17,7 @@
       "known": 0
     },
     "rack": {
-      "new": 941,
+      "new": 943,
       "known": 0
     },
     "security": {
@@ -3045,6 +3045,34 @@
       "connections": 1,
       "known": false,
       "reproduce": "bundle exec rack-proof run --server puma --input-hex 504f5354202f7375626d697420485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "findings": [
+        {
+          "requirement": "RACK-ENV-RACK-PREFIX-RESERVED",
+          "category": "rack",
+          "level": "must",
+          "source": "Rack SPEC (rack 3.2.9), CGI Variables; Rack SPEC (rack 3.2.9), Rack-Specific Variables",
+          "message": "rack.keys is not a permitted value",
+          "expected": "a value matching /\\A(?:(?:rack\\.early_hints|rack\\.errors|rack\\.hijack|rack\\.hijack\\?|rack\\.hijack_io|rack\\.input|rack\\.logger|rack\\.multipart\\.buffer_size|rack\\.multipart\\.tempfile_factory|rack\\.multiprocess|rack\\.multithread|rack\\.protocol|rack\\.response_finished|rack\\.run_once|rack\\.session|rack\\.session\\.options|rack\\.tempfiles|rack\\.url_scheme|rack\\.version)(?:,(?!\\z)|\\z))*\\z/",
+          "observed": "\"rack.after_reply,rack.early_hints,rack.errors,rack.hijack,rack.hijack?,rack.input,rack.multiprocess,rack.multithread,rack.response_finished,rack.run_once,rack.url_scheme,rack.version\""
+        },
+        {
+          "requirement": "RACK-RFC3875-SERVER-PORT",
+          "category": "rack",
+          "level": "must",
+          "source": "RFC 3875 §4.1.15; Rack SPEC (rack 3.2.9), SERVER_PORT",
+          "message": "server.port.matches is not a permitted value",
+          "expected": "\"true\"",
+          "observed": "\"false\""
+        }
+      ]
+    },
+    {
+      "scenario": "http10/post-body-without-content-length",
+      "input_hex": "504f5354202f7375626d697420485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a0d0a68656c6c6f",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server puma --input-hex 504f5354202f7375626d697420485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a0d0a68656c6c6f",
       "findings": [
         {
           "requirement": "RACK-ENV-RACK-PREFIX-RESERVED",
@@ -6154,15 +6182,6 @@
       "reproduce": "bundle exec rack-proof run --server puma --input-hex 474554202f61257a7a20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
       "findings": [
         {
-          "requirement": "RACK-PATH-INFO-FORM",
-          "category": "rack",
-          "level": "must",
-          "source": "Rack SPEC (rack 3.2.9), PATH_INFO; RFC 3986 §3.4",
-          "message": "PATH_INFO is not a permitted value",
-          "expected": "\"/a%25zz\"",
-          "observed": "\"/a%zz\""
-        },
-        {
           "requirement": "RACK-ENV-RACK-PREFIX-RESERVED",
           "category": "rack",
           "level": "must",
@@ -6571,6 +6590,34 @@
       "connections": 1,
       "known": false,
       "reproduce": "bundle exec rack-proof run --server puma --input-hex 5452414345202f20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a436f6e74656e742d4c656e6774683a20350d0a0d0a68656c6c6f",
+      "findings": [
+        {
+          "requirement": "RACK-ENV-RACK-PREFIX-RESERVED",
+          "category": "rack",
+          "level": "must",
+          "source": "Rack SPEC (rack 3.2.9), CGI Variables; Rack SPEC (rack 3.2.9), Rack-Specific Variables",
+          "message": "rack.keys is not a permitted value",
+          "expected": "a value matching /\\A(?:(?:rack\\.early_hints|rack\\.errors|rack\\.hijack|rack\\.hijack\\?|rack\\.hijack_io|rack\\.input|rack\\.logger|rack\\.multipart\\.buffer_size|rack\\.multipart\\.tempfile_factory|rack\\.multiprocess|rack\\.multithread|rack\\.protocol|rack\\.response_finished|rack\\.run_once|rack\\.session|rack\\.session\\.options|rack\\.tempfiles|rack\\.url_scheme|rack\\.version)(?:,(?!\\z)|\\z))*\\z/",
+          "observed": "\"rack.after_reply,rack.early_hints,rack.errors,rack.hijack,rack.hijack?,rack.input,rack.multiprocess,rack.multithread,rack.response_finished,rack.run_once,rack.url_scheme,rack.version\""
+        },
+        {
+          "requirement": "RACK-RFC3875-SERVER-PORT",
+          "category": "rack",
+          "level": "must",
+          "source": "RFC 3875 §4.1.15; Rack SPEC (rack 3.2.9), SERVER_PORT",
+          "message": "server.port.matches is not a permitted value",
+          "expected": "\"true\"",
+          "observed": "\"false\""
+        }
+      ]
+    },
+    {
+      "scenario": "http11/url-brackets",
+      "input_hex": "474554202f615b625d20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server puma --input-hex 474554202f615b625d20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
       "findings": [
         {
           "requirement": "RACK-ENV-RACK-PREFIX-RESERVED",
@@ -7427,7 +7474,7 @@
           "source": "Rack Proof Security Policy (provisional) §21; cf. RFC 9112 §6.3; Rack SPEC (rack 3.2.9), rack.response_finished",
           "message": "the content is not the start of what the body produced before it raised",
           "expected": "\"partial content\"",
-          "observed": "\"partial contentHTTP/1.1 500 Internal Server Error\\r\\ndate: Tue, 22 Dec 2026 02:12:50 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
+          "observed": "\"partial contentHTTP/1.1 500 Internal Server Error\\r\\ndate: Tue, 22 Dec 2026 02:21:51 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
         }
       ]
     },
@@ -7510,7 +7557,7 @@
           "source": "Rack Proof Security Policy (provisional) §21; cf. RFC 9112 §6.3; Rack SPEC (rack 3.2.9), rack.response_finished",
           "message": "the content is not the start of what the body produced before it raised",
           "expected": "\"partial content\"",
-          "observed": "\"partial contentHTTP/1.1 500 Internal Server Error\\r\\ndate: Tue, 22 Dec 2026 02:12:50 GMT\\r\\nconnection: close\\r\\ncontent-length: 0\\r\\n\\r\\n\""
+          "observed": "\"partial contentHTTP/1.1 500 Internal Server Error\\r\\ndate: Tue, 22 Dec 2026 02:21:51 GMT\\r\\nconnection: close\\r\\ncontent-length: 0\\r\\n\\r\\n\""
         }
       ]
     },
@@ -7611,7 +7658,7 @@
           "source": "Rack Proof Security Policy (provisional) §21; cf. RFC 9112 §6.3; Rack SPEC (rack 3.2.9), rack.response_finished",
           "message": "the content is not the start of what the body produced before it raised",
           "expected": "\"partial content\"",
-          "observed": "\"partial contentHTTP/1.1 500 Internal Server Error\\r\\ndate: Tue, 22 Dec 2026 02:12:50 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
+          "observed": "\"partial contentHTTP/1.1 500 Internal Server Error\\r\\ndate: Tue, 22 Dec 2026 02:21:51 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
         }
       ]
     },
@@ -7722,7 +7769,7 @@
           "source": "Rack Proof Security Policy (provisional) §21; cf. RFC 9112 §6.3; Rack SPEC (rack 3.2.9), rack.response_finished",
           "message": "the content is not the start of what the body produced before it raised",
           "expected": "\"partial content\"",
-          "observed": "\"partial contentHTTP/1.0 500 Internal Server Error\\r\\ndate: Tue, 22 Dec 2026 02:12:50 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
+          "observed": "\"partial contentHTTP/1.0 500 Internal Server Error\\r\\ndate: Tue, 22 Dec 2026 02:21:51 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
         }
       ]
     },
@@ -7759,7 +7806,7 @@
           "source": "Rack Proof Security Policy (provisional) §21; cf. RFC 9112 §6.3; Rack SPEC (rack 3.2.9), rack.response_finished",
           "message": "the content is not the start of what the body produced before it raised",
           "expected": "\"partial content\"",
-          "observed": "\"partial contentHTTP/1.0 500 Internal Server Error\\r\\ndate: Tue, 22 Dec 2026 02:12:50 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
+          "observed": "\"partial contentHTTP/1.0 500 Internal Server Error\\r\\ndate: Tue, 22 Dec 2026 02:21:51 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
         }
       ]
     },
@@ -8549,7 +8596,7 @@
           "source": "Rack Proof Security Policy (provisional) §21; cf. RFC 9112 §6.3; Rack SPEC (rack 3.2.9), rack.response_finished",
           "message": "the content is not the start of what the body produced before it raised",
           "expected": "\"partial hijack\"",
-          "observed": "\"partial hijackHTTP/1.1 500 Internal Server Error\\r\\ndate: Tue, 22 Dec 2026 02:12:51 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
+          "observed": "\"partial hijackHTTP/1.1 500 Internal Server Error\\r\\ndate: Tue, 22 Dec 2026 02:21:52 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
         }
       ]
     },
@@ -8586,7 +8633,7 @@
           "source": "Rack Proof Security Policy (provisional) §21; cf. RFC 9112 §6.3; Rack SPEC (rack 3.2.9), rack.response_finished",
           "message": "the content is not the start of what the body produced before it raised",
           "expected": "\"\"",
-          "observed": "\"HTTP/1.1 500 Internal Server Error\\r\\ndate: Tue, 22 Dec 2026 02:12:51 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
+          "observed": "\"HTTP/1.1 500 Internal Server Error\\r\\ndate: Tue, 22 Dec 2026 02:21:52 GMT\\r\\ncontent-length: 0\\r\\n\\r\\n\""
         }
       ]
     },
@@ -14778,15 +14825,6 @@
       "reproduce": "bundle exec rack-proof run --server puma --input-hex 474554202f706174682525343120485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
       "findings": [
         {
-          "requirement": "RACK-PATH-INFO-FORM",
-          "category": "rack",
-          "level": "must",
-          "source": "Rack SPEC (rack 3.2.9), PATH_INFO; RFC 3986 §3.4",
-          "message": "PATH_INFO is not a permitted value",
-          "expected": "\"/path%25%41\" or \"/path%25A\"",
-          "observed": "\"/path%%41\""
-        },
-        {
           "requirement": "RACK-ENV-RACK-PREFIX-RESERVED",
           "category": "rack",
           "level": "must",
@@ -14814,15 +14852,6 @@
       "known": false,
       "reproduce": "bundle exec rack-proof run --server puma --input-hex 474554202f70617468253120485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
       "findings": [
-        {
-          "requirement": "RACK-PATH-INFO-FORM",
-          "category": "rack",
-          "level": "must",
-          "source": "Rack SPEC (rack 3.2.9), PATH_INFO; RFC 3986 §3.4",
-          "message": "PATH_INFO is not a permitted value",
-          "expected": "\"/path%251\"",
-          "observed": "\"/path%1\""
-        },
         {
           "requirement": "RACK-ENV-RACK-PREFIX-RESERVED",
           "category": "rack",
@@ -14880,15 +14909,6 @@
       "reproduce": "bundle exec rack-proof run --server puma --input-hex 474554202f7061746825673120485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
       "findings": [
         {
-          "requirement": "RACK-PATH-INFO-FORM",
-          "category": "rack",
-          "level": "must",
-          "source": "Rack SPEC (rack 3.2.9), PATH_INFO; RFC 3986 §3.4",
-          "message": "PATH_INFO is not a permitted value",
-          "expected": "\"/path%25g1\"",
-          "observed": "\"/path%g1\""
-        },
-        {
           "requirement": "RACK-ENV-RACK-PREFIX-RESERVED",
           "category": "rack",
           "level": "must",
@@ -14916,15 +14936,6 @@
       "known": false,
       "reproduce": "bundle exec rack-proof run --server puma --input-hex 474554202f706174682534673120485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
       "findings": [
-        {
-          "requirement": "RACK-PATH-INFO-FORM",
-          "category": "rack",
-          "level": "must",
-          "source": "Rack SPEC (rack 3.2.9), PATH_INFO; RFC 3986 §3.4",
-          "message": "PATH_INFO is not a permitted value",
-          "expected": "\"/path%254g1\"",
-          "observed": "\"/path%4g1\""
-        },
         {
           "requirement": "RACK-ENV-RACK-PREFIX-RESERVED",
           "category": "rack",
@@ -14954,15 +14965,6 @@
       "reproduce": "bundle exec rack-proof run --server puma --input-hex 474554202f706174682567343120485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
       "findings": [
         {
-          "requirement": "RACK-PATH-INFO-FORM",
-          "category": "rack",
-          "level": "must",
-          "source": "Rack SPEC (rack 3.2.9), PATH_INFO; RFC 3986 §3.4",
-          "message": "PATH_INFO is not a permitted value",
-          "expected": "\"/path%25g41\"",
-          "observed": "\"/path%g41\""
-        },
-        {
           "requirement": "RACK-ENV-RACK-PREFIX-RESERVED",
           "category": "rack",
           "level": "must",
@@ -14991,15 +14993,6 @@
       "reproduce": "bundle exec rack-proof run --server puma --input-hex 474554202f70617468253467343120485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
       "findings": [
         {
-          "requirement": "RACK-PATH-INFO-FORM",
-          "category": "rack",
-          "level": "must",
-          "source": "Rack SPEC (rack 3.2.9), PATH_INFO; RFC 3986 §3.4",
-          "message": "PATH_INFO is not a permitted value",
-          "expected": "\"/path%254g41\"",
-          "observed": "\"/path%4g41\""
-        },
-        {
           "requirement": "RACK-ENV-RACK-PREFIX-RESERVED",
           "category": "rack",
           "level": "must",
@@ -15027,15 +15020,6 @@
       "known": false,
       "reproduce": "bundle exec rack-proof run --server puma --input-hex 474554202f7061746825342d3120485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
       "findings": [
-        {
-          "requirement": "RACK-PATH-INFO-FORM",
-          "category": "rack",
-          "level": "must",
-          "source": "Rack SPEC (rack 3.2.9), PATH_INFO; RFC 3986 §3.4",
-          "message": "PATH_INFO is not a permitted value",
-          "expected": "\"/path%254-1\"",
-          "observed": "\"/path%4-1\""
-        },
         {
           "requirement": "RACK-ENV-RACK-PREFIX-RESERVED",
           "category": "rack",
@@ -15205,15 +15189,6 @@
       "reproduce": "bundle exec rack-proof run --server puma --input-hex 474554202f70617468253420485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
       "findings": [
         {
-          "requirement": "RACK-PATH-INFO-FORM",
-          "category": "rack",
-          "level": "must",
-          "source": "Rack SPEC (rack 3.2.9), PATH_INFO; RFC 3986 §3.4",
-          "message": "PATH_INFO is not a permitted value",
-          "expected": "\"/path%254\"",
-          "observed": "\"/path%4\""
-        },
-        {
           "requirement": "RACK-ENV-RACK-PREFIX-RESERVED",
           "category": "rack",
           "level": "must",
@@ -15269,15 +15244,6 @@
       "known": false,
       "reproduce": "bundle exec rack-proof run --server puma --input-hex 474554202f7061746825346720485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
       "findings": [
-        {
-          "requirement": "RACK-PATH-INFO-FORM",
-          "category": "rack",
-          "level": "must",
-          "source": "Rack SPEC (rack 3.2.9), PATH_INFO; RFC 3986 §3.4",
-          "message": "PATH_INFO is not a permitted value",
-          "expected": "\"/path%254g\"",
-          "observed": "\"/path%4g\""
-        },
         {
           "requirement": "RACK-ENV-RACK-PREFIX-RESERVED",
           "category": "rack",
@@ -26645,15 +26611,6 @@
       "reproduce": "bundle exec rack-proof run --server puma --input-hex 504f5354202f717364547427462f2971257a7a20485454502f312e310d0a486f73743a6578616d706c652e636f6d200d0a0d0a",
       "findings": [
         {
-          "requirement": "RACK-PATH-INFO-FORM",
-          "category": "rack",
-          "level": "must",
-          "source": "Rack SPEC (rack 3.2.9), PATH_INFO; RFC 3986 §3.4",
-          "message": "PATH_INFO is not a permitted value",
-          "expected": "\"/qsdTt'F/)q%25zz\"",
-          "observed": "\"/qsdTt'F/)q%zz\""
-        },
-        {
           "requirement": "RACK-ENV-RACK-PREFIX-RESERVED",
           "category": "rack",
           "level": "must",
@@ -35785,17 +35742,17 @@
   "recommendations": {
     "HTTP-RESPONSE-LENGTH-DELIMITED": 28,
     "HTTP-ERROR-RESPONSE-EXPLANATION": 532,
-    "HTTP-RESPONSE-VERSION": 127,
+    "HTTP-RESPONSE-VERSION": 128,
     "HTTP-PERSISTENT-CONNECTIONS": 12,
     "HTTP-LINGERING-CLOSE": 1,
     "HTTP-1.0-REQUEST-LINE-TOLERANT": 1,
-    "HTTP-1.0-POST-CONTENT-LENGTH": 7,
+    "HTTP-1.0-POST-CONTENT-LENGTH": 1,
     "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
     "HTTP-MALFORMED-CLOSE": 91,
     "HTTP-TRANSFER-CODING-UNKNOWN": 1,
     "HTTP-LEADING-EMPTY-LINE": 3,
     "HTTP-METHOD-NOT-IMPLEMENTED": 10,
-    "HTTP-REQUEST-TARGET-INVALID": 18,
+    "HTTP-REQUEST-TARGET-INVALID": 19,
     "HTTP-TARGET-USERINFO": 6,
     "RACK-URL-SCHEME-LAST-HOP": 1,
     "HTTP-CLOSE-ANNOUNCED": 11
@@ -35805,13 +35762,7 @@
       "http10/put-body-without-content-length"
     ],
     "HTTP-1.0-POST-CONTENT-LENGTH": [
-      "http10/post-without-content-length",
-      "generated/20261202/201",
-      "generated/20261202/247",
-      "generated/20261202/409",
-      "generated/20261202/477",
-      "generated/20261202/493",
-      "generated/20261202/599"
+      "http10/post-body-without-content-length"
     ],
     "HTTP-1.0-REQUEST-LINE-TOLERANT": [
       "http10/request-line-extra-whitespace-with-host"
@@ -36488,6 +36439,7 @@
     "HTTP-REQUEST-TARGET-INVALID": [
       "http11/fragment-in-target",
       "http11/invalid-percent-encoding",
+      "http11/url-brackets",
       "http11/absolute-form-fragment",
       "grammar/request_target/request_target_origin_seg_bad_char_1",
       "grammar/request_target/request_target_origin_pct_percent_double_delim",
@@ -36541,6 +36493,7 @@
       "http10/keep-alive",
       "http10/upgrade-ignored",
       "http10/post-without-content-length",
+      "http10/post-body-without-content-length",
       "http10/put-body-without-content-length",
       "http10/get-trailing-bytes",
       "http10/head-trailing-bytes",
@@ -36673,14 +36626,14 @@
   "summary": {
     "server": "puma",
     "server_version": "8.2.0",
-    "scenarios": 1508,
+    "scenarios": 1510,
     "passed": 518,
-    "failed": 986,
+    "failed": 988,
     "unsupported": 4,
     "requirements": {
       "total": 163,
-      "passed": 115,
-      "violated": 48,
+      "passed": 116,
+      "violated": 47,
       "categories": {
         "http": {
           "total": 87,
@@ -36689,8 +36642,8 @@
         },
         "rack": {
           "total": 57,
-          "passed": 43,
-          "violated": 14
+          "passed": 44,
+          "violated": 13
         },
         "security": {
           "total": 19,
@@ -36701,7 +36654,7 @@
     },
     "category_failures": {
       "http": 144,
-      "rack": 941,
+      "rack": 943,
       "security": 35
     },
     "violated": {
@@ -36842,15 +36795,11 @@
         "category": "rack"
       },
       "RACK-ENV-RACK-PREFIX-RESERVED": {
-        "count": 938,
+        "count": 940,
         "category": "rack"
       },
       "RACK-INPUT-BODY": {
         "count": 7,
-        "category": "rack"
-      },
-      "RACK-PATH-INFO-FORM": {
-        "count": 11,
         "category": "rack"
       },
       "RACK-RESPONSE-DELIVERED": {
@@ -36866,7 +36815,7 @@
         "category": "rack"
       },
       "RACK-RFC3875-SERVER-PORT": {
-        "count": 918,
+        "count": 920,
         "category": "rack"
       },
       "RACK-SERVER-PORT": {
@@ -36900,7 +36849,7 @@
     },
     "recommended": {
       "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
-      "HTTP-1.0-POST-CONTENT-LENGTH": 7,
+      "HTTP-1.0-POST-CONTENT-LENGTH": 1,
       "HTTP-1.0-REQUEST-LINE-TOLERANT": 1,
       "HTTP-CLOSE-ANNOUNCED": 11,
       "HTTP-ERROR-RESPONSE-EXPLANATION": 527,
@@ -36909,9 +36858,9 @@
       "HTTP-MALFORMED-CLOSE": 91,
       "HTTP-METHOD-NOT-IMPLEMENTED": 10,
       "HTTP-PERSISTENT-CONNECTIONS": 12,
-      "HTTP-REQUEST-TARGET-INVALID": 18,
+      "HTTP-REQUEST-TARGET-INVALID": 19,
       "HTTP-RESPONSE-LENGTH-DELIMITED": 23,
-      "HTTP-RESPONSE-VERSION": 114,
+      "HTTP-RESPONSE-VERSION": 115,
       "HTTP-TARGET-USERINFO": 6,
       "HTTP-TRANSFER-CODING-UNKNOWN": 1,
       "RACK-URL-SCHEME-LAST-HOP": 1

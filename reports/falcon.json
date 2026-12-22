@@ -4,20 +4,20 @@
   "seed": 20261202,
   "pass": false,
   "counts": {
-    "scenarios": 1508,
+    "scenarios": 1510,
     "passed": 90,
-    "failed": 1414,
-    "new_failures": 1414,
+    "failed": 1416,
+    "new_failures": 1416,
     "known_failures": 0,
     "unsupported": 4
   },
   "categories": {
     "http": {
-      "new": 1354,
+      "new": 1356,
       "known": 0
     },
     "rack": {
-      "new": 985,
+      "new": 987,
       "known": 0
     },
     "security": {
@@ -3734,6 +3734,34 @@
       "connections": 1,
       "known": false,
       "reproduce": "bundle exec rack-proof run --server falcon --input-hex 504f5354202f7375626d697420485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "findings": [
+        {
+          "requirement": "RACK-RFC3875-SERVER-PORT",
+          "category": "rack",
+          "level": "must",
+          "source": "RFC 3875 §4.1.15; Rack SPEC (rack 3.2.9), SERVER_PORT",
+          "message": "SERVER_PORT is absent",
+          "expected": "a value matching /\\A[0-9]+\\z/",
+          "observed": "(absent)"
+        },
+        {
+          "requirement": "HTTP-DATE-ORIGIN",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §6.6.1; RFC 9110 §15.3.7; RFC 1945 §10.6",
+          "message": "the response carries no Date field",
+          "expected": "a Date field",
+          "observed": "(absent)"
+        }
+      ]
+    },
+    {
+      "scenario": "http10/post-body-without-content-length",
+      "input_hex": "504f5354202f7375626d697420485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a0d0a68656c6c6f",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server falcon --input-hex 504f5354202f7375626d697420485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a0d0a68656c6c6f",
       "findings": [
         {
           "requirement": "RACK-RFC3875-SERVER-PORT",
@@ -9219,15 +9247,6 @@
       "reproduce": "bundle exec rack-proof run --server falcon --input-hex 474554202f61257a7a20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
       "findings": [
         {
-          "requirement": "RACK-PATH-INFO-FORM",
-          "category": "rack",
-          "level": "must",
-          "source": "Rack SPEC (rack 3.2.9), PATH_INFO; RFC 3986 §3.4",
-          "message": "PATH_INFO is not a permitted value",
-          "expected": "\"/a%25zz\"",
-          "observed": "\"/a%zz\""
-        },
-        {
           "requirement": "RACK-RFC3875-SERVER-PORT",
           "category": "rack",
           "level": "must",
@@ -9814,14 +9833,33 @@
       "reproduce": "bundle exec rack-proof run --server falcon --input-hex 474554202f615c6220485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
       "findings": [
         {
-          "requirement": "RACK-PATH-INFO-FORM",
+          "requirement": "RACK-RFC3875-SERVER-PORT",
           "category": "rack",
           "level": "must",
-          "source": "Rack SPEC (rack 3.2.9), PATH_INFO; RFC 3986 §3.4",
-          "message": "PATH_INFO is not a permitted value",
-          "expected": "\"/a%5Cb\"",
-          "observed": "\"/a\\b\""
+          "source": "RFC 3875 §4.1.15; Rack SPEC (rack 3.2.9), SERVER_PORT",
+          "message": "SERVER_PORT is absent",
+          "expected": "a value matching /\\A[0-9]+\\z/",
+          "observed": "(absent)"
         },
+        {
+          "requirement": "HTTP-DATE-ORIGIN",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §6.6.1; RFC 9110 §15.3.7; RFC 1945 §10.6",
+          "message": "the response carries no Date field",
+          "expected": "a Date field",
+          "observed": "(absent)"
+        }
+      ]
+    },
+    {
+      "scenario": "http11/url-brackets",
+      "input_hex": "474554202f615b625d20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server falcon --input-hex 474554202f615b625d20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "findings": [
         {
           "requirement": "RACK-RFC3875-SERVER-PORT",
           "category": "rack",
@@ -9907,15 +9945,6 @@
       "reproduce": "bundle exec rack-proof run --server falcon --input-hex 474554202f636166c3a920485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
       "findings": [
         {
-          "requirement": "RACK-PATH-INFO-FORM",
-          "category": "rack",
-          "level": "must",
-          "source": "Rack SPEC (rack 3.2.9), PATH_INFO; RFC 3986 §3.4",
-          "message": "PATH_INFO is not a permitted value",
-          "expected": "\"/caf%C3%A9\"",
-          "observed": "\"/caf\\xC3\\xA9\""
-        },
-        {
           "requirement": "RACK-RFC3875-SERVER-PORT",
           "category": "rack",
           "level": "must",
@@ -9980,15 +10009,6 @@
       "known": false,
       "reproduce": "bundle exec rack-proof run --server falcon --input-hex 47455420687474703a2f2f6578616d706c652e636f6d2f7b20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
       "findings": [
-        {
-          "requirement": "RACK-PATH-INFO-FORM",
-          "category": "rack",
-          "level": "must",
-          "source": "Rack SPEC (rack 3.2.9), PATH_INFO; RFC 3986 §3.4",
-          "message": "PATH_INFO is not a permitted value",
-          "expected": "\"/%7B\"",
-          "observed": "\"/{\""
-        },
         {
           "requirement": "RACK-RFC3875-SERVER-PORT",
           "category": "rack",
@@ -23934,15 +23954,6 @@
       "reproduce": "bundle exec rack-proof run --server falcon --input-hex 474554202f706174682525343120485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
       "findings": [
         {
-          "requirement": "RACK-PATH-INFO-FORM",
-          "category": "rack",
-          "level": "must",
-          "source": "Rack SPEC (rack 3.2.9), PATH_INFO; RFC 3986 §3.4",
-          "message": "PATH_INFO is not a permitted value",
-          "expected": "\"/path%25%41\" or \"/path%25A\"",
-          "observed": "\"/path%%41\""
-        },
-        {
           "requirement": "RACK-RFC3875-SERVER-PORT",
           "category": "rack",
           "level": "must",
@@ -23970,15 +23981,6 @@
       "known": false,
       "reproduce": "bundle exec rack-proof run --server falcon --input-hex 474554202f70617468253120485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
       "findings": [
-        {
-          "requirement": "RACK-PATH-INFO-FORM",
-          "category": "rack",
-          "level": "must",
-          "source": "Rack SPEC (rack 3.2.9), PATH_INFO; RFC 3986 §3.4",
-          "message": "PATH_INFO is not a permitted value",
-          "expected": "\"/path%251\"",
-          "observed": "\"/path%1\""
-        },
         {
           "requirement": "RACK-RFC3875-SERVER-PORT",
           "category": "rack",
@@ -24036,15 +24038,6 @@
       "reproduce": "bundle exec rack-proof run --server falcon --input-hex 474554202f7061746825673120485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
       "findings": [
         {
-          "requirement": "RACK-PATH-INFO-FORM",
-          "category": "rack",
-          "level": "must",
-          "source": "Rack SPEC (rack 3.2.9), PATH_INFO; RFC 3986 §3.4",
-          "message": "PATH_INFO is not a permitted value",
-          "expected": "\"/path%25g1\"",
-          "observed": "\"/path%g1\""
-        },
-        {
           "requirement": "RACK-RFC3875-SERVER-PORT",
           "category": "rack",
           "level": "must",
@@ -24072,15 +24065,6 @@
       "known": false,
       "reproduce": "bundle exec rack-proof run --server falcon --input-hex 474554202f706174682534673120485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
       "findings": [
-        {
-          "requirement": "RACK-PATH-INFO-FORM",
-          "category": "rack",
-          "level": "must",
-          "source": "Rack SPEC (rack 3.2.9), PATH_INFO; RFC 3986 §3.4",
-          "message": "PATH_INFO is not a permitted value",
-          "expected": "\"/path%254g1\"",
-          "observed": "\"/path%4g1\""
-        },
         {
           "requirement": "RACK-RFC3875-SERVER-PORT",
           "category": "rack",
@@ -24110,15 +24094,6 @@
       "reproduce": "bundle exec rack-proof run --server falcon --input-hex 474554202f706174682567343120485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
       "findings": [
         {
-          "requirement": "RACK-PATH-INFO-FORM",
-          "category": "rack",
-          "level": "must",
-          "source": "Rack SPEC (rack 3.2.9), PATH_INFO; RFC 3986 §3.4",
-          "message": "PATH_INFO is not a permitted value",
-          "expected": "\"/path%25g41\"",
-          "observed": "\"/path%g41\""
-        },
-        {
           "requirement": "RACK-RFC3875-SERVER-PORT",
           "category": "rack",
           "level": "must",
@@ -24147,15 +24122,6 @@
       "reproduce": "bundle exec rack-proof run --server falcon --input-hex 474554202f70617468253467343120485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
       "findings": [
         {
-          "requirement": "RACK-PATH-INFO-FORM",
-          "category": "rack",
-          "level": "must",
-          "source": "Rack SPEC (rack 3.2.9), PATH_INFO; RFC 3986 §3.4",
-          "message": "PATH_INFO is not a permitted value",
-          "expected": "\"/path%254g41\"",
-          "observed": "\"/path%4g41\""
-        },
-        {
           "requirement": "RACK-RFC3875-SERVER-PORT",
           "category": "rack",
           "level": "must",
@@ -24183,15 +24149,6 @@
       "known": false,
       "reproduce": "bundle exec rack-proof run --server falcon --input-hex 474554202f7061746825342d3120485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
       "findings": [
-        {
-          "requirement": "RACK-PATH-INFO-FORM",
-          "category": "rack",
-          "level": "must",
-          "source": "Rack SPEC (rack 3.2.9), PATH_INFO; RFC 3986 §3.4",
-          "message": "PATH_INFO is not a permitted value",
-          "expected": "\"/path%254-1\"",
-          "observed": "\"/path%4-1\""
-        },
         {
           "requirement": "RACK-RFC3875-SERVER-PORT",
           "category": "rack",
@@ -24417,15 +24374,6 @@
       "reproduce": "bundle exec rack-proof run --server falcon --input-hex 474554202f70617468253420485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
       "findings": [
         {
-          "requirement": "RACK-PATH-INFO-FORM",
-          "category": "rack",
-          "level": "must",
-          "source": "Rack SPEC (rack 3.2.9), PATH_INFO; RFC 3986 §3.4",
-          "message": "PATH_INFO is not a permitted value",
-          "expected": "\"/path%254\"",
-          "observed": "\"/path%4\""
-        },
-        {
           "requirement": "RACK-RFC3875-SERVER-PORT",
           "category": "rack",
           "level": "must",
@@ -24481,15 +24429,6 @@
       "known": false,
       "reproduce": "bundle exec rack-proof run --server falcon --input-hex 474554202f7061746825346720485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
       "findings": [
-        {
-          "requirement": "RACK-PATH-INFO-FORM",
-          "category": "rack",
-          "level": "must",
-          "source": "Rack SPEC (rack 3.2.9), PATH_INFO; RFC 3986 §3.4",
-          "message": "PATH_INFO is not a permitted value",
-          "expected": "\"/path%254g\"",
-          "observed": "\"/path%4g\""
-        },
         {
           "requirement": "RACK-RFC3875-SERVER-PORT",
           "category": "rack",
@@ -47425,15 +47364,6 @@
       "reproduce": "bundle exec rack-proof run --server falcon --input-hex 504f5354202f717364547427462f2971257a7a20485454502f312e310d0a486f73743a6578616d706c652e636f6d200d0a0d0a",
       "findings": [
         {
-          "requirement": "RACK-PATH-INFO-FORM",
-          "category": "rack",
-          "level": "must",
-          "source": "Rack SPEC (rack 3.2.9), PATH_INFO; RFC 3986 §3.4",
-          "message": "PATH_INFO is not a permitted value",
-          "expected": "\"/qsdTt'F/)q%25zz\"",
-          "observed": "\"/qsdTt'F/)q%zz\""
-        },
-        {
           "requirement": "RACK-ENV-HTTP-FIELDS",
           "category": "rack",
           "level": "must",
@@ -62405,7 +62335,7 @@
     "HTTP-LINGERING-CLOSE": 1,
     "HTTP-MALFORMED-CLOSE": 31,
     "HTTP-1.0-REQUEST-LINE-TOLERANT": 1,
-    "HTTP-1.0-POST-CONTENT-LENGTH": 7,
+    "HTTP-1.0-POST-CONTENT-LENGTH": 1,
     "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
     "HTTP-CHUNKED-PARAMETERS": 15,
     "HTTP-TRANSFER-CODING-UNKNOWN": 1,
@@ -62413,7 +62343,7 @@
     "HTTP-LEADING-EMPTY-LINE": 3,
     "RACK-URL-SCHEME-LAST-HOP": 14,
     "HTTP-METHOD-NOT-IMPLEMENTED": 11,
-    "HTTP-REQUEST-TARGET-INVALID": 31,
+    "HTTP-REQUEST-TARGET-INVALID": 32,
     "HTTP-TARGET-USERINFO": 6,
     "HTTP-PERSISTENT-CONNECTIONS": 13,
     "HTTP-CLOSE-ANNOUNCED": 7
@@ -62423,13 +62353,7 @@
       "http10/put-body-without-content-length"
     ],
     "HTTP-1.0-POST-CONTENT-LENGTH": [
-      "http10/post-without-content-length",
-      "generated/20261202/201",
-      "generated/20261202/247",
-      "generated/20261202/409",
-      "generated/20261202/477",
-      "generated/20261202/493",
-      "generated/20261202/599"
+      "http10/post-body-without-content-length"
     ],
     "HTTP-1.0-REQUEST-LINE-TOLERANT": [
       "http10/request-line-extra-whitespace-with-host"
@@ -62561,6 +62485,7 @@
       "http11/fragment-in-target",
       "http11/invalid-percent-encoding",
       "http11/url-backslash",
+      "http11/url-brackets",
       "http11/non-ascii-url",
       "http11/connect-origin-form",
       "http11/connect-absolute-form",
@@ -62639,9 +62564,9 @@
   "summary": {
     "server": "falcon",
     "server_version": "0.57.0",
-    "scenarios": 1508,
+    "scenarios": 1510,
     "passed": 90,
-    "failed": 1414,
+    "failed": 1416,
     "unsupported": 4,
     "requirements": {
       "total": 163,
@@ -62666,8 +62591,8 @@
       }
     },
     "category_failures": {
-      "http": 1354,
-      "rack": 985,
+      "http": 1356,
+      "rack": 987,
       "security": 52
     },
     "violated": {
@@ -62704,7 +62629,7 @@
         "category": "http"
       },
       "HTTP-DATE-ORIGIN": {
-        "count": 1263,
+        "count": 1265,
         "category": "http"
       },
       "HTTP-EXPECT-CONTINUE": {
@@ -62848,7 +62773,7 @@
         "category": "rack"
       },
       "RACK-PATH-INFO-FORM": {
-        "count": 23,
+        "count": 9,
         "category": "rack"
       },
       "RACK-PROTOCOL": {
@@ -62868,7 +62793,7 @@
         "category": "rack"
       },
       "RACK-RFC3875-SERVER-PORT": {
-        "count": 944,
+        "count": 946,
         "category": "rack"
       },
       "RACK-SERVER-NAME": {
@@ -62914,7 +62839,7 @@
     },
     "recommended": {
       "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
-      "HTTP-1.0-POST-CONTENT-LENGTH": 7,
+      "HTTP-1.0-POST-CONTENT-LENGTH": 1,
       "HTTP-1.0-REQUEST-LINE-TOLERANT": 1,
       "HTTP-CHUNKED-PARAMETERS": 15,
       "HTTP-CLIENT-CLOSE-HONORED": 5,
@@ -62927,7 +62852,7 @@
       "HTTP-MALFORMED-CLOSE": 31,
       "HTTP-METHOD-NOT-IMPLEMENTED": 11,
       "HTTP-PERSISTENT-CONNECTIONS": 13,
-      "HTTP-REQUEST-TARGET-INVALID": 31,
+      "HTTP-REQUEST-TARGET-INVALID": 32,
       "HTTP-TARGET-USERINFO": 6,
       "HTTP-TRANSFER-CODING-UNKNOWN": 1,
       "RACK-RESPONSE-PROTOCOL-UPGRADE": 7,
