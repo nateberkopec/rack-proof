@@ -1935,7 +1935,7 @@ def decide (req : Request) (rest : Bytes) : Decision :=
        if line.method = ascii "POST" then
          [⟨Req.http10PostCl, "HTTP/1.0 POST without Content-Length",
            advising Req.http10PostCl .errorOrClose [Status.badRequest, Status.lengthRequired] Req.http10PostCl
-             "HTTP/1.0 POST without Content-Length" (afterRefusal Req.http10PostCl), true⟩]
+             "HTTP/1.0 POST without Content-Length" (afterRefusal Req.http10PostCl), !rest.isEmpty⟩]
        else if rest ≠ [] ∧ ¬ options.contains (ascii "keep-alive") ∧
            line.method ≠ ascii "GET" ∧ line.method ≠ ascii "HEAD" then
          [⟨Req.http10BodyCl, "HTTP/1.0 request with entity body and no Content-Length",

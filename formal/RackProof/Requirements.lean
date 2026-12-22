@@ -1560,7 +1560,7 @@ def http10PostCl : Requirement :=
   { id := "HTTP-1.0-POST-CONTENT-LENGTH", category := .http, level := .should,
     quotes :=
       [Quote.mk "RFC 1945" "8.3" "A valid Content-Length is required on all HTTP/1.0 POST requests. An HTTP/1.0 server should respond with a 400 (bad request) message if it cannot determine the length of the request message's content."],
-    text := "An HTTP/1.0 POST request without Content-Length is answered with 400 (or 411) and closed; delivering it with an empty body is permitted but goes against the recommendation." }
+    text := "An HTTP/1.0 POST request without Content-Length carrying entity-body octets is answered with 400 (or 411) and closed; delivering it with an empty body is permitted but goes against the recommendation. When no body octets follow the headers, both delivering an empty body and refusing with 400 (or 411) are permitted." }
 
 def responseStatusInteger : Requirement :=
   { id := "RACK-RESPONSE-STATUS-INTEGER", category := .rack, level := .must,
