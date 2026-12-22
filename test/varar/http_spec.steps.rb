@@ -42,7 +42,7 @@ module HttpSpecSteps
         "An HTTP/1.0 server should respond with a 400 (bad request) message if it cannot determine the length of the request message's content."
       ],
       lean: [["definition", "RackProof.Rack.decide"]],
-      input: "POST /submit HTTP/1.0\r\nHost: example.com\r\n\r\n"
+      input: "POST /submit HTTP/1.0\r\nHost: example.com\r\n\r\nhello"
     ),
 
     # RFC 1945 §9.3 — docs/http/rfc1945.md#93-redirection-3xx

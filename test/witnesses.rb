@@ -140,7 +140,7 @@ module RackProofTest
       }
 
       # HTTP-1.0-POST-CONTENT-LENGTH
-      post10_in = "POST / HTTP/1.0\r\nHost: h\r\n\r\n"
+      post10_in = "POST / HTTP/1.0\r\nHost: h\r\n\r\nhello"
       post10_rec = rec(GOOD_ENV.merge("REQUEST_METHOD" => "POST", "SERVER_PROTOCOL" => "HTTP/1.0"))
       direct["HTTP-1.0-POST-CONTENT-LENGTH"] = {
         pass: tx(post10_in, bad400),

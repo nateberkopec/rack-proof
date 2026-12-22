@@ -371,6 +371,22 @@ class HarnessTest < Minitest::Test
                     "HTTP-TRANSFER-ENCODING-NOT-CHUNKED"
   end
 
+  def test_http10_post_without_content_length_empty_vs_unframed_body
+    empty_post = "POST /p?q HTTP/1.0\nHost: h\n\n"
+    body_post = "POST /p?q HTTP/1.0\nHost: h\n\nhello"
+    rec = record(GOOD_ENV.merge("REQUEST_METHOD" => "POST", "SERVER_PROTOCOL" => "HTTP/1.0"))
+
+    assert_empty check(empty_post, response(200, rec), [rec])
+    assert_empty check(empty_post, response(400), [])
+    assert_empty check(empty_post, response(411), [])
+
+    findings = check(body_post, response(200, rec), [rec])
+    assert_equal ["HTTP-1.0-POST-CONTENT-LENGTH"], findings.map(&:requirement)
+    assert_equal :should, oracle.requirements.fetch(findings.first.requirement).level
+    assert_empty check(body_post, response(400), [])
+    assert_empty check(body_post, response(411), [])
+  end
+
   def test_connection_close_ends_the_connection
     close = "GET /p?q HTTP/1.1\r\nHost: h\r\nConnection: close\r\n\r\nGET /p?q HTTP/1.1\r\nHost: h\r\n\r\n"
     env = GOOD_ENV.merge("HTTP_CONNECTION" => "close")

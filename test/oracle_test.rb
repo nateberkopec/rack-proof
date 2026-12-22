@@ -1434,12 +1434,21 @@ class OracleTest < Minitest::Test
     assert https_v.leaves.any? { |l| l.reject? && l.requirement == "HTTP-MISDIRECTED-HTTPS" }
     assert https_v.leaves.any?(&:accept?)
 
-    # RFC 1945 §8.3: HTTP/1.0 POST without Content-Length recommends 400/411; delivery is discouraged.
-    post10 = oracle.judge(crlf("POST /submit HTTP/1.0\nHost: example.com\n\n"))
-    assert_equal :choice, post10.kind
-    assert_equal "HTTP-1.0-POST-CONTENT-LENGTH", post10.requirement
-    assert post10.leaves.any? { |l| l.reject? && l.requirement == "HTTP-1.0-POST-CONTENT-LENGTH" }
-    assert post10.leaves.any?(&:accept?)
+    # RFC 1945 §8.3 + RFC 9112 §6.3 rule 7: empty HTTP/1.0 POST without Content-Length permits
+    # delivering an empty body or refusing (400/411) without a SHOULD warning.
+    post10_empty = oracle.judge(crlf("POST /submit HTTP/1.0\nHost: example.com\n\n"))
+    assert_equal :choice, post10_empty.kind
+    assert_equal "HTTP-1.0-POST-CONTENT-LENGTH", post10_empty.requirement
+    assert post10_empty.leaves.any? { |l| l.reject? && l.requirement == "HTTP-1.0-POST-CONTENT-LENGTH" }
+    assert post10_empty.alternatives.any?(&:accept?)
+
+    # RFC 1945 §8.3: HTTP/1.0 POST with unframed body bytes and no Content-Length recommends 400/411;
+    # delivering an empty body is discouraged.
+    post10_body = oracle.judge(crlf("POST /submit HTTP/1.0\nHost: example.com\n\nhello"))
+    assert_equal :choice, post10_body.kind
+    assert_equal "HTTP-1.0-POST-CONTENT-LENGTH", post10_body.requirement
+    assert post10_body.leaves.any? { |l| l.reject? && l.requirement == "HTTP-1.0-POST-CONTENT-LENGTH" }
+    assert post10_body.alternatives.any? { |a| a.kind == :discouraged && a.requirement == "HTTP-1.0-POST-CONTENT-LENGTH" && a.outcome.accept? }
 
     # RFC 1945 §7.2.2: HTTP/1.0 non-POST with body bytes and no Content-Length recommends 400/411.
     put10 = oracle.judge(crlf("PUT /item HTTP/1.0\nHost: example.com\n\nhello"))
