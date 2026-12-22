@@ -2098,6 +2098,33 @@ class HarnessTest < Minitest::Test
     end
   end
 
+  def test_raw_utf8_query_preserves_query_string_and_keeps_path_validation
+    raw_input = "GET /blog?post=I\xE2\x80\x99m HTTP/1.1\r\nHost: example.com\r\n\r\n".b
+    encoded_input = "GET /blog?post=I%E2%80%99m HTTP/1.1\r\nHost: example.com\r\n\r\n"
+
+    assert_empty check(raw_input, response(400), [])
+
+    ["post=I\xE2\x80\x99m".b, "post=I%E2%80%99m"].each do |qs|
+      rec = record(GOOD_ENV.merge("PATH_INFO" => "/blog", "QUERY_STRING" => qs, "HTTP_HOST" => "example.com"))
+      findings = check(raw_input, response(200, rec), [rec])
+      assert_equal ["HTTP-REQUEST-TARGET-INVALID"], findings.map(&:requirement)
+      assert_equal :should, oracle.requirements.fetch("HTTP-REQUEST-TARGET-INVALID").level
+    end
+
+    wrong_qs = record(GOOD_ENV.merge("PATH_INFO" => "/blog", "QUERY_STRING" => "post=Im", "HTTP_HOST" => "example.com"))
+    assert_includes check(raw_input, response(200, wrong_qs), [wrong_qs]).map(&:requirement), "RACK-ENV-QUERY-STRING"
+
+    control_rec = record(GOOD_ENV.merge("PATH_INFO" => "/blog", "QUERY_STRING" => "post=I%E2%80%99m",
+                                        "HTTP_HOST" => "example.com"))
+    assert_empty check(encoded_input, response(200, control_rec), [control_rec])
+
+    raw_path_input = "GET /caf\xC3\xA9 HTTP/1.1\r\nHost: example.com\r\n\r\n".b
+    raw_path_rec = record(GOOD_ENV.merge("PATH_INFO" => "/caf\xC3\xA9".b, "QUERY_STRING" => "",
+                                         "HTTP_HOST" => "example.com"))
+    assert_includes check(raw_path_input, response(200, raw_path_rec), [raw_path_rec]).map(&:requirement),
+                    "RACK-PATH-INFO-FORM"
+  end
+
   def test_absolute_form_autocorrection_and_other_schemes
     frag_req = "GET http://example.com/#frag HTTP/1.1\r\nHost: other.example\r\n\r\n"
     assert_empty check(frag_req, response(400), [])
