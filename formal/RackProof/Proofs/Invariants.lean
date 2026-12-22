@@ -1008,50 +1008,50 @@ theorem Decision.AllAccepts.mono {P Q : Request → Nat → Accept → Prop} {re
   | .deliver _, h, hm => hm _ _ _ h
   | .refuse _, h, hm => Outcome.AllAccepts.mono hm h
 
-theorem recoverTarget_keys (env : List EnvExpect) (query : Bytes) :
-    (env.map (recoverTarget query)).map (·.key) = env.map (·.key) := by
+theorem recoverTarget_keys (env : List EnvExpect) (path query : Bytes) :
+    (env.map (recoverTarget path query)).map (·.key) = env.map (·.key) := by
   rw [List.map_map]
   rfl
 
-theorem relabelTarget_allAccepts {query : Bytes} {P : Request → Nat → Accept → Prop} :
+theorem relabelTarget_allAccepts {path query : Bytes} {P : Request → Nat → Accept → Prop} :
     ∀ {o : Outcome},
-      o.AllAccepts (fun r n a => P r n { a with env := a.env.map (recoverTarget query) }) →
-      (Outcome.relabelTarget query o).AllAccepts P
+      o.AllAccepts (fun r n a => P r n { a with env := a.env.map (recoverTarget path query) }) →
+      (Outcome.relabelTarget path query o).AllAccepts P
   | .incomplete _, _ => by simp [Outcome.relabelTarget]
   | .reject _ _ _ _, _ => by simp [Outcome.relabelTarget]
   | .unsupported _, _ => by simp [Outcome.relabelTarget]
   | .accept _ _ _, h => by simp only [Outcome.relabelTarget, Outcome.AllAccepts] at h ⊢; exact h
   | .discouraged _ _ o, h => by
     simp only [Outcome.relabelTarget, Outcome.AllAccepts] at h ⊢
-    exact relabelTarget_allAccepts (query := query) h
+    exact relabelTarget_allAccepts (path := path) (query := query) h
   | .choice _ _ alts, h => by
     simp only [Outcome.relabelTarget, Outcome.AllAccepts, List.mem_map, List.mem_attach, true_and,
       Subtype.exists] at h ⊢
     rintro _ ⟨o, ho, rfl⟩
-    exact relabelTarget_allAccepts (query := query) (h o ho)
+    exact relabelTarget_allAccepts (path := path) (query := query) (h o ho)
 termination_by o => o
 
-theorem relabelTarget_allAfter {query : Bytes} {P : After → Prop} :
-    ∀ {o : Outcome}, o.AllAfter P → (Outcome.relabelTarget query o).AllAfter P
+theorem relabelTarget_allAfter {path query : Bytes} {P : After → Prop} :
+    ∀ {o : Outcome}, o.AllAfter P → (Outcome.relabelTarget path query o).AllAfter P
   | .incomplete _, _ => by simp [Outcome.relabelTarget]
   | .reject _ _ _ _, h => by simp only [Outcome.relabelTarget, Outcome.AllAfter] at h ⊢; exact h
   | .unsupported _, _ => by simp [Outcome.relabelTarget]
   | .accept _ _ _, h => by simp only [Outcome.relabelTarget, Outcome.AllAfter] at h ⊢; exact h
   | .discouraged _ _ o, h => by
     simp only [Outcome.relabelTarget, Outcome.AllAfter] at h ⊢
-    exact relabelTarget_allAfter (query := query) h
+    exact relabelTarget_allAfter (path := path) (query := query) h
   | .choice _ _ alts, h => by
     simp only [Outcome.relabelTarget, Outcome.AllAfter, List.mem_map, List.mem_attach, true_and,
       Subtype.exists] at h ⊢
     rintro _ ⟨o, ho, rfl⟩
-    exact relabelTarget_allAfter (query := query) (h o ho)
+    exact relabelTarget_allAfter (path := path) (query := query) (h o ho)
 termination_by o => o
 
 theorem decideCorrecting_allAccepts {req : Request} {rest : Bytes}
     {P : Request → Nat → Accept → Prop}
     (h1 : (decide req rest).AllAccepts P req)
     (h2 : (decide { req with line := { req.line with target := autocorrectTarget req.line.target } } rest).AllAccepts
-      (fun r m a => P r m { a with env := a.env.map (recoverTarget (originalQuery req.line.target)) })
+      (fun r m a => P r m { a with env := a.env.map (recoverTarget (originalPath req.line.target) (originalQuery req.line.target)) })
       { req with line := { req.line with target := autocorrectTarget req.line.target } }) :
     (decideCorrecting req rest).AllAccepts P req := by
   unfold decideCorrecting
@@ -1086,7 +1086,7 @@ theorem decideCorrecting_allAccepts {req : Request} {rest : Bytes}
             simp only [List.mem_append, List.mem_singleton] at ho
             rcases ho with ho | rfl
             · exact h1 o ho
-            · simpa [Outcome.AllAccepts] using relabelTarget_allAccepts (query := originalQuery req.line.target) (o := .choice r' d' alts') (by simpa [Outcome.AllAccepts] using h2)
+            · simpa [Outcome.AllAccepts] using relabelTarget_allAccepts (path := originalPath req.line.target) (query := originalQuery req.line.target) (o := .choice r' d' alts') (by simpa [Outcome.AllAccepts] using h2)
       · exact h1
 
 theorem interpret_allAccepts {req : Request} {n : Nat} {rest : Bytes}
@@ -2660,7 +2660,7 @@ theorem judge_after_bounds (bs : Bytes) :
                 simp only [List.mem_append, List.mem_singleton] at ho
                 rcases ho with ho | rfl
                 · exact hd1 o ho
-                · simpa [Outcome.AllAfter] using relabelTarget_allAfter (query := originalQuery req.line.target) (o := .choice r' d' alts') (by simpa [Outcome.AllAfter] using hd2')
+                · simpa [Outcome.AllAfter] using relabelTarget_allAfter (path := originalPath req.line.target) (query := originalQuery req.line.target) (o := .choice r' d' alts') (by simpa [Outcome.AllAfter] using hd2')
           · exact hd1
     have hshift : ∀ af : After, (∀ k, af = .next k → k ≤ rest.length) → Q (af.shift n) := by
       intro af haf k hk
@@ -3695,7 +3695,7 @@ theorem judge_server_port_required (bs : Bytes) :
     apply decideCorrecting_allAccepts (hdec req)
     exact Decision.AllAccepts.mono (hdec { req with line := { req.line with target := autocorrectTarget req.line.target } }) fun _ _ _ h => by
       rcases h with ⟨e, he, hk, hr, hreq, hrx⟩
-      refine ⟨recoverTarget (originalQuery req.line.target) e, List.mem_map.mpr ⟨e, he, rfl⟩, hk, ?_, hreq, hrx⟩
+      refine ⟨recoverTarget (originalPath req.line.target) (originalQuery req.line.target) e, List.mem_map.mpr ⟨e, he, rfl⟩, hk, ?_, hreq, hrx⟩
       simp [recoverTarget, hk, hr]
   exact judge_allAccepts (fun h n _ => hinterp _ _ _) (fun _ req n rest _ _ => hinterp _ _ _)
 

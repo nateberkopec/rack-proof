@@ -79,6 +79,7 @@ def headlineTheorems : List Name := [
   ``RackProof.Rack.removeDotSegments_sound,
   ``RackProof.Rack.removeDotSegments_idempotent,
   ``RackProof.Rack.autocorrect_sound,
+  ``RackProof.Rack.originalPath_sound,
   ``RackProof.Rack.parseStatusLine_strict_sound,
   ``RackProof.Rack.parseStatusLine_strict_complete,
   ``RackProof.Rack.parseStatusLine_status_lt,

@@ -1258,11 +1258,12 @@ class OracleTest < Minitest::Test
 
   def test_absolute_form_autocorrection_matches_origin_form
     [
-      ["http://example.com/#frag", "/"],
-      ["http://example.com/{", "/%7B"],
-      ["http://example.com/a?b=c#frag", "/a"],
-      ["http://example.com#frag", "/"]
-    ].each do |target, expected_path|
+      ["http://example.com/#frag", ["/"]],
+      ["http://example.com/{", ["/{", "/%7B"]],
+      ["http://example.com/a[b]", ["/a[b]", "/a%5Bb%5D"]],
+      ["http://example.com/a?b=c#frag", ["/a"]],
+      ["http://example.com#frag", ["/"]]
+    ].each do |target, expected_paths|
       verdict = oracle.judge(crlf("GET #{target} HTTP/1.1\nHost: other.example\n\n"))
 
       assert_predicate verdict, :choice?, target
@@ -1270,7 +1271,7 @@ class OracleTest < Minitest::Test
              "expected 400/301 rejection for #{target}"
       discouraged = verdict.alternatives.find { |v| v.discouraged? && v.requirement == "HTTP-REQUEST-TARGET-INVALID" && v.outcome.accept? }
       refute_nil discouraged, "expected discouraged autocorrected accept for #{target}"
-      assert_includes discouraged.outcome.env.find { |e| e.key == "PATH_INFO" }.values, expected_path
+      assert_equal expected_paths.sort, discouraged.outcome.env.find { |e| e.key == "PATH_INFO" }.values.sort, target
       assert_equal ["example.com"], discouraged.outcome.env.find { |e| e.key == "HTTP_HOST" }.values
     end
   end
@@ -1308,8 +1309,26 @@ class OracleTest < Minitest::Test
     end
     refute_nil path_discouraged
     path_values = path_discouraged.outcome.env.find { |e| e.key == "PATH_INFO" }.values
-    refute_includes path_values, "/caf\xC3\xA9".b
+    assert_includes path_values, "/caf\xC3\xA9".b
     assert_includes path_values, "/caf%C3%A9"
+  end
+
+  def test_bracketed_origin_form_permits_original_or_encoded_path_info
+    verdict = oracle.judge(crlf("GET /a[b] HTTP/1.1\nHost: example.com\n\n"))
+
+    assert_predicate verdict, :choice?
+    assert verdict.alternatives.any? { |v| v.reject? && v.raw["statuses"] == [400, 301] }
+    discouraged = verdict.alternatives.find { |v| v.discouraged? && v.requirement == "HTTP-REQUEST-TARGET-INVALID" && v.outcome.accept? }
+    refute_nil discouraged, "expected discouraged accept for /a[b]"
+    path_info = discouraged.outcome.env.find { |e| e.key == "PATH_INFO" }
+    assert_equal "RACK-PATH-INFO-FORM", path_info.requirement
+    assert_equal ["/a%5Bb%5D", "/a[b]"], path_info.values.sort
+
+    frag_verdict = oracle.judge(crlf("GET /a[b]?q=[1]#frag HTTP/1.1\nHost: example.com\n\n"))
+    frag_discouraged = frag_verdict.alternatives.find { |v| v.discouraged? && v.requirement == "HTTP-REQUEST-TARGET-INVALID" && v.outcome.accept? }
+    refute_nil frag_discouraged
+    assert_equal ["/a%5Bb%5D", "/a[b]"], frag_discouraged.outcome.env.find { |e| e.key == "PATH_INFO" }.values.sort
+    assert_equal ["q=%5B1%5D", "q=[1]"], frag_discouraged.outcome.env.find { |e| e.key == "QUERY_STRING" }.values.sort
   end
 
   def test_head_enumerable_body_allows_close_without_each

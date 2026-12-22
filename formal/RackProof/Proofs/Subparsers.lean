@@ -2125,6 +2125,63 @@ theorem autocorrect_sound (t : Bytes) :
   intro h35
   exact isPcharByte_target_ne35 (hall 35 h35) rfl
 
+private theorem mem_of_mem_takeWhile {p : Byte → Bool} {a : Byte} {xs : Bytes}
+    (h : a ∈ xs.takeWhile p) : a ∈ xs := by
+  induction xs with
+  | nil => simp at h
+  | cons b rest ih =>
+    simp only [List.takeWhile] at h
+    split at h
+    · simp only [List.mem_cons] at h ⊢
+      exact h.imp id ih
+    · simp at h
+
+private theorem mem_takeWhile_ne {a : Byte} {xs : Bytes} :
+    a ∉ xs.takeWhile (· != a) := by
+  induction xs with
+  | nil => simp
+  | cons b rest ih =>
+    simp only [List.takeWhile]
+    by_cases h : (b != a) = true
+    · simp only [h, List.mem_cons, not_or]
+      exact ⟨fun heq => by subst heq; simp at h, ih⟩
+    · simp [h]
+
+private theorem head?_takeWhile_of_head? {p : Byte → Bool} {a : Byte} {xs : Bytes}
+    (hh : xs.head? = some a) (hp : p a = true) :
+    (xs.takeWhile p).head? = some a := by
+  cases xs with
+  | nil => simp at hh
+  | cons b rest =>
+    simp only [List.head?_cons, Option.some.injEq] at hh
+    subst hh
+    simp [List.takeWhile, hp]
+
+/-- **Structural soundness of `originalPath` (Rack SPEC `PATH_INFO` / `Rack::Lint`):**
+`originalPath t` always starts with `/` (`0x2F`) and contains neither `#` (`0x23`)
+nor `?` (`0x3F`). -/
+theorem originalPath_sound (t : Bytes) :
+    (originalPath t).head? = some 47 ∧ (35 : Byte) ∉ originalPath t ∧ (63 : Byte) ∉ originalPath t := by
+  unfold originalPath
+  split
+  · rename_i h47
+    have h1 : (t.takeWhile (· != 35)).head? = some 47 := head?_takeWhile_of_head? h47 (by decide)
+    have h2 : ((t.takeWhile (· != 35)).takeWhile (· != 63)).head? = some 47 :=
+      head?_takeWhile_of_head? h1 (by decide)
+    refine ⟨h2, ?_, mem_takeWhile_ne⟩
+    intro h35
+    exact mem_takeWhile_ne (mem_of_mem_takeWhile h35)
+  · split
+    · rename_i rest _
+      dsimp only
+      split
+      · rename_i hp47
+        refine ⟨hp47, ?_, mem_takeWhile_ne⟩
+        intro h35
+        exact mem_takeWhile_ne (mem_of_mem_takeWhile h35)
+      · decide
+    · decide
+
 /-! ## HTTP-version, Host port, and authorityPort sub-parsers -/
 
 /-- **Exact equivalence of `isHttpVersion` to RFC 9112 §2.3

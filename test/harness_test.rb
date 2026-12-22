@@ -2088,10 +2088,14 @@ class HarnessTest < Minitest::Test
   def test_invalid_query_preserves_rack_path_and_query_obligations
     input = "GET /p%zz?q=% HTTP/1.1\nHost: h\n\n"
     env = GOOD_ENV.merge("PATH_INFO" => "/p%25zz", "QUERY_STRING" => "q=%")
-    good = record(env)
-    assert_equal ["HTTP-REQUEST-TARGET-INVALID"], check(input, response(200, good), [good]).map(&:requirement)
-    bad = record(env.merge("PATH_INFO" => "/p%zz"))
-    assert_includes check(input, response(200, bad), [bad]).map(&:requirement), "RACK-PATH-INFO-FORM"
+    ["/p%25zz", "/p%zz"].each do |path|
+      good = record(env.merge("PATH_INFO" => path))
+      assert_equal ["HTTP-REQUEST-TARGET-INVALID"], check(input, response(200, good), [good]).map(&:requirement)
+    end
+    ["/p%zz#frag", "p%zz", "/other"].each do |bad_path|
+      bad = record(env.merge("PATH_INFO" => bad_path))
+      assert_includes check(input, response(200, bad), [bad]).map(&:requirement), "RACK-PATH-INFO-FORM"
+    end
     [env.except("QUERY_STRING"), env.merge("QUERY_STRING" => "other")].each do |wrong|
       rec = record(wrong)
       assert_includes check(input, response(200, rec), [rec]).map(&:requirement), "RACK-ENV-QUERY-STRING"
@@ -2119,10 +2123,34 @@ class HarnessTest < Minitest::Test
     assert_empty check(encoded_input, response(200, control_rec), [control_rec])
 
     raw_path_input = "GET /caf\xC3\xA9 HTTP/1.1\r\nHost: example.com\r\n\r\n".b
-    raw_path_rec = record(GOOD_ENV.merge("PATH_INFO" => "/caf\xC3\xA9".b, "QUERY_STRING" => "",
+    ["/caf\xC3\xA9".b, "/caf%C3%A9"].each do |path|
+      raw_path_rec = record(GOOD_ENV.merge("PATH_INFO" => path, "QUERY_STRING" => "", "HTTP_HOST" => "example.com"))
+      assert_equal ["HTTP-REQUEST-TARGET-INVALID"],
+                   check(raw_path_input, response(200, raw_path_rec), [raw_path_rec]).map(&:requirement)
+    end
+    bad_path_rec = record(GOOD_ENV.merge("PATH_INFO" => "/caf\xC3\xA9#frag".b, "QUERY_STRING" => "",
                                          "HTTP_HOST" => "example.com"))
-    assert_includes check(raw_path_input, response(200, raw_path_rec), [raw_path_rec]).map(&:requirement),
+    assert_includes check(raw_path_input, response(200, bad_path_rec), [bad_path_rec]).map(&:requirement),
                     "RACK-PATH-INFO-FORM"
+  end
+
+  def test_bracketed_path_allows_original_or_encoded_path_info_with_http_recommendation
+    input = "GET /a[b] HTTP/1.1\r\nHost: example.com\r\n\r\n"
+    assert_empty check(input, response(400), [])
+    assert_empty check(input, response(301, "", { "location" => "http://example.com/a%5Bb%5D" }), [])
+
+    ["/a[b]", "/a%5Bb%5D"].each do |path|
+      rec = record(GOOD_ENV.merge("PATH_INFO" => path, "QUERY_STRING" => "", "HTTP_HOST" => "example.com"))
+      findings = check(input, response(200, rec), [rec])
+      assert_equal ["HTTP-REQUEST-TARGET-INVALID"], findings.map(&:requirement), path
+      assert_equal :should, oracle.requirements.fetch("HTTP-REQUEST-TARGET-INVALID").level
+    end
+
+    ["/a[b]#frag", "a[b]", "/other"].each do |bad_path|
+      rec = record(GOOD_ENV.merge("PATH_INFO" => bad_path, "QUERY_STRING" => "", "HTTP_HOST" => "example.com"))
+      findings = check(input, response(200, rec), [rec])
+      assert_includes findings.map(&:requirement), "RACK-PATH-INFO-FORM", bad_path
+    end
   end
 
   def test_absolute_form_autocorrection_and_other_schemes
