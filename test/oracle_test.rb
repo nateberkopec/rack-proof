@@ -1275,6 +1275,43 @@ class OracleTest < Minitest::Test
     end
   end
 
+  def test_raw_utf8_query_and_percent_encoded_control
+    raw_scenario = AUTHORED.find { |s| s.id == "http11/non-ascii-query" }
+    control_scenario = AUTHORED.find { |s| s.id == "http11/percent-encoded-utf8-query" }
+    path_scenario = AUTHORED.find { |s| s.id == "http11/non-ascii-url" }
+    refute_nil raw_scenario
+    refute_nil control_scenario
+    refute_nil path_scenario
+
+    raw_verdict = oracle.judge(raw_scenario.input)
+    assert_predicate raw_verdict, :choice?
+    assert raw_verdict.alternatives.any? { |v| v.reject? && v.raw["statuses"].include?(400) },
+           "expected 400 rejection branch for raw UTF-8 query"
+    discouraged = raw_verdict.alternatives.find do |v|
+      v.discouraged? && v.requirement == "HTTP-REQUEST-TARGET-INVALID" && v.outcome.accept?
+    end
+    refute_nil discouraged, "expected discouraged delivery branch for raw UTF-8 query"
+    assert_equal :should, oracle.requirements.fetch("HTTP-REQUEST-TARGET-INVALID").level
+    assert_equal ["/blog"], discouraged.outcome.env.find { |e| e.key == "PATH_INFO" }.values
+    query_values = discouraged.outcome.env.find { |e| e.key == "QUERY_STRING" }.values
+    assert_includes query_values, "post=I\xE2\x80\x99m".b
+    assert_includes query_values, "post=I%E2%80%99m"
+
+    control_verdict = oracle.judge(control_scenario.input)
+    assert_predicate control_verdict, :accept?
+    assert_equal ["/blog"], control_verdict.env.find { |e| e.key == "PATH_INFO" }.values
+    assert_equal ["post=I%E2%80%99m"], control_verdict.env.find { |e| e.key == "QUERY_STRING" }.values
+
+    path_verdict = oracle.judge(path_scenario.input)
+    path_discouraged = path_verdict.alternatives.find do |v|
+      v.discouraged? && v.requirement == "HTTP-REQUEST-TARGET-INVALID" && v.outcome.accept?
+    end
+    refute_nil path_discouraged
+    path_values = path_discouraged.outcome.env.find { |e| e.key == "PATH_INFO" }.values
+    refute_includes path_values, "/caf\xC3\xA9".b
+    assert_includes path_values, "/caf%C3%A9"
+  end
+
   def test_head_enumerable_body_allows_close_without_each
     head = crlf("HEAD / HTTP/1.1\nHost: example.com\n\n")
     get = crlf("GET / HTTP/1.1\nHost: example.com\n\n")
