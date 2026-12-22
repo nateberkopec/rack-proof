@@ -80,28 +80,29 @@ class DocumentationTest < Minitest::Test
                     "partial gaps must be tracked explicitly as partial sections"
   end
 
-  def test_rack_spec_partial_gaps_track_streaming_and_hijack_clauses
+  def test_rack_spec_has_no_open_gaps
     result = RackProof::ScopeManifest.verify_all(RackProof::ROOT, oracle: oracle)
     assert_empty result[:errors], "Scope manifest errors:\n#{result[:errors].join("\n")}"
 
-    planned_in_partial = result[:partial_items].flat_map { |item| item[:planned_requirements] || [] }
-    assert_includes planned_in_partial, "RACK-STREAMING-BODY-NO-CLOSE"
-    assert_includes planned_in_partial, "RACK-PARTIAL-HIJACK-BIDIRECTIONAL"
-    assert_includes planned_in_partial, "RACK-FULL-HIJACK-READ"
+    rack = result[:documents].fetch("docs/rack/SPEC.md")
+    assert_equal 0, rack[:partial_sections], "open Rack SPEC gaps: #{rack[:partial_items].inspect}"
+    assert_equal 0, rack[:unmodeled_sections], "open Rack SPEC gaps: #{rack[:unmodeled_items].inspect}"
   end
 
   def test_unbound_normative_clauses_detects_missing_bidirectional_clause_when_untracked
-    # With our partial-gap rules present, the Partial Hijack bidirectional
+    # With the rule that binds it present, the Partial Hijack bidirectional
     # sentence is accounted for and not flagged as silently unbound.
     clauses = RackProof::ScopeManifest.unbound_normative_clauses("docs/rack/SPEC.md", root: RackProof::ROOT)
     refute clauses.any? { |c| c[:anchor] == "partial-hijack" && c[:sentence].include?("bi-directional") },
-           "Partial Hijack bi-directional clause should be tracked in unmodeled_spec.steps.rb"
+           "Partial Hijack bi-directional clause should be bound in rack_spec.steps.rb"
 
-    # Without unmodeled_rules, the audit must flag that exact sentence.
-    without_unmodeled = RackProof::ScopeManifest.unbound_normative_clauses(
-      "docs/rack/SPEC.md", root: RackProof::ROOT, unmodeled_rules: {}
+    # Without that rule, the audit must flag that exact sentence.
+    wired = RackProof::ScopeManifest.load_wired_rules(RackProof::ROOT)
+                                    .reject { |id, _| id == "RACK-PARTIAL-HIJACK-BIDIRECTIONAL" }
+    without_rule = RackProof::ScopeManifest.unbound_normative_clauses(
+      "docs/rack/SPEC.md", root: RackProof::ROOT, wired_rules: wired
     )
-    assert without_unmodeled.any? { |c| c[:anchor] == "partial-hijack" && c[:sentence].include?("bi-directional") },
+    assert without_rule.any? { |c| c[:anchor] == "partial-hijack" && c[:sentence].include?("bi-directional") },
            "expected unbound_normative_clauses to flag Partial Hijack bi-directional sentence when untracked"
   end
 

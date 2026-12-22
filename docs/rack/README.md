@@ -55,13 +55,16 @@ Rather than pulling quotes out of context, individual sentences in those documen
 | `RACK-ERRORS-INTERFACE` | [The Error Stream](SPEC.md#the-error-stream) | `RackProof.Rack.environmentFacts` |
 | `RACK-ERRORS-WRITABLE` | [The Error Stream](SPEC.md#the-error-stream) | `RackProof.Rack.bodyFacts` |
 | `RACK-FULL-HIJACK` | [Full Hijack](SPEC.md#full-hijack) | `RackProof.Rack.respond` |
+| `RACK-FULL-HIJACK-READ` | [Full Hijack](SPEC.md#full-hijack) | `RackProof.Rack.respond` |
 | `RACK-PARTIAL-HIJACK` | [Partial Hijack](SPEC.md#partial-hijack) | `RackProof.Rack.respond` |
+| `RACK-PARTIAL-HIJACK-BIDIRECTIONAL` | [Partial Hijack](SPEC.md#partial-hijack) | `RackProof.Rack.respond` |
 | `RACK-RESPONSE-DELIVERED` | [The Response](SPEC.md#the-response) | `RackProof.Rack.judge` |
 | `RACK-RESPONSE-RACK-HEADERS-HIDDEN` | [The Headers](SPEC.md#the-headers) | `RackProof.Rack.judgeWritten` |
 | `RACK-RESPONSE-ARRAY-HEADERS` | [The Headers](SPEC.md#the-headers) | `RackProof.Rack.responseFor` |
 | `RACK-RESPONSE-PROTOCOL-UPGRADE` | [The `rack.protocol` Header](SPEC.md#the-rackprotocol-header) | `RackProof.Rack.respond` |
 | `RACK-BODY-EACH-PREFERRED` | [The Body](SPEC.md#the-body) | `RackProof.Rack.bodyFacts` |
 | `RACK-BODY-CLOSED` | [The Body](SPEC.md#the-body) | `RackProof.Rack.bodyFacts` |
+| `RACK-STREAMING-BODY-NO-CLOSE` | [The Body](SPEC.md#the-body) | `RackProof.Rack.bodyFacts` |
 | `RACK-BODY-NOT-CONSUMED-AFTER-CLOSE` | [The Body](SPEC.md#the-body) | `RackProof.Rack.bodyFacts` |
 | `RACK-BODY-TO-PATH` | [The Body](SPEC.md#the-body) | `RackProof.Rack.bodyFacts`, `RackProof.Rack.respond` |
 | `RACK-BODY-EACH-ONCE` | [Enumerable Body](SPEC.md#enumerable-body) | `RackProof.Rack.bodyFacts` |

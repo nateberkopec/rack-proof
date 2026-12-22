@@ -632,6 +632,16 @@ module RackSpecSteps
       respond: "The application returns a \"hijack_full\" body."
     ),
     Rule.new(
+      id: "RACK-FULL-HIJACK-READ",
+      spec: "rack/SPEC.md#full-hijack",
+      sentences: [
+        "If `rack.hijack` is present in `env`, it must respond to `call` and return an `IO` object which can be used to read and write to the underlying connection using HTTP/1 semantics and formatting."
+      ],
+      lean: [["definition", "RackProof.Rack.respond"]],
+      input: "GET /echo HTTP/1.1\r\nHost: example.com\r\nConnection: upgrade\r\nUpgrade: custom\r\n\r\n",
+      respond: "The application returns a \"hijack_full_echo\" body."
+    ),
+    Rule.new(
       id: "RACK-PARTIAL-HIJACK",
       spec: "rack/SPEC.md#partial-hijack",
       sentences: [
@@ -646,6 +656,17 @@ module RackSpecSteps
       lean: [["definition", "RackProof.Rack.respond"], ["definition", "RackProof.Rack.bodyFacts"]],
       input: "GET / HTTP/1.1\r\nHost: example.com\r\n\r\n",
       respond: "The application returns a \"hijack_partial\" body."
+    ),
+    Rule.new(
+      id: "RACK-PARTIAL-HIJACK-BIDIRECTIONAL",
+      spec: "rack/SPEC.md#partial-hijack",
+      sentences: [
+        "Partial hijack is used for bi-directional streaming of the request and response body.",
+        "It is intended to be used when applications need bi-directional streaming."
+      ],
+      lean: [["definition", "RackProof.Rack.respond"]],
+      input: "GET /echo HTTP/1.1\r\nHost: example.com\r\nConnection: upgrade\r\nUpgrade: custom\r\n\r\n",
+      respond: "The application returns a \"hijack_partial_echo\" body."
     ),
 
     # ## The Response
@@ -716,6 +737,17 @@ module RackSpecSteps
       lean: [["definition", "RackProof.Rack.bodyFacts"]],
       input: "GET / HTTP/1.1\r\nHost: example.com\r\n\r\n",
       respond: "The application returns a \"enumerable\" body."
+    ),
+    Rule.new(
+      id: "RACK-STREAMING-BODY-NO-CLOSE",
+      spec: "rack/SPEC.md#the-body",
+      sentences: [
+        "The Body is typically an `Array` of `String` values, an enumerable that yields `String` values, a `Proc`, or an `IO`-like object.",
+        "Then, if the Body responds to `close`, it must be called to release any resources associated with the generation of the body."
+      ],
+      lean: [["definition", "RackProof.Rack.bodyFacts"]],
+      input: "GET / HTTP/1.1\r\nHost: example.com\r\n\r\n",
+      respond: "The application returns a \"streaming_no_close\" body."
     ),
     Rule.new(
       id: "RACK-BODY-NOT-CONSUMED-AFTER-CLOSE",

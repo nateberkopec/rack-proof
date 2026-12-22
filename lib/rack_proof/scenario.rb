@@ -10,8 +10,13 @@ module RackProof
   # returns (nil means its default body), and +reads_body+ says whether it
   # reads the request body before answering.
   # +body_kind+ is "array" (the default), "enumerable", "enumerable_no_close",
-  # "echo_input", "each_and_call", "streaming", "to_path", "hijack_full",
-  # "hijack_partial", "hijack_partial_nil", "protocol_echo", "websocket_echo",
+  # "echo_input", "each_and_call", "streaming" (each also with "_no_close"),
+  # "to_path", "hijack_full", "hijack_partial", "hijack_partial_nil",
+  # "protocol_echo", "websocket_echo", "hijack_full_echo" or
+  # "hijack_partial_echo" (which, for a client that offers an upgrade, switch
+  # with 101 and +headers+, read as many octets as +body+ holds and write
+  # them back; +reads_body+ is to be false, since a server may give an upgrade
+  # request's rack.input the octets that follow it),
   # "each_raises"
   # or "call_raises" (an Enumerable or Streaming Body that produces its
   # content and then raises), "endless" (an Enumerable Body that keeps

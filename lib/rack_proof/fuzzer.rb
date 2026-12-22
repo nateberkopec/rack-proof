@@ -184,8 +184,10 @@ module RackProof
 
     RESPONSE_STATUSES = [99, 100, 101, 103, 200, 204, 205, 206, 304, 400, 416, 500, 1000].freeze
     RESPONSE_BODY_KINDS = %w[
-      array enumerable enumerable_no_close echo_input each_and_call streaming
-      to_path hijack_full hijack_partial hijack_partial_nil protocol_echo
+      array enumerable enumerable_no_close echo_input echo_input_no_close
+      each_and_call each_and_call_no_close streaming streaming_no_close
+      to_path hijack_full hijack_full_echo hijack_partial hijack_partial_nil
+      hijack_partial_echo protocol_echo
       websocket_echo each_raises call_raises endless gated gated_stream
     ].freeze
     RESPONSE_INPUT_MODES = %w[read read_length gets each close gated_read].freeze

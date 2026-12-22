@@ -224,6 +224,9 @@ def specOne (r : Json) : Except String ResponseSpec := do
   let bodyKind : BodyKind :=
     match (r.getObjValAs? String "body_kind").toOption.getD "array" with
     | "enumerable" => .enumerable | "enumerable_no_close" => .enumerableNoClose
+    | "echo_input_no_close" => .echoInputNoClose | "each_and_call_no_close" => .eachAndCallNoClose
+    | "streaming_no_close" => .streamingNoClose
+    | "hijack_full_echo" => .hijackFullEcho | "hijack_partial_echo" => .hijackPartialEcho
     | "echo_input" => .echoInput | "each_and_call" => .eachAndCall | "streaming" => .streaming
     | "gated" => .gated | "gated_stream" => .gatedStream
     | "to_path" => .toPath | "to_path_raises" => .toPathRaises

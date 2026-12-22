@@ -35,8 +35,12 @@ module RackProof
 
     # Body kinds whose returned body object intentionally does not respond to #close.
     NON_CLOSABLE_BODY_KINDS = %w[
-      enumerable_no_close
+      enumerable_no_close echo_input_no_close each_and_call_no_close streaming_no_close
     ].freeze
+
+    # Body kinds that hijack the connection of a client offering an upgrade
+    # and talk both ways on it.
+    HIJACK_ECHO_KINDS = %w[hijack_full_echo hijack_partial_echo].freeze
 
     # Whether an invocation with directive +respond+ and primary +facts+
     # returned a body that responds to close.
@@ -58,6 +62,14 @@ module RackProof
       facts.fetch("body.calls", "").split(",").include?("call")
     end
 
+    # Whether a hijacking application that talks both ways took over the
+    # connection, and so is expected to record hijack.echo.
+    def self.expects_hijack_echo?(respond, facts)
+      return false unless respond && HIJACK_ECHO_KINDS.include?(respond.body_kind)
+
+      %w[full partial].include?(facts["hijack"])
+    end
+
     # Whether the probe registered rack.response_finished callbacks for this
     # invocation (excluding full hijack, where the app takes over the socket).
     def self.expects_response_finished?(facts)
@@ -73,6 +85,14 @@ module RackProof
         @content = content
         @late = late
         @calls = []
+      end
+
+      # A server that calls close on a body without one still fails, as it
+      # would with a Proc, but the call is reported. respond_to?(:close)
+      # stays false.
+      def method_missing(name, ...)
+        record("close") if name == :close
+        super
       end
 
       private
@@ -111,10 +131,8 @@ module RackProof
     end
 
     # An Enumerable Body that lazily reads rack.input during each, after
-    # app.call has returned.
-    class EchoInputBody < RecordingBody
-      include ClosableBody
-
+    # app.call has returned, without defining close.
+    class EchoInputNoCloseBody < RecordingBody
       def initialize(input, late)
         super("".b, late)
         @input = input
@@ -124,6 +142,11 @@ module RackProof
         record("each")
         @input.each { |chunk| yield chunk } if @input
       end
+    end
+
+    # The same, responding to close.
+    class EchoInputBody < EchoInputNoCloseBody
+      include ClosableBody
     end
 
     # An Enumerable Body that keeps yielding for longer than a client that
@@ -149,8 +172,9 @@ module RackProof
       end
     end
 
-    # A body that responds to both each and call: the server must use each.
-    class EachAndCallBody < EnumerableBody
+    # A body that responds to both each and call, without defining close: the
+    # server must use each.
+    class EachAndCallNoCloseBody < EnumerableNoCloseBody
       def call(stream)
         record("call")
         stream.write(@content)
@@ -158,12 +182,16 @@ module RackProof
       end
     end
 
+    # The same, responding to close.
+    class EachAndCallBody < EachAndCallNoCloseBody
+      include ClosableBody
+    end
+
     STREAM_METHODS = %w[<< close close_read close_write closed? flush read write].freeze
 
-    # A Streaming Body: call(stream) and close, no each.
-    class StreamingBody < RecordingBody
-      include ClosableBody
-
+    # A Streaming Body with call(stream) alone, as a Proc has: no each and no
+    # close.
+    class StreamingNoCloseBody < RecordingBody
       def call(*args)
         record("call")
         stream = args.first
@@ -175,6 +203,11 @@ module RackProof
         stream.write(@content.byteslice(half..)) unless @content.byteslice(half..).empty?
         stream.close
       end
+    end
+
+    # The same, responding to close.
+    class StreamingBody < StreamingNoCloseBody
+      include ClosableBody
     end
 
     # A Streaming Body for an upgraded protocol (rack.protocol): reads 4
@@ -458,6 +491,12 @@ module RackProof
       "HTTP/1.1 #{status} Hijacked\r\n#{lines}content-length: #{content.bytesize}\r\nconnection: close\r\n\r\n".b + content.b
     end
 
+    # The head a hijacking application that talks both ways writes itself.
+    def self.hijack_echo_head(headers)
+      lines = headers.map { |name, value| "#{name}: #{value}\r\n" }.join
+      "HTTP/1.1 101 Switching Protocols\r\n#{lines}\r\n".b
+    end
+
     def initialize(log_path = ENV.fetch("RACK_PROOF_LOG"), respond_path = ENV["RACK_PROOF_RESPOND"])
       @log_path = log_path
       @respond_path = respond_path
@@ -502,6 +541,8 @@ module RackProof
       hijack = case kind
                when "hijack_full", "hijack_full_raises" then env["rack.hijack"].respond_to?(:call)
                when "hijack_partial", "hijack_partial_nil", "hijack_partial_raises" then !!env["rack.hijack?"]
+               when "hijack_full_echo" then upgrade_offered?(env) && env["rack.hijack"].respond_to?(:call)
+               when "hijack_partial_echo" then upgrade_offered?(env) && !!env["rack.hijack?"]
                else false
                end
       if kind.start_with?("hijack")
@@ -584,6 +625,21 @@ module RackProof
         return [status, {}, []]
       end
       raise RuntimeError, "rack-proof probe error after full hijack" if kind == "hijack_full_raises"
+      if hijack && kind == "hijack_full_echo"
+        io = env["rack.hijack"].call
+        late.call("hijack.io" => io.is_a?(IO).to_s)
+        io.write(ProbeApp.hijack_echo_head(headers))
+        io.flush if io.respond_to?(:flush)
+        echo_back(io, content, late)
+        return [status, {}, []]
+      end
+      if hijack && kind == "hijack_partial_echo"
+        headers["rack.hijack"] = lambda do |stream|
+          late.call("hijack.stream.responds" => STREAM_METHODS.select { |m| stream.respond_to?(m) }.join(","))
+          echo_back(stream, content, late)
+        end
+        return [101, headers, EnumerableBody.new("the body a server must ignore".b, late)]
+      end
       if hijack && (kind == "hijack_partial" || kind == "hijack_partial_nil" || kind == "hijack_partial_raises")
         headers["rack.hijack"] = lambda do |io|
           late.call("hijack.stream.responds" => STREAM_METHODS.select { |m| io.respond_to?(m) }.join(","))
@@ -615,8 +671,11 @@ module RackProof
              when "enumerable" then EnumerableBody.new(content, late)
              when "enumerable_no_close" then EnumerableNoCloseBody.new(content, late)
              when "echo_input" then EchoInputBody.new(env["rack.input"], late)
+             when "echo_input_no_close" then EchoInputNoCloseBody.new(env["rack.input"], late)
              when "each_and_call" then EachAndCallBody.new(content, late)
+             when "each_and_call_no_close" then EachAndCallNoCloseBody.new(content, late)
              when "streaming" then StreamingBody.new(content, late)
+             when "streaming_no_close" then StreamingNoCloseBody.new(content, late)
              when "to_path" then ToPathBody.new(content, late)
              when "to_path_raises" then ToPathRaisesBody.new(content, late)
              when "gated" then GatedBody.new(content, late, Gate.new(directive["gate"]))
@@ -628,6 +687,31 @@ module RackProof
              else content.empty? ? [] : [content]
              end
       [status, headers, body]
+    end
+
+    # Whether the client offers to switch protocols, without which an
+    # application must not answer 101 (RFC 9110 §7.8).
+    def upgrade_offered?(env)
+      env["SERVER_PROTOCOL"] == "HTTP/1.1" && !env["HTTP_UPGRADE"].to_s.empty?
+    end
+
+    # Read as many octets as +expected+ holds from a hijacked connection,
+    # write back what was read, and report whether it was +expected+.
+    def echo_back(stream, expected, late)
+      received = String.new(encoding: Encoding::BINARY)
+      while received.bytesize < expected.bytesize
+        chunk = stream.read(expected.bytesize - received.bytesize)
+        break if chunk.nil? || chunk.empty?
+
+        received << chunk.b
+      end
+      stream.write(received)
+      stream.flush
+      late.call("hijack.echo" => (received == expected.b ? "ok" : "got:#{received.inspect}"))
+    rescue StandardError => e
+      late.call("hijack.echo" => "raised #{e.class}")
+    ensure
+      stream.close
     end
 
     def append(record)

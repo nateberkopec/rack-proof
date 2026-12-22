@@ -1214,6 +1214,28 @@ module RackProofTest
         fail: tx(get, fh_wire, [fh_bad], respond: fh_resp)
       }
 
+      # RACK-FULL-HIJACK-READ
+      up_in = "GET / HTTP/1.1\r\nHost: h\r\nConnection: upgrade\r\nUpgrade: custom\r\n\r\n"
+      up_env = GOOD_ENV.merge("HTTP_CONNECTION" => "upgrade", "HTTP_UPGRADE" => "custom")
+      up_headers = [%w[connection upgrade], %w[upgrade custom]]
+      fhr_resp = Response.new(status: 200, headers: up_headers, body: "ping", body_kind: "hijack_full_echo")
+      fhr_facts = GOOD_FACTS.merge("hijack" => "full", "hijack.io" => "true")
+      fhr_wire = "HTTP/1.1 101 Switching Protocols\r\nconnection: upgrade\r\nupgrade: custom\r\n\r\n"
+      direct["RACK-FULL-HIJACK-READ"] = {
+        pass: tx(up_in, "#{fhr_wire}ping", [rec(up_env, "", facts: fhr_facts.merge("hijack.echo" => "ok"))], respond: fhr_resp),
+        fail: tx(up_in, fhr_wire, [rec(up_env, "", facts: fhr_facts.merge("hijack.echo" => "got:\"\""))], respond: fhr_resp)
+      }
+
+      # RACK-PARTIAL-HIJACK-BIDIRECTIONAL: the callable reads, and the client
+      # receives what it writes back.
+      phb_resp = fhr_resp.with(body_kind: "hijack_partial_echo")
+      phb_ok = rec(up_env, "", facts: GOOD_FACTS.merge("hijack" => "partial", "hijack.stream.responds" => STREAM_METHODS,
+                                                       "hijack.echo" => "ok"))
+      direct["RACK-PARTIAL-HIJACK-BIDIRECTIONAL"] = {
+        pass: tx(up_in, "#{fhr_wire}ping", [phb_ok], respond: phb_resp),
+        fail: tx(up_in, "#{fhr_wire}pong", [phb_ok], respond: phb_resp)
+      }
+
       # RACK-INPUT-BODY
       post_in = "POST / HTTP/1.1\r\nHost: h\r\nContent-Length: 5\r\n\r\nhello"
       post_ok = rec(GOOD_ENV.merge("REQUEST_METHOD" => "POST", "CONTENT_LENGTH" => "5"), "hello")
@@ -1501,6 +1523,14 @@ module RackProofTest
       direct["RACK-STREAMING-BODY-CALL"] = {
         pass: tx(get, ok_plain, [sb_ok], respond: sb_resp),
         fail: tx(get, ok_plain, [sb_twice], respond: sb_resp)
+      }
+
+      # RACK-STREAMING-BODY-NO-CLOSE
+      nc_resp = sb_resp.with(body_kind: "streaming_no_close")
+      nc_facts = GOOD_FACTS.merge("stream.responds" => STREAM_METHODS)
+      direct["RACK-STREAMING-BODY-NO-CLOSE"] = {
+        pass: tx(get, ok_plain, [rec(GOOD_ENV, "", facts: nc_facts.merge("body.calls" => "call"))], respond: nc_resp),
+        fail: tx(get, ok_plain, [rec(GOOD_ENV, "", facts: nc_facts.merge("body.calls" => "call,close"))], respond: nc_resp)
       }
 
       # RACK-STREAMING-BODY-STREAM
