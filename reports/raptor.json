@@ -4,8 +4,8 @@
   "seed": 20261202,
   "pass": false,
   "counts": {
-    "scenarios": 1506,
-    "passed": 1489,
+    "scenarios": 1508,
+    "passed": 1491,
     "failed": 13,
     "new_failures": 13,
     "known_failures": 0,
@@ -276,10 +276,10 @@
   ],
   "recommendations": {
     "HTTP-RESPONSE-LENGTH-DELIMITED": 19,
-    "HTTP-ERROR-RESPONSE-EXPLANATION": 566,
+    "HTTP-ERROR-RESPONSE-EXPLANATION": 567,
     "HTTP-RESPONSE-VERSION": 128,
     "HTTP-PERSISTENT-CONNECTIONS": 17,
-    "HTTP-LINGERING-CLOSE": 1,
+    "HTTP-LINGERING-CLOSE": 2,
     "HTTP-1.0-REQUEST-LINE-TOLERANT": 1,
     "HTTP-1.0-POST-CONTENT-LENGTH": 7,
     "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
@@ -463,6 +463,7 @@
       "http11/connect-origin-form",
       "http11/connect-absolute-form",
       "http11/absolute-form-unencoded-brace",
+      "http11/non-ascii-query",
       "rack/response-finished-on-error",
       "rack/early-hints-raises",
       "rack/response-status-99",
@@ -873,7 +874,8 @@
       "generated/20261202/492"
     ],
     "HTTP-LINGERING-CLOSE": [
-      "connection/error-with-unread-octets"
+      "connection/error-with-unread-octets",
+      "generated/20261202/548"
     ],
     "HTTP-METHOD-NOT-IMPLEMENTED": [
       "http11/connect-ipv6"
@@ -1054,8 +1056,8 @@
   "summary": {
     "server": "raptor",
     "server_version": "0.29.4",
-    "scenarios": 1506,
-    "passed": 1489,
+    "scenarios": 1508,
+    "passed": 1491,
     "failed": 13,
     "unsupported": 4,
     "requirements": {
@@ -1103,9 +1105,9 @@
       "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
       "HTTP-1.0-POST-CONTENT-LENGTH": 7,
       "HTTP-1.0-REQUEST-LINE-TOLERANT": 1,
-      "HTTP-ERROR-RESPONSE-EXPLANATION": 561,
+      "HTTP-ERROR-RESPONSE-EXPLANATION": 562,
       "HTTP-LEADING-EMPTY-LINE": 3,
-      "HTTP-LINGERING-CLOSE": 1,
+      "HTTP-LINGERING-CLOSE": 2,
       "HTTP-METHOD-NOT-IMPLEMENTED": 1,
       "HTTP-PERSISTENT-CONNECTIONS": 17,
       "HTTP-REQUEST-TARGET-INVALID": 6,

@@ -4,8 +4,8 @@
   "seed": 20261202,
   "pass": false,
   "counts": {
-    "scenarios": 1506,
-    "passed": 1110,
+    "scenarios": 1508,
+    "passed": 1112,
     "failed": 255,
     "new_failures": 255,
     "known_failures": 0,
@@ -7935,7 +7935,7 @@
     "HTTP-1.0-POST-CONTENT-LENGTH": 5,
     "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
     "HTTP-VERSION-MAJOR": 4,
-    "HTTP-REQUEST-TARGET-INVALID": 9,
+    "HTTP-REQUEST-TARGET-INVALID": 10,
     "HTTP-RESPONSE-COMMON-FORM": 1,
     "HTTP-RESPONSE-LENGTH-DELIMITED": 5,
     "HTTP-CLOSE-ANNOUNCED": 5
@@ -7997,6 +7997,7 @@
       "http11/non-ascii-url",
       "http11/absolute-form-fragment",
       "http11/absolute-form-unencoded-brace",
+      "http11/non-ascii-query",
       "grammar/request_target/request_target_origin_seg_bad_char_1",
       "grammar/request_target/request_target_origin_query_qval_bad_char_1",
       "generated/20261202/8",
@@ -8170,8 +8171,8 @@
     "server": "nginx",
     "server_version": "1.31.11",
     "scope": "http",
-    "scenarios": 1506,
-    "passed": 1110,
+    "scenarios": 1508,
+    "passed": 1112,
     "failed": 255,
     "unsupported": 141,
     "requirements": {
@@ -8341,7 +8342,7 @@
       "HTTP-CLOSE-ANNOUNCED": 5,
       "HTTP-MALFORMED-CLOSE": 21,
       "HTTP-PERSISTENT-CONNECTIONS": 8,
-      "HTTP-REQUEST-TARGET-INVALID": 9,
+      "HTTP-REQUEST-TARGET-INVALID": 10,
       "HTTP-RESPONSE-COMMON-FORM": 1,
       "HTTP-RESPONSE-LENGTH-DELIMITED": 5,
       "HTTP-VERSION-MAJOR": 4

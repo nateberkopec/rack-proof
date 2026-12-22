@@ -4,20 +4,20 @@
   "seed": 20261202,
   "pass": false,
   "counts": {
-    "scenarios": 1506,
+    "scenarios": 1508,
     "passed": 90,
-    "failed": 1412,
-    "new_failures": 1412,
+    "failed": 1414,
+    "new_failures": 1414,
     "known_failures": 0,
     "unsupported": 4
   },
   "categories": {
     "http": {
-      "new": 1352,
+      "new": 1354,
       "known": 0
     },
     "rack": {
-      "new": 983,
+      "new": 985,
       "known": 0
     },
     "security": {
@@ -9989,6 +9989,62 @@
           "expected": "\"/%7B\"",
           "observed": "\"/{\""
         },
+        {
+          "requirement": "RACK-RFC3875-SERVER-PORT",
+          "category": "rack",
+          "level": "must",
+          "source": "RFC 3875 §4.1.15; Rack SPEC (rack 3.2.9), SERVER_PORT",
+          "message": "SERVER_PORT is absent",
+          "expected": "a value matching /\\A[0-9]+\\z/",
+          "observed": "(absent)"
+        },
+        {
+          "requirement": "HTTP-DATE-ORIGIN",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §6.6.1; RFC 9110 §15.3.7; RFC 1945 §10.6",
+          "message": "the response carries no Date field",
+          "expected": "a Date field",
+          "observed": "(absent)"
+        }
+      ]
+    },
+    {
+      "scenario": "http11/non-ascii-query",
+      "input_hex": "474554202f626c6f673f706f73743d49e280996d20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server falcon --input-hex 474554202f626c6f673f706f73743d49e280996d20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "findings": [
+        {
+          "requirement": "RACK-RFC3875-SERVER-PORT",
+          "category": "rack",
+          "level": "must",
+          "source": "RFC 3875 §4.1.15; Rack SPEC (rack 3.2.9), SERVER_PORT",
+          "message": "SERVER_PORT is absent",
+          "expected": "a value matching /\\A[0-9]+\\z/",
+          "observed": "(absent)"
+        },
+        {
+          "requirement": "HTTP-DATE-ORIGIN",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §6.6.1; RFC 9110 §15.3.7; RFC 1945 §10.6",
+          "message": "the response carries no Date field",
+          "expected": "a Date field",
+          "observed": "(absent)"
+        }
+      ]
+    },
+    {
+      "scenario": "http11/percent-encoded-utf8-query",
+      "input_hex": "474554202f626c6f673f706f73743d492545322538302539396d20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server falcon --input-hex 474554202f626c6f673f706f73743d492545322538302539396d20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "findings": [
         {
           "requirement": "RACK-RFC3875-SERVER-PORT",
           "category": "rack",
@@ -62357,7 +62413,7 @@
     "HTTP-LEADING-EMPTY-LINE": 3,
     "RACK-URL-SCHEME-LAST-HOP": 14,
     "HTTP-METHOD-NOT-IMPLEMENTED": 11,
-    "HTTP-REQUEST-TARGET-INVALID": 30,
+    "HTTP-REQUEST-TARGET-INVALID": 31,
     "HTTP-TARGET-USERINFO": 6,
     "HTTP-PERSISTENT-CONNECTIONS": 13,
     "HTTP-CLOSE-ANNOUNCED": 7
@@ -62510,6 +62566,7 @@
       "http11/connect-absolute-form",
       "http11/absolute-form-fragment",
       "http11/absolute-form-unencoded-brace",
+      "http11/non-ascii-query",
       "grammar/request_target/request_target_origin_seg_bad_char_1",
       "grammar/request_target/request_target_origin_pct_percent_double_delim",
       "grammar/request_target/request_target_origin_pct_h1_empty",
@@ -62582,9 +62639,9 @@
   "summary": {
     "server": "falcon",
     "server_version": "0.57.0",
-    "scenarios": 1506,
+    "scenarios": 1508,
     "passed": 90,
-    "failed": 1412,
+    "failed": 1414,
     "unsupported": 4,
     "requirements": {
       "total": 163,
@@ -62609,8 +62666,8 @@
       }
     },
     "category_failures": {
-      "http": 1352,
-      "rack": 983,
+      "http": 1354,
+      "rack": 985,
       "security": 52
     },
     "violated": {
@@ -62647,7 +62704,7 @@
         "category": "http"
       },
       "HTTP-DATE-ORIGIN": {
-        "count": 1261,
+        "count": 1263,
         "category": "http"
       },
       "HTTP-EXPECT-CONTINUE": {
@@ -62811,7 +62868,7 @@
         "category": "rack"
       },
       "RACK-RFC3875-SERVER-PORT": {
-        "count": 942,
+        "count": 944,
         "category": "rack"
       },
       "RACK-SERVER-NAME": {
@@ -62870,7 +62927,7 @@
       "HTTP-MALFORMED-CLOSE": 31,
       "HTTP-METHOD-NOT-IMPLEMENTED": 11,
       "HTTP-PERSISTENT-CONNECTIONS": 13,
-      "HTTP-REQUEST-TARGET-INVALID": 30,
+      "HTTP-REQUEST-TARGET-INVALID": 31,
       "HTTP-TARGET-USERINFO": 6,
       "HTTP-TRANSFER-CODING-UNKNOWN": 1,
       "RACK-RESPONSE-PROTOCOL-UPGRADE": 7,

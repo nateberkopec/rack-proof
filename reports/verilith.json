@@ -4,8 +4,8 @@
   "seed": 20261202,
   "pass": false,
   "counts": {
-    "scenarios": 1506,
-    "passed": 1241,
+    "scenarios": 1508,
+    "passed": 1243,
     "failed": 124,
     "new_failures": 124,
     "known_failures": 0,
@@ -3013,13 +3013,13 @@
   ],
   "recommendations": {
     "HTTP-RESPONSE-CONTENT-TYPE": 410,
-    "HTTP-LINGERING-CLOSE": 5,
+    "HTTP-LINGERING-CLOSE": 4,
     "HTTP-PERSISTENT-CONNECTIONS": 2,
     "HTTP-1.0-POST-CONTENT-LENGTH": 7,
     "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
     "HTTP-TRANSFER-CODING-UNKNOWN": 1,
     "HTTP-VERSION-MAJOR": 8,
-    "HTTP-REQUEST-TARGET-INVALID": 21,
+    "HTTP-REQUEST-TARGET-INVALID": 22,
     "HTTP-TARGET-USERINFO": 6
   },
   "recommendation_scenarios": {
@@ -3037,10 +3037,9 @@
     ],
     "HTTP-LINGERING-CLOSE": [
       "connection/close-keep-alive-list-sequential",
+      "connection/close-then-sequential",
       "connection/error-with-unread-octets",
-      "generated/20261202/110",
-      "generated/20261202/246",
-      "generated/20261202/590"
+      "generated/20261202/246"
     ],
     "HTTP-PERSISTENT-CONNECTIONS": [
       "connection/rejected-then-get",
@@ -3053,6 +3052,7 @@
       "http11/non-ascii-url",
       "http11/absolute-form-fragment",
       "http11/absolute-form-unencoded-brace",
+      "http11/non-ascii-query",
       "grammar/request_target/request_target_origin_seg_bad_char_1",
       "grammar/request_target/request_target_origin_pct_percent_double_delim",
       "grammar/request_target/request_target_origin_pct_h1_empty",
@@ -3649,8 +3649,8 @@
     "server": "verilith",
     "server_version": "0.1.0 (verilith-http 0.1.0)",
     "scope": "http",
-    "scenarios": 1506,
-    "passed": 1241,
+    "scenarios": 1508,
+    "passed": 1243,
     "failed": 124,
     "unsupported": 141,
     "requirements": {
@@ -3729,9 +3729,9 @@
     "recommended": {
       "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
       "HTTP-1.0-POST-CONTENT-LENGTH": 7,
-      "HTTP-LINGERING-CLOSE": 5,
+      "HTTP-LINGERING-CLOSE": 4,
       "HTTP-PERSISTENT-CONNECTIONS": 2,
-      "HTTP-REQUEST-TARGET-INVALID": 21,
+      "HTTP-REQUEST-TARGET-INVALID": 22,
       "HTTP-RESPONSE-CONTENT-TYPE": 405,
       "HTTP-TARGET-USERINFO": 6,
       "HTTP-TRANSFER-CODING-UNKNOWN": 1,
