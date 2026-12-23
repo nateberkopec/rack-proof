@@ -1,7 +1,7 @@
 {
   "rack_proof_version": "1.0.0",
   "commit": "e104519f251f22c1299841dfb7ced066afd9a972",
-  "generated_at": "2026-12-22T14:00:21Z",
+  "generated_at": "2026-12-23T13:46:59Z",
   "seed": 20261202,
   "servers": [
     {
@@ -250,8 +250,8 @@
     },
     {
       "server": "falcon",
-      "version": "0.57.0",
-      "server_version": "0.57.0",
+      "version": "0.58.0",
+      "server_version": "0.58.0",
       "scenarios": 1510,
       "passed": 90,
       "failed": 1416,
@@ -1598,7 +1598,7 @@
       "recommended": {
         "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
         "HTTP-1.0-POST-CONTENT-LENGTH": 1,
-        "HTTP-LINGERING-CLOSE": 4,
+        "HTTP-LINGERING-CLOSE": 2,
         "HTTP-PERSISTENT-CONNECTIONS": 2,
         "HTTP-REQUEST-TARGET-INVALID": 23,
         "HTTP-RESPONSE-CONTENT-TYPE": 405,
@@ -3186,7 +3186,7 @@
         "go": 2,
         "hyper": 0,
         "nginx": 0,
-        "verilith": 4
+        "verilith": 2
       }
     },
     "HTTP-MALFORMED-CLOSE": {

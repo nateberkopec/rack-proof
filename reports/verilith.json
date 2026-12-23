@@ -3014,7 +3014,7 @@
   "recommendations": {
     "HTTP-RESPONSE-CONTENT-TYPE": 410,
     "HTTP-PERSISTENT-CONNECTIONS": 2,
-    "HTTP-LINGERING-CLOSE": 4,
+    "HTTP-LINGERING-CLOSE": 2,
     "HTTP-1.0-POST-CONTENT-LENGTH": 1,
     "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
     "HTTP-TRANSFER-CODING-UNKNOWN": 1,
@@ -3031,9 +3031,7 @@
     ],
     "HTTP-LINGERING-CLOSE": [
       "connection/error-with-unread-octets",
-      "generated/20261202/110",
-      "generated/20261202/246",
-      "generated/20261202/590"
+      "generated/20261202/246"
     ],
     "HTTP-PERSISTENT-CONNECTIONS": [
       "connection/rejected-then-get",
@@ -3724,7 +3722,7 @@
     "recommended": {
       "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
       "HTTP-1.0-POST-CONTENT-LENGTH": 1,
-      "HTTP-LINGERING-CLOSE": 4,
+      "HTTP-LINGERING-CLOSE": 2,
       "HTTP-PERSISTENT-CONNECTIONS": 2,
       "HTTP-REQUEST-TARGET-INVALID": 23,
       "HTTP-RESPONSE-CONTENT-TYPE": 405,
