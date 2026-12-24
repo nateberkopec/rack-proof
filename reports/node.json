@@ -12302,7 +12302,7 @@
           "source": "RFC 9110 §15.3.6",
           "message": "the 205 (Reset Content) response carries content",
           "expected": "no content (zero-length body)",
-          "observed": "helloHTTP/1.1 200 OK\r\ncontent-type: text/plain\r\nDate: Wed, 2"
+          "observed": "helloHTTP/1.1 200 OK\r\ncontent-type: text/plain\r\nDate: Thu, 2"
         },
         {
           "requirement": "HTTP-RESPONSE-TE-NEGOTIATED",
@@ -12964,7 +12964,7 @@
           "source": "RFC 9110 §15.3.6",
           "message": "the 205 (Reset Content) response carries content",
           "expected": "no content (zero-length body)",
-          "observed": "helloHTTP/1.1 200 OK\r\ncontent-type: text/plain\r\nDate: Wed, 2"
+          "observed": "helloHTTP/1.1 200 OK\r\ncontent-type: text/plain\r\nDate: Thu, 2"
         },
         {
           "requirement": "HTTP-PIPELINE-ORDER",
@@ -13813,7 +13813,7 @@
           "source": "RFC 9110 §15.3.6",
           "message": "the 205 (Reset Content) response carries content",
           "expected": "no content (zero-length body)",
-          "observed": "helloHTTP/1.1 200 OK\r\ncontent-type: text/plain\r\nDate: Wed, 2"
+          "observed": "helloHTTP/1.1 200 OK\r\ncontent-type: text/plain\r\nDate: Thu, 2"
         },
         {
           "requirement": "HTTP-PIPELINE-ORDER",
