@@ -143,6 +143,7 @@ Rather than pulling quotes out of context, individual sentences in those verbati
 | `HTTP-CHUNK-EXT-IGNORED` | [RFC 9112 §7.1.1 — Chunk Extensions](rfc9112.md#711-chunk-extensions) | `RackProof.HTTP.chunkExt`, `RackProof.Rack.frame` |
 | `HTTP-COMPRESSION-CODING-PARAMS` | [RFC 9112 §7.2 — Transfer Codings for Compression](rfc9112.md#72-transfer-codings-for-compression) | `RackProof.Rack.frame`, `RackProof.Rack.judgeWritten`, `RackProof.Rack.interpret_compression_coding_params_no_accept` |
 | `HTTP-1.0-CLOSE` | [RFC 9112 §9.3 — Persistence](rfc9112.md#93-persistence) | `RackProof.Rack.decide`, `RackProof.Rack.judgeConnection` |
+| `HTTP-1.0-KEEP-ALIVE-LENGTH` | [RFC 9112 §9.3 — Persistence](rfc9112.md#93-persistence) | `RackProof.Rack.judgeWritten` |
 | `HTTP-NON-PERSISTENT-CLOSE` | [RFC 9112 §9.3 — Persistence](rfc9112.md#93-persistence) | `RackProof.Rack.afterRules` |
 | `HTTP-PERSISTENT-CONNECTIONS` | [RFC 9112 §9.3 — Persistence](rfc9112.md#93-persistence) | `RackProof.Rack.afterRules`, `RackProof.Rack.judgeConnectionGo` |
 | `HTTP-READ-BODY-OR-CLOSE` | [RFC 9112 §9.3 — Persistence](rfc9112.md#93-persistence) | `RackProof.Rack.judgeConnectionGo`, `RackProof.Rack.relabel` |

@@ -668,7 +668,7 @@ theorem responseFor_headers_disjoint_forbidden (spec : ResponseSpec) (req : Requ
   dsimp only at hh hf
   simp only [List.mem_filter, decide_eq_true_eq] at hh
   intro heq
-  exact hh.2.2.2.2.2 (List.any_eq_true.mpr ⟨f, hf, by simp [heq]⟩)
+  exact hh.2.2.2.2.2.2.2 (List.any_eq_true.mpr ⟨f, hf, by simp [heq]⟩)
 
 /-! ## `imfFixdate` and `strictMediaType` -/
 
@@ -863,6 +863,8 @@ private theorem judgeWritten_registered (ctx : ResponseContext) (interim : List 
     · apply forall_mem_ite_nil; intro _; exact reg _ _ _ _ (by simp [responseRules])
     · apply forall_mem_ite_nil; intro _; exact reg _ _ _ _ (by simp [responseRules])
     · apply forall_mem_ite_nil; intro _; exact reg _ _ _ _ (by simp [responseRules])
+    · apply forall_mem_ite_nil; intro _; exact reg _ _ _ _ (by simp [responseRules])
+    · apply forall_mem_ite_nil; intro _; exact reg _ _ _ _ (by simp [responseRules])
     · apply forall_mem_ite_nil; intro _
       intro v hv; simp only [List.mem_filterMap] at hv
       rcases hv with ⟨_, _, hv⟩; split at hv <;> cases hv; simp [violation, responseRules]
@@ -980,7 +982,9 @@ private theorem judgeWritten_registered (ctx : ResponseContext) (interim : List 
       · intro v hv; simp only [List.mem_map] at hv; rcases hv with ⟨_, _, rfl⟩; simp [violation, responseRules]
   -- 23: notModified
   · apply forall_mem_nil_ite; intro _
-    intro v hv; simp only [List.mem_map] at hv; rcases hv with ⟨_, _, rfl⟩; simp [violation, responseRules]
+    apply forall_mem_append
+    · intro v hv; simp only [List.mem_map] at hv; rcases hv with ⟨_, _, rfl⟩; simp [violation, responseRules]
+    · apply forall_mem_ite_nil; intro _; exact reg _ _ _ _ (by simp [responseRules])
   -- 24: interims
   · intro v hv; simp only [List.mem_flatMap] at hv
     rcases hv with ⟨i, _, hv⟩
@@ -1055,7 +1059,7 @@ theorem responseRules_subset_all {r : Requirement} (hr : r ∈ responseRules) :
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-    rfl | rfl | rfl | rfl | rfl <;>
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
     (unfold Req.all; repeat (first | exact List.mem_cons_self | apply List.mem_cons_of_mem))
 
 /-! ## Realizability (`canonical200` and `canonical204`) -/
@@ -2224,6 +2228,8 @@ theorem judgeWritten_quotedPairs_scoped (ctx : ResponseContext) (interim : List 
     · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
     · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
     · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
+    · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
+    · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
     · apply forall_mem_ite_nil; intro _
       intro v hv; simp only [List.mem_filterMap] at hv
       rcases hv with ⟨_, _, hv⟩; split at hv <;> cases hv; exact hbadreq (by decide)
@@ -2353,7 +2359,9 @@ theorem judgeWritten_quotedPairs_scoped (ctx : ResponseContext) (interim : List 
       · intro v hv; simp only [List.mem_map] at hv; rcases hv with ⟨_, _, rfl⟩; exact hbadreq (by decide)
   -- 23: notModified
   · apply forall_mem_nil_ite; intro _
-    intro v hv; simp only [List.mem_map] at hv; rcases hv with ⟨_, _, rfl⟩; exact hbadreq (by decide)
+    apply forall_mem_append
+    · intro v hv; simp only [List.mem_map] at hv; rcases hv with ⟨_, _, rfl⟩; exact hbadreq (by decide)
+    · apply forall_mem_ite_nil; intro _; exact hnotcf (by decide)
   -- 24: interims
   · intro v hv; simp only [List.mem_flatMap] at hv
     rcases hv with ⟨i, _, hv⟩

@@ -52,7 +52,7 @@ module RackProof
 
     def run_scenarios
       options = { server: "puma", count: 300, scenarios: File.join(ROOT, "scenarios"), authored: true,
-                  grammar: true, generated: true, format: "text", shrink: true, quiet: 0.25 }
+                  grammar: true, response_matrix: true, generated: true, format: "text", shrink: true, quiet: 0.25 }
       OptionParser.new do |o|
         o.banner = "Usage: rack-proof run [options]"
         o.on("--server NAME", "server to test (default: puma; see `rack-proof servers`)") { |v| options[:server] = v }
@@ -61,6 +61,7 @@ module RackProof
         o.on("--scenarios DIR", "directory of hand-authored scenarios") { |v| options[:scenarios] = v }
         o.on("--[no-]authored", "run hand-authored scenarios (default: yes)") { |v| options[:authored] = v }
         o.on("--[no-]grammar", "run ABNF grammar-derived negative and boundary scenarios (default: yes)") { |v| options[:grammar] = v }
+        o.on("--[no-]response-matrix", "run deterministic pairwise response-framing matrix (default: yes)") { |v| options[:response_matrix] = v }
         o.on("--[no-]generated", "run generated scenarios (default: yes)") { |v| options[:generated] = v }
         o.on("--input-hex HEX", "run only this input, given as hexadecimal octets") { |v| options[:input] = Bytes.unhex(v) }
         o.on("--splits A,B", Array, "with --input-hex: offsets at which to split the writes") { |v| options[:splits] = v.map(&:to_i) }
@@ -115,7 +116,8 @@ module RackProof
 
     def compare
       options = { servers: %w[puma falcon pitchfork raptor], seed: 20_261_202, count: 600,
-                  scenarios: File.join(ROOT, "scenarios"), authored: true, grammar: true, generated: true,
+                  scenarios: File.join(ROOT, "scenarios"), authored: true, grammar: true,
+                  response_matrix: true, generated: true,
                   format: "markdown", commit: nil }
       OptionParser.new do |o|
         o.banner = "Usage: rack-proof compare [options]"
@@ -189,6 +191,7 @@ module RackProof
       scenarios = []
       scenarios.concat(Scenario.load_dir(options[:scenarios])) if options[:authored]
       scenarios.concat(Grammar.scenarios) if options[:grammar]
+      scenarios.concat(Generator.adversarial_response_matrix) if options[:response_matrix]
       scenarios.concat(Generator.new(seed: seed).take(options[:count])) if options[:generated]
       scenarios
     end

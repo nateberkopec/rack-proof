@@ -139,6 +139,18 @@ module RackProofTest
         fail: tx(get10_two, dated(200, r10_1) + dated(200, r10_2), [r10_1, r10_2], closed: false)
       }
 
+      # HTTP-1.0-KEEP-ALIVE-LENGTH
+      get10_ka_in = "GET / HTTP/1.0\r\nHost: h\r\nConnection: keep-alive\r\n\r\n"
+      r10_ka = rec(GOOD_ENV.merge("SERVER_PROTOCOL" => "HTTP/1.0", "HTTP_CONNECTION" => "keep-alive"),
+                   "", facts: GOOD_FACTS.merge("body.calls" => "each,close"))
+      enum_resp = Response.new(status: 200, headers: [%w[content-type text/plain]], body: "hello", body_kind: "enumerable")
+      ka_closed_ok = "HTTP/1.1 200 OK\r\ndate: #{HTTP_DATE}\r\ncontent-type: text/plain\r\nconnection: close\r\n\r\nhello"
+      ka_bad_close_delim = "HTTP/1.1 200 OK\r\ndate: #{HTTP_DATE}\r\ncontent-type: text/plain\r\nconnection: keep-alive\r\n\r\nhello"
+      direct["HTTP-1.0-KEEP-ALIVE-LENGTH"] = {
+        pass: tx(get10_ka_in, ka_closed_ok, [r10_ka], respond: enum_resp, closed: true),
+        fail: tx(get10_ka_in, ka_bad_close_delim, [r10_ka], respond: enum_resp, closed: true)
+      }
+
       # HTTP-1.0-POST-CONTENT-LENGTH
       post10_in = "POST / HTTP/1.0\r\nHost: h\r\n\r\nhello"
       post10_rec = rec(GOOD_ENV.merge("REQUEST_METHOD" => "POST", "SERVER_PROTOCOL" => "HTTP/1.0"))

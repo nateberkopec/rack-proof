@@ -808,6 +808,17 @@ def judgeWritten (ctx : ResponseContext) (interim : List Written) (w : Written) 
       if k > 1 then some (violation Req.respFieldNotRepeated s!"{showBytes n} appears on {k} field lines"
         "one field line" s!"{k}") else none
   let framing : List Violation :=
+    (if minor = some 48 ∧ w.has "transfer-encoding" then
+       [violation Req.noChunkedTo10 "the response to an HTTP/1.0 request carries Transfer-Encoding"
+         "no Transfer-Encoding" (showBytes (joinWith (ascii ", ") (w.get "transfer-encoding")))]
+     else []) ++
+    (if minor = some 48 ∧ canHaveContent ∧ ¬ w.has "content-length" ∧ teMembers = [] ∧
+        connection.contains (ascii "keep-alive") then
+       [violation Req.http10KeepAliveLength
+         "the close-delimited HTTP/1.0 response carries Connection: keep-alive without a self-defined message length"
+         "Content-Length or no keep-alive connection option"
+         (showBytes (joinWith (ascii ", ") (w.get "connection")))]
+     else []) ++
     (if w.has "content-length" ∧ w.has "transfer-encoding" then
        [violation Req.respNoClWithTe "the response carries both Content-Length and Transfer-Encoding"
          "one of them" "both"] else []) ++
@@ -829,9 +840,14 @@ def judgeWritten (ctx : ResponseContext) (interim : List Written) (w : Written) 
     (if minor = some 48 ∧ canHaveContent ∧ content = [] ∧ w.get "content-length" ≠ [ascii "0"] then
        [violation Req.http10EmptyCl "an HTTP/1.0 response without content does not carry Content-Length: 0"
          "Content-Length: 0" ((w.get "content-length").map showBytes |>.toString)] else []) ++
-    (if status = Status.resetContent ∧ content ≠ [] then
-       [violation Req.resp205NoContent "the 205 (Reset Content) response carries content"
-         "no content (zero-length body)" (showBytes (content.take 60))] else []) ++
+    (if status = Status.resetContent ∧
+        (content ≠ [] ∨ (w.has "content-length" ∧ w.get "content-length" ≠ [ascii "0"])) then
+       [violation Req.resp205NoContent
+         (if content ≠ [] then "the 205 (Reset Content) response carries content"
+          else "the 205 (Reset Content) response carries a non-zero Content-Length")
+         "no content (zero-length body)"
+         (if content ≠ [] then showBytes (content.take 60)
+          else showBytes (joinWith (ascii ", ") (w.get "content-length")))] else []) ++
     (if (100 ≤ status ∧ status < 200) ∨ status = 204 then
        (["content-length", "transfer-encoding"].filterMap fun n =>
          if w.has n then some (violation Req.noContentStatus s!"a {status} response carries {n}" s!"no {n}" "present")
@@ -1090,8 +1106,13 @@ def judgeWritten (ctx : ResponseContext) (interim : List Written) (w : Written) 
           s!"Trailer: {showBytes f.name}" ((w.get "trailer").map showBytes |>.toString))
   let notModified : List Violation :=
     if status ≠ Status.notModified ∨ ctx.own then [] else
-    (generated.filter (representationFields.contains ·.name)).map fun f =>
-      violation Req.resp304NoAddedMetadata s!"the server added {showBytes f.name} to a 304 response" "no added metadata" (showBytes f.name)
+    (generated.filter (representationFields.contains ·.name)).map (fun f =>
+      violation Req.resp304NoAddedMetadata s!"the server added {showBytes f.name} to a 304 response" "no added metadata" (showBytes f.name)) ++
+    (if ctx.spec.bodyLength = some 0 ∧ generated.any (fun f => f.name = ascii "content-length" ∧ f.value = ascii "0") then
+       [violation Req.resp304ContentLength
+         "the server injected Content-Length: 0 on an empty 304 response"
+         "no server-injected Content-Length: 0" "0"]
+     else [])
   let interims : List Violation :=
     interim.flatMap fun i =>
       (match i.line with
@@ -1110,10 +1131,10 @@ def judgeWritten (ctx : ResponseContext) (interim : List Written) (w : Written) 
       (["content-length", "transfer-encoding"].filterMap fun n =>
         if i.has n then some (violation Req.noContentStatus s!"a {i.status} response carries {n}" s!"no {n}" "present")
         else none)
-  -- A refusal, or any response the server writes itself, is no more allowed
-  -- a 1xx before it than a delivery is, when the request is HTTP/1.0.
+  -- No 1xx interim response may be sent to an HTTP/1.0 client, whether the
+  -- server delivered the request or wrote the response itself (RFC 9110 §15.2).
   let interimTo10 : List Violation :=
-    if ctx.own ∧ interim ≠ [] ∧ ctx.request.any (fun q => q.line.major = 49 ∧ q.line.minor = 48) then
+    if interim ≠ [] ∧ ctx.request.any (fun q => q.line.major = 49 ∧ q.line.minor = 48) then
       [violation Req.noInterimTo10 "a 1xx response was sent to an HTTP/1.0 request" "no 1xx response"
         (", ".intercalate (interim.map fun i => toString i.status))]
     else []
@@ -1189,7 +1210,8 @@ def injectionViolations (ctx : ResponseContext) (message head : Bytes) : List Vi
 /-- Every requirement `judgeWritten` can report. -/
 def responseRules : List Requirement :=
   [Req.respSyntax, Req.respVersionConformant, Req.dateOrigin, Req.dateFormat, Req.dateAccurate,
-   Req.respFieldNotRepeated, Req.respNoClWithTe, Req.respChunkedOnce, Req.respCodingFinal,
+   Req.respFieldNotRepeated, Req.noChunkedTo10, Req.http10KeepAliveLength,
+   Req.respNoClWithTe, Req.respChunkedOnce, Req.respCodingFinal,
    Req.respLengthDelimited, Req.respLengthKnown, Req.http10EmptyCl, Req.resp205NoContent, Req.respTeNegotiated,
    Req.compressionCodingParams, Req.resp206ContentRange, Req.resp206Multipart, Req.resp206IfRange, Req.resp416ContentRange,
    Req.errorExplanation, Req.respContentType, Req.resp301Location, Req.resp408Close, Req.traceLoopback,
@@ -1197,7 +1219,8 @@ def responseRules : List Requirement :=
    Req.methodsGetHead, Req.resp431Named, Req.respListNoEmpty, Req.respCommonForm, Req.respHopListed, Req.respHopOnly,
    Req.respRoleElements, Req.upgrade101Header, Req.upgradeIgnored10, Req.upgradeOnlyOffered,
    Req.upgradeExpectContinue, Req.websocketExtensions, Req.rackHeadersHidden, Req.contentTypeNotAdded,
-   Req.respTrailerFields, Req.respTrailerDeclared, Req.resp304NoAddedMetadata, Req.setCookieNotFolded,
+   Req.respTrailerFields, Req.respTrailerDeclared, Req.resp304NoAddedMetadata, Req.resp304ContentLength,
+   Req.setCookieNotFolded,
    Req.websocketSubprotocol, Req.noContentStatus, Req.connectResponse, Req.headNoContent,
    Req.noInterimTo10, Req.secResponseFieldInjection,
    Req.fieldCommentsSyntax, Req.respStatusRange, Req.http10FullMessageFormat,

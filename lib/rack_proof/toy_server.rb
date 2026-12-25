@@ -719,6 +719,10 @@ module RackProof
         end
         # A status that is no status code cannot be written: a 500 instead.
         raise ArgumentError, "invalid status #{status.inspect}" unless status.between?(100, 999) || mutant?("raw-status")
+        if status < 200 && status != 101
+          response_body.close if response_body.respond_to?(:close)
+          raise ArgumentError, "invalid interim status #{status.inspect}"
+        end
 
         persist = persistent?(env, framing)
         # If the application did not read the whole request body and more bytes
@@ -727,7 +731,7 @@ module RackProof
         persist = false if streaming_in && !input.buffered?
         # A refused CONNECT may be followed by tunnel octets (RFC 9931 §8).
         persist = false if env["REQUEST_METHOD"] == "CONNECT" && !status.between?(200, 299) && !mutant?("connect-keep-open")
-        return false if hijack_partially(client, status, headers, response_body)
+        return false if hijack_partially(client, env, status, headers, response_body)
         return false if switch_protocols(client, env, headers, response_body)
 
         client.write(held_hints) unless held_hints.empty?
@@ -774,14 +778,33 @@ module RackProof
 
     # Partial hijack: send the head, then hand the connection to the callable
     # and ignore the body.
-    def hijack_partially(client, status, headers, body)
+    def hijack_partially(client, env, status, headers, body)
       callable = headers["rack.hijack"] or return false
-      lines = headers.reject { |n, _| n.downcase.start_with?("rack.") }.map { |n, v| "#{n}: #{v}\r\n" }.join
+      http10 = env["SERVER_PROTOCOL"] == "HTTP/1.0"
+      offered = env["HTTP_UPGRADE"].to_s.split(",").map(&:strip).reject(&:empty?)
+      if status == 101 && (http10 || offered.empty?)
+        body.close if body.respond_to?(:close)
+        raise ArgumentError, "101 without HTTP/1.1 Upgrade offer"
+      end
+
+      clean = headers.reject { |n, _| n.downcase.start_with?("rack.") }
+                     .reject { |n, v| unwritable_field?(n, v) }
+      clean, = normalize_app_hop_headers(clean, false)
+      clean = clean.reject do |n, v|
+        next false unless n.casecmp?("content-length")
+
+        val = v.is_a?(Array) && v.size == 1 ? v.first : v
+        status == 101 || status == 204 || status == 205 || !(val.is_a?(String) && val.match?(/\A\d+\z/))
+      end
+      clean = clean.reject { |n, _| n.casecmp?("upgrade") } if status == 101
+      lines = clean.flat_map { |n, v| Array(v).map { |val| "#{n}: #{val}\r\n" } }.join
+      date_hdr = clean.keys.any? { |k| k.casecmp?("date") } ? "" : date_line
       @response_started = true
       if status == 101
-        client.write("HTTP/1.1 101 Switching Protocols\r\n#{date_line}#{lines}\r\n")
+        client.write("HTTP/1.1 101 Switching Protocols\r\n#{date_hdr}#{lines}connection: upgrade\r\nupgrade: #{offered.first}\r\n\r\n")
       else
-        client.write("HTTP/1.1 #{status} OK\r\n#{date_line}#{lines}connection: close\r\n\r\n")
+        extra_cl = status == 205 ? "content-length: 0\r\n" : ""
+        client.write("HTTP/1.1 #{status} OK\r\n#{date_hdr}#{lines}#{extra_cl}connection: close\r\n\r\n")
       end
       if mutant?("partial-sends-body")
         body.each { |part| client.write(part) }
@@ -802,8 +825,12 @@ module RackProof
       lines = if mutant?("upgrade-drops-headers")
                 ""
               else
-                headers.reject { |n, _| n.downcase.start_with?("rack.") || %w[connection upgrade].include?(n.downcase) }
-                       .flat_map { |n, v| Array(v).map { |val| "#{n}: #{val}\r\n" } }.join
+                headers.reject do |n, v|
+                  lo = n.downcase
+                  lo.start_with?("rack.") ||
+                    %w[connection upgrade content-length transfer-encoding].include?(lo) ||
+                    unwritable_field?(n, v)
+                end.flat_map { |n, v| Array(v).map { |val| "#{n}: #{val}\r\n" } }.join
               end
       @response_started = true
       client.write("HTTP/1.1 101 Switching Protocols\r\n#{lines}connection: upgrade\r\nupgrade: #{protocol}\r\n\r\n")
@@ -892,6 +919,7 @@ module RackProof
         raise unless mutant?("completes-failed-body")
       end
       client.write("0\r\n\r\n") if chunked
+      :cut_short unless persist
     ensure
       # $! is the failed write, when the client went away.
       response_body.close if response_body.respond_to?(:close) && !(mutant?("abort-no-body-close") && $!)

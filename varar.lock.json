@@ -6,7 +6,7 @@
       "examples": []
     },
     "docs/http/README.md": {
-      "sourceHash": "fnv1a:4c72aa66",
+      "sourceHash": "fnv1a:2464ed90",
       "examples": []
     },
     "docs/http/rfc1945.md": {
@@ -2620,7 +2620,7 @@
       ]
     },
     "docs/scope.md": {
-      "sourceHash": "fnv1a:1f7cb685",
+      "sourceHash": "fnv1a:3cf60a00",
       "examples": [
         {
           "name": "Every imported specification in docs/sources.json has a scope table in this manifest",
