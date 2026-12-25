@@ -3013,8 +3013,8 @@
   ],
   "recommendations": {
     "HTTP-RESPONSE-CONTENT-TYPE": 410,
-    "HTTP-PERSISTENT-CONNECTIONS": 2,
     "HTTP-LINGERING-CLOSE": 3,
+    "HTTP-PERSISTENT-CONNECTIONS": 2,
     "HTTP-1.0-POST-CONTENT-LENGTH": 1,
     "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
     "HTTP-TRANSFER-CODING-UNKNOWN": 1,
@@ -3030,9 +3030,9 @@
       "http10/post-body-without-content-length"
     ],
     "HTTP-LINGERING-CLOSE": [
+      "connection/close-duplicate-sequential",
       "connection/error-with-unread-octets",
-      "generated/20261202/31",
-      "generated/20261202/110"
+      "generated/20261202/548"
     ],
     "HTTP-PERSISTENT-CONNECTIONS": [
       "connection/rejected-then-get",
