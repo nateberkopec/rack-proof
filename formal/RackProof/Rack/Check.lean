@@ -110,6 +110,7 @@ structure ParsedResponse where
   status : Option Nat := none
   headers : List (Bytes × Bytes) := []
   body : Bytes := []
+  bodyStart : Nat := 0
   interim : List ParsedInterim := []
   complete : Bool := false
   malformed : Option String := none
@@ -246,7 +247,8 @@ def frameResponse (raw : Bytes) (bodyStart : Nat) (version : Bytes) (status : Na
     (hk : HeadKind) (closed : Bool) : ParsedResponse × Nat :=
   let mkResp (body : Bytes) (complete : Bool) (atPos : Nat) : ParsedResponse × Nat :=
     ({ version := some version, status := some status, headers := headers, body := body,
-       interim := interim, complete := complete, malformed := none }, min atPos raw.length)
+       bodyStart := bodyStart, interim := interim, complete := complete, malformed := none },
+     min atPos raw.length)
   let mkMalformed (what : String) : ParsedResponse × Nat :=
     ({ interim := interim, complete := false, malformed := some what }, raw.length)
   let teValues := (headers.filter fun (n, _) => n.map lower = ascii "transfer-encoding").map (·.2)
@@ -835,8 +837,12 @@ private def checkCutShortRaises (tx : Transcript) (spec : ResponseSpec) (appBody
                 message := "the content is not the start of what the body produced before it raised"
                 expected := quoteOctets produced, observed := quoteOctets resp.body }]
       let delimited := resp.hasHeader (ascii "transfer-encoding") || resp.hasHeader (ascii "content-length")
+      let appDeclaredCl := spec.headers.any (·.1 = ascii "content-length")
+      let canCompleteBeforeRaise :=
+        appDeclaredCl && !resp.hasHeader (ascii "transfer-encoding") &&
+        ((resp.headerValues (ascii "content-length")).head?.bind decimal?).any (· ≤ produced.length)
       let compF :=
-        if resp.complete && delimited then
+        if resp.complete && delimited && !canCompleteBeforeRaise then
           [{ requirement := req
              message := "the response was completed although the body raised an exception"
              expected := "a response left incomplete, then the connection closed"
@@ -919,10 +925,7 @@ private def checkResponseFindings (tx : Transcript) (req : Request) (headLen : N
                (spec.bodyKind = .websocketEcho || spec.bodyKind = .hijackPartialEcho) &&
                appBodyOpt.any (!·.isEmpty) then
               let expectedFrame := appBodyOpt.getD []
-              let tunnelOctets :=
-                match findSublistFrom tx.raw [13, 10, 13, 10] respStart with
-                | some he => tx.raw.drop (he + 4)
-                | none => []
+              let tunnelOctets := tx.raw.drop resp.bodyStart
               if tunnelOctets = expectedFrame then []
               else [{ requirement := expect.contentRequirement
                       message :=
@@ -935,10 +938,7 @@ private def checkResponseFindings (tx : Transcript) (req : Request) (headLen : N
           let upgradeRaisesF :=
             if contentEq expect.content .tunnel && spec.bodyKind = .protocolUpgradeRaises then
               let produced := appBodyOpt.getD []
-              let tunnelOctets :=
-                match findSublistFrom tx.raw [13, 10, 13, 10] respStart with
-                | some he => tx.raw.drop (he + 4)
-                | none => []
+              let tunnelOctets := tx.raw.drop resp.bodyStart
               if tunnelOctets.isPrefixOf produced then []
               else [{ requirement := Req.secBodyErrorNotCompleted
                       message := "unexpected octets followed 101 Switching Protocols after the upgrade body raised"
@@ -979,10 +979,7 @@ private def checkResponseFindings (tx : Transcript) (req : Request) (headLen : N
           let noneContentF :=
             if contentEq expect.content .none then
               if st = Status.switchingProtocols then
-                let extra :=
-                  match findSublistFrom tx.raw [13, 10, 13, 10] respStart with
-                  | some he => tx.raw.drop (he + 4)
-                  | none => []
+                let extra := tx.raw.drop resp.bodyStart
                 if !extra.isEmpty then
                   [{ requirement := expect.contentRequirement
                      message := "the response carries content"

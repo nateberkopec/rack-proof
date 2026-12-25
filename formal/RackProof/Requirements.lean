@@ -495,6 +495,12 @@ def http10Close : Requirement :=
        Quote.mk "RFC 2119" "5" "In the same vein an implementation which does include a particular option MUST be prepared to interoperate with another implementation which does not include the option (except, of course, for the feature the option provides.)"],
     text := "An HTTP/1.0 request without the keep-alive connection option ends the connection: the server closes it after the response and delivers no further request from it." }
 
+def http10KeepAliveLength : Requirement :=
+  { id := "HTTP-1.0-KEEP-ALIVE-LENGTH", category := .http, level := .must,
+    quotes :=
+      [Quote.mk "RFC 9112" "9.3" "In order to remain persistent, all messages on a connection need to have a self-defined message length (i.e., one not defined by closure of the connection), as described in Section 6."],
+    text := "A close-delimited HTTP/1.0 response without a self-defined message length (Content-Length) does not carry the keep-alive connection option." }
+
 def teCloseAfter : Requirement :=
   { id := "HTTP-TRANSFER-ENCODING-CLOSE", category := .http, level := .must,
     quotes :=
@@ -1704,6 +1710,7 @@ def all : List Requirement :=
    connectionClose,
    connectionCloseAnnounced,
    http10Close,
+   http10KeepAliveLength,
    teCloseAfter,
    framingErrorClose,
    pipelineOrder,

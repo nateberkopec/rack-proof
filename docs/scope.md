@@ -235,7 +235,7 @@ The scope of "docs/http/rfc9112.md" is:
 | 9. Connection Management | out-of-scope | — | HTTP/1.1 connection management overview; normative rules in §9.3, §9.5, and §9.6 |
 | 9.1. Establishment | out-of-scope | — | Informative transport-independence note (TCP connection establishment is outside HTTP/1.1) |
 | 9.2. Associating a Response to a Request | out-of-scope | — | Client-side response-to-request correlation |
-| 9.3. Persistence | in-scope | `HTTP-1.0-CLOSE`, `HTTP-NON-PERSISTENT-CLOSE`, `HTTP-PERSISTENT-CONNECTIONS`, `HTTP-READ-BODY-OR-CLOSE` | — |
+| 9.3. Persistence | in-scope | `HTTP-1.0-CLOSE`, `HTTP-1.0-KEEP-ALIVE-LENGTH`, `HTTP-NON-PERSISTENT-CLOSE`, `HTTP-PERSISTENT-CONNECTIONS`, `HTTP-READ-BODY-OR-CLOSE` | — |
 | 9.3.1. Retrying Requests | out-of-scope | — | Client-only request retry behavior |
 | 9.3.2. Pipelining | in-scope | `HTTP-PIPELINE-ORDER` | — |
 | 9.4. Concurrency | out-of-scope | — | Client connection concurrency and pooling guidance (server connection isolation covered by `SEC-CONNECTION-ISOLATION`) |

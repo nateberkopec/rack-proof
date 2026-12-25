@@ -178,12 +178,33 @@ module RackProof
       early_hints
     ].freeze
 
-    # Framing-sensitive statuses and header combinations for the adversarial
-    # application-response matrix (issue #58). Every generated scenario pairs
-    # the adversarial response with a keep-alive follow-up request so framing
-    # desyncs and missing connection closes are observed.
-    ADVERSARIAL_RESPONSE_STATUSES = [101, 200, 204, 205, 304].freeze
+    # Axes for the deterministic pairwise application-response framing matrix
+    # (issues #58 and #137). Keep-alive cells pair the response with a
+    # follow-up request on the same connection so framing desyncs and missing
+    # connection closes are observed.
+    ADVERSARIAL_RESPONSE_PROTOCOLS = %i[
+      http10_close
+      http10_keepalive
+      http11_keepalive
+      http11_close
+    ].freeze
+    ADVERSARIAL_RESPONSE_STATUSES = [100, 101, 200, 204, 205, 304, 500].freeze
+    ADVERSARIAL_RESPONSE_METHODS = %w[GET HEAD].freeze
+    ADVERSARIAL_RESPONSE_BODY_KINDS = %i[
+      array_empty
+      array_nonempty
+      enumerable
+      enumerable_no_close
+      to_path
+      streaming
+      hijack_partial
+      protocol_upgrade
+      each_raises
+      call_raises
+      close_raises
+    ].freeze
     ADVERSARIAL_RESPONSE_FRAMING = %i[
+      none
       cl_valid
       cl_mismatch_short
       cl_mismatch_long
@@ -194,18 +215,148 @@ module RackProof
       te_empty
       te_then_cl
       cl_then_te
+      conn_close
+      conn_keep_alive
+      date_valid
+      early_hints
+      early_hints_array
     ].freeze
 
-    # Deterministic Cartesian product of framing-sensitive statuses and
-    # adversarial framing headers, each paired with a keep-alive follow-up.
+    ADVERSARIAL_RESPONSE_AXES = [
+      ADVERSARIAL_RESPONSE_PROTOCOLS,
+      ADVERSARIAL_RESPONSE_STATUSES,
+      ADVERSARIAL_RESPONSE_METHODS,
+      ADVERSARIAL_RESPONSE_BODY_KINDS,
+      ADVERSARIAL_RESPONSE_FRAMING
+    ].freeze
+
+    # High-value multi-way anchor rows seeded into the pairwise covering array.
+    # Each has a distinct (body_kind, framing) pair so seeding preserves the
+    # 176-row size while guaranteeing critical 3+-way framing interactions
+    # (HTTP/1.0 keep-alive with unknown length, empty 304, HTTP/1.0 early hints,
+    # mid-stream raises on keep-alive, TE+CL ordering, and 101/100 edge cases).
+    ADVERSARIAL_RESPONSE_SEEDS = [
+      [:http10_keepalive, 200, "GET", :streaming, :none],
+      [:http10_keepalive, 200, "GET", :streaming, :conn_keep_alive],
+      [:http10_keepalive, 200, "GET", :enumerable, :none],
+      [:http11_keepalive, 304, "GET", :array_empty, :none],
+      [:http10_close, 200, "GET", :array_nonempty, :early_hints_array],
+      [:http11_keepalive, 200, "GET", :each_raises, :none],
+      [:http11_keepalive, 200, "GET", :call_raises, :none],
+      [:http11_keepalive, 200, "GET", :array_nonempty, :te_then_cl],
+      [:http11_keepalive, 200, "GET", :array_nonempty, :cl_then_te],
+      [:http11_keepalive, 101, "GET", :hijack_partial, :none],
+      [:http11_keepalive, 101, "GET", :protocol_upgrade, :none],
+      [:http11_keepalive, 100, "GET", :array_empty, :cl_valid]
+    ].freeze
+
+    # Deterministic 2-way (pairwise) covering array over +domains+ using IPOG
+    # (In-Parameter-Order-General). Every pair of values across every pair of
+    # domains appears in at least one returned tuple. Optional +seeds+ are
+    # locked in first so targeted higher-way interactions stay guaranteed.
+    def self.pairwise_cover(domains, seeds: [])
+      return [[]] if domains.empty?
+      return domains[0].map { |v| [v] } if domains.size == 1
+
+      order = domains.each_index.sort_by { |i| [-domains[i].size, i] }
+      ordered = order.map { |i| domains[i] }
+      ordered_seeds = seeds.map { |s| order.map { |i| s[i] } }.uniq
+      seeded_pairs = {}
+      rows = []
+      ordered_seeds.each do |seed|
+        pair = [seed[0], seed[1]]
+        seeded_pairs[pair] = true
+        rows << pair
+      end
+      ordered[0].product(ordered[1]).each do |pair|
+        rows << pair unless seeded_pairs[pair]
+      end
+
+      (2...ordered.size).each do |k|
+        dom = ordered[k]
+        uncovered = {}
+        (0...k).each do |j|
+          ordered[j].each { |vj| dom.each { |vk| uncovered[[j, vj, vk]] = true } }
+        end
+
+        # Horizontal growth: lock seed columns first, then extend remaining
+        # rows greedily, rotating ties for balanced column distribution.
+        rows.each_with_index do |row, r_idx|
+          if r_idx < ordered_seeds.size
+            vk = ordered_seeds[r_idx][k]
+            row << vk
+            (0...k).each { |j| uncovered.delete([j, row[j], vk]) }
+            next
+          end
+          best_v = nil
+          best_gain = -1
+          dom.size.times do |offset|
+            vk = dom[(r_idx + offset) % dom.size]
+            gain = 0
+            (0...k).each { |j| gain += 1 if uncovered[[j, row[j], vk]] }
+            if gain > best_gain
+              best_gain = gain
+              best_v = vk
+            end
+          end
+          row << best_v
+          (0...k).each { |j| uncovered.delete([j, row[j], best_v]) }
+        end
+
+        # Vertical growth: add rows for any pairs still uncovered.
+        next if uncovered.empty?
+
+        extra = []
+        until uncovered.empty?
+          (j, vj, vk), = uncovered.first
+          placed = false
+          extra.each do |erow|
+            next unless erow[k] == vk && (erow[j].nil? || erow[j] == vj)
+
+            erow[j] = vj
+            placed = true
+            (0...k).each { |c| uncovered.delete([c, erow[c], vk]) unless erow[c].nil? }
+            break
+          end
+          next if placed
+
+          erow = Array.new(k + 1)
+          erow[j] = vj
+          erow[k] = vk
+          extra << erow
+          uncovered.delete([j, vj, vk])
+        end
+        extra.each do |erow|
+          (0...k).each { |c| erow[c] = ordered[c][0] if erow[c].nil? }
+          rows << erow
+        end
+      end
+
+      rows.map do |row|
+        out = Array.new(domains.size)
+        order.each_with_index { |orig_i, pos| out[orig_i] = row[pos] }
+        out
+      end
+    end
+
+    # Deterministic pairwise covering matrix across protocol & connection,
+    # status codes, HTTP methods, Rack body kinds, and app-supplied headers
+    # & early hints. Keep-alive cells pair with a follow-up request.
     def self.adversarial_response_matrix
       generator = new(seed: 0)
-      ADVERSARIAL_RESPONSE_STATUSES.flat_map do |status|
-        ADVERSARIAL_RESPONSE_FRAMING.map do |framing|
-          id = "generated/adversarial-response/#{status}/#{framing}"
-          generator.build_adversarial_response_scenario(id, status: status, framing: framing, offer_upgrade: true,
-                                                        splits: [])
-        end
+      pairwise_cover(ADVERSARIAL_RESPONSE_AXES, seeds: ADVERSARIAL_RESPONSE_SEEDS).map do |protocol, status, method, body_kind, framing|
+        id = "generated/adversarial-response/#{protocol}/#{status}/#{method}/#{body_kind}/#{framing}"
+        generator.build_adversarial_response_scenario(
+          id,
+          protocol: protocol,
+          status: status,
+          method: method,
+          body_kind: body_kind,
+          framing: framing,
+          offer_upgrade: status == 101 || body_kind == :protocol_upgrade,
+          splits: [],
+          clean_wire: true
+        )
       end
     end
 
@@ -317,61 +468,125 @@ module RackProof
       "#{[request[:method], request[:target], request[:version]].join(" ")}\r\n#{lines.map { |l| "#{l}\r\n" }.join}\r\n".b + request[:body]
     end
 
-    # Build one adversarial app-response framing scenario crossing +status+
-    # and +framing+ headers, paired with a keep-alive follow-up GET.
-    def build_adversarial_response_scenario(id, status:, framing:, offer_upgrade: true, splits: nil)
-      first_method = status == 204 ? "DELETE" : "GET"
+    # Build one adversarial app-response framing scenario across protocol &
+    # connection, status, method, Rack body kind, and app-supplied headers /
+    # early hints. Keep-alive protocols pair with a follow-up GET on the same
+    # connection so framing desyncs and missing closes are observed.
+    def build_adversarial_response_scenario(id, status:, framing:, protocol: :http11_keepalive, method: "GET",
+                                            body_kind: :array_nonempty, offer_upgrade: nil, splits: nil,
+                                            clean_wire: false)
+      version = protocol.to_s.start_with?("http10") ? "HTTP/1.0" : "HTTP/1.1"
+      keepalive = protocol.to_s.end_with?("keepalive")
+      offer_upgrade = (status == 101 || body_kind == :protocol_upgrade) if offer_upgrade.nil?
+
       first_fields = [["Host", "example.com"]]
       first_fields << ["If-None-Match", "\"v1\""] if status == 304
-      if status == 101 && offer_upgrade
-        first_fields << %w[Connection upgrade]
-        first_fields << %w[Upgrade custom]
-      end
-      first_req = render({ method: first_method, target: "/first", version: "HTTP/1.1", fields: first_fields, body: "".b })
-      followup_req = render({ method: "GET", target: "/after", version: "HTTP/1.1",
-                              fields: [["Host", "example.com"]], body: "".b })
+      conn_tokens = []
+      conn_tokens << "keep-alive" if protocol == :http10_keepalive
+      conn_tokens << "close" if protocol == :http11_close
+      conn_tokens << "upgrade" if offer_upgrade
+      first_fields << ["Connection", conn_tokens.join(", ")] unless conn_tokens.empty?
+      first_fields << ["Upgrade", "custom"] if offer_upgrade
 
-      framing_headers = adversarial_framing_headers(framing)
+      renderer = clean_wire ? method(:render_clean) : method(:render)
+      first_req = renderer.call({ method: method, target: "/first", version: version, fields: first_fields, body: "".b })
+
+      raw_body =
+        case body_kind
+        when :array_empty, :protocol_upgrade then ""
+        when :hijack_partial
+          # Partial hijack hands the raw socket to the application; avoid
+          # writing app-side bytes on responses where HTTP forbids content.
+          (method == "HEAD" || [204, 205, 304].include?(status)) ? "" : "hello"
+        else "hello"
+        end
+      actual_body_kind =
+        case body_kind
+        when :array_empty, :array_nonempty, :protocol_upgrade then "array"
+        else body_kind.to_s
+        end
+      protocol_opt = body_kind == :protocol_upgrade ? "custom" : nil
+
       base_headers = case status
-                     when 200 then [["content-type", "text/plain"]]
+                     when 200, 500 then [["content-type", "text/plain"]]
                      when 304 then [["etag", "\"v1\""]]
                      when 101 then offer_upgrade ? [%w[connection upgrade], %w[upgrade custom]] : []
                      else []
                      end
-      first_resp = Response.new(status: status, headers: base_headers + framing_headers, body: "hello")
-      followup_resp = Response.new(status: 200, headers: [["content-type", "text/plain"]], body: "after")
-      description = "generated adversarial app-response framing: status=#{status} framing=#{framing}"
-      if splits
-        input = (first_req + followup_req).b
-        Scenario.new(id: id, input: input, splits: splits, respond: [first_resp, followup_resp],
-                     description: description)
+      framing_headers, early_hints = adversarial_framing_headers(framing, body_bytesize: raw_body.bytesize)
+      first_resp = Response.new(
+        status: status,
+        headers: base_headers + framing_headers,
+        body: raw_body,
+        body_kind: actual_body_kind,
+        protocol: protocol_opt,
+        early_hints: early_hints
+      )
+      description = "generated adversarial app-response framing: protocol=#{protocol} status=#{status} " \
+                    "method=#{method} body_kind=#{body_kind} framing=#{framing}"
+      if keepalive
+        followup_req = renderer.call({ method: "GET", target: "/after", version: version,
+                                       fields: [["Host", "example.com"]], body: "".b })
+        followup_resp = Response.new(status: 200, headers: [["content-type", "text/plain"]], body: "after")
+        if splits
+          input = (first_req + followup_req).b
+          Scenario.new(id: id, input: input, splits: splits, respond: [first_resp, followup_resp],
+                       description: description)
+        else
+          pipelined_scenario(id, [first_req, followup_req], respond: [first_resp, followup_resp],
+                             description: description)
+        end
       else
-        pipelined_scenario(id, [first_req, followup_req], respond: [first_resp, followup_resp],
-                           description: description)
+        Scenario.new(id: id, input: first_req.b, splits: splits || splits(first_req.b), respond: first_resp,
+                     description: description)
       end
     end
 
     private
 
-    def adversarial_response_framing_scenario(id)
-      status = ADVERSARIAL_RESPONSE_STATUSES.sample(random: @random)
-      framing = ADVERSARIAL_RESPONSE_FRAMING.sample(random: @random)
-      offer_upgrade = status == 101 ? (@random.rand < 0.7) : false
-      build_adversarial_response_scenario(id, status: status, framing: framing, offer_upgrade: offer_upgrade)
+    def render_clean(request)
+      line = [request[:method], request[:target], request[:version]].compact.join(" ")
+      fields = request[:fields].map { |name, v| "#{name}: #{v}\r\n" }.join
+      "#{line}\r\n#{fields}\r\n".b + request[:body]
     end
 
-    def adversarial_framing_headers(framing)
+    def adversarial_response_framing_scenario(id)
+      protocol = ADVERSARIAL_RESPONSE_PROTOCOLS.sample(random: @random)
+      status = ADVERSARIAL_RESPONSE_STATUSES.sample(random: @random)
+      method = ADVERSARIAL_RESPONSE_METHODS.sample(random: @random)
+      body_kind = ADVERSARIAL_RESPONSE_BODY_KINDS.sample(random: @random)
+      framing = ADVERSARIAL_RESPONSE_FRAMING.sample(random: @random)
+      offer_upgrade = if body_kind == :protocol_upgrade
+                        true
+                      elsif status == 101
+                        @random.rand < 0.7
+                      else
+                        false
+                      end
+      build_adversarial_response_scenario(id, protocol: protocol, status: status, method: method,
+                                          body_kind: body_kind, framing: framing, offer_upgrade: offer_upgrade)
+    end
+
+    def adversarial_framing_headers(framing, body_bytesize: 5)
+      len = body_bytesize.to_s
       case framing
-      when :cl_valid then [%w[content-length 5]]
-      when :cl_mismatch_short then [%w[content-length 2]]
-      when :cl_mismatch_long then [%w[content-length 10]]
-      when :cl_malformed then [%w[content-length 2abc]]
-      when :cl_array_single then [["content-length", ["5"]]]
-      when :te_chunked then [%w[transfer-encoding chunked]]
-      when :te_gzip then [%w[transfer-encoding gzip]]
-      when :te_empty then [["transfer-encoding", ""]]
-      when :te_then_cl then [%w[transfer-encoding chunked], %w[content-length 5]]
-      when :cl_then_te then [%w[content-length 5], %w[transfer-encoding chunked]]
+      when :none then [[], nil]
+      when :cl_valid then [[["content-length", len]], nil]
+      when :cl_mismatch_short then [[%w[content-length 2]], nil]
+      when :cl_mismatch_long then [[%w[content-length 10]], nil]
+      when :cl_malformed then [[%w[content-length 2abc]], nil]
+      when :cl_array_single then [[["content-length", [len]]], nil]
+      when :te_chunked then [[%w[transfer-encoding chunked]], nil]
+      when :te_gzip then [[%w[transfer-encoding gzip]], nil]
+      when :te_empty then [[["transfer-encoding", ""]], nil]
+      when :te_then_cl then [[%w[transfer-encoding chunked], ["content-length", len]], nil]
+      when :cl_then_te then [[["content-length", len], %w[transfer-encoding chunked]], nil]
+      when :conn_close then [[%w[connection close]], nil]
+      when :conn_keep_alive then [[%w[connection keep-alive]], nil]
+      when :date_valid then [[["date", "Wed, 21 Oct 2015 07:28:00 GMT"]], nil]
+      when :early_hints then [[], [[["link", "</style.css>; rel=preload; as=style"]]]]
+      when :early_hints_array
+        [[], [[["link", ["</a.css>; rel=preload; as=style", "</b.js>; rel=preload; as=script"]]]]]
       else raise ArgumentError, "unknown framing variant: #{framing.inspect}"
       end
     end

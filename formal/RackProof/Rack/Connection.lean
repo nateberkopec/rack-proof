@@ -181,12 +181,16 @@ def responseFor (spec : ResponseSpec) (req : Request) (after : After) : Response
        [(ascii "content-length", Req.noContentStatus), (ascii "transfer-encoding", Req.noContentStatus)]
      else [])
   -- A field that cannot be written, is forbidden on this response, is a
-  -- malformed Content-Length, or is a Content-Length on 205 or 304 is not
-  -- expected: a server leaves it out or replaces it (RFC 9110 §15.4.5 only
-  -- mandates Content-Location, Date, ETag, Vary, Cache-Control, and Expires
-  -- on 304, and advises against other representation metadata).
+  -- malformed Content-Length, is a Content-Length alongside Transfer-Encoding,
+  -- or is a Content-Length on 205 or 304 is not expected: a server leaves it
+  -- out or replaces it (RFC 9110 §15.4.5 only mandates Content-Location, Date,
+  -- ETag, Vary, Cache-Control, and Expires on 304, and advises against other
+  -- representation metadata).
+  let hasAppTe := spec.headers.any (·.1 = ascii "transfer-encoding")
   let kept := spec.headers.filter fun f =>
     ¬ removable spec f.1 ∧ ¬ invalidField f ∧ ¬ invalidContentLength f ∧
+      ¬ (hasAppTe && f.1 == ascii "content-length") ∧
+      ¬ (isHead && spec.lengthMismatch.isSome && f.1 == ascii "content-length") ∧
       ¬ ((spec.status == Status.resetContent || spec.status == Status.notModified) && f.1 == ascii "content-length") ∧
       ¬ forbidden.any (·.1 = f.1)
   let joinable := ((kept.map (·.1)).eraseDups).filter fun n =>
@@ -205,7 +209,9 @@ def responseFor (spec : ResponseSpec) (req : Request) (after : After) : Response
     earlyHints := hints
     earlyHintsRequirement := if hints ≠ [] then some Req.earlyHintsPayload else none
     forbidden := forbidden
-    lengthOfApplicationBody := if isHead then some Req.headContentLength else none
+    lengthOfApplicationBody :=
+      if isHead ∧ ¬ isNoContentStatus spec.status ∧ spec.status ≠ Status.resetContent ∧
+          spec.lengthMismatch.isNone then some Req.headContentLength else none
     headersRequirement :=
       if spec.status = Status.notModified then Req.resp304Fields
       else if spec.status = Status.partialContent then Req.resp206Fields
@@ -253,11 +259,13 @@ def bodyFacts (spec : ResponseSpec) (req : Request) : List EnvExpect :=
   let closed : EnvExpect := ⟨"body.calls", [], Req.bodyClosed, .required, some "close"⟩
   let notAfterClose := calls Req.bodyNotConsumedAfterClose "\\A(?!.*close.*(?:each|call))"
   let tunnel := req.line.method = ascii "CONNECT" ∧ Status.successMin ≤ spec.status ∧ spec.status < Status.redirectMin
-  let noContent := req.line.method = ascii "HEAD" ∨ isNoContentStatus spec.status ∨ tunnel
-  let eachCalls := if noContent then "\\A(?:each,)?close(?:,close)*\\z" else "\\Aeach(?:,close)+\\z"
-  let eachNoCloseCalls := if noContent then "\\A(?:each)?\\z" else "\\Aeach\\z"
-  let streamNoCloseCalls := if noContent then "\\A(?!.*call.*call)" else "\\Acall(?:,close)*\\z"
-  let streamCalls := if noContent then "\\A(?:call,)?close(?:,close)*\\z" else "\\Acall(?:,close)+\\z"
+  let noContent := req.line.method = ascii "HEAD" ∨ isNoContentStatus spec.status ∨
+    spec.status = Status.resetContent ∨ tunnel
+  let maySkipBody := noContent ∨ spec.invalidContentLengths ≠ [] ∨ spec.invalidFields ≠ []
+  let eachCalls := if maySkipBody then "\\A(?:each,)?close(?:,close)*\\z" else "\\Aeach(?:,close)+\\z"
+  let eachNoCloseCalls := if maySkipBody then "\\A(?:each)?\\z" else "\\Aeach\\z"
+  let streamNoCloseCalls := if maySkipBody then "\\A(?!.*call.*call)" else "\\Acall(?:,close)*\\z"
+  let streamCalls := if maySkipBody then "\\A(?:call,)?close(?:,close)*\\z" else "\\Acall(?:,close)+\\z"
   (match spec.bodyKind with
    | .enumerable | .gated | .echoInput => [closed, calls Req.bodyEachOnce eachCalls, notAfterClose]
    | .enumerableNoClose | .echoInputNoClose => [calls Req.bodyEachOnce eachNoCloseCalls]
@@ -377,12 +385,13 @@ the response carries no content of the application's. -/
 def lengthMismatched (spec : ResponseSpec) (r : Request) (n : Nat) (base : Accept) : Option Outcome :=
   match spec.lengthMismatch with
   | some (declared, actual) =>
-    if r.line.method = ascii "CONNECT" ∨ r.line.method = ascii "HEAD" ∨ spec.raiseError ∨
+    if r.line.method = ascii "HEAD" ∨ r.line.method = ascii "CONNECT" ∨ spec.raiseError ∨
         isNoContentStatus spec.status ∨ spec.status = Status.resetContent ∨ spec.protocol.isSome ∨
         spec.bodyKind = .hijackFull ∨ spec.bodyKind = .hijackFullRaises ∨
         spec.bodyKind = .hijackPartial ∨ spec.bodyKind = .hijackPartialNil ∨
         spec.bodyKind = .hijackPartialRaises ∨ spec.bodyKind = .hijackFullEcho ∨
-        spec.bodyKind = .hijackPartialEcho ∨ spec.bodyKind = .earlyHintsRaises then none
+        spec.bodyKind = .hijackPartialEcho ∨ spec.bodyKind = .earlyHintsRaises ∨
+        spec.bodyKind = .eachRaises ∨ spec.bodyKind = .callRaises then none
     else
       let rule := Req.secResponseLengthMismatch
       let withoutLength := base.response.headers.filter (·.1 ≠ ascii "content-length")
@@ -396,6 +405,8 @@ def lengthMismatched (spec : ResponseSpec) (r : Request) (n : Nat) (base : Accep
           multiHeaderRequirement := none
           earlyHints := []
           earlyHintsRequirement := none
+          forbidden := []
+          lengthOfApplicationBody := none
           expectContinue := none
           expectContinueCloseAnnounced := none }
         responseRequirement := rule }
@@ -454,6 +465,30 @@ def refusedResponse (r : Requirement) (a : Accept) : Accept :=
     responseRequirement := r
     facts := a.facts.filter (·.key ≠ "response_finished.error") }
 
+/-- Whether a body kind performs a full connection hijack (taking over the raw
+socket before the server writes any HTTP status line). -/
+def BodyKind.isFullHijack : BodyKind → Bool
+  | .hijackFull | .hijackFullRaises | .hijackFullEcho => true
+  | _ => false
+
+/-- An informational 1xx status other than 101 (Switching Protocols): cannot
+stand alone as a final HTTP response (RFC 9110 §15, §15.2). -/
+def isNonFinal1xx (s : Nat) : Bool :=
+  Status.infoMin ≤ s && s < Status.successMin && s != Status.switchingProtocols
+
+/-- Outcome when the application returns 101 (Switching Protocols) without a
+protocol upgrade or partial hijack. On HTTP/1.1 with an Upgrade offer the
+server may refuse with 5xx or emit 101 and stop; on HTTP/1.0 or with no
+Upgrade offer the server must refuse with 5xx. -/
+def switchingOutcome (r : Request) (n : Nat) (base : Accept) (offered : List Bytes) : Outcome :=
+  if r.line.minor = 49 ∧ offered ≠ [] then
+    .choice Req.noContentStatus "the application returns 101 (Switching Protocols) without hijacking or rack.protocol"
+      [.accept r n (refusedResponse Req.noContentStatus base),
+       .accept r n { base with after := .stop Req.noContentStatus }]
+  else
+    let req := if r.line.minor = 48 then Req.upgradeIgnored10 else Req.upgradeOnlyOffered
+    .accept r n (refusedResponse req base)
+
 /-- What a server may do with a response of the application's that cannot be
 written. An invalid status is answered with a 5xx; an invalid field is
 answered with a 5xx, or the response is delivered without the field as given
@@ -474,6 +509,213 @@ def writable (spec : ResponseSpec) (r : Request) (n : Nat) (a : Accept) : Outcom
     .choice Req.respSyntax "the application returns a Content-Length that is not a decimal number"
       [.accept r n a, .accept r n (refusedResponse Req.respSyntax a)]
   else .accept r n a
+
+/-- Outcome of delivering a response once `base` is constructed and
+`lengthMismatched` did not short-circuit. -/
+def respondBody (spec : ResponseSpec) (r : Request) (n : Nat) (base : Accept) : Outcome :=
+  let fact (key value : String) (req : Requirement) : EnvExpect := ⟨key, [[ascii value]], req, .required, none⟩
+  if ¬ spec.raiseError ∧ isNonFinal1xx spec.status ∧ ¬ spec.bodyKind.isFullHijack then
+    let req := if r.line.minor = 48 then Req.noInterimTo10 else Req.respStatusRange
+    .accept r n (refusedResponse req base)
+  else
+  let offered := (upgradeProtocols r.fields).map (·.map lower)
+  -- The body raises once it has produced its content. A server that has
+  -- not sent the head yet answers 5xx. One that has cannot take the head
+  -- back: it leaves the response incomplete and closes, so that the client
+  -- can tell the response failed (RFC 9112 §6.3). To an HTTP/1.0 request,
+  -- or wherever else the content is delimited by the close alone, the
+  -- start of the content followed by the close is all a server can do.
+  let failed : Accept := { base with
+    response := { responseFor spec r base.after with
+      status := Status.internalServerError
+      content := .serverError
+      contentRequirement := Req.secBodyErrorNotCompleted
+      -- The error response is the server's own, with its own length.
+      lengthOfApplicationBody := none
+      forbidden := []
+      headers := []
+      joinableHeaders := []
+      multiHeaderRequirement := none
+      earlyHints := []
+      earlyHintsRequirement := none }
+    responseRequirement := Req.secBodyErrorNotCompleted }
+  match spec.bodyKind, spec.protocol with
+  | .eachRaises, _ | .callRaises, _ =>
+    if spec.raiseError then .accept r n base
+    else if spec.status = Status.switchingProtocols then
+      switchingOutcome r n base offered
+    else
+      .choice Req.secBodyErrorNotCompleted "the application's body raises an exception"
+        [.accept r n (afterHead base), .accept r n failed]
+  | .closeRaises, _ =>
+    if spec.raiseError then .accept r n base
+    else if spec.status = Status.switchingProtocols then
+      switchingOutcome r n base offered
+    else
+      .choice Req.secBodyErrorNotCompleted "the application's body raises in close after the response is sent"
+        [.accept r n base,
+         .accept r n { base with after := match base.after with
+           | .next _ => .close Req.secBodyErrorNotCompleted
+           | other => other },
+         .accept r n failed]
+  | .toPathRaises, _ =>
+    if spec.raiseError then .accept r n base
+    else
+      let setErr (v : String) (req : Requirement) (a : Accept) : Accept :=
+        { a with facts := a.facts.map fun e =>
+            if e.key = "response_finished.error" then
+              { e with permitted := [[ascii v]], requirement := req }
+            else e }
+      .choice Req.secBodyErrorNotCompleted "the application's body raises in to_path"
+        [.accept r n (setErr "exception,exception" Req.responseFinishedError failed),
+         .accept r n (setErr "exception,exception" Req.responseFinishedError (afterHead base)),
+         .accept r n (setErr "nil,nil" Req.responseFinished base)]
+  | .earlyHintsRaises, _ =>
+    if spec.raiseError then .accept r n base
+    else
+      .choice Req.secBodyErrorNotCompleted "the application raises after calling rack.early_hints"
+        [.accept r n failed,
+         .accept r n (afterHead base)]
+  | .responseFinishedRaises, _ =>
+    if spec.raiseError then .accept r n base
+    else
+      .choice Req.secBodyErrorNotCompleted "a rack.response_finished callback raises after the response is sent"
+        [.accept r n base,
+         .accept r n { base with after := match base.after with
+           | .next _ => .close Req.secBodyErrorNotCompleted
+           | other => other }]
+  | .hijackFull, _ =>
+    -- Hijacking is optional: a server that does not offer it serves the
+    -- application's fallback response.
+    .choice Req.fullHijack "the application hijacks the connection"
+      [.accept r n { base with
+         facts := base.facts ++ [fact "hijack" "full" Req.fullHijack, fact "hijack.io" "true" Req.fullHijack]
+         response := { base.response with content := .verbatim, contentRequirement := Req.fullHijack }
+         responseRequirement := Req.fullHijack
+         after := .stop Req.fullHijack },
+       .accept r n { base with facts := base.facts ++ [fact "hijack" "unsupported" Req.fullHijack] }]
+  | .hijackFullRaises, _ =>
+    -- Full hijack followed by the application raising: once hijacked, the server
+    -- must write nothing of its own (no trailing 500) on the connection.
+    -- A server that does not offer hijack handles the raised exception with 5xx.
+    .choice Req.fullHijack "the application hijacks the connection and then raises"
+      [.accept r n { base with
+         facts := base.facts ++ [fact "hijack" "full" Req.fullHijack, fact "hijack.io" "true" Req.fullHijack]
+         response := { base.response with content := .verbatim, contentRequirement := Req.fullHijack }
+         responseRequirement := Req.fullHijack
+         after := .stop Req.fullHijack },
+       .accept r n { failed with facts := failed.facts ++ [fact "hijack" "unsupported" Req.fullHijack] }]
+  | .hijackPartial, _ | .hijackPartialNil, _ =>
+    if ¬ spec.raiseError ∧ spec.status = Status.switchingProtocols then
+      if r.line.minor = 49 ∧ offered ≠ [] then
+        .choice Req.partialHijack "the application hijacks the connection with 101 (Switching Protocols)"
+          [.accept r n { base with
+             facts := base.facts ++
+               [fact "hijack" "partial" Req.partialHijack,
+                fact "hijack.stream.responds" "<<,close,close_read,close_write,closed?,flush,read,write" Req.partialHijack]
+             response := { base.response with content := .tunnel, contentRequirement := Req.partialHijack }
+             responseRequirement := Req.partialHijack
+             after := .stop Req.partialHijack },
+           switchingOutcome r n { base with facts := base.facts ++ [fact "hijack" "unsupported" Req.partialHijack] } offered]
+      else
+        switchingOutcome r n base offered
+    else
+      let refuseAlts : List Outcome :=
+        if spec.invalidContentLengths ≠ [] then [.accept r n (refusedResponse Req.respSyntax base)]
+        else if spec.status = Status.resetContent ∧ (spec.bodyLength.any (· > 0) ∨
+            spec.headers.any (fun (nm, v) => nm = ascii "content-length" ∧ v ≠ ascii "0")) then
+          [.accept r n (refusedResponse Req.resp205NoContent base)]
+        else []
+      .choice Req.partialHijack "the application hijacks the connection after the head"
+        ([.accept r n { base with
+           facts := base.facts ++
+             [fact "hijack" "partial" Req.partialHijack,
+              fact "hijack.stream.responds" "<<,close,close_read,close_write,closed?,flush,read,write" Req.partialHijack]
+           response := { base.response with contentRequirement := Req.partialHijack }
+           responseRequirement := Req.partialHijack
+           after := .stop Req.partialHijack },
+         .accept r n { base with facts := base.facts ++ [fact "hijack" "unsupported" Req.partialHijack] }] ++
+         refuseAlts)
+  | .hijackPartialRaises, _ =>
+    let partialBase : Accept := { base with
+      facts := base.facts ++
+        [fact "hijack" "partial" Req.partialHijack,
+         fact "hijack.stream.responds" "<<,close,close_read,close_write,closed?,flush,read,write" Req.partialHijack] }
+    .choice Req.partialHijack "the application's partial hijack callable raises after the head"
+      [.accept r n (afterHead partialBase),
+       .accept r n { base with facts := base.facts ++ [fact "hijack" "unsupported" Req.partialHijack] }]
+  | .hijackFullEcho, _ =>
+    -- The application takes over only for a client that offers an upgrade;
+    -- it reports "unsupported" otherwise, as when the server has no hijack.
+    .choice Req.fullHijack "the application hijacks the connection and talks both ways"
+      [.accept r n { base with
+         facts := base.facts ++ [fact "hijack" "full" Req.fullHijack, fact "hijack.io" "true" Req.fullHijack,
+           fact "hijack.echo" "ok" Req.fullHijackRead]
+         response := { base.response with
+           status := Status.switchingProtocols
+           content := .verbatim
+           contentRequirement := Req.fullHijack }
+         responseRequirement := Req.fullHijack
+         after := .stop Req.fullHijack },
+       .accept r n { base with facts := base.facts ++ [fact "hijack" "unsupported" Req.fullHijack] }]
+  | .hijackPartialEcho, _ =>
+    .choice Req.partialHijack "the application switches protocols with a partial hijack and talks both ways"
+      [.accept r n { base with
+         facts := base.facts ++
+           [fact "hijack" "partial" Req.partialHijack,
+            fact "hijack.stream.responds" "<<,close,close_read,close_write,closed?,flush,read,write" Req.partialHijack,
+            fact "hijack.echo" "ok" Req.partialHijackBidirectional]
+         response := { base.response with
+           status := Status.switchingProtocols
+           content := .tunnel
+           contentRequirement := Req.partialHijackBidirectional }
+         responseRequirement := Req.partialHijack
+         after := .stop Req.partialHijack },
+       .accept r n { base with facts := base.facts ++ [fact "hijack" "unsupported" Req.partialHijack] }]
+  | _, some p =>
+    let fallback (b : Accept) : Outcome :=
+      if ¬ spec.raiseError ∧ spec.status = Status.switchingProtocols then switchingOutcome r n b offered
+      else writable spec r n b
+    if r.line.minor = 49 ∧ offered.contains (p.map lower) then
+      let isEcho := spec.bodyKind = .protocolEcho || spec.bodyKind = .websocketEcho
+      let isUpgradeRaises := spec.bodyKind = .protocolUpgradeRaises
+      let echoFacts := if isEcho then [fact "protocol.echo" "ok" Req.protocolUpgrade] else []
+      let closeFact : List EnvExpect :=
+        if isUpgradeRaises then [⟨"body.calls", [], Req.bodyClosed, .required, some "close"⟩] else []
+      let upgradeHeaders := if isEcho then
+        base.response.headers ++ [(ascii "upgrade", p)]
+      else [(ascii "upgrade", p)]
+      let upgradeAfter :=
+        if isUpgradeRaises then
+          match base.after with
+          | .stop q => .stop q
+          | _ => .close Req.secBodyErrorNotCompleted
+        else .stop Req.protocolUpgrade
+      let noSwitchAlts :=
+        if isUpgradeRaises then
+          [.discouraged Req.protocolUpgrade "answering with the application's status instead of switching"
+             (.choice Req.secBodyErrorNotCompleted "the application's upgrade body raises an exception"
+               [.accept r n (afterHead { base with facts := base.facts ++ [fact "protocol" "offered" Req.protocolUpgrade] ++ closeFact }),
+                .accept r n { failed with facts := failed.facts ++ [fact "protocol" "offered" Req.protocolUpgrade] ++ closeFact }])]
+        else
+          [.discouraged Req.protocolUpgrade "answering with the application's status instead of switching"
+             (fallback { base with facts := base.facts ++ [fact "protocol" "offered" Req.protocolUpgrade] })]
+      .choice Req.protocolUpgrade "the application asks to switch protocols"
+        ([.accept r n { base with
+            facts := base.facts ++ [fact "protocol" "offered" Req.protocolUpgrade] ++ echoFacts ++ closeFact
+            response := { base.response with
+              status := Status.switchingProtocols
+              content := .tunnel
+              headers := upgradeHeaders
+              headersRequirement := Req.protocolUpgrade
+              contentRequirement := Req.protocolUpgrade }
+            after := upgradeAfter }] ++ noSwitchAlts ++
+         [fallback { base with facts := base.facts ++ [fact "protocol" "not-offered" Req.protocolUpgrade] }])
+    else fallback base
+  | _, _ =>
+    if ¬ spec.raiseError ∧ spec.status = Status.switchingProtocols then
+      switchingOutcome r n base offered
+    else writable spec r n base
 
 /-- Fill in the response every delivery must produce. An application that does
 not read the body observes none. -/
@@ -500,7 +742,9 @@ def respond (spec : ResponseSpec) : Outcome → Outcome
           joinableHeaders := []
           multiHeaderRequirement := none
           earlyHints := []
-          earlyHintsRequirement := none }
+          earlyHintsRequirement := none
+          forbidden := []
+          lengthOfApplicationBody := none }
       else
         { responseFor spec r after with
           expectContinue := if wantContinue then some Req.expectContinue else none
@@ -517,184 +761,9 @@ def respond (spec : ResponseSpec) : Outcome → Outcome
       body := if spec.readsBody then a.body else []
       after := after
       facts := a.facts ++ inputFacts spec a.body a.bodyWire ++ bodyFacts spec r ++ gateFacts spec r }
-    let fact (key value : String) (req : Requirement) : EnvExpect := ⟨key, [[ascii value]], req, .required, none⟩
     match lengthMismatched spec r n base with
     | some o => o
-    | none =>
-    let offered := (upgradeProtocols r.fields).map (·.map lower)
-    -- The body raises once it has produced its content. A server that has
-    -- not sent the head yet answers 5xx. One that has cannot take the head
-    -- back: it leaves the response incomplete and closes, so that the client
-    -- can tell the response failed (RFC 9112 §6.3). To an HTTP/1.0 request,
-    -- or wherever else the content is delimited by the close alone, the
-    -- start of the content followed by the close is all a server can do.
-    let failed : Accept := { base with
-      response := { responseFor spec r after with
-        status := Status.internalServerError
-        content := .serverError
-        contentRequirement := Req.secBodyErrorNotCompleted
-        -- The error response is the server's own, with its own length.
-        lengthOfApplicationBody := none
-        headers := []
-        joinableHeaders := []
-        multiHeaderRequirement := none
-        earlyHints := []
-        earlyHintsRequirement := none }
-      responseRequirement := Req.secBodyErrorNotCompleted }
-    match spec.bodyKind, spec.protocol with
-    | .eachRaises, _ | .callRaises, _ =>
-      if spec.raiseError then .accept r n base
-      else
-        .choice Req.secBodyErrorNotCompleted "the application's body raises an exception"
-          [.accept r n (afterHead base), .accept r n failed]
-    | .closeRaises, _ =>
-      if spec.raiseError then .accept r n base
-      else
-        .choice Req.secBodyErrorNotCompleted "the application's body raises in close after the response is sent"
-          [.accept r n base,
-           .accept r n { base with after := match base.after with
-             | .next _ => .close Req.secBodyErrorNotCompleted
-             | other => other },
-           .accept r n failed]
-    | .toPathRaises, _ =>
-      if spec.raiseError then .accept r n base
-      else
-        let setErr (v : String) (req : Requirement) (a : Accept) : Accept :=
-          { a with facts := a.facts.map fun e =>
-              if e.key = "response_finished.error" then
-                { e with permitted := [[ascii v]], requirement := req }
-              else e }
-        .choice Req.secBodyErrorNotCompleted "the application's body raises in to_path"
-          [.accept r n (setErr "exception,exception" Req.responseFinishedError failed),
-           .accept r n (setErr "exception,exception" Req.responseFinishedError (afterHead base)),
-           .accept r n (setErr "nil,nil" Req.responseFinished base)]
-    | .earlyHintsRaises, _ =>
-      if spec.raiseError then .accept r n base
-      else
-        .choice Req.secBodyErrorNotCompleted "the application raises after calling rack.early_hints"
-          [.accept r n failed,
-           .accept r n (afterHead base)]
-    | .responseFinishedRaises, _ =>
-      if spec.raiseError then .accept r n base
-      else
-        .choice Req.secBodyErrorNotCompleted "a rack.response_finished callback raises after the response is sent"
-          [.accept r n base,
-           .accept r n { base with after := match base.after with
-             | .next _ => .close Req.secBodyErrorNotCompleted
-             | other => other }]
-    | .hijackFull, _ =>
-      -- Hijacking is optional: a server that does not offer it serves the
-      -- application's fallback response.
-      .choice Req.fullHijack "the application hijacks the connection"
-        [.accept r n { base with
-           facts := base.facts ++ [fact "hijack" "full" Req.fullHijack, fact "hijack.io" "true" Req.fullHijack]
-           response := { base.response with content := .verbatim, contentRequirement := Req.fullHijack }
-           responseRequirement := Req.fullHijack
-           after := .stop Req.fullHijack },
-         .accept r n { base with facts := base.facts ++ [fact "hijack" "unsupported" Req.fullHijack] }]
-    | .hijackFullRaises, _ =>
-      -- Full hijack followed by the application raising: once hijacked, the server
-      -- must write nothing of its own (no trailing 500) on the connection.
-      -- A server that does not offer hijack handles the raised exception with 5xx.
-      .choice Req.fullHijack "the application hijacks the connection and then raises"
-        [.accept r n { base with
-           facts := base.facts ++ [fact "hijack" "full" Req.fullHijack, fact "hijack.io" "true" Req.fullHijack]
-           response := { base.response with content := .verbatim, contentRequirement := Req.fullHijack }
-           responseRequirement := Req.fullHijack
-           after := .stop Req.fullHijack },
-         .accept r n { failed with facts := failed.facts ++ [fact "hijack" "unsupported" Req.fullHijack] }]
-    | .hijackPartial, _ | .hijackPartialNil, _ =>
-      .choice Req.partialHijack "the application hijacks the connection after the head"
-        [.accept r n { base with
-           facts := base.facts ++
-             [fact "hijack" "partial" Req.partialHijack,
-              fact "hijack.stream.responds" "<<,close,close_read,close_write,closed?,flush,read,write" Req.partialHijack]
-           response := { base.response with contentRequirement := Req.partialHijack }
-           responseRequirement := Req.partialHijack
-           after := .stop Req.partialHijack },
-         .accept r n { base with facts := base.facts ++ [fact "hijack" "unsupported" Req.partialHijack] }]
-    | .hijackPartialRaises, _ =>
-      let partialBase : Accept := { base with
-        facts := base.facts ++
-          [fact "hijack" "partial" Req.partialHijack,
-           fact "hijack.stream.responds" "<<,close,close_read,close_write,closed?,flush,read,write" Req.partialHijack] }
-      .choice Req.partialHijack "the application's partial hijack callable raises after the head"
-        [.accept r n (afterHead partialBase),
-         .accept r n { base with facts := base.facts ++ [fact "hijack" "unsupported" Req.partialHijack] }]
-    | .hijackFullEcho, _ =>
-      -- The application takes over only for a client that offers an upgrade;
-      -- it reports "unsupported" otherwise, as when the server has no hijack.
-      .choice Req.fullHijack "the application hijacks the connection and talks both ways"
-        [.accept r n { base with
-           facts := base.facts ++ [fact "hijack" "full" Req.fullHijack, fact "hijack.io" "true" Req.fullHijack,
-             fact "hijack.echo" "ok" Req.fullHijackRead]
-           response := { base.response with
-             status := Status.switchingProtocols
-             content := .verbatim
-             contentRequirement := Req.fullHijack }
-           responseRequirement := Req.fullHijack
-           after := .stop Req.fullHijack },
-         .accept r n { base with facts := base.facts ++ [fact "hijack" "unsupported" Req.fullHijack] }]
-    | .hijackPartialEcho, _ =>
-      .choice Req.partialHijack "the application switches protocols with a partial hijack and talks both ways"
-        [.accept r n { base with
-           facts := base.facts ++
-             [fact "hijack" "partial" Req.partialHijack,
-              fact "hijack.stream.responds" "<<,close,close_read,close_write,closed?,flush,read,write" Req.partialHijack,
-              fact "hijack.echo" "ok" Req.partialHijackBidirectional]
-           response := { base.response with
-             status := Status.switchingProtocols
-             content := .tunnel
-             contentRequirement := Req.partialHijackBidirectional }
-           responseRequirement := Req.partialHijack
-           after := .stop Req.partialHijack },
-         .accept r n { base with facts := base.facts ++ [fact "hijack" "unsupported" Req.partialHijack] }]
-    | _, some p =>
-      if r.line.minor = 49 ∧ offered.contains (p.map lower) then
-        let isEcho := spec.bodyKind = .protocolEcho || spec.bodyKind = .websocketEcho
-        let isUpgradeRaises := spec.bodyKind = .protocolUpgradeRaises
-        let echoFacts := if isEcho then [fact "protocol.echo" "ok" Req.protocolUpgrade] else []
-        let closeFact : List EnvExpect :=
-          if isUpgradeRaises then [⟨"body.calls", [], Req.bodyClosed, .required, some "close"⟩] else []
-        let upgradeHeaders := if isEcho then
-          base.response.headers ++ [(ascii "upgrade", p)]
-        else [(ascii "upgrade", p)]
-        let upgradeAfter :=
-          if isUpgradeRaises then
-            match base.after with
-            | .stop q => .stop q
-            | _ => .close Req.secBodyErrorNotCompleted
-          else .stop Req.protocolUpgrade
-        let noSwitchAlts :=
-          if isUpgradeRaises then
-            [.discouraged Req.protocolUpgrade "answering with the application's status instead of switching"
-               (.choice Req.secBodyErrorNotCompleted "the application's upgrade body raises an exception"
-                 [.accept r n (afterHead { base with facts := base.facts ++ [fact "protocol" "offered" Req.protocolUpgrade] ++ closeFact }),
-                  .accept r n { failed with facts := failed.facts ++ [fact "protocol" "offered" Req.protocolUpgrade] ++ closeFact }])]
-          else
-            [.discouraged Req.protocolUpgrade "answering with the application's status instead of switching"
-               (.accept r n { base with facts := base.facts ++ [fact "protocol" "offered" Req.protocolUpgrade] })]
-        .choice Req.protocolUpgrade "the application asks to switch protocols"
-          ([.accept r n { base with
-              facts := base.facts ++ [fact "protocol" "offered" Req.protocolUpgrade] ++ echoFacts ++ closeFact
-              response := { base.response with
-                status := Status.switchingProtocols
-                content := .tunnel
-                headers := upgradeHeaders
-                headersRequirement := Req.protocolUpgrade
-                contentRequirement := Req.protocolUpgrade }
-              after := upgradeAfter }] ++ noSwitchAlts ++
-           [.accept r n { base with facts := base.facts ++ [fact "protocol" "not-offered" Req.protocolUpgrade] }])
-      else writable spec r n base
-    | _, _ =>
-      if ¬ spec.raiseError ∧ spec.status = Status.switchingProtocols then
-        if r.line.minor = 49 ∧ offered ≠ [] then
-          .choice Req.noContentStatus "the application returns 101 (Switching Protocols) without hijacking or rack.protocol"
-            [.accept r n (refusedResponse Req.noContentStatus base),
-             .accept r n { base with after := .stop Req.noContentStatus }]
-        else
-          .accept r n (refusedResponse Req.upgradeOnlyOffered base)
-      else writable spec r n base
+    | none => respondBody spec r n base
   | .choice r d alts => .choice r d (alts.attach.map fun ⟨o, _⟩ => respond spec o)
   | .discouraged r d o => .discouraged r d (respond spec o)
   | o => o

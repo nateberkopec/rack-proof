@@ -234,41 +234,160 @@ class OracleTest < Minitest::Test
                  "connection-lifecycle requirements missing a multi-request scenario"
   end
 
-  # Adversarial app-response framing matrix (issue #58): covers every
-  # framing-sensitive status x framing-header combination paired with a
-  # keep-alive follow-up request, preserves TE/CL key ordering through
-  # ProbeApp.build_headers, and produces supported oracle verdicts.
+  # Adversarial app-response framing matrix (issues #58 and #137): deterministic
+  # pairwise covering design across protocol & connection, status codes,
+  # methods, Rack body kinds, and app-supplied headers & early hints.
   def test_adversarial_response_framing_matrix_is_complete_and_supported
     matrix = RackProof::Generator.adversarial_response_matrix
-    expected_count = RackProof::Generator::ADVERSARIAL_RESPONSE_STATUSES.size *
-                     RackProof::Generator::ADVERSARIAL_RESPONSE_FRAMING.size
-    assert_equal expected_count, matrix.size
+    assert_equal matrix, RackProof::Generator.adversarial_response_matrix, "matrix must be deterministic"
 
+    ids = matrix.map(&:id)
+    assert_equal ids.uniq, ids, "matrix scenario IDs must be unique"
+
+    axes = RackProof::Generator::ADVERSARIAL_RESPONSE_AXES
+    cartesian = axes.map(&:size).reduce(:*)
+    assert_operator matrix.size, :<, cartesian, "pairwise design should stay compact"
+    assert_operator matrix.size, :<=, 250, "pairwise design should stay fast in CI"
+
+    # Every pair of values across every pair of axes must appear in the matrix.
+    tuples = matrix.map do |s|
+      [
+        s.description[/protocol=(\w+)/, 1].to_sym,
+        s.description[/status=(\d+)/, 1].to_i,
+        s.description[/method=(\w+)/, 1],
+        s.description[/body_kind=(\w+)/, 1].to_sym,
+        s.description[/framing=(\w+)/, 1].to_sym
+      ]
+    end
+    (0...axes.size).each do |i|
+      ((i + 1)...axes.size).each do |j|
+        seen = tuples.each_with_object({}) { |t, h| h[[t[i], t[j]]] = true }
+        axes[i].each do |vi|
+          axes[j].each do |vj|
+            assert seen[[vi, vj]], "missing pairwise combination axis[#{i}]=#{vi.inspect} x axis[#{j}]=#{vj.inspect}"
+          end
+        end
+      end
+    end
+
+    # Zero unsupported verdicts across every cell and every verdict leaf, and
+    # keep-alive cells must pair with a follow-up request on the same connection.
     matrix.each do |scenario|
       verdict = oracle.judge(scenario.input, respond: scenario.respond)
       refute_predicate verdict, :unsupported?, "#{scenario.id} judged unsupported"
-      assert_kind_of Array, scenario.respond, "#{scenario.id} must pair with a follow-up response"
-      assert_equal 2, scenario.respond.size, "#{scenario.id} must have first + follow-up response"
+      refute verdict.leaves.any?(&:unsupported?), "#{scenario.id} has an unsupported verdict leaf"
+
+      proto = scenario.description[/protocol=(\w+)/, 1]
+      if proto.end_with?("keepalive")
+        assert_kind_of Array, scenario.respond, "#{scenario.id} must pair with a follow-up response"
+        assert_equal 2, scenario.respond.size, "#{scenario.id} must have first + follow-up response"
+      else
+        assert_kind_of RackProof::Response, scenario.respond, "#{scenario.id} close cell must be a single response"
+      end
     end
 
     # Verify TE-before-CL and CL-before-TE preserve exact Ruby Hash key order.
-    te_first = matrix.find { |s| s.id.end_with?("/200/te_then_cl") }
-    cl_first = matrix.find { |s| s.id.end_with?("/200/cl_then_te") }
+    te_first = matrix.find { |s| s.description.include?("status=200") && s.description.include?("framing=te_then_cl") }
+    cl_first = matrix.find { |s| s.description.include?("status=200") && s.description.include?("framing=cl_then_te") }
+    refute_nil te_first
+    refute_nil cl_first
+    first_resp_of = ->(s) { s.respond.is_a?(Array) ? s.respond.first : s.respond }
     te_keys = RackProof::ProbeApp.build_headers(
-      RackProof::Response.encode_headers_for_app(te_first.respond.first.headers)
+      RackProof::Response.encode_headers_for_app(first_resp_of.call(te_first).headers)
     ).keys
     cl_keys = RackProof::ProbeApp.build_headers(
-      RackProof::Response.encode_headers_for_app(cl_first.respond.first.headers)
+      RackProof::Response.encode_headers_for_app(first_resp_of.call(cl_first).headers)
     ).keys
     assert_operator te_keys.index("transfer-encoding"), :<, te_keys.index("content-length")
     assert_operator cl_keys.index("content-length"), :<, cl_keys.index("transfer-encoding")
 
-    # Verify GENERATED samples every status and every framing variant.
-    adversarial = GENERATED.select { |s| s.description&.start_with?("generated adversarial app-response framing:") }
-    statuses = adversarial.map { |s| s.description[/status=(\d+)/, 1].to_i }.uniq.sort
-    framings = adversarial.map { |s| s.description[/framing=(\w+)/, 1].to_sym }.uniq.sort
-    assert_equal RackProof::Generator::ADVERSARIAL_RESPONSE_STATUSES.sort, statuses
-    assert_equal RackProof::Generator::ADVERSARIAL_RESPONSE_FRAMING.sort, framings
+    # Verify early_hints_array preserves Array values through ProbeApp.build_headers.
+    eh_arr = matrix.find { |s| s.description.include?("framing=early_hints_array") }
+    refute_nil eh_arr
+    hints_hash = RackProof::ProbeApp.build_headers(
+      RackProof::Response.encode_headers_for_app(first_resp_of.call(eh_arr).early_hints.first)
+    )
+    assert_kind_of Array, hints_hash["link"]
+    assert_equal 2, hints_hash["link"].size
+  end
+
+  def test_cli_collect_scenarios_includes_response_matrix_by_default
+    require "rack_proof/cli"
+    cli = RackProof::CLI.new([])
+    base = { scenarios: File.join(RackProof::ROOT, "scenarios"), authored: false, grammar: false,
+             response_matrix: true, generated: false, count: 0 }
+    with_matrix = cli.send(:collect_scenarios, base, 1)
+    assert_equal RackProof::Generator.adversarial_response_matrix.size, with_matrix.size
+
+    without_matrix = cli.send(:collect_scenarios, base.merge(response_matrix: false), 1)
+    assert_empty without_matrix
+  end
+
+  def test_http10_close_delimited_keep_alive_violates_http10_keep_alive_length
+    now = Time.now.utc
+    req = crlf("GET / HTTP/1.0\nHost: example.com\nConnection: keep-alive\n\n")
+    resp = RackProof::Response.new(status: 200, headers: [%w[content-type text/plain]], body: "hello", body_kind: "enumerable")
+    bad = crlf("HTTP/1.0 200 OK\nDate: #{now.httpdate}\nContent-Type: text/plain\nConnection: keep-alive\n\nhello")
+    good_closed = crlf("HTTP/1.0 200 OK\nDate: #{now.httpdate}\nContent-Type: text/plain\nConnection: close\n\nhello")
+    good_cl = crlf("HTTP/1.0 200 OK\nDate: #{now.httpdate}\nContent-Type: text/plain\nContent-Length: 5\nConnection: keep-alive\n\nhello")
+
+    bad_findings = check_response(request: req, message: bad, own: false, closed: true,
+                                  from: now.to_i - 1, to: now.to_i + 1, respond: resp)
+    good_closed_findings = check_response(request: req, message: good_closed, own: false, closed: true,
+                                          from: now.to_i - 1, to: now.to_i + 1, respond: resp)
+    good_cl_findings = check_response(request: req, message: good_cl, own: false, closed: false,
+                                      from: now.to_i - 1, to: now.to_i + 1, respond: resp)
+
+    assert_includes bad_findings.map(&:requirement), "HTTP-1.0-KEEP-ALIVE-LENGTH"
+    assert_empty good_closed_findings
+    assert_empty good_cl_findings
+  end
+
+  def test_205_head_with_non_zero_content_length_violates_resp205_no_content
+    now = Time.now.utc
+    req = crlf("HEAD / HTTP/1.1\nHost: example.com\n\n")
+    resp = RackProof::Response.new(status: 205, headers: [], body: "")
+    bad = crlf("HTTP/1.1 205 Reset Content\nDate: #{now.httpdate}\nContent-Length: 5\n\n")
+    good = crlf("HTTP/1.1 205 Reset Content\nDate: #{now.httpdate}\nContent-Length: 0\n\n")
+
+    bad_findings = check_response(request: req, message: bad, own: false, closed: false,
+                                  from: now.to_i - 1, to: now.to_i + 1, respond: resp)
+    good_findings = check_response(request: req, message: good, own: false, closed: false,
+                                   from: now.to_i - 1, to: now.to_i + 1, respond: resp)
+
+    assert_includes bad_findings.map(&:requirement), "HTTP-RESPONSE-205-NO-CONTENT"
+    assert_empty good_findings
+  end
+
+  def test_http10_transfer_encoding_and_early_hints_caught_by_judge_response
+    now = Time.now.utc
+    req = crlf("GET / HTTP/1.0\nHost: example.com\n\n")
+    chunked = crlf("HTTP/1.1 200 OK\nDate: #{now.httpdate}\nTransfer-Encoding: chunked\n\n5\nhello\n0\n\n")
+    early = crlf("HTTP/1.1 103 Early Hints\nLink: </a.css>; rel=preload\n\nHTTP/1.1 200 OK\nDate: #{now.httpdate}\nContent-Length: 2\n\nok")
+
+    chunked_findings = check_response(request: req, message: chunked, own: false, closed: true,
+                                      from: now.to_i - 1, to: now.to_i + 1)
+    early_findings = check_response(request: req, message: early, own: false, closed: true,
+                                    from: now.to_i - 1, to: now.to_i + 1)
+
+    assert_includes chunked_findings.map(&:requirement), "HTTP-NO-CHUNKED-TO-1.0"
+    assert_includes early_findings.map(&:requirement), "HTTP-NO-1XX-TO-1.0"
+  end
+
+  def test_empty_304_with_server_injected_content_length_zero_violates_resp304_content_length
+    now = Time.now.utc
+    req = crlf("GET / HTTP/1.1\nHost: example.com\nIf-None-Match: \"v1\"\n\n")
+    resp_spec = RackProof::Response.new(status: 304, headers: [["etag", "\"v1\""]], body: "")
+    bad = crlf("HTTP/1.1 304 Not Modified\nDate: #{now.httpdate}\nETag: \"v1\"\nContent-Length: 0\n\n")
+    good = crlf("HTTP/1.1 304 Not Modified\nDate: #{now.httpdate}\nETag: \"v1\"\n\n")
+
+    bad_findings = check_response(request: req, message: bad, own: false, closed: false,
+                                  respond: resp_spec, from: now.to_i - 1, to: now.to_i + 1)
+    good_findings = check_response(request: req, message: good, own: false, closed: false,
+                                   respond: resp_spec, from: now.to_i - 1, to: now.to_i + 1)
+
+    assert_includes bad_findings.map(&:requirement), "HTTP-RESPONSE-CONTENT-LENGTH-304"
+    assert_empty good_findings
   end
 
   def test_205_with_content_violates_resp205_no_content
@@ -1018,7 +1137,20 @@ class OracleTest < Minitest::Test
       assert_equal "SEC-RESPONSE-STATUS-INVALID", verdict.response_requirement
       assert_empty verdict.expected_response.forbidden
     end
-    [100, 200, 599, 999].each do |status|
+    # Non-final 1xx (e.g. 100) cannot be sent as a standalone final response:
+    # refused under HTTP-RESPONSE-STATUS-RANGE on HTTP/1.1 and HTTP-NO-1XX-TO-1.0 on HTTP/1.0.
+    v100_11 = oracle.judge(REQ, respond: RackProof::Response.new(status: 100, headers: [], body: ""))
+    assert_predicate v100_11, :accept?
+    assert_equal :server_error, v100_11.expected_response.content
+    assert_equal "HTTP-RESPONSE-STATUS-RANGE", v100_11.response_requirement
+
+    v100_10 = oracle.judge(crlf("GET / HTTP/1.0\nHost: a\n\n"),
+                           respond: RackProof::Response.new(status: 100, headers: [], body: ""))
+    assert_predicate v100_10, :accept?
+    assert_equal :server_error, v100_10.expected_response.content
+    assert_equal "HTTP-NO-1XX-TO-1.0", v100_10.response_requirement
+
+    [200, 599, 999].each do |status|
       verdict = oracle.judge(REQ, respond: RackProof::Response.new(status: status, headers: [], body: ""))
 
       refute_equal :server_error, verdict.leaves.first.expected_response.content, status.to_s

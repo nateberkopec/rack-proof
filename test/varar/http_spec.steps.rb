@@ -2126,6 +2126,15 @@ module HttpSpecSteps
       input: "GET / HTTP/1.0\r\n\r\nGET /second HTTP/1.0\r\n\r\n"
     ),
     Rule.new(
+      id: "HTTP-1.0-KEEP-ALIVE-LENGTH",
+      spec: "http/rfc9112.md#93-persistence",
+      sentences: [
+        "In order to remain persistent, all messages on a connection need to have a self-defined message length (i.e., one not defined by closure of the connection), as described in Section 6."
+      ],
+      lean: [["definition", "RackProof.Rack.judgeWritten"]],
+      input: "GET / HTTP/1.0\r\nHost: example.com\r\nConnection: keep-alive\r\n\r\n"
+    ),
+    Rule.new(
       id: "HTTP-NON-PERSISTENT-CLOSE",
       spec: "http/rfc9112.md#93-persistence",
       sentences: [
