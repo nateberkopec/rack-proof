@@ -1,31 +1,31 @@
 {
   "rack_proof_version": "1.0.0",
-  "commit": "e104519f251f22c1299841dfb7ced066afd9a972",
-  "generated_at": "2026-12-25T13:45:09Z",
+  "commit": "e676d500a6571b759aa7ff3e8b7bc8b016b50aa2",
+  "generated_at": "2026-12-26T00:04:21Z",
   "seed": 20261202,
   "servers": [
     {
       "server": "puma",
       "version": "8.2.1",
       "server_version": "8.2.1",
-      "scenarios": 1510,
-      "passed": 518,
-      "failed": 988,
-      "unsupported": 4,
+      "scenarios": 1686,
+      "passed": 515,
+      "failed": 1165,
+      "unsupported": 6,
       "requirements": {
-        "total": 163,
-        "passed": 116,
-        "violated": 47,
+        "total": 164,
+        "passed": 106,
+        "violated": 58,
         "categories": {
           "http": {
-            "total": 87,
-            "passed": 59,
-            "violated": 28
+            "total": 88,
+            "passed": 52,
+            "violated": 36
           },
           "rack": {
             "total": 57,
-            "passed": 44,
-            "violated": 13
+            "passed": 41,
+            "violated": 16
           },
           "security": {
             "total": 19,
@@ -35,21 +35,41 @@
         }
       },
       "category_failures": {
-        "http": 144,
-        "rack": 943,
-        "security": 35
+        "http": 242,
+        "rack": 1122,
+        "security": 40
       },
       "violated": {
+        "HTTP-1.0-CLOSE": {
+          "count": 1,
+          "category": "http"
+        },
+        "HTTP-1.0-FULL-MESSAGE-FORMAT": {
+          "count": 13,
+          "category": "http"
+        },
+        "HTTP-1.0-KEEP-ALIVE-LENGTH": {
+          "count": 4,
+          "category": "http"
+        },
+        "HTTP-1.0-RESPONSE-EMPTY-CONTENT-LENGTH": {
+          "count": 7,
+          "category": "http"
+        },
+        "HTTP-1.0-STATUS-LINE-FORMAT": {
+          "count": 1,
+          "category": "http"
+        },
         "HTTP-CHUNKED-MALFORMED": {
           "count": 1,
           "category": "http"
         },
         "HTTP-CLOSE-AFTER-CLOSE-SENT": {
-          "count": 2,
+          "count": 8,
           "category": "http"
         },
         "HTTP-CONNECTION-CLOSE": {
-          "count": 1,
+          "count": 2,
           "category": "http"
         },
         "HTTP-DATE-ORIGIN": {
@@ -60,8 +80,16 @@
           "count": 7,
           "category": "http"
         },
+        "HTTP-HEAD-CONTENT-LENGTH": {
+          "count": 1,
+          "category": "http"
+        },
+        "HTTP-HEAD-NO-CONTENT": {
+          "count": 9,
+          "category": "http"
+        },
         "HTTP-HOST-INVALID": {
-          "count": 4,
+          "count": 2,
           "category": "http"
         },
         "HTTP-LIST-EMPTY-ELEMENTS": {
@@ -73,55 +101,63 @@
           "category": "http"
         },
         "HTTP-NO-1XX-TO-1.0": {
-          "count": 3,
+          "count": 30,
+          "category": "http"
+        },
+        "HTTP-NO-CHUNKED-TO-1.0": {
+          "count": 34,
           "category": "http"
         },
         "HTTP-NO-CONTENT-STATUS": {
-          "count": 21,
+          "count": 47,
           "category": "http"
         },
         "HTTP-OCTET-PARSING": {
-          "count": 1,
+          "count": 3,
           "category": "http"
         },
         "HTTP-PIPELINE-ORDER": {
-          "count": 48,
+          "count": 43,
           "category": "http"
         },
         "HTTP-RESPONSE-205-NO-CONTENT": {
-          "count": 10,
+          "count": 13,
           "category": "http"
         },
         "HTTP-RESPONSE-304-FIELDS": {
-          "count": 2,
+          "count": 4,
+          "category": "http"
+        },
+        "HTTP-RESPONSE-LIST-NO-EMPTY-ELEMENT": {
+          "count": 4,
           "category": "http"
         },
         "HTTP-RESPONSE-NO-CONTENT-LENGTH-WITH-TE": {
-          "count": 5,
+          "count": 18,
           "category": "http"
         },
         "HTTP-RESPONSE-STATUS-RANGE": {
-          "count": 1,
-          "category": "http"
-        },
-        "HTTP-RESPONSE-SYNTAX": {
-          "count": 36,
-          "category": "http"
-        },
-        "HTTP-RESPONSE-TE-NEGOTIATED": {
-          "count": 16,
-          "category": "http"
-        },
-        "HTTP-RESPONSE-TRANSFER-CODING-FINAL": {
           "count": 23,
           "category": "http"
         },
+        "HTTP-RESPONSE-SYNTAX": {
+          "count": 54,
+          "category": "http"
+        },
+        "HTTP-RESPONSE-TE-NEGOTIATED": {
+          "count": 12,
+          "category": "http"
+        },
+        "HTTP-RESPONSE-TRANSFER-CODING-FINAL": {
+          "count": 12,
+          "category": "http"
+        },
         "HTTP-RESPONSE-VERSION-CONFORMANT": {
-          "count": 14,
+          "count": 6,
           "category": "http"
         },
         "HTTP-TARGET-ABSOLUTE-FORM": {
-          "count": 12,
+          "count": 11,
           "category": "http"
         },
         "HTTP-TARGET-TOO-LONG": {
@@ -140,24 +176,24 @@
           "count": 25,
           "category": "http"
         },
-        "HTTP-UPGRADE-101-HEADER": {
-          "count": 2,
-          "category": "http"
-        },
-        "HTTP-UPGRADE-ONLY-OFFERED": {
-          "count": 2,
+        "HTTP-UPGRADE-IGNORED-IN-1.0": {
+          "count": 18,
           "category": "http"
         },
         "HTTP-URI-EMPTY-HOST": {
-          "count": 6,
+          "count": 7,
           "category": "http"
         },
         "RACK-APP-INVOKED-ONCE": {
-          "count": 9,
+          "count": 14,
+          "category": "rack"
+        },
+        "RACK-BODY-TO-PATH": {
+          "count": 1,
           "category": "rack"
         },
         "RACK-EARLY-HINTS-PAYLOAD": {
-          "count": 2,
+          "count": 11,
           "category": "rack"
         },
         "RACK-ENV-CONTENT-FIELDS": {
@@ -165,7 +201,7 @@
           "category": "rack"
         },
         "RACK-ENV-HTTP-FIELDS": {
-          "count": 3,
+          "count": 5,
           "category": "rack"
         },
         "RACK-ENV-NO-HTTP-CONTENT": {
@@ -173,19 +209,23 @@
           "category": "rack"
         },
         "RACK-ENV-PATH-INFO": {
-          "count": 5,
+          "count": 4,
           "category": "rack"
         },
         "RACK-ENV-RACK-PREFIX-RESERVED": {
-          "count": 940,
+          "count": 1119,
           "category": "rack"
         },
         "RACK-INPUT-BODY": {
           "count": 7,
           "category": "rack"
         },
+        "RACK-PARTIAL-HIJACK": {
+          "count": 12,
+          "category": "rack"
+        },
         "RACK-RESPONSE-DELIVERED": {
-          "count": 30,
+          "count": 26,
           "category": "rack"
         },
         "RACK-RESPONSE-FINISHED-ERROR": {
@@ -197,15 +237,19 @@
           "category": "rack"
         },
         "RACK-RFC3875-SERVER-PORT": {
-          "count": 920,
+          "count": 1099,
           "category": "rack"
         },
         "RACK-SERVER-PORT": {
           "count": 3,
           "category": "rack"
         },
+        "RACK-STREAMING-BODY-WRITE": {
+          "count": 1,
+          "category": "rack"
+        },
         "SEC-BODY-ERROR-NOT-COMPLETED": {
-          "count": 11,
+          "count": 20,
           "category": "security"
         },
         "SEC-FIELD-VALUE-CONTROL": {
@@ -221,7 +265,7 @@
           "category": "security"
         },
         "SEC-RESPONSE-LENGTH-MISMATCH": {
-          "count": 13,
+          "count": 9,
           "category": "security"
         },
         "SEC-RESPONSE-STATUS-INVALID": {
@@ -233,18 +277,20 @@
         "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
         "HTTP-1.0-POST-CONTENT-LENGTH": 1,
         "HTTP-1.0-REQUEST-LINE-TOLERANT": 1,
-        "HTTP-CLOSE-ANNOUNCED": 11,
-        "HTTP-ERROR-RESPONSE-EXPLANATION": 527,
-        "HTTP-LEADING-EMPTY-LINE": 3,
+        "HTTP-CLOSE-ANNOUNCED": 25,
+        "HTTP-DATE-ACCURATE": 2,
+        "HTTP-ERROR-RESPONSE-EXPLANATION": 528,
+        "HTTP-LEADING-EMPTY-LINE": 2,
         "HTTP-LINGERING-CLOSE": 1,
-        "HTTP-MALFORMED-CLOSE": 91,
-        "HTTP-METHOD-NOT-IMPLEMENTED": 10,
-        "HTTP-PERSISTENT-CONNECTIONS": 12,
-        "HTTP-REQUEST-TARGET-INVALID": 19,
-        "HTTP-RESPONSE-LENGTH-DELIMITED": 23,
-        "HTTP-RESPONSE-VERSION": 115,
-        "HTTP-TARGET-USERINFO": 6,
+        "HTTP-MALFORMED-CLOSE": 93,
+        "HTTP-METHOD-NOT-IMPLEMENTED": 9,
+        "HTTP-PERSISTENT-CONNECTIONS": 29,
+        "HTTP-REQUEST-TARGET-INVALID": 18,
+        "HTTP-RESPONSE-LENGTH-DELIMITED": 25,
+        "HTTP-RESPONSE-VERSION": 223,
+        "HTTP-TARGET-USERINFO": 5,
         "HTTP-TRANSFER-CODING-UNKNOWN": 1,
+        "RACK-RESPONSE-PROTOCOL-UPGRADE": 1,
         "RACK-URL-SCHEME-LAST-HOP": 1
       }
     },
@@ -252,24 +298,24 @@
       "server": "falcon",
       "version": "0.58.0",
       "server_version": "0.58.0",
-      "scenarios": 1510,
-      "passed": 90,
-      "failed": 1416,
-      "unsupported": 4,
+      "scenarios": 1686,
+      "passed": 87,
+      "failed": 1593,
+      "unsupported": 6,
       "requirements": {
-        "total": 163,
-        "passed": 103,
-        "violated": 60,
+        "total": 164,
+        "passed": 99,
+        "violated": 65,
         "categories": {
           "http": {
-            "total": 87,
-            "passed": 52,
-            "violated": 35
+            "total": 88,
+            "passed": 49,
+            "violated": 39
           },
           "rack": {
             "total": 57,
-            "passed": 38,
-            "violated": 19
+            "passed": 37,
+            "violated": 20
           },
           "security": {
             "total": 19,
@@ -279,33 +325,33 @@
         }
       },
       "category_failures": {
-        "http": 1356,
-        "rack": 987,
-        "security": 52
+        "http": 1483,
+        "rack": 1159,
+        "security": 53
       },
       "violated": {
         "HTTP-1.0-CLOSE": {
-          "count": 1,
+          "count": 17,
           "category": "http"
         },
         "HTTP-1.0-FULL-MESSAGE-FORMAT": {
-          "count": 1,
+          "count": 12,
           "category": "http"
         },
         "HTTP-BODY-INCOMPLETE": {
-          "count": 7,
+          "count": 9,
           "category": "http"
         },
         "HTTP-CHUNK-EXT-IGNORED": {
-          "count": 10,
+          "count": 13,
           "category": "http"
         },
         "HTTP-CHUNK-SIZE-OVERFLOW": {
-          "count": 4,
+          "count": 2,
           "category": "http"
         },
         "HTTP-CHUNKED-MALFORMED": {
-          "count": 43,
+          "count": 48,
           "category": "http"
         },
         "HTTP-CLOSE-AFTER-CLOSE-SENT": {
@@ -313,11 +359,11 @@
           "category": "http"
         },
         "HTTP-CONNECTION-CLOSE": {
-          "count": 11,
+          "count": 24,
           "category": "http"
         },
         "HTTP-DATE-ORIGIN": {
-          "count": 1265,
+          "count": 1323,
           "category": "http"
         },
         "HTTP-EXPECT-CONTINUE": {
@@ -325,23 +371,23 @@
           "category": "http"
         },
         "HTTP-FIELDS-TOO-LARGE": {
-          "count": 7,
+          "count": 5,
           "category": "http"
         },
         "HTTP-FRAMING-ERROR-CLOSE": {
-          "count": 46,
+          "count": 48,
           "category": "http"
         },
         "HTTP-HEAD-CONTENT-LENGTH": {
-          "count": 2,
+          "count": 12,
           "category": "http"
         },
         "HTTP-HEAD-NO-CONTENT": {
-          "count": 4,
+          "count": 10,
           "category": "http"
         },
         "HTTP-HOST-INVALID": {
-          "count": 45,
+          "count": 43,
           "category": "http"
         },
         "HTTP-HOST-MISSING": {
@@ -352,12 +398,28 @@
           "count": 2,
           "category": "http"
         },
+        "HTTP-NO-1XX-TO-1.0": {
+          "count": 17,
+          "category": "http"
+        },
         "HTTP-NO-CONTENT-STATUS": {
-          "count": 28,
+          "count": 54,
           "category": "http"
         },
         "HTTP-OCTET-PARSING": {
-          "count": 80,
+          "count": 95,
+          "category": "http"
+        },
+        "HTTP-PIPELINE-ORDER": {
+          "count": 13,
+          "category": "http"
+        },
+        "HTTP-READ-BODY-OR-CLOSE": {
+          "count": 4,
+          "category": "http"
+        },
+        "HTTP-RESPONSE-205-NO-CONTENT": {
+          "count": 5,
           "category": "http"
         },
         "HTTP-RESPONSE-206-FIELDS": {
@@ -369,15 +431,19 @@
           "category": "http"
         },
         "HTTP-RESPONSE-CONTENT-LENGTH-304": {
-          "count": 2,
+          "count": 17,
           "category": "http"
         },
         "HTTP-RESPONSE-STATUS-RANGE": {
-          "count": 1,
+          "count": 28,
           "category": "http"
         },
         "HTTP-RESPONSE-SYNTAX": {
-          "count": 13,
+          "count": 38,
+          "category": "http"
+        },
+        "HTTP-RESPONSE-VERSION-CONFORMANT": {
+          "count": 2,
           "category": "http"
         },
         "HTTP-TARGET-ABSOLUTE-FORM": {
@@ -388,36 +454,32 @@
           "count": 1,
           "category": "http"
         },
-        "HTTP-TRAILER-NOT-MERGED": {
-          "count": 1,
-          "category": "http"
-        },
         "HTTP-TRANSFER-ENCODING-CLOSE": {
-          "count": 3,
+          "count": 1,
           "category": "http"
         },
         "HTTP-TRANSFER-ENCODING-IN-1.0": {
-          "count": 3,
-          "category": "http"
-        },
-        "HTTP-TRANSFER-ENCODING-NOT-CHUNKED": {
-          "count": 46,
-          "category": "http"
-        },
-        "HTTP-UPGRADE-101-HEADER": {
-          "count": 4,
-          "category": "http"
-        },
-        "HTTP-UPGRADE-IGNORED-IN-1.0": {
           "count": 1,
           "category": "http"
         },
+        "HTTP-TRANSFER-ENCODING-NOT-CHUNKED": {
+          "count": 48,
+          "category": "http"
+        },
+        "HTTP-UPGRADE-101-HEADER": {
+          "count": 1,
+          "category": "http"
+        },
+        "HTTP-UPGRADE-IGNORED-IN-1.0": {
+          "count": 30,
+          "category": "http"
+        },
         "HTTP-UPGRADE-ONLY-OFFERED": {
-          "count": 4,
+          "count": 1,
           "category": "http"
         },
         "HTTP-URI-EMPTY-HOST": {
-          "count": 4,
+          "count": 6,
           "category": "http"
         },
         "HTTP-VERSION-SYNTAX": {
@@ -425,23 +487,23 @@
           "category": "http"
         },
         "RACK-APP-INVOKED-ONCE": {
-          "count": 27,
+          "count": 36,
           "category": "rack"
         },
         "RACK-BODY-CLOSED": {
-          "count": 4,
+          "count": 10,
           "category": "rack"
         },
         "RACK-ENV-CGI-STRING-VALUES": {
-          "count": 27,
+          "count": 25,
           "category": "rack"
         },
         "RACK-ENV-CONTENT-FIELDS": {
-          "count": 23,
+          "count": 24,
           "category": "rack"
         },
         "RACK-ENV-HTTP-FIELDS": {
-          "count": 418,
+          "count": 428,
           "category": "rack"
         },
         "RACK-ENV-NO-HTTP-CONTENT": {
@@ -449,27 +511,31 @@
           "category": "rack"
         },
         "RACK-ENV-PATH-INFO": {
-          "count": 5,
+          "count": 3,
           "category": "rack"
         },
         "RACK-ENV-QUERY-STRING": {
-          "count": 2,
+          "count": 3,
           "category": "rack"
         },
         "RACK-INPUT-BODY": {
-          "count": 51,
+          "count": 74,
+          "category": "rack"
+        },
+        "RACK-PARTIAL-HIJACK": {
+          "count": 12,
           "category": "rack"
         },
         "RACK-PATH-INFO-FORM": {
-          "count": 9,
+          "count": 8,
           "category": "rack"
         },
         "RACK-PROTOCOL": {
-          "count": 7,
+          "count": 11,
           "category": "rack"
         },
         "RACK-RESPONSE-DELIVERED": {
-          "count": 62,
+          "count": 101,
           "category": "rack"
         },
         "RACK-RESPONSE-FINISHED-ERROR": {
@@ -481,19 +547,19 @@
           "category": "rack"
         },
         "RACK-RFC3875-SERVER-PORT": {
-          "count": 946,
+          "count": 1122,
           "category": "rack"
         },
         "RACK-SERVER-NAME": {
-          "count": 381,
+          "count": 380,
           "category": "rack"
         },
         "RACK-SERVER-PORT": {
-          "count": 22,
+          "count": 23,
           "category": "rack"
         },
         "RACK-STREAMING-BODY-CALL": {
-          "count": 4,
+          "count": 10,
           "category": "rack"
         },
         "RACK-URL-SCHEME": {
@@ -501,15 +567,15 @@
           "category": "rack"
         },
         "SEC-BODY-ERROR-NOT-COMPLETED": {
-          "count": 7,
+          "count": 13,
           "category": "security"
         },
         "SEC-FIELD-NAME-UNDERSCORE": {
-          "count": 12,
+          "count": 8,
           "category": "security"
         },
         "SEC-FIELD-VALUE-CONTROL": {
-          "count": 13,
+          "count": 14,
           "category": "security"
         },
         "SEC-RESPONSE-STATUS-INVALID": {
@@ -517,11 +583,11 @@
           "category": "security"
         },
         "SEC-TARGET-CONTROL-OCTET": {
-          "count": 11,
+          "count": 10,
           "category": "security"
         },
         "SEC-VERSION-MAJOR": {
-          "count": 8,
+          "count": 7,
           "category": "security"
         }
       },
@@ -530,45 +596,47 @@
         "HTTP-1.0-POST-CONTENT-LENGTH": 1,
         "HTTP-1.0-REQUEST-LINE-TOLERANT": 1,
         "HTTP-CHUNKED-PARAMETERS": 15,
-        "HTTP-CLIENT-CLOSE-HONORED": 5,
-        "HTTP-CLOSE-ANNOUNCED": 7,
+        "HTTP-CLIENT-CLOSE-HONORED": 4,
+        "HTTP-CLOSE-ANNOUNCED": 19,
         "HTTP-COMPRESSION-CODING-PARAMS": 2,
-        "HTTP-CONNECTION-CLOSE-ANNOUNCED": 10,
-        "HTTP-HEAD-SAME-FIELDS": 3,
-        "HTTP-LEADING-EMPTY-LINE": 3,
+        "HTTP-CONNECTION-CLOSE-ANNOUNCED": 21,
+        "HTTP-DATE-ACCURATE": 1,
+        "HTTP-HEAD-SAME-FIELDS": 2,
+        "HTTP-LEADING-EMPTY-LINE": 2,
         "HTTP-LINGERING-CLOSE": 1,
-        "HTTP-MALFORMED-CLOSE": 31,
-        "HTTP-METHOD-NOT-IMPLEMENTED": 11,
-        "HTTP-PERSISTENT-CONNECTIONS": 13,
-        "HTTP-REQUEST-TARGET-INVALID": 32,
-        "HTTP-TARGET-USERINFO": 6,
+        "HTTP-MALFORMED-CLOSE": 29,
+        "HTTP-METHOD-NOT-IMPLEMENTED": 9,
+        "HTTP-PERSISTENT-CONNECTIONS": 30,
+        "HTTP-REQUEST-TARGET-INVALID": 30,
+        "HTTP-TARGET-USERINFO": 5,
         "HTTP-TRANSFER-CODING-UNKNOWN": 1,
-        "RACK-RESPONSE-PROTOCOL-UPGRADE": 7,
-        "RACK-URL-SCHEME-LAST-HOP": 14
+        "HTTP-VERSION-MAJOR": 1,
+        "RACK-RESPONSE-PROTOCOL-UPGRADE": 21,
+        "RACK-URL-SCHEME-LAST-HOP": 11
       }
     },
     {
       "server": "pitchfork",
       "version": "0.19.1",
       "server_version": "0.19.1",
-      "scenarios": 1510,
-      "passed": 31,
-      "failed": 1475,
-      "unsupported": 4,
+      "scenarios": 1686,
+      "passed": 34,
+      "failed": 1646,
+      "unsupported": 6,
       "requirements": {
-        "total": 163,
-        "passed": 115,
-        "violated": 48,
+        "total": 164,
+        "passed": 101,
+        "violated": 63,
         "categories": {
           "http": {
-            "total": 87,
-            "passed": 57,
-            "violated": 30
+            "total": 88,
+            "passed": 48,
+            "violated": 40
           },
           "rack": {
             "total": 57,
-            "passed": 46,
-            "violated": 11
+            "passed": 41,
+            "violated": 16
           },
           "security": {
             "total": 19,
@@ -578,13 +646,25 @@
         }
       },
       "category_failures": {
-        "http": 654,
-        "rack": 988,
-        "security": 49
+        "http": 783,
+        "rack": 1162,
+        "security": 60
       },
       "violated": {
+        "HTTP-1.0-CLOSE": {
+          "count": 7,
+          "category": "http"
+        },
+        "HTTP-1.0-FULL-MESSAGE-FORMAT": {
+          "count": 35,
+          "category": "http"
+        },
         "HTTP-1.0-RESPONSE-EMPTY-CONTENT-LENGTH": {
-          "count": 11,
+          "count": 16,
+          "category": "http"
+        },
+        "HTTP-1.0-STATUS-LINE-FORMAT": {
+          "count": 6,
           "category": "http"
         },
         "HTTP-AUTHORITY-FORM-SYNTAX": {
@@ -592,7 +672,7 @@
           "category": "http"
         },
         "HTTP-CHUNK-EXT-IGNORED": {
-          "count": 9,
+          "count": 10,
           "category": "http"
         },
         "HTTP-CHUNKED-MALFORMED": {
@@ -600,15 +680,23 @@
           "category": "http"
         },
         "HTTP-CLOSE-AFTER-CLOSE-SENT": {
-          "count": 3,
+          "count": 26,
           "category": "http"
         },
         "HTTP-CONNECT-RESPONSE": {
           "count": 2,
           "category": "http"
         },
+        "HTTP-CONNECTION-CLOSE": {
+          "count": 10,
+          "category": "http"
+        },
+        "HTTP-CONNECTION-NO-CARRYOVER": {
+          "count": 12,
+          "category": "http"
+        },
         "HTTP-DATE-ORIGIN": {
-          "count": 373,
+          "count": 368,
           "category": "http"
         },
         "HTTP-EXPECT-CONTINUE": {
@@ -616,19 +704,23 @@
           "category": "http"
         },
         "HTTP-HEAD-NO-CONTENT": {
-          "count": 57,
+          "count": 123,
           "category": "http"
         },
         "HTTP-HOST-DUPLICATE": {
-          "count": 6,
+          "count": 7,
           "category": "http"
         },
         "HTTP-HOST-INVALID": {
-          "count": 42,
+          "count": 39,
           "category": "http"
         },
         "HTTP-HOST-MISSING": {
           "count": 6,
+          "category": "http"
+        },
+        "HTTP-LINE-TERMINATOR": {
+          "count": 1,
           "category": "http"
         },
         "HTTP-LIST-EMPTY-ELEMENTS": {
@@ -640,11 +732,15 @@
           "category": "http"
         },
         "HTTP-NO-1XX-TO-1.0": {
-          "count": 3,
+          "count": 31,
+          "category": "http"
+        },
+        "HTTP-NO-CHUNKED-TO-1.0": {
+          "count": 34,
           "category": "http"
         },
         "HTTP-NO-CONTENT-STATUS": {
-          "count": 45,
+          "count": 64,
           "category": "http"
         },
         "HTTP-OBS-FOLD": {
@@ -652,31 +748,47 @@
           "category": "http"
         },
         "HTTP-OCTET-PARSING": {
-          "count": 3,
+          "count": 7,
           "category": "http"
         },
         "HTTP-PIPELINE-ORDER": {
-          "count": 1,
+          "count": 24,
           "category": "http"
         },
         "HTTP-RESPONSE-205-NO-CONTENT": {
-          "count": 14,
+          "count": 18,
+          "category": "http"
+        },
+        "HTTP-RESPONSE-304-FIELDS": {
+          "count": 1,
           "category": "http"
         },
         "HTTP-RESPONSE-HOP-FIELD-LISTED": {
-          "count": 10,
+          "count": 38,
+          "category": "http"
+        },
+        "HTTP-RESPONSE-LIST-NO-EMPTY-ELEMENT": {
+          "count": 4,
           "category": "http"
         },
         "HTTP-RESPONSE-NO-CONTENT-LENGTH-WITH-TE": {
-          "count": 13,
+          "count": 33,
+          "category": "http"
+        },
+        "HTTP-RESPONSE-STATUS-RANGE": {
+          "count": 28,
           "category": "http"
         },
         "HTTP-RESPONSE-SYNTAX": {
-          "count": 79,
+          "count": 123,
           "category": "http"
         },
         "HTTP-RESPONSE-TE-NEGOTIATED": {
-          "count": 16,
+          "count": 12,
+          "category": "http"
+        },
+        "HTTP-RESPONSE-VERSION-CONFORMANT": {
+          "count": 8,
           "category": "http"
         },
         "HTTP-TARGET-ABSOLUTE-FORM": {
@@ -684,19 +796,15 @@
           "category": "http"
         },
         "HTTP-TRANSFER-ENCODING-AND-CONTENT-LENGTH": {
-          "count": 13,
+          "count": 12,
           "category": "http"
         },
         "HTTP-TRANSFER-ENCODING-NOT-CHUNKED": {
-          "count": 34,
+          "count": 35,
           "category": "http"
         },
-        "HTTP-UPGRADE-101-HEADER": {
-          "count": 3,
-          "category": "http"
-        },
-        "HTTP-UPGRADE-ONLY-OFFERED": {
-          "count": 3,
+        "HTTP-UPGRADE-IGNORED-IN-1.0": {
+          "count": 19,
           "category": "http"
         },
         "HTTP-VERSION-SYNTAX": {
@@ -704,19 +812,31 @@
           "category": "http"
         },
         "RACK-APP-INVOKED-ONCE": {
-          "count": 80,
+          "count": 81,
+          "category": "rack"
+        },
+        "RACK-BODY-CLOSED": {
+          "count": 16,
+          "category": "rack"
+        },
+        "RACK-BODY-TO-PATH": {
+          "count": 11,
           "category": "rack"
         },
         "RACK-ENV-HTTP-FIELDS": {
-          "count": 3,
+          "count": 5,
           "category": "rack"
         },
         "RACK-ENV-PATH-INFO": {
-          "count": 1,
+          "count": 24,
           "category": "rack"
         },
         "RACK-ENV-RACK-PREFIX-RESERVED": {
-          "count": 978,
+          "count": 1154,
+          "category": "rack"
+        },
+        "RACK-ENV-REQUEST-METHOD": {
+          "count": 11,
           "category": "rack"
         },
         "RACK-INPUT-BODY": {
@@ -727,16 +847,20 @@
           "count": 1,
           "category": "rack"
         },
+        "RACK-PARTIAL-HIJACK": {
+          "count": 2,
+          "category": "rack"
+        },
         "RACK-PATH-INFO-FORM": {
           "count": 2,
           "category": "rack"
         },
         "RACK-RESPONSE-DELIVERED": {
-          "count": 16,
+          "count": 22,
           "category": "rack"
         },
         "RACK-RESPONSE-RACK-HEADERS-HIDDEN": {
-          "count": 7,
+          "count": 5,
           "category": "rack"
         },
         "RACK-RESPONSE-STATUS-INTEGER": {
@@ -744,15 +868,19 @@
           "category": "rack"
         },
         "RACK-RFC3875-SERVER-PORT": {
-          "count": 956,
+          "count": 1132,
+          "category": "rack"
+        },
+        "RACK-STREAMING-BODY-WRITE": {
+          "count": 11,
           "category": "rack"
         },
         "SEC-BODY-ERROR-NOT-COMPLETED": {
-          "count": 12,
+          "count": 26,
           "category": "security"
         },
         "SEC-OBS-FOLD": {
-          "count": 5,
+          "count": 6,
           "category": "security"
         },
         "SEC-REQUEST-LINE-SYNTAX": {
@@ -760,7 +888,7 @@
           "category": "security"
         },
         "SEC-RESPONSE-LENGTH-MISMATCH": {
-          "count": 8,
+          "count": 5,
           "category": "security"
         },
         "SEC-RESPONSE-STATUS-INVALID": {
@@ -768,7 +896,7 @@
           "category": "security"
         },
         "SEC-TRANSFER-ENCODING-AND-CONTENT-LENGTH": {
-          "count": 14,
+          "count": 13,
           "category": "security"
         },
         "SEC-VERSION-MAJOR": {
@@ -783,44 +911,45 @@
         "HTTP-CHUNKED-PARAMETERS": 15,
         "HTTP-COMPRESSION-CODING-PARAMS": 2,
         "HTTP-CONNECTION-CLOSE-ANNOUNCED": 1,
-        "HTTP-ERROR-RESPONSE-EXPLANATION": 373,
-        "HTTP-LEADING-EMPTY-LINE": 3,
-        "HTTP-MALFORMED-CLOSE": 3,
-        "HTTP-METHOD-NOT-IMPLEMENTED": 10,
-        "HTTP-PERSISTENT-CONNECTIONS": 128,
+        "HTTP-ERROR-RESPONSE-EXPLANATION": 374,
+        "HTTP-LEADING-EMPTY-LINE": 2,
+        "HTTP-MALFORMED-CLOSE": 4,
+        "HTTP-METHOD-NOT-IMPLEMENTED": 8,
+        "HTTP-PERSISTENT-CONNECTIONS": 133,
         "HTTP-REQUEST-LINE-8000": 1,
-        "HTTP-REQUEST-TARGET-INVALID": 11,
-        "HTTP-RESPONSE-CONTENT-LENGTH-KNOWN": 81,
+        "HTTP-REQUEST-TARGET-INVALID": 12,
+        "HTTP-RESPONSE-CONTENT-LENGTH-KNOWN": 79,
         "HTTP-RESPONSE-CONTENT-TYPE": 1,
-        "HTTP-RESPONSE-LENGTH-DELIMITED": 303,
-        "HTTP-TARGET-USERINFO": 5,
+        "HTTP-RESPONSE-LENGTH-DELIMITED": 304,
+        "HTTP-TARGET-USERINFO": 4,
         "HTTP-TRANSFER-CODING-UNKNOWN": 1,
-        "RACK-ENV-HTTP-CORRESPONDENCE": 978,
-        "RACK-URL-SCHEME-LAST-HOP": 7
+        "RACK-ENV-HTTP-CORRESPONDENCE": 1154,
+        "RACK-RESPONSE-PROTOCOL-UPGRADE": 1,
+        "RACK-URL-SCHEME-LAST-HOP": 4
       }
     },
     {
       "server": "raptor",
       "version": "0.29.4",
       "server_version": "0.29.4",
-      "scenarios": 1510,
-      "passed": 1493,
-      "failed": 13,
-      "unsupported": 4,
+      "scenarios": 1686,
+      "passed": 1627,
+      "failed": 53,
+      "unsupported": 6,
       "requirements": {
-        "total": 163,
-        "passed": 160,
-        "violated": 3,
+        "total": 164,
+        "passed": 153,
+        "violated": 11,
         "categories": {
           "http": {
-            "total": 87,
-            "passed": 86,
-            "violated": 1
+            "total": 88,
+            "passed": 80,
+            "violated": 8
           },
           "rack": {
             "total": 57,
-            "passed": 57,
-            "violated": 0
+            "passed": 56,
+            "violated": 1
           },
           "security": {
             "total": 19,
@@ -830,14 +959,46 @@
         }
       },
       "category_failures": {
-        "http": 3,
-        "rack": 0,
+        "http": 43,
+        "rack": 1,
         "security": 10
       },
       "violated": {
+        "HTTP-1.0-FULL-MESSAGE-FORMAT": {
+          "count": 17,
+          "category": "http"
+        },
+        "HTTP-CLOSE-AFTER-CLOSE-SENT": {
+          "count": 6,
+          "category": "http"
+        },
         "HTTP-EXPECT-CONTINUE": {
           "count": 3,
           "category": "http"
+        },
+        "HTTP-HEAD-NO-CONTENT": {
+          "count": 6,
+          "category": "http"
+        },
+        "HTTP-NO-1XX-TO-1.0": {
+          "count": 18,
+          "category": "http"
+        },
+        "HTTP-PIPELINE-ORDER": {
+          "count": 12,
+          "category": "http"
+        },
+        "HTTP-RESPONSE-STATUS-RANGE": {
+          "count": 34,
+          "category": "http"
+        },
+        "HTTP-RESPONSE-SYNTAX": {
+          "count": 34,
+          "category": "http"
+        },
+        "RACK-APP-INVOKED-ONCE": {
+          "count": 1,
+          "category": "rack"
         },
         "SEC-BODY-ERROR-NOT-COMPLETED": {
           "count": 3,
@@ -852,14 +1013,14 @@
         "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
         "HTTP-1.0-POST-CONTENT-LENGTH": 1,
         "HTTP-1.0-REQUEST-LINE-TOLERANT": 1,
-        "HTTP-ERROR-RESPONSE-EXPLANATION": 563,
-        "HTTP-LEADING-EMPTY-LINE": 3,
+        "HTTP-ERROR-RESPONSE-EXPLANATION": 557,
+        "HTTP-LEADING-EMPTY-LINE": 2,
         "HTTP-LINGERING-CLOSE": 1,
         "HTTP-METHOD-NOT-IMPLEMENTED": 1,
-        "HTTP-PERSISTENT-CONNECTIONS": 17,
-        "HTTP-REQUEST-TARGET-INVALID": 6,
-        "HTTP-RESPONSE-LENGTH-DELIMITED": 14,
-        "HTTP-RESPONSE-VERSION": 116,
+        "HTTP-PERSISTENT-CONNECTIONS": 50,
+        "HTTP-REQUEST-TARGET-INVALID": 7,
+        "HTTP-RESPONSE-LENGTH-DELIMITED": 20,
+        "HTTP-RESPONSE-VERSION": 228,
         "RACK-URL-SCHEME-LAST-HOP": 1
       }
     },
@@ -868,19 +1029,19 @@
       "version": "26.15.1 (llhttp 9.5.0)",
       "server_version": "26.15.1 (llhttp 9.5.0)",
       "scope": "http",
-      "scenarios": 1510,
-      "passed": 729,
-      "failed": 640,
-      "unsupported": 141,
+      "scenarios": 1686,
+      "passed": 756,
+      "failed": 591,
+      "unsupported": 339,
       "requirements": {
-        "total": 106,
-        "passed": 80,
-        "violated": 26,
+        "total": 107,
+        "passed": 77,
+        "violated": 30,
         "categories": {
           "http": {
-            "total": 87,
-            "passed": 65,
-            "violated": 22
+            "total": 88,
+            "passed": 62,
+            "violated": 26
           },
           "rack": {
             "total": null,
@@ -895,13 +1056,17 @@
         }
       },
       "category_failures": {
-        "http": 612,
+        "http": 566,
         "rack": 0,
-        "security": 37
+        "security": 30
       },
       "violated": {
+        "HTTP-1.0-CLOSE": {
+          "count": 2,
+          "category": "http"
+        },
         "HTTP-1.0-RESPONSE-EMPTY-CONTENT-LENGTH": {
-          "count": 24,
+          "count": 16,
           "category": "http"
         },
         "HTTP-CHUNK-EXT-IGNORED": {
@@ -913,19 +1078,23 @@
           "category": "http"
         },
         "HTTP-CLOSE-AFTER-CLOSE-SENT": {
-          "count": 17,
+          "count": 14,
+          "category": "http"
+        },
+        "HTTP-CONNECTION-CLOSE": {
+          "count": 2,
           "category": "http"
         },
         "HTTP-DATE-ORIGIN": {
-          "count": 456,
+          "count": 446,
           "category": "http"
         },
         "HTTP-HOST-DUPLICATE": {
-          "count": 6,
+          "count": 7,
           "category": "http"
         },
         "HTTP-HOST-INVALID": {
-          "count": 42,
+          "count": 39,
           "category": "http"
         },
         "HTTP-LIST-EMPTY-ELEMENTS": {
@@ -936,60 +1105,68 @@
           "count": 2,
           "category": "http"
         },
+        "HTTP-NO-CHUNKED-TO-1.0": {
+          "count": 6,
+          "category": "http"
+        },
         "HTTP-NO-CONTENT-STATUS": {
-          "count": 28,
+          "count": 14,
           "category": "http"
         },
         "HTTP-PIPELINE-ORDER": {
-          "count": 42,
+          "count": 22,
           "category": "http"
         },
         "HTTP-RESPONSE-205-NO-CONTENT": {
-          "count": 15,
+          "count": 2,
+          "category": "http"
+        },
+        "HTTP-RESPONSE-LIST-NO-EMPTY-ELEMENT": {
+          "count": 1,
           "category": "http"
         },
         "HTTP-RESPONSE-NO-CONTENT-LENGTH-WITH-TE": {
-          "count": 13,
+          "count": 8,
+          "category": "http"
+        },
+        "HTTP-RESPONSE-STATUS-RANGE": {
+          "count": 4,
           "category": "http"
         },
         "HTTP-RESPONSE-SYNTAX": {
-          "count": 19,
+          "count": 10,
           "category": "http"
         },
         "HTTP-RESPONSE-TE-NEGOTIATED": {
-          "count": 16,
+          "count": 3,
           "category": "http"
         },
         "HTTP-RESPONSE-TRANSFER-CODING-FINAL": {
-          "count": 23,
+          "count": 4,
           "category": "http"
         },
         "HTTP-RESPONSE-VERSION-CONFORMANT": {
-          "count": 11,
+          "count": 3,
           "category": "http"
         },
         "HTTP-TARGET-ABSOLUTE-FORM": {
-          "count": 10,
+          "count": 9,
           "category": "http"
         },
         "HTTP-TRANSFER-ENCODING-CLOSE": {
           "count": 1,
           "category": "http"
         },
-        "HTTP-UPGRADE-101-HEADER": {
-          "count": 2,
-          "category": "http"
-        },
-        "HTTP-UPGRADE-ONLY-OFFERED": {
-          "count": 2,
+        "HTTP-UPGRADE-IGNORED-IN-1.0": {
+          "count": 4,
           "category": "http"
         },
         "HTTP-URI-EMPTY-HOST": {
-          "count": 5,
+          "count": 7,
           "category": "http"
         },
         "SEC-FIELD-NAME-UNDERSCORE": {
-          "count": 19,
+          "count": 16,
           "category": "security"
         },
         "SEC-REQUEST-LINE-SYNTAX": {
@@ -997,7 +1174,7 @@
           "category": "security"
         },
         "SEC-RESPONSE-LENGTH-MISMATCH": {
-          "count": 11,
+          "count": 7,
           "category": "security"
         },
         "SEC-VERSION-MAJOR": {
@@ -1009,13 +1186,14 @@
         "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
         "HTTP-1.0-POST-CONTENT-LENGTH": 1,
         "HTTP-COMPRESSION-CODING-PARAMS": 2,
+        "HTTP-CONNECTION-CLOSE-ANNOUNCED": 3,
         "HTTP-ERROR-RESPONSE-EXPLANATION": 405,
         "HTTP-LINGERING-CLOSE": 1,
         "HTTP-PERSISTENT-CONNECTIONS": 7,
-        "HTTP-REQUEST-TARGET-INVALID": 21,
-        "HTTP-RESPONSE-CONTENT-LENGTH-KNOWN": 111,
-        "HTTP-RESPONSE-LENGTH-DELIMITED": 311,
-        "HTTP-TARGET-USERINFO": 6,
+        "HTTP-REQUEST-TARGET-INVALID": 20,
+        "HTTP-RESPONSE-CONTENT-LENGTH-KNOWN": 121,
+        "HTTP-RESPONSE-LENGTH-DELIMITED": 307,
+        "HTTP-TARGET-USERINFO": 5,
         "HTTP-TRANSFER-CODING-UNKNOWN": 1,
         "HTTP-VERSION-MAJOR": 4
       }
@@ -1025,19 +1203,19 @@
       "version": "1.27.5",
       "server_version": "1.27.5",
       "scope": "http",
-      "scenarios": 1510,
-      "passed": 919,
-      "failed": 450,
-      "unsupported": 141,
+      "scenarios": 1686,
+      "passed": 917,
+      "failed": 430,
+      "unsupported": 339,
       "requirements": {
-        "total": 106,
+        "total": 107,
         "passed": 80,
-        "violated": 26,
+        "violated": 27,
         "categories": {
           "http": {
-            "total": 87,
+            "total": 88,
             "passed": 67,
-            "violated": 20
+            "violated": 21
           },
           "rack": {
             "total": null,
@@ -1052,33 +1230,37 @@
         }
       },
       "category_failures": {
-        "http": 423,
+        "http": 406,
         "rack": 0,
-        "security": 42
+        "security": 38
       },
       "violated": {
+        "HTTP-1.0-RESPONSE-EMPTY-CONTENT-LENGTH": {
+          "count": 1,
+          "category": "http"
+        },
         "HTTP-CHUNK-EXT-IGNORED": {
           "count": 1,
           "category": "http"
         },
         "HTTP-CHUNKED-MALFORMED": {
-          "count": 37,
+          "count": 43,
           "category": "http"
         },
         "HTTP-CLOSE-AFTER-CLOSE-SENT": {
-          "count": 2,
-          "category": "http"
-        },
-        "HTTP-DATE-ORIGIN": {
-          "count": 246,
-          "category": "http"
-        },
-        "HTTP-HEAD-NO-CONTENT": {
           "count": 3,
           "category": "http"
         },
+        "HTTP-DATE-ORIGIN": {
+          "count": 240,
+          "category": "http"
+        },
+        "HTTP-HEAD-NO-CONTENT": {
+          "count": 4,
+          "category": "http"
+        },
         "HTTP-HOST-INVALID": {
-          "count": 36,
+          "count": 33,
           "category": "http"
         },
         "HTTP-LIST-EMPTY-ELEMENTS": {
@@ -1090,55 +1272,55 @@
           "category": "http"
         },
         "HTTP-NO-CONTENT-STATUS": {
-          "count": 9,
-          "category": "http"
-        },
-        "HTTP-OBS-FOLD": {
           "count": 3,
           "category": "http"
         },
+        "HTTP-OBS-FOLD": {
+          "count": 2,
+          "category": "http"
+        },
         "HTTP-PIPELINE-ORDER": {
-          "count": 11,
-          "category": "http"
-        },
-        "HTTP-RESPONSE-205-NO-CONTENT": {
-          "count": 12,
-          "category": "http"
-        },
-        "HTTP-RESPONSE-SYNTAX": {
-          "count": 1,
-          "category": "http"
-        },
-        "HTTP-RESPONSE-TE-NEGOTIATED": {
-          "count": 6,
-          "category": "http"
-        },
-        "HTTP-TRANSFER-ENCODING-CLOSE": {
-          "count": 15,
-          "category": "http"
-        },
-        "HTTP-TRANSFER-ENCODING-IN-1.0": {
-          "count": 4,
-          "category": "http"
-        },
-        "HTTP-TRANSFER-ENCODING-NOT-CHUNKED": {
-          "count": 37,
-          "category": "http"
-        },
-        "HTTP-UPGRADE-101-HEADER": {
-          "count": 2,
-          "category": "http"
-        },
-        "HTTP-UPGRADE-ONLY-OFFERED": {
-          "count": 2,
-          "category": "http"
-        },
-        "HTTP-URI-EMPTY-HOST": {
           "count": 5,
           "category": "http"
         },
+        "HTTP-RESPONSE-205-NO-CONTENT": {
+          "count": 2,
+          "category": "http"
+        },
+        "HTTP-RESPONSE-STATUS-RANGE": {
+          "count": 4,
+          "category": "http"
+        },
+        "HTTP-RESPONSE-SYNTAX": {
+          "count": 2,
+          "category": "http"
+        },
+        "HTTP-RESPONSE-TE-NEGOTIATED": {
+          "count": 1,
+          "category": "http"
+        },
+        "HTTP-TRANSFER-ENCODING-CLOSE": {
+          "count": 14,
+          "category": "http"
+        },
+        "HTTP-TRANSFER-ENCODING-IN-1.0": {
+          "count": 2,
+          "category": "http"
+        },
+        "HTTP-TRANSFER-ENCODING-NOT-CHUNKED": {
+          "count": 38,
+          "category": "http"
+        },
+        "HTTP-UPGRADE-IGNORED-IN-1.0": {
+          "count": 4,
+          "category": "http"
+        },
+        "HTTP-URI-EMPTY-HOST": {
+          "count": 7,
+          "category": "http"
+        },
         "SEC-FIELD-NAME-UNDERSCORE": {
-          "count": 19,
+          "count": 16,
           "category": "security"
         },
         "SEC-FRAMING-AGREEMENT": {
@@ -1154,7 +1336,7 @@
           "category": "security"
         },
         "SEC-TRANSFER-ENCODING-AND-CONTENT-LENGTH": {
-          "count": 13,
+          "count": 12,
           "category": "security"
         },
         "SEC-VERSION-MAJOR": {
@@ -1165,17 +1347,19 @@
       "recommended": {
         "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
         "HTTP-1.0-POST-CONTENT-LENGTH": 1,
+        "HTTP-CLOSE-ANNOUNCED": 2,
+        "HTTP-CONNECTION-CLOSE-ANNOUNCED": 2,
         "HTTP-ERROR-RESPONSE-EXPLANATION": 10,
         "HTTP-LINGERING-CLOSE": 2,
-        "HTTP-MALFORMED-CLOSE": 37,
-        "HTTP-PERSISTENT-CONNECTIONS": 7,
+        "HTTP-MALFORMED-CLOSE": 36,
+        "HTTP-PERSISTENT-CONNECTIONS": 5,
         "HTTP-REQUEST-TARGET-INVALID": 12,
         "HTTP-RESPONSE-206-IF-RANGE": 1,
         "HTTP-RESPONSE-CONTENT-LENGTH-KNOWN": 8,
-        "HTTP-RESPONSE-LENGTH-DELIMITED": 227,
-        "HTTP-RESPONSE-OPTIONS-ALLOW": 2,
-        "HTTP-RESPONSE-VERSION": 108,
-        "HTTP-TARGET-USERINFO": 6
+        "HTTP-RESPONSE-LENGTH-DELIMITED": 224,
+        "HTTP-RESPONSE-OPTIONS-ALLOW": 4,
+        "HTTP-RESPONSE-VERSION": 122,
+        "HTTP-TARGET-USERINFO": 5
       }
     },
     {
@@ -1183,18 +1367,18 @@
       "version": "1.13.1 (httparse 1.10.1)",
       "server_version": "1.13.1 (httparse 1.10.1)",
       "scope": "http",
-      "scenarios": 1510,
-      "passed": 1190,
-      "failed": 179,
-      "unsupported": 141,
+      "scenarios": 1686,
+      "passed": 1182,
+      "failed": 165,
+      "unsupported": 339,
       "requirements": {
-        "total": 106,
-        "passed": 81,
+        "total": 107,
+        "passed": 82,
         "violated": 25,
         "categories": {
           "http": {
-            "total": 87,
-            "passed": 66,
+            "total": 88,
+            "passed": 67,
             "violated": 21
           },
           "rack": {
@@ -1210,13 +1394,13 @@
         }
       },
       "category_failures": {
-        "http": 144,
+        "http": 134,
         "rack": 0,
-        "security": 44
+        "security": 36
       },
       "violated": {
         "HTTP-CHUNKED-MALFORMED": {
-          "count": 37,
+          "count": 43,
           "category": "http"
         },
         "HTTP-CONNECT-REJECT-CLOSE": {
@@ -1236,11 +1420,11 @@
           "category": "http"
         },
         "HTTP-HOST-DUPLICATE": {
-          "count": 6,
+          "count": 7,
           "category": "http"
         },
         "HTTP-HOST-INVALID": {
-          "count": 42,
+          "count": 39,
           "category": "http"
         },
         "HTTP-HOST-MISSING": {
@@ -1255,52 +1439,52 @@
           "count": 3,
           "category": "http"
         },
+        "HTTP-NO-CONTENT-STATUS": {
+          "count": 2,
+          "category": "http"
+        },
         "HTTP-PIPELINE-ORDER": {
-          "count": 15,
+          "count": 5,
           "category": "http"
         },
         "HTTP-RESPONSE-205-NO-CONTENT": {
-          "count": 12,
+          "count": 2,
           "category": "http"
         },
         "HTTP-RESPONSE-LIST-NO-EMPTY-ELEMENT": {
-          "count": 3,
+          "count": 1,
           "category": "http"
         },
         "HTTP-RESPONSE-SYNTAX": {
-          "count": 16,
+          "count": 7,
           "category": "http"
         },
         "HTTP-RESPONSE-TE-NEGOTIATED": {
-          "count": 6,
+          "count": 1,
           "category": "http"
         },
         "HTTP-RESPONSE-VERSION-CONFORMANT": {
-          "count": 11,
+          "count": 3,
           "category": "http"
         },
         "HTTP-TARGET-ABSOLUTE-FORM": {
-          "count": 6,
+          "count": 5,
           "category": "http"
         },
         "HTTP-TRANSFER-ENCODING-NOT-CHUNKED": {
           "count": 4,
           "category": "http"
         },
-        "HTTP-UPGRADE-101-HEADER": {
-          "count": 2,
-          "category": "http"
-        },
-        "HTTP-UPGRADE-ONLY-OFFERED": {
-          "count": 2,
+        "HTTP-UPGRADE-IGNORED-IN-1.0": {
+          "count": 4,
           "category": "http"
         },
         "HTTP-URI-EMPTY-HOST": {
-          "count": 3,
+          "count": 5,
           "category": "http"
         },
         "SEC-FIELD-NAME-UNDERSCORE": {
-          "count": 19,
+          "count": 16,
           "category": "security"
         },
         "SEC-FRAMING-AGREEMENT": {
@@ -1308,25 +1492,26 @@
           "category": "security"
         },
         "SEC-RESPONSE-LENGTH-MISMATCH": {
-          "count": 10,
+          "count": 6,
           "category": "security"
         },
         "SEC-TRANSFER-ENCODING-AND-CONTENT-LENGTH": {
-          "count": 14,
+          "count": 13,
           "category": "security"
         }
       },
       "recommended": {
         "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
         "HTTP-1.0-POST-CONTENT-LENGTH": 1,
-        "HTTP-CLOSE-ANNOUNCED": 6,
+        "HTTP-CLOSE-ANNOUNCED": 7,
         "HTTP-COMPRESSION-CODING-PARAMS": 2,
-        "HTTP-ERROR-RESPONSE-EXPLANATION": 285,
-        "HTTP-MALFORMED-CLOSE": 38,
+        "HTTP-CONNECTION-CLOSE-ANNOUNCED": 4,
+        "HTTP-ERROR-RESPONSE-EXPLANATION": 282,
+        "HTTP-MALFORMED-CLOSE": 37,
         "HTTP-PERSISTENT-CONNECTIONS": 15,
-        "HTTP-REQUEST-TARGET-INVALID": 23,
-        "HTTP-RESPONSE-VERSION": 105,
-        "HTTP-TARGET-USERINFO": 6,
+        "HTTP-REQUEST-TARGET-INVALID": 22,
+        "HTTP-RESPONSE-VERSION": 120,
+        "HTTP-TARGET-USERINFO": 5,
         "HTTP-TRANSFER-CODING-UNKNOWN": 1,
         "HTTP-VERSION-MAJOR": 8
       }
@@ -1336,19 +1521,19 @@
       "version": "1.31.11",
       "server_version": "1.31.11",
       "scope": "http",
-      "scenarios": 1510,
-      "passed": 1114,
-      "failed": 255,
-      "unsupported": 141,
+      "scenarios": 1686,
+      "passed": 1095,
+      "failed": 252,
+      "unsupported": 339,
       "requirements": {
-        "total": 106,
+        "total": 107,
         "passed": 73,
-        "violated": 33,
+        "violated": 34,
         "categories": {
           "http": {
-            "total": 87,
+            "total": 88,
             "passed": 61,
-            "violated": 26
+            "violated": 27
           },
           "rack": {
             "total": null,
@@ -1363,17 +1548,17 @@
         }
       },
       "category_failures": {
-        "http": 232,
+        "http": 230,
         "rack": 0,
-        "security": 36
+        "security": 33
       },
       "violated": {
         "HTTP-CHUNK-EXT-IGNORED": {
-          "count": 10,
+          "count": 9,
           "category": "http"
         },
         "HTTP-CHUNKED-MALFORMED": {
-          "count": 35,
+          "count": 36,
           "category": "http"
         },
         "HTTP-CLOSE-AFTER-CLOSE-SENT": {
@@ -1389,67 +1574,75 @@
           "category": "http"
         },
         "HTTP-FIELDS-TOO-LARGE": {
-          "count": 6,
+          "count": 1,
           "category": "http"
         },
         "HTTP-HOST-INVALID": {
-          "count": 6,
+          "count": 4,
           "category": "http"
         },
         "HTTP-LIST-EMPTY-ELEMENTS": {
+          "count": 8,
+          "category": "http"
+        },
+        "HTTP-NO-CHUNKED-TO-1.0": {
           "count": 6,
           "category": "http"
         },
-        "HTTP-MISDIRECTED-HTTPS": {
-          "count": 1,
-          "category": "http"
-        },
         "HTTP-NO-CONTENT-STATUS": {
-          "count": 12,
+          "count": 9,
           "category": "http"
         },
         "HTTP-OCTET-PARSING": {
-          "count": 56,
+          "count": 69,
           "category": "http"
         },
         "HTTP-PIPELINE-ORDER": {
-          "count": 20,
-          "category": "http"
-        },
-        "HTTP-READ-BODY-OR-CLOSE": {
-          "count": 1,
+          "count": 15,
           "category": "http"
         },
         "HTTP-RESPONSE-205-NO-CONTENT": {
-          "count": 7,
+          "count": 2,
           "category": "http"
         },
         "HTTP-RESPONSE-405-ALLOW": {
-          "count": 16,
+          "count": 15,
           "category": "http"
         },
         "HTTP-RESPONSE-CHUNKED-ONCE": {
           "count": 1,
           "category": "http"
         },
+        "HTTP-RESPONSE-FIELD-NOT-REPEATED": {
+          "count": 2,
+          "category": "http"
+        },
+        "HTTP-RESPONSE-LIST-NO-EMPTY-ELEMENT": {
+          "count": 1,
+          "category": "http"
+        },
         "HTTP-RESPONSE-NO-CONTENT-LENGTH-WITH-TE": {
-          "count": 11,
-          "category": "http"
-        },
-        "HTTP-RESPONSE-SYNTAX": {
-          "count": 30,
-          "category": "http"
-        },
-        "HTTP-RESPONSE-TE-NEGOTIATED": {
           "count": 9,
           "category": "http"
         },
+        "HTTP-RESPONSE-STATUS-RANGE": {
+          "count": 3,
+          "category": "http"
+        },
+        "HTTP-RESPONSE-SYNTAX": {
+          "count": 24,
+          "category": "http"
+        },
+        "HTTP-RESPONSE-TE-NEGOTIATED": {
+          "count": 3,
+          "category": "http"
+        },
         "HTTP-RESPONSE-TRANSFER-CODING-FINAL": {
-          "count": 11,
+          "count": 6,
           "category": "http"
         },
         "HTTP-RESPONSE-VERSION-CONFORMANT": {
-          "count": 8,
+          "count": 3,
           "category": "http"
         },
         "HTTP-TARGET-ABSOLUTE-FORM": {
@@ -1457,15 +1650,11 @@
           "category": "http"
         },
         "HTTP-TRANSFER-ENCODING-NOT-CHUNKED": {
-          "count": 36,
+          "count": 37,
           "category": "http"
         },
-        "HTTP-UPGRADE-101-HEADER": {
-          "count": 1,
-          "category": "http"
-        },
-        "HTTP-UPGRADE-ONLY-OFFERED": {
-          "count": 1,
+        "HTTP-UPGRADE-IGNORED-IN-1.0": {
+          "count": 3,
           "category": "http"
         },
         "HTTP-VERSION-SYNTAX": {
@@ -1473,7 +1662,7 @@
           "category": "http"
         },
         "SEC-FIELD-LINE-SYNTAX": {
-          "count": 8,
+          "count": 7,
           "category": "security"
         },
         "SEC-FIELD-VALUE-CONTROL": {
@@ -1497,19 +1686,19 @@
           "category": "security"
         },
         "SEC-RESPONSE-LENGTH-MISMATCH": {
-          "count": 9,
+          "count": 7,
           "category": "security"
         }
       },
       "recommended": {
         "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
         "HTTP-1.0-POST-CONTENT-LENGTH": 1,
-        "HTTP-CLOSE-ANNOUNCED": 5,
-        "HTTP-MALFORMED-CLOSE": 21,
-        "HTTP-PERSISTENT-CONNECTIONS": 8,
-        "HTTP-REQUEST-TARGET-INVALID": 11,
+        "HTTP-CONNECTION-CLOSE-ANNOUNCED": 2,
+        "HTTP-MALFORMED-CLOSE": 27,
+        "HTTP-PERSISTENT-CONNECTIONS": 2,
+        "HTTP-REQUEST-TARGET-INVALID": 10,
         "HTTP-RESPONSE-COMMON-FORM": 1,
-        "HTTP-RESPONSE-LENGTH-DELIMITED": 5,
+        "HTTP-RESPONSE-LENGTH-DELIMITED": 2,
         "HTTP-VERSION-MAJOR": 4
       }
     },
@@ -1518,19 +1707,19 @@
       "version": "0.1.0 (verilith-http 0.1.0)",
       "server_version": "0.1.0 (verilith-http 0.1.0)",
       "scope": "http",
-      "scenarios": 1510,
-      "passed": 1245,
-      "failed": 124,
-      "unsupported": 141,
+      "scenarios": 1686,
+      "passed": 1243,
+      "failed": 104,
+      "unsupported": 339,
       "requirements": {
-        "total": 106,
+        "total": 107,
         "passed": 95,
-        "violated": 11,
+        "violated": 12,
         "categories": {
           "http": {
-            "total": 87,
+            "total": 88,
             "passed": 77,
-            "violated": 10
+            "violated": 11
           },
           "rack": {
             "total": null,
@@ -1545,21 +1734,21 @@
         }
       },
       "category_failures": {
-        "http": 116,
+        "http": 99,
         "rack": 0,
-        "security": 8
+        "security": 5
       },
       "violated": {
         "HTTP-CONNECT-REJECT-CLOSE": {
-          "count": 24,
+          "count": 23,
           "category": "http"
         },
         "HTTP-CONNECT-RESPONSE": {
-          "count": 32,
+          "count": 29,
           "category": "http"
         },
         "HTTP-CONTENT-LENGTH-REPEATED": {
-          "count": 2,
+          "count": 1,
           "category": "http"
         },
         "HTTP-EXPECT-CONTINUE": {
@@ -1567,11 +1756,11 @@
           "category": "http"
         },
         "HTTP-HEAD-NO-CONTENT": {
-          "count": 5,
+          "count": 4,
           "category": "http"
         },
         "HTTP-HOST-INVALID": {
-          "count": 42,
+          "count": 39,
           "category": "http"
         },
         "HTTP-METHOD-SPECIFIC-TARGET-FORMS": {
@@ -1579,30 +1768,34 @@
           "category": "http"
         },
         "HTTP-RESPONSE-205-NO-CONTENT": {
-          "count": 15,
+          "count": 2,
+          "category": "http"
+        },
+        "HTTP-RESPONSE-FIELD-NOT-REPEATED": {
+          "count": 3,
           "category": "http"
         },
         "HTTP-TARGET-ABSOLUTE-FORM": {
-          "count": 10,
+          "count": 9,
           "category": "http"
         },
         "HTTP-URI-EMPTY-HOST": {
-          "count": 5,
+          "count": 7,
           "category": "http"
         },
         "SEC-FIELD-NAME-UNDERSCORE": {
-          "count": 8,
+          "count": 5,
           "category": "security"
         }
       },
       "recommended": {
         "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
         "HTTP-1.0-POST-CONTENT-LENGTH": 1,
-        "HTTP-LINGERING-CLOSE": 3,
+        "HTTP-LINGERING-CLOSE": 4,
         "HTTP-PERSISTENT-CONNECTIONS": 2,
-        "HTTP-REQUEST-TARGET-INVALID": 23,
-        "HTTP-RESPONSE-CONTENT-TYPE": 405,
-        "HTTP-TARGET-USERINFO": 6,
+        "HTTP-REQUEST-TARGET-INVALID": 22,
+        "HTTP-RESPONSE-CONTENT-TYPE": 403,
+        "HTTP-TARGET-USERINFO": 5,
         "HTTP-TRANSFER-CODING-UNKNOWN": 1,
         "HTTP-VERSION-MAJOR": 8
       }
@@ -1611,13 +1804,13 @@
   "requirements": {
     "HTTP-1.0-CLOSE": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9112.md#93-persistence",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9112.md#93-persistence",
       "counts": {
-        "puma": 0,
-        "falcon": 1,
-        "pitchfork": 0,
+        "puma": 1,
+        "falcon": 17,
+        "pitchfork": 7,
         "raptor": 0,
-        "node": 0,
+        "node": 2,
         "go": 0,
         "hyper": 0,
         "nginx": 0,
@@ -1626,10 +1819,25 @@
     },
     "HTTP-1.0-FULL-MESSAGE-FORMAT": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc1945.md#41-message-types",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc1945.md#41-message-types",
       "counts": {
-        "puma": 0,
-        "falcon": 1,
+        "puma": 13,
+        "falcon": 12,
+        "pitchfork": 35,
+        "raptor": 17,
+        "node": 0,
+        "go": 0,
+        "hyper": 0,
+        "nginx": 0,
+        "verilith": 0
+      }
+    },
+    "HTTP-1.0-KEEP-ALIVE-LENGTH": {
+      "category": "http",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9112.md#93-persistence",
+      "counts": {
+        "puma": 4,
+        "falcon": 0,
         "pitchfork": 0,
         "raptor": 0,
         "node": 0,
@@ -1641,13 +1849,28 @@
     },
     "HTTP-1.0-RESPONSE-EMPTY-CONTENT-LENGTH": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc1945.md#72-entity-body",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc1945.md#72-entity-body",
       "counts": {
-        "puma": 0,
+        "puma": 7,
         "falcon": 0,
-        "pitchfork": 11,
+        "pitchfork": 16,
         "raptor": 0,
-        "node": 24,
+        "node": 16,
+        "go": 1,
+        "hyper": 0,
+        "nginx": 0,
+        "verilith": 0
+      }
+    },
+    "HTTP-1.0-STATUS-LINE-FORMAT": {
+      "category": "http",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc1945.md#61-status-line",
+      "counts": {
+        "puma": 1,
+        "falcon": 0,
+        "pitchfork": 6,
+        "raptor": 0,
+        "node": 0,
         "go": 0,
         "hyper": 0,
         "nginx": 0,
@@ -1656,7 +1879,7 @@
     },
     "HTTP-AUTHORITY-FORM-SYNTAX": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9112.md#323-authority-form",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9112.md#323-authority-form",
       "counts": {
         "puma": 0,
         "falcon": 0,
@@ -1671,10 +1894,10 @@
     },
     "HTTP-BODY-INCOMPLETE": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9112.md#63-message-body-length",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9112.md#63-message-body-length",
       "counts": {
         "puma": 0,
-        "falcon": 7,
+        "falcon": 9,
         "pitchfork": 0,
         "raptor": 0,
         "node": 0,
@@ -1686,25 +1909,25 @@
     },
     "HTTP-CHUNK-EXT-IGNORED": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9112.md#711-chunk-extensions",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9112.md#711-chunk-extensions",
       "counts": {
         "puma": 0,
-        "falcon": 10,
-        "pitchfork": 9,
+        "falcon": 13,
+        "pitchfork": 10,
         "raptor": 0,
         "node": 1,
         "go": 1,
         "hyper": 0,
-        "nginx": 10,
+        "nginx": 9,
         "verilith": 0
       }
     },
     "HTTP-CHUNK-SIZE-OVERFLOW": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9112.md#71-chunked-transfer-coding",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9112.md#71-chunked-transfer-coding",
       "counts": {
         "puma": 0,
-        "falcon": 4,
+        "falcon": 2,
         "pitchfork": 0,
         "raptor": 0,
         "node": 0,
@@ -1716,29 +1939,29 @@
     },
     "HTTP-CHUNKED-MALFORMED": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9112.md#71-chunked-transfer-coding",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9112.md#71-chunked-transfer-coding",
       "counts": {
         "puma": 1,
-        "falcon": 43,
+        "falcon": 48,
         "pitchfork": 11,
         "raptor": 0,
         "node": 2,
-        "go": 37,
-        "hyper": 37,
-        "nginx": 35,
+        "go": 43,
+        "hyper": 43,
+        "nginx": 36,
         "verilith": 0
       }
     },
     "HTTP-CLOSE-AFTER-CLOSE-SENT": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9112.md#96-tear-down",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9112.md#96-tear-down",
       "counts": {
-        "puma": 2,
+        "puma": 8,
         "falcon": 1,
-        "pitchfork": 3,
-        "raptor": 0,
-        "node": 17,
-        "go": 2,
+        "pitchfork": 26,
+        "raptor": 6,
+        "node": 14,
+        "go": 3,
         "hyper": 0,
         "nginx": 1,
         "verilith": 0
@@ -1746,7 +1969,7 @@
     },
     "HTTP-CONNECT-REJECT-CLOSE": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9931.md#8-requirements-for-http-connect",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9931.md#8-requirements-for-http-connect",
       "counts": {
         "puma": 0,
         "falcon": 0,
@@ -1756,12 +1979,12 @@
         "go": 0,
         "hyper": 1,
         "nginx": 0,
-        "verilith": 24
+        "verilith": 23
       }
     },
     "HTTP-CONNECT-RESPONSE": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9110.md#936-connect",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9110.md#936-connect",
       "counts": {
         "puma": 0,
         "falcon": 0,
@@ -1771,16 +1994,31 @@
         "go": 0,
         "hyper": 0,
         "nginx": 0,
-        "verilith": 32
+        "verilith": 29
       }
     },
     "HTTP-CONNECTION-CLOSE": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9112.md#96-tear-down",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9112.md#96-tear-down",
       "counts": {
-        "puma": 1,
-        "falcon": 11,
-        "pitchfork": 0,
+        "puma": 2,
+        "falcon": 24,
+        "pitchfork": 10,
+        "raptor": 0,
+        "node": 2,
+        "go": 0,
+        "hyper": 0,
+        "nginx": 0,
+        "verilith": 0
+      }
+    },
+    "HTTP-CONNECTION-NO-CARRYOVER": {
+      "category": "http",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9110.md#33-connections-clients-and-servers",
+      "counts": {
+        "puma": 0,
+        "falcon": 0,
+        "pitchfork": 12,
         "raptor": 0,
         "node": 0,
         "go": 0,
@@ -1791,7 +2029,7 @@
     },
     "HTTP-CONTENT-LENGTH-REPEATED": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9110.md#86-content-length",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9110.md#86-content-length",
       "counts": {
         "puma": 0,
         "falcon": 0,
@@ -1801,19 +2039,19 @@
         "go": 0,
         "hyper": 0,
         "nginx": 0,
-        "verilith": 2
+        "verilith": 1
       }
     },
     "HTTP-DATE-ORIGIN": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9110.md#661-date",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9110.md#661-date",
       "counts": {
         "puma": 1,
-        "falcon": 1265,
-        "pitchfork": 373,
+        "falcon": 1323,
+        "pitchfork": 368,
         "raptor": 0,
-        "node": 456,
-        "go": 246,
+        "node": 446,
+        "go": 240,
         "hyper": 1,
         "nginx": 1,
         "verilith": 0
@@ -1821,7 +2059,7 @@
     },
     "HTTP-EXPECT-CONTINUE": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9110.md#1011-expect",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9110.md#1011-expect",
       "counts": {
         "puma": 7,
         "falcon": 8,
@@ -1836,25 +2074,25 @@
     },
     "HTTP-FIELDS-TOO-LARGE": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9110.md#54-field-limits",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9110.md#54-field-limits",
       "counts": {
         "puma": 0,
-        "falcon": 7,
+        "falcon": 5,
         "pitchfork": 0,
         "raptor": 0,
         "node": 0,
         "go": 0,
         "hyper": 0,
-        "nginx": 6,
+        "nginx": 1,
         "verilith": 0
       }
     },
     "HTTP-FRAMING-ERROR-CLOSE": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9112.md#63-message-body-length",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9112.md#63-message-body-length",
       "counts": {
         "puma": 0,
-        "falcon": 46,
+        "falcon": 48,
         "pitchfork": 0,
         "raptor": 0,
         "node": 0,
@@ -1866,10 +2104,10 @@
     },
     "HTTP-HEAD-CONTENT-LENGTH": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9110.md#86-content-length",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9110.md#86-content-length",
       "counts": {
-        "puma": 0,
-        "falcon": 2,
+        "puma": 1,
+        "falcon": 12,
         "pitchfork": 0,
         "raptor": 0,
         "node": 0,
@@ -1881,52 +2119,52 @@
     },
     "HTTP-HEAD-NO-CONTENT": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9110.md#932-head",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9110.md#932-head",
       "counts": {
-        "puma": 0,
-        "falcon": 4,
-        "pitchfork": 57,
-        "raptor": 0,
+        "puma": 9,
+        "falcon": 10,
+        "pitchfork": 123,
+        "raptor": 6,
         "node": 0,
-        "go": 3,
+        "go": 4,
         "hyper": 0,
         "nginx": 0,
-        "verilith": 5
+        "verilith": 4
       }
     },
     "HTTP-HOST-DUPLICATE": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9112.md#32-request-target",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9112.md#32-request-target",
       "counts": {
         "puma": 0,
         "falcon": 0,
-        "pitchfork": 6,
+        "pitchfork": 7,
         "raptor": 0,
-        "node": 6,
+        "node": 7,
         "go": 0,
-        "hyper": 6,
+        "hyper": 7,
         "nginx": 0,
         "verilith": 0
       }
     },
     "HTTP-HOST-INVALID": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9112.md#32-request-target",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9112.md#32-request-target",
       "counts": {
-        "puma": 4,
-        "falcon": 45,
-        "pitchfork": 42,
+        "puma": 2,
+        "falcon": 43,
+        "pitchfork": 39,
         "raptor": 0,
-        "node": 42,
-        "go": 36,
-        "hyper": 42,
-        "nginx": 6,
-        "verilith": 42
+        "node": 39,
+        "go": 33,
+        "hyper": 39,
+        "nginx": 4,
+        "verilith": 39
       }
     },
     "HTTP-HOST-MISSING": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9112.md#32-request-target",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9112.md#32-request-target",
       "counts": {
         "puma": 0,
         "falcon": 7,
@@ -1939,9 +2177,24 @@
         "verilith": 0
       }
     },
+    "HTTP-LINE-TERMINATOR": {
+      "category": "http",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9112.md#22-message-parsing",
+      "counts": {
+        "puma": 0,
+        "falcon": 0,
+        "pitchfork": 1,
+        "raptor": 0,
+        "node": 0,
+        "go": 0,
+        "hyper": 0,
+        "nginx": 0,
+        "verilith": 0
+      }
+    },
     "HTTP-LIST-EMPTY-ELEMENTS": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9110.md#5612-recipient-requirements",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9110.md#5612-recipient-requirements",
       "counts": {
         "puma": 5,
         "falcon": 0,
@@ -1950,13 +2203,13 @@
         "node": 4,
         "go": 7,
         "hyper": 2,
-        "nginx": 6,
+        "nginx": 8,
         "verilith": 0
       }
     },
     "HTTP-METHOD-SPECIFIC-TARGET-FORMS": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9110.md#71-determining-the-target-resource",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9110.md#71-determining-the-target-resource",
       "counts": {
         "puma": 1,
         "falcon": 2,
@@ -1969,29 +2222,14 @@
         "verilith": 3
       }
     },
-    "HTTP-MISDIRECTED-HTTPS": {
-      "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9110.md#74-rejecting-misdirected-requests",
-      "counts": {
-        "puma": 0,
-        "falcon": 0,
-        "pitchfork": 0,
-        "raptor": 0,
-        "node": 0,
-        "go": 0,
-        "hyper": 0,
-        "nginx": 1,
-        "verilith": 0
-      }
-    },
     "HTTP-NO-1XX-TO-1.0": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9110.md#152-informational-1xx",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9110.md#152-informational-1xx",
       "counts": {
-        "puma": 3,
-        "falcon": 0,
-        "pitchfork": 3,
-        "raptor": 0,
+        "puma": 30,
+        "falcon": 17,
+        "pitchfork": 31,
+        "raptor": 18,
         "node": 0,
         "go": 0,
         "hyper": 0,
@@ -1999,31 +2237,46 @@
         "verilith": 0
       }
     },
+    "HTTP-NO-CHUNKED-TO-1.0": {
+      "category": "http",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9112.md#61-transfer-encoding",
+      "counts": {
+        "puma": 34,
+        "falcon": 0,
+        "pitchfork": 34,
+        "raptor": 0,
+        "node": 6,
+        "go": 0,
+        "hyper": 0,
+        "nginx": 6,
+        "verilith": 0
+      }
+    },
     "HTTP-NO-CONTENT-STATUS": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9112.md#63-message-body-length",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9112.md#63-message-body-length",
       "counts": {
-        "puma": 21,
-        "falcon": 28,
-        "pitchfork": 45,
+        "puma": 47,
+        "falcon": 54,
+        "pitchfork": 64,
         "raptor": 0,
-        "node": 28,
-        "go": 9,
-        "hyper": 0,
-        "nginx": 12,
+        "node": 14,
+        "go": 3,
+        "hyper": 2,
+        "nginx": 9,
         "verilith": 0
       }
     },
     "HTTP-OBS-FOLD": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9112.md#52-obsolete-line-folding",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9112.md#52-obsolete-line-folding",
       "counts": {
         "puma": 0,
         "falcon": 0,
         "pitchfork": 1,
         "raptor": 0,
         "node": 0,
-        "go": 3,
+        "go": 2,
         "hyper": 0,
         "nginx": 0,
         "verilith": 0
@@ -2031,67 +2284,67 @@
     },
     "HTTP-OCTET-PARSING": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9112.md#22-message-parsing",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9112.md#22-message-parsing",
       "counts": {
-        "puma": 1,
-        "falcon": 80,
-        "pitchfork": 3,
+        "puma": 3,
+        "falcon": 95,
+        "pitchfork": 7,
         "raptor": 0,
         "node": 0,
         "go": 0,
         "hyper": 0,
-        "nginx": 56,
+        "nginx": 69,
         "verilith": 0
       }
     },
     "HTTP-PIPELINE-ORDER": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9112.md#932-pipelining",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9112.md#932-pipelining",
       "counts": {
-        "puma": 48,
-        "falcon": 0,
-        "pitchfork": 1,
-        "raptor": 0,
-        "node": 42,
-        "go": 11,
-        "hyper": 15,
-        "nginx": 20,
+        "puma": 43,
+        "falcon": 13,
+        "pitchfork": 24,
+        "raptor": 12,
+        "node": 22,
+        "go": 5,
+        "hyper": 5,
+        "nginx": 15,
         "verilith": 0
       }
     },
     "HTTP-READ-BODY-OR-CLOSE": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9112.md#93-persistence",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9112.md#93-persistence",
       "counts": {
         "puma": 0,
-        "falcon": 0,
+        "falcon": 4,
         "pitchfork": 0,
         "raptor": 0,
         "node": 0,
         "go": 0,
         "hyper": 0,
-        "nginx": 1,
+        "nginx": 0,
         "verilith": 0
       }
     },
     "HTTP-RESPONSE-205-NO-CONTENT": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9110.md#1536-205-reset-content",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9110.md#1536-205-reset-content",
       "counts": {
-        "puma": 10,
-        "falcon": 0,
-        "pitchfork": 14,
+        "puma": 13,
+        "falcon": 5,
+        "pitchfork": 18,
         "raptor": 0,
-        "node": 15,
-        "go": 12,
-        "hyper": 12,
-        "nginx": 7,
-        "verilith": 15
+        "node": 2,
+        "go": 2,
+        "hyper": 2,
+        "nginx": 2,
+        "verilith": 2
       }
     },
     "HTTP-RESPONSE-206-FIELDS": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9110.md#1537-206-partial-content",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9110.md#1537-206-partial-content",
       "counts": {
         "puma": 0,
         "falcon": 2,
@@ -2106,11 +2359,11 @@
     },
     "HTTP-RESPONSE-304-FIELDS": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9110.md#1545-304-not-modified",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9110.md#1545-304-not-modified",
       "counts": {
-        "puma": 2,
+        "puma": 4,
         "falcon": 2,
-        "pitchfork": 0,
+        "pitchfork": 1,
         "raptor": 0,
         "node": 0,
         "go": 0,
@@ -2121,7 +2374,7 @@
     },
     "HTTP-RESPONSE-405-ALLOW": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9110.md#1021-allow",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9110.md#1021-allow",
       "counts": {
         "puma": 0,
         "falcon": 0,
@@ -2130,13 +2383,13 @@
         "node": 0,
         "go": 0,
         "hyper": 0,
-        "nginx": 16,
+        "nginx": 15,
         "verilith": 0
       }
     },
     "HTTP-RESPONSE-CHUNKED-ONCE": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9112.md#61-transfer-encoding",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9112.md#61-transfer-encoding",
       "counts": {
         "puma": 0,
         "falcon": 0,
@@ -2151,10 +2404,10 @@
     },
     "HTTP-RESPONSE-CONTENT-LENGTH-304": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9110.md#86-content-length",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9110.md#86-content-length",
       "counts": {
         "puma": 0,
-        "falcon": 2,
+        "falcon": 17,
         "pitchfork": 0,
         "raptor": 0,
         "node": 0,
@@ -2164,13 +2417,28 @@
         "verilith": 0
       }
     },
-    "HTTP-RESPONSE-HOP-FIELD-LISTED": {
+    "HTTP-RESPONSE-FIELD-NOT-REPEATED": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9110.md#761-connection",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9110.md#53-field-order",
       "counts": {
         "puma": 0,
         "falcon": 0,
-        "pitchfork": 10,
+        "pitchfork": 0,
+        "raptor": 0,
+        "node": 0,
+        "go": 0,
+        "hyper": 0,
+        "nginx": 2,
+        "verilith": 3
+      }
+    },
+    "HTTP-RESPONSE-HOP-FIELD-LISTED": {
+      "category": "http",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9110.md#761-connection",
+      "counts": {
+        "puma": 0,
+        "falcon": 0,
+        "pitchfork": 38,
         "raptor": 0,
         "node": 0,
         "go": 0,
@@ -2181,144 +2449,129 @@
     },
     "HTTP-RESPONSE-LIST-NO-EMPTY-ELEMENT": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9110.md#5611-sender-requirements",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9110.md#5611-sender-requirements",
       "counts": {
-        "puma": 0,
+        "puma": 4,
         "falcon": 0,
-        "pitchfork": 0,
+        "pitchfork": 4,
         "raptor": 0,
-        "node": 0,
+        "node": 1,
         "go": 0,
-        "hyper": 3,
-        "nginx": 0,
+        "hyper": 1,
+        "nginx": 1,
         "verilith": 0
       }
     },
     "HTTP-RESPONSE-NO-CONTENT-LENGTH-WITH-TE": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9112.md#62-content-length",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9112.md#62-content-length",
       "counts": {
-        "puma": 5,
+        "puma": 18,
         "falcon": 0,
-        "pitchfork": 13,
+        "pitchfork": 33,
         "raptor": 0,
-        "node": 13,
+        "node": 8,
         "go": 0,
         "hyper": 0,
-        "nginx": 11,
+        "nginx": 9,
         "verilith": 0
       }
     },
     "HTTP-RESPONSE-STATUS-RANGE": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9110.md#15-status-codes",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9110.md#15-status-codes",
       "counts": {
-        "puma": 1,
-        "falcon": 1,
-        "pitchfork": 0,
-        "raptor": 0,
-        "node": 0,
-        "go": 0,
+        "puma": 23,
+        "falcon": 28,
+        "pitchfork": 28,
+        "raptor": 34,
+        "node": 4,
+        "go": 4,
         "hyper": 0,
-        "nginx": 0,
+        "nginx": 3,
         "verilith": 0
       }
     },
     "HTTP-RESPONSE-SYNTAX": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9110.md#22-requirements-notation",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9110.md#22-requirements-notation",
       "counts": {
-        "puma": 36,
-        "falcon": 13,
-        "pitchfork": 79,
-        "raptor": 0,
-        "node": 19,
-        "go": 1,
-        "hyper": 16,
-        "nginx": 30,
+        "puma": 54,
+        "falcon": 38,
+        "pitchfork": 123,
+        "raptor": 34,
+        "node": 10,
+        "go": 2,
+        "hyper": 7,
+        "nginx": 24,
         "verilith": 0
       }
     },
     "HTTP-RESPONSE-TE-NEGOTIATED": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9110.md#1014-te",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9110.md#1014-te",
       "counts": {
-        "puma": 16,
+        "puma": 12,
         "falcon": 0,
-        "pitchfork": 16,
+        "pitchfork": 12,
         "raptor": 0,
-        "node": 16,
-        "go": 6,
-        "hyper": 6,
-        "nginx": 9,
+        "node": 3,
+        "go": 1,
+        "hyper": 1,
+        "nginx": 3,
         "verilith": 0
       }
     },
     "HTTP-RESPONSE-TRANSFER-CODING-FINAL": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9112.md#61-transfer-encoding",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9112.md#61-transfer-encoding",
       "counts": {
-        "puma": 23,
+        "puma": 12,
         "falcon": 0,
         "pitchfork": 0,
         "raptor": 0,
-        "node": 23,
+        "node": 4,
         "go": 0,
         "hyper": 0,
-        "nginx": 11,
+        "nginx": 6,
         "verilith": 0
       }
     },
     "HTTP-RESPONSE-VERSION-CONFORMANT": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9110.md#62-control-data",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9110.md#62-control-data",
       "counts": {
-        "puma": 14,
-        "falcon": 0,
-        "pitchfork": 0,
+        "puma": 6,
+        "falcon": 2,
+        "pitchfork": 8,
         "raptor": 0,
-        "node": 11,
+        "node": 3,
         "go": 0,
-        "hyper": 11,
-        "nginx": 8,
+        "hyper": 3,
+        "nginx": 3,
         "verilith": 0
       }
     },
     "HTTP-TARGET-ABSOLUTE-FORM": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9112.md#322-absolute-form",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9112.md#322-absolute-form",
       "counts": {
-        "puma": 12,
+        "puma": 11,
         "falcon": 6,
         "pitchfork": 3,
         "raptor": 0,
-        "node": 10,
+        "node": 9,
         "go": 0,
-        "hyper": 6,
+        "hyper": 5,
         "nginx": 1,
-        "verilith": 10
+        "verilith": 9
       }
     },
     "HTTP-TARGET-TOO-LONG": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9112.md#3-request-line",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9112.md#3-request-line",
       "counts": {
         "puma": 1,
-        "falcon": 1,
-        "pitchfork": 0,
-        "raptor": 0,
-        "node": 0,
-        "go": 0,
-        "hyper": 0,
-        "nginx": 0,
-        "verilith": 0
-      }
-    },
-    "HTTP-TRAILER-NOT-MERGED": {
-      "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9110.md#651-limitations-on-use-of-trailers",
-      "counts": {
-        "puma": 0,
         "falcon": 1,
         "pitchfork": 0,
         "raptor": 0,
@@ -2331,11 +2584,11 @@
     },
     "HTTP-TRANSFER-ENCODING-AND-CONTENT-LENGTH": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9112.md#63-message-body-length",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9112.md#63-message-body-length",
       "counts": {
         "puma": 0,
         "falcon": 0,
-        "pitchfork": 13,
+        "pitchfork": 12,
         "raptor": 0,
         "node": 0,
         "go": 0,
@@ -2346,14 +2599,14 @@
     },
     "HTTP-TRANSFER-ENCODING-CLOSE": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9112.md#61-transfer-encoding",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9112.md#61-transfer-encoding",
       "counts": {
         "puma": 1,
-        "falcon": 3,
+        "falcon": 1,
         "pitchfork": 0,
         "raptor": 0,
         "node": 1,
-        "go": 15,
+        "go": 14,
         "hyper": 0,
         "nginx": 0,
         "verilith": 0
@@ -2361,14 +2614,14 @@
     },
     "HTTP-TRANSFER-ENCODING-IN-1.0": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9112.md#61-transfer-encoding",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9112.md#61-transfer-encoding",
       "counts": {
         "puma": 1,
-        "falcon": 3,
+        "falcon": 1,
         "pitchfork": 0,
         "raptor": 0,
         "node": 0,
-        "go": 4,
+        "go": 2,
         "hyper": 0,
         "nginx": 0,
         "verilith": 0
@@ -2376,37 +2629,22 @@
     },
     "HTTP-TRANSFER-ENCODING-NOT-CHUNKED": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9112.md#63-message-body-length",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9112.md#63-message-body-length",
       "counts": {
         "puma": 25,
-        "falcon": 46,
-        "pitchfork": 34,
+        "falcon": 48,
+        "pitchfork": 35,
         "raptor": 0,
         "node": 0,
-        "go": 37,
+        "go": 38,
         "hyper": 4,
-        "nginx": 36,
+        "nginx": 37,
         "verilith": 0
       }
     },
     "HTTP-UPGRADE-101-HEADER": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9110.md#78-upgrade",
-      "counts": {
-        "puma": 2,
-        "falcon": 4,
-        "pitchfork": 3,
-        "raptor": 0,
-        "node": 2,
-        "go": 2,
-        "hyper": 2,
-        "nginx": 1,
-        "verilith": 0
-      }
-    },
-    "HTTP-UPGRADE-IGNORED-IN-1.0": {
-      "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9110.md#78-upgrade",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9110.md#78-upgrade",
       "counts": {
         "puma": 0,
         "falcon": 1,
@@ -2419,39 +2657,54 @@
         "verilith": 0
       }
     },
+    "HTTP-UPGRADE-IGNORED-IN-1.0": {
+      "category": "http",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9110.md#78-upgrade",
+      "counts": {
+        "puma": 18,
+        "falcon": 30,
+        "pitchfork": 19,
+        "raptor": 0,
+        "node": 4,
+        "go": 4,
+        "hyper": 4,
+        "nginx": 3,
+        "verilith": 0
+      }
+    },
     "HTTP-UPGRADE-ONLY-OFFERED": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9110.md#78-upgrade",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9110.md#78-upgrade",
       "counts": {
-        "puma": 2,
-        "falcon": 4,
-        "pitchfork": 3,
+        "puma": 0,
+        "falcon": 1,
+        "pitchfork": 0,
         "raptor": 0,
-        "node": 2,
-        "go": 2,
-        "hyper": 2,
-        "nginx": 1,
+        "node": 0,
+        "go": 0,
+        "hyper": 0,
+        "nginx": 0,
         "verilith": 0
       }
     },
     "HTTP-URI-EMPTY-HOST": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9110.md#421-http-uri-scheme",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9110.md#421-http-uri-scheme",
       "counts": {
-        "puma": 6,
-        "falcon": 4,
+        "puma": 7,
+        "falcon": 6,
         "pitchfork": 0,
         "raptor": 0,
-        "node": 5,
-        "go": 5,
-        "hyper": 3,
+        "node": 7,
+        "go": 7,
+        "hyper": 5,
         "nginx": 0,
-        "verilith": 5
+        "verilith": 7
       }
     },
     "HTTP-VERSION-SYNTAX": {
       "category": "http",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9112.md#23-http-version",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9112.md#23-http-version",
       "counts": {
         "puma": 0,
         "falcon": 1,
@@ -2466,12 +2719,12 @@
     },
     "RACK-APP-INVOKED-ONCE": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/rack/SPEC.md#the-application",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/rack/SPEC.md#the-application",
       "counts": {
-        "puma": 9,
-        "falcon": 27,
-        "pitchfork": 80,
-        "raptor": 0,
+        "puma": 14,
+        "falcon": 36,
+        "pitchfork": 81,
+        "raptor": 1,
         "node": null,
         "go": null,
         "hyper": null,
@@ -2481,11 +2734,26 @@
     },
     "RACK-BODY-CLOSED": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/rack/SPEC.md#the-body",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/rack/SPEC.md#the-body",
       "counts": {
         "puma": 0,
-        "falcon": 4,
-        "pitchfork": 0,
+        "falcon": 10,
+        "pitchfork": 16,
+        "raptor": 0,
+        "node": null,
+        "go": null,
+        "hyper": null,
+        "nginx": null,
+        "verilith": null
+      }
+    },
+    "RACK-BODY-TO-PATH": {
+      "category": "rack",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/rack/SPEC.md#the-body",
+      "counts": {
+        "puma": 1,
+        "falcon": 0,
+        "pitchfork": 11,
         "raptor": 0,
         "node": null,
         "go": null,
@@ -2496,9 +2764,9 @@
     },
     "RACK-EARLY-HINTS-PAYLOAD": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/rack/SPEC.md#early-hints",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/rack/SPEC.md#early-hints",
       "counts": {
-        "puma": 2,
+        "puma": 11,
         "falcon": 0,
         "pitchfork": 0,
         "raptor": 0,
@@ -2511,10 +2779,10 @@
     },
     "RACK-ENV-CGI-STRING-VALUES": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/rack/SPEC.md#cgi-variables",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/rack/SPEC.md#cgi-variables",
       "counts": {
         "puma": 0,
-        "falcon": 27,
+        "falcon": 25,
         "pitchfork": 0,
         "raptor": 0,
         "node": null,
@@ -2526,10 +2794,10 @@
     },
     "RACK-ENV-CONTENT-FIELDS": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/rack/SPEC.md#content_type",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/rack/SPEC.md#content_type",
       "counts": {
         "puma": 7,
-        "falcon": 23,
+        "falcon": 24,
         "pitchfork": 0,
         "raptor": 0,
         "node": null,
@@ -2541,11 +2809,11 @@
     },
     "RACK-ENV-HTTP-FIELDS": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/rack/SPEC.md#http_-headers",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/rack/SPEC.md#http_-headers",
       "counts": {
-        "puma": 3,
-        "falcon": 418,
-        "pitchfork": 3,
+        "puma": 5,
+        "falcon": 428,
+        "pitchfork": 5,
         "raptor": 0,
         "node": null,
         "go": null,
@@ -2556,7 +2824,7 @@
     },
     "RACK-ENV-NO-HTTP-CONTENT": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/rack/SPEC.md#http_-headers",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/rack/SPEC.md#http_-headers",
       "counts": {
         "puma": 4,
         "falcon": 9,
@@ -2571,11 +2839,11 @@
     },
     "RACK-ENV-PATH-INFO": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/rack/SPEC.md#path_info",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/rack/SPEC.md#path_info",
       "counts": {
-        "puma": 5,
-        "falcon": 5,
-        "pitchfork": 1,
+        "puma": 4,
+        "falcon": 3,
+        "pitchfork": 24,
         "raptor": 0,
         "node": null,
         "go": null,
@@ -2586,10 +2854,10 @@
     },
     "RACK-ENV-QUERY-STRING": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/rack/SPEC.md#query_string",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/rack/SPEC.md#query_string",
       "counts": {
         "puma": 0,
-        "falcon": 2,
+        "falcon": 3,
         "pitchfork": 0,
         "raptor": 0,
         "node": null,
@@ -2601,11 +2869,26 @@
     },
     "RACK-ENV-RACK-PREFIX-RESERVED": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/rack/SPEC.md#cgi-variables",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/rack/SPEC.md#cgi-variables",
       "counts": {
-        "puma": 940,
+        "puma": 1119,
         "falcon": 0,
-        "pitchfork": 978,
+        "pitchfork": 1154,
+        "raptor": 0,
+        "node": null,
+        "go": null,
+        "hyper": null,
+        "nginx": null,
+        "verilith": null
+      }
+    },
+    "RACK-ENV-REQUEST-METHOD": {
+      "category": "rack",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/rack/SPEC.md#request_method",
+      "counts": {
+        "puma": 0,
+        "falcon": 0,
+        "pitchfork": 11,
         "raptor": 0,
         "node": null,
         "go": null,
@@ -2616,10 +2899,10 @@
     },
     "RACK-INPUT-BODY": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/rack/SPEC.md#the-input-stream",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/rack/SPEC.md#the-input-stream",
       "counts": {
         "puma": 7,
-        "falcon": 51,
+        "falcon": 74,
         "pitchfork": 14,
         "raptor": 0,
         "node": null,
@@ -2631,7 +2914,7 @@
     },
     "RACK-INPUT-CLOSE": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/rack/SPEC.md#the-input-stream",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/rack/SPEC.md#the-input-stream",
       "counts": {
         "puma": 0,
         "falcon": 0,
@@ -2644,12 +2927,27 @@
         "verilith": null
       }
     },
+    "RACK-PARTIAL-HIJACK": {
+      "category": "rack",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/rack/SPEC.md#partial-hijack",
+      "counts": {
+        "puma": 12,
+        "falcon": 12,
+        "pitchfork": 2,
+        "raptor": 0,
+        "node": null,
+        "go": null,
+        "hyper": null,
+        "nginx": null,
+        "verilith": null
+      }
+    },
     "RACK-PATH-INFO-FORM": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/rack/SPEC.md#path_info",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/rack/SPEC.md#path_info",
       "counts": {
         "puma": 0,
-        "falcon": 9,
+        "falcon": 8,
         "pitchfork": 2,
         "raptor": 0,
         "node": null,
@@ -2661,10 +2959,10 @@
     },
     "RACK-PROTOCOL": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/rack/SPEC.md#rackprotocol",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/rack/SPEC.md#rackprotocol",
       "counts": {
         "puma": 0,
-        "falcon": 7,
+        "falcon": 11,
         "pitchfork": 0,
         "raptor": 0,
         "node": null,
@@ -2676,11 +2974,11 @@
     },
     "RACK-RESPONSE-DELIVERED": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/rack/SPEC.md#the-response",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/rack/SPEC.md#the-response",
       "counts": {
-        "puma": 30,
-        "falcon": 62,
-        "pitchfork": 16,
+        "puma": 26,
+        "falcon": 101,
+        "pitchfork": 22,
         "raptor": 0,
         "node": null,
         "go": null,
@@ -2691,7 +2989,7 @@
     },
     "RACK-RESPONSE-FINISHED-ERROR": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/rack/SPEC.md#rackresponse_finished",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/rack/SPEC.md#rackresponse_finished",
       "counts": {
         "puma": 7,
         "falcon": 5,
@@ -2706,11 +3004,11 @@
     },
     "RACK-RESPONSE-RACK-HEADERS-HIDDEN": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/rack/SPEC.md#the-headers",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/rack/SPEC.md#the-headers",
       "counts": {
         "puma": 0,
         "falcon": 0,
-        "pitchfork": 7,
+        "pitchfork": 5,
         "raptor": 0,
         "node": null,
         "go": null,
@@ -2721,7 +3019,7 @@
     },
     "RACK-RESPONSE-STATUS-INTEGER": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/rack/SPEC.md#the-status",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/rack/SPEC.md#the-status",
       "counts": {
         "puma": 1,
         "falcon": 1,
@@ -2736,11 +3034,11 @@
     },
     "RACK-RFC3875-SERVER-PORT": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/rack/rfc3875.md#4115-server_port",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/rack/rfc3875.md#4115-server_port",
       "counts": {
-        "puma": 920,
-        "falcon": 946,
-        "pitchfork": 956,
+        "puma": 1099,
+        "falcon": 1122,
+        "pitchfork": 1132,
         "raptor": 0,
         "node": null,
         "go": null,
@@ -2751,10 +3049,10 @@
     },
     "RACK-SERVER-NAME": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/rack/SPEC.md#server_name",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/rack/SPEC.md#server_name",
       "counts": {
         "puma": 0,
-        "falcon": 381,
+        "falcon": 380,
         "pitchfork": 0,
         "raptor": 0,
         "node": null,
@@ -2766,10 +3064,10 @@
     },
     "RACK-SERVER-PORT": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/rack/SPEC.md#server_port",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/rack/SPEC.md#server_port",
       "counts": {
         "puma": 3,
-        "falcon": 22,
+        "falcon": 23,
         "pitchfork": 0,
         "raptor": 0,
         "node": null,
@@ -2781,11 +3079,26 @@
     },
     "RACK-STREAMING-BODY-CALL": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/rack/SPEC.md#streaming-body",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/rack/SPEC.md#streaming-body",
       "counts": {
         "puma": 0,
-        "falcon": 4,
+        "falcon": 10,
         "pitchfork": 0,
+        "raptor": 0,
+        "node": null,
+        "go": null,
+        "hyper": null,
+        "nginx": null,
+        "verilith": null
+      }
+    },
+    "RACK-STREAMING-BODY-WRITE": {
+      "category": "rack",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/rack/SPEC.md#streaming-body",
+      "counts": {
+        "puma": 1,
+        "falcon": 0,
+        "pitchfork": 11,
         "raptor": 0,
         "node": null,
         "go": null,
@@ -2796,7 +3109,7 @@
     },
     "RACK-URL-SCHEME": {
       "category": "rack",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/rack/SPEC.md#rackurl_scheme",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/rack/SPEC.md#rackurl_scheme",
       "counts": {
         "puma": 0,
         "falcon": 8,
@@ -2811,11 +3124,11 @@
     },
     "SEC-BODY-ERROR-NOT-COMPLETED": {
       "category": "security",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/security.md#sec-body-error-not-completed",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/security.md#sec-body-error-not-completed",
       "counts": {
-        "puma": 11,
-        "falcon": 7,
-        "pitchfork": 12,
+        "puma": 20,
+        "falcon": 13,
+        "pitchfork": 26,
         "raptor": 3,
         "node": 0,
         "go": 0,
@@ -2826,7 +3139,7 @@
     },
     "SEC-FIELD-LINE-SYNTAX": {
       "category": "security",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/security.md#sec-field-line-syntax",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/security.md#sec-field-line-syntax",
       "counts": {
         "puma": 0,
         "falcon": 0,
@@ -2835,31 +3148,31 @@
         "node": 0,
         "go": 0,
         "hyper": 0,
-        "nginx": 8,
+        "nginx": 7,
         "verilith": 0
       }
     },
     "SEC-FIELD-NAME-UNDERSCORE": {
       "category": "security",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/security.md#sec-field-name-underscore",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/security.md#sec-field-name-underscore",
       "counts": {
         "puma": 0,
-        "falcon": 12,
+        "falcon": 8,
         "pitchfork": 0,
         "raptor": 0,
-        "node": 19,
-        "go": 19,
-        "hyper": 19,
+        "node": 16,
+        "go": 16,
+        "hyper": 16,
         "nginx": 0,
-        "verilith": 8
+        "verilith": 5
       }
     },
     "SEC-FIELD-VALUE-CONTROL": {
       "category": "security",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/security.md#sec-field-value-control",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/security.md#sec-field-value-control",
       "counts": {
         "puma": 3,
-        "falcon": 13,
+        "falcon": 14,
         "pitchfork": 0,
         "raptor": 0,
         "node": 0,
@@ -2871,7 +3184,7 @@
     },
     "SEC-FRAMING-AGREEMENT": {
       "category": "security",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/security.md#sec-framing-agreement",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/security.md#sec-framing-agreement",
       "counts": {
         "puma": 0,
         "falcon": 0,
@@ -2886,11 +3199,11 @@
     },
     "SEC-OBS-FOLD": {
       "category": "security",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/security.md#sec-obs-fold",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/security.md#sec-obs-fold",
       "counts": {
         "puma": 1,
         "falcon": 0,
-        "pitchfork": 5,
+        "pitchfork": 6,
         "raptor": 0,
         "node": 0,
         "go": 7,
@@ -2901,7 +3214,7 @@
     },
     "SEC-REQUEST-LINE-SYNTAX": {
       "category": "security",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/security.md#sec-request-line-syntax",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/security.md#sec-request-line-syntax",
       "counts": {
         "puma": 0,
         "falcon": 0,
@@ -2916,7 +3229,7 @@
     },
     "SEC-REQUEST-STREAMING-NOT-BUFFERED": {
       "category": "security",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/security.md#sec-request-streaming-not-buffered",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/security.md#sec-request-streaming-not-buffered",
       "counts": {
         "puma": 6,
         "falcon": 0,
@@ -2931,7 +3244,7 @@
     },
     "SEC-RESPONSE-FIELD-INJECTION": {
       "category": "security",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/security.md#sec-response-field-injection",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/security.md#sec-response-field-injection",
       "counts": {
         "puma": 0,
         "falcon": 0,
@@ -2946,22 +3259,22 @@
     },
     "SEC-RESPONSE-LENGTH-MISMATCH": {
       "category": "security",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/security.md#sec-response-length-mismatch",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/security.md#sec-response-length-mismatch",
       "counts": {
-        "puma": 13,
+        "puma": 9,
         "falcon": 0,
-        "pitchfork": 8,
+        "pitchfork": 5,
         "raptor": 0,
-        "node": 11,
+        "node": 7,
         "go": 0,
-        "hyper": 10,
-        "nginx": 9,
+        "hyper": 6,
+        "nginx": 7,
         "verilith": 0
       }
     },
     "SEC-RESPONSE-STATUS-INVALID": {
       "category": "security",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/security.md#sec-response-status-invalid",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/security.md#sec-response-status-invalid",
       "counts": {
         "puma": 1,
         "falcon": 1,
@@ -2976,10 +3289,10 @@
     },
     "SEC-TARGET-CONTROL-OCTET": {
       "category": "security",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/security.md#sec-target-control-octet",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/security.md#sec-target-control-octet",
       "counts": {
         "puma": 0,
-        "falcon": 11,
+        "falcon": 10,
         "pitchfork": 0,
         "raptor": 0,
         "node": 0,
@@ -2991,25 +3304,25 @@
     },
     "SEC-TRANSFER-ENCODING-AND-CONTENT-LENGTH": {
       "category": "security",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/security.md#sec-transfer-encoding-and-content-length",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/security.md#sec-transfer-encoding-and-content-length",
       "counts": {
         "puma": 0,
         "falcon": 0,
-        "pitchfork": 14,
+        "pitchfork": 13,
         "raptor": 0,
         "node": 0,
-        "go": 13,
-        "hyper": 14,
+        "go": 12,
+        "hyper": 13,
         "nginx": 0,
         "verilith": 0
       }
     },
     "SEC-VERSION-MAJOR": {
       "category": "security",
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/security.md#sec-version-major",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/security.md#sec-version-major",
       "counts": {
         "puma": 0,
-        "falcon": 8,
+        "falcon": 7,
         "pitchfork": 8,
         "raptor": 0,
         "node": 4,
@@ -3022,7 +3335,7 @@
   },
   "recommendations": {
     "HTTP-1.0-BODY-CONTENT-LENGTH": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc1945.md#722-length",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc1945.md#722-length",
       "counts": {
         "puma": 1,
         "falcon": 1,
@@ -3036,7 +3349,7 @@
       }
     },
     "HTTP-1.0-POST-CONTENT-LENGTH": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc1945.md#83-post",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc1945.md#83-post",
       "counts": {
         "puma": 1,
         "falcon": 1,
@@ -3050,7 +3363,7 @@
       }
     },
     "HTTP-1.0-REQUEST-LINE-TOLERANT": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc1945.md#b-tolerant-applications",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc1945.md#b-tolerant-applications",
       "counts": {
         "puma": 1,
         "falcon": 1,
@@ -3064,7 +3377,7 @@
       }
     },
     "HTTP-CHUNKED-PARAMETERS": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9112.md#71-chunked-transfer-coding",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9112.md#71-chunked-transfer-coding",
       "counts": {
         "puma": 0,
         "falcon": 15,
@@ -3078,10 +3391,10 @@
       }
     },
     "HTTP-CLIENT-CLOSE-HONORED": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9112.md#95-failures-and-timeouts",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9112.md#95-failures-and-timeouts",
       "counts": {
         "puma": 0,
-        "falcon": 5,
+        "falcon": 4,
         "pitchfork": 0,
         "raptor": 0,
         "node": 0,
@@ -3092,21 +3405,21 @@
       }
     },
     "HTTP-CLOSE-ANNOUNCED": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9110.md#1011-expect",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9110.md#1011-expect",
       "counts": {
-        "puma": 11,
-        "falcon": 7,
+        "puma": 25,
+        "falcon": 19,
         "pitchfork": 0,
         "raptor": 0,
         "node": 0,
-        "go": 0,
-        "hyper": 6,
-        "nginx": 5,
+        "go": 2,
+        "hyper": 7,
+        "nginx": 0,
         "verilith": 0
       }
     },
     "HTTP-COMPRESSION-CODING-PARAMS": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9112.md#72-transfer-codings-for-compression",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9112.md#72-transfer-codings-for-compression",
       "counts": {
         "puma": 0,
         "falcon": 2,
@@ -3120,11 +3433,25 @@
       }
     },
     "HTTP-CONNECTION-CLOSE-ANNOUNCED": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9112.md#96-tear-down",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9112.md#96-tear-down",
       "counts": {
         "puma": 0,
-        "falcon": 10,
+        "falcon": 21,
         "pitchfork": 1,
+        "raptor": 0,
+        "node": 3,
+        "go": 2,
+        "hyper": 4,
+        "nginx": 2,
+        "verilith": 0
+      }
+    },
+    "HTTP-DATE-ACCURATE": {
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9110.md#661-date",
+      "counts": {
+        "puma": 2,
+        "falcon": 1,
+        "pitchfork": 0,
         "raptor": 0,
         "node": 0,
         "go": 0,
@@ -3134,24 +3461,24 @@
       }
     },
     "HTTP-ERROR-RESPONSE-EXPLANATION": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9110.md#155-client-error-4xx",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9110.md#155-client-error-4xx",
       "counts": {
-        "puma": 527,
+        "puma": 528,
         "falcon": 0,
-        "pitchfork": 373,
-        "raptor": 563,
+        "pitchfork": 374,
+        "raptor": 557,
         "node": 405,
         "go": 10,
-        "hyper": 285,
+        "hyper": 282,
         "nginx": 0,
         "verilith": 0
       }
     },
     "HTTP-HEAD-SAME-FIELDS": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9110.md#932-head",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9110.md#932-head",
       "counts": {
         "puma": 0,
-        "falcon": 3,
+        "falcon": 2,
         "pitchfork": 0,
         "raptor": 0,
         "node": 0,
@@ -3162,12 +3489,12 @@
       }
     },
     "HTTP-LEADING-EMPTY-LINE": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9112.md#22-message-parsing",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9112.md#22-message-parsing",
       "counts": {
-        "puma": 3,
-        "falcon": 3,
-        "pitchfork": 3,
-        "raptor": 3,
+        "puma": 2,
+        "falcon": 2,
+        "pitchfork": 2,
+        "raptor": 2,
         "node": 0,
         "go": 0,
         "hyper": 0,
@@ -3176,7 +3503,7 @@
       }
     },
     "HTTP-LINGERING-CLOSE": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc1945.md#94-client-error-4xx",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc1945.md#94-client-error-4xx",
       "counts": {
         "puma": 1,
         "falcon": 1,
@@ -3186,29 +3513,29 @@
         "go": 2,
         "hyper": 0,
         "nginx": 0,
-        "verilith": 3
+        "verilith": 4
       }
     },
     "HTTP-MALFORMED-CLOSE": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9112.md#22-message-parsing",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9112.md#22-message-parsing",
       "counts": {
-        "puma": 91,
-        "falcon": 31,
-        "pitchfork": 3,
+        "puma": 93,
+        "falcon": 29,
+        "pitchfork": 4,
         "raptor": 0,
         "node": 0,
-        "go": 37,
-        "hyper": 38,
-        "nginx": 21,
+        "go": 36,
+        "hyper": 37,
+        "nginx": 27,
         "verilith": 0
       }
     },
     "HTTP-METHOD-NOT-IMPLEMENTED": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9110.md#91-overview",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9110.md#91-overview",
       "counts": {
-        "puma": 10,
-        "falcon": 11,
-        "pitchfork": 10,
+        "puma": 9,
+        "falcon": 9,
+        "pitchfork": 8,
         "raptor": 1,
         "node": 0,
         "go": 0,
@@ -3218,21 +3545,21 @@
       }
     },
     "HTTP-PERSISTENT-CONNECTIONS": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9112.md#93-persistence",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9112.md#93-persistence",
       "counts": {
-        "puma": 12,
-        "falcon": 13,
-        "pitchfork": 128,
-        "raptor": 17,
+        "puma": 29,
+        "falcon": 30,
+        "pitchfork": 133,
+        "raptor": 50,
         "node": 7,
-        "go": 7,
+        "go": 5,
         "hyper": 15,
-        "nginx": 8,
+        "nginx": 2,
         "verilith": 2
       }
     },
     "HTTP-REQUEST-LINE-8000": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9110.md#41-uri-references",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9110.md#41-uri-references",
       "counts": {
         "puma": 0,
         "falcon": 0,
@@ -3246,21 +3573,21 @@
       }
     },
     "HTTP-REQUEST-TARGET-INVALID": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9112.md#32-request-target",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9112.md#32-request-target",
       "counts": {
-        "puma": 19,
-        "falcon": 32,
-        "pitchfork": 11,
-        "raptor": 6,
-        "node": 21,
+        "puma": 18,
+        "falcon": 30,
+        "pitchfork": 12,
+        "raptor": 7,
+        "node": 20,
         "go": 12,
-        "hyper": 23,
-        "nginx": 11,
-        "verilith": 23
+        "hyper": 22,
+        "nginx": 10,
+        "verilith": 22
       }
     },
     "HTTP-RESPONSE-206-IF-RANGE": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9110.md#1537-206-partial-content",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9110.md#1537-206-partial-content",
       "counts": {
         "puma": 0,
         "falcon": 0,
@@ -3274,7 +3601,7 @@
       }
     },
     "HTTP-RESPONSE-COMMON-FORM": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9110.md#563-whitespace",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9110.md#563-whitespace",
       "counts": {
         "puma": 0,
         "falcon": 0,
@@ -3288,13 +3615,13 @@
       }
     },
     "HTTP-RESPONSE-CONTENT-LENGTH-KNOWN": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9110.md#86-content-length",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9110.md#86-content-length",
       "counts": {
         "puma": 0,
         "falcon": 0,
-        "pitchfork": 81,
+        "pitchfork": 79,
         "raptor": 0,
-        "node": 111,
+        "node": 121,
         "go": 8,
         "hyper": 0,
         "nginx": 0,
@@ -3302,7 +3629,7 @@
       }
     },
     "HTTP-RESPONSE-CONTENT-TYPE": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9110.md#83-content-type",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9110.md#83-content-type",
       "counts": {
         "puma": 0,
         "falcon": 0,
@@ -3312,67 +3639,67 @@
         "go": 0,
         "hyper": 0,
         "nginx": 0,
-        "verilith": 405
+        "verilith": 403
       }
     },
     "HTTP-RESPONSE-LENGTH-DELIMITED": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9112.md#63-message-body-length",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9112.md#63-message-body-length",
       "counts": {
-        "puma": 23,
+        "puma": 25,
         "falcon": 0,
-        "pitchfork": 303,
-        "raptor": 14,
-        "node": 311,
-        "go": 227,
+        "pitchfork": 304,
+        "raptor": 20,
+        "node": 307,
+        "go": 224,
         "hyper": 0,
-        "nginx": 5,
+        "nginx": 2,
         "verilith": 0
       }
     },
     "HTTP-RESPONSE-OPTIONS-ALLOW": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9110.md#937-options",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9110.md#937-options",
       "counts": {
         "puma": 0,
         "falcon": 0,
         "pitchfork": 0,
         "raptor": 0,
         "node": 0,
-        "go": 2,
+        "go": 4,
         "hyper": 0,
         "nginx": 0,
         "verilith": 0
       }
     },
     "HTTP-RESPONSE-VERSION": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9110.md#62-control-data",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9110.md#62-control-data",
       "counts": {
-        "puma": 115,
+        "puma": 223,
         "falcon": 0,
         "pitchfork": 0,
-        "raptor": 116,
+        "raptor": 228,
         "node": 0,
-        "go": 108,
-        "hyper": 105,
+        "go": 122,
+        "hyper": 120,
         "nginx": 0,
         "verilith": 0
       }
     },
     "HTTP-TARGET-USERINFO": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9110.md#424-deprecation-of-userinfo-in-https-uris",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9110.md#424-deprecation-of-userinfo-in-https-uris",
       "counts": {
-        "puma": 6,
-        "falcon": 6,
-        "pitchfork": 5,
+        "puma": 5,
+        "falcon": 5,
+        "pitchfork": 4,
         "raptor": 0,
-        "node": 6,
-        "go": 6,
-        "hyper": 6,
+        "node": 5,
+        "go": 5,
+        "hyper": 5,
         "nginx": 0,
-        "verilith": 6
+        "verilith": 5
       }
     },
     "HTTP-TRANSFER-CODING-UNKNOWN": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9112.md#61-transfer-encoding",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9112.md#61-transfer-encoding",
       "counts": {
         "puma": 1,
         "falcon": 1,
@@ -3386,10 +3713,10 @@
       }
     },
     "HTTP-VERSION-MAJOR": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/http/rfc9110.md#1566-505-http-version-not-supported",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9110.md#1566-505-http-version-not-supported",
       "counts": {
         "puma": 0,
-        "falcon": 0,
+        "falcon": 1,
         "pitchfork": 0,
         "raptor": 0,
         "node": 4,
@@ -3400,11 +3727,11 @@
       }
     },
     "RACK-ENV-HTTP-CORRESPONDENCE": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/rack/SPEC.md#http_-headers",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/rack/SPEC.md#http_-headers",
       "counts": {
         "puma": 0,
         "falcon": 0,
-        "pitchfork": 978,
+        "pitchfork": 1154,
         "raptor": 0,
         "node": null,
         "go": null,
@@ -3414,11 +3741,11 @@
       }
     },
     "RACK-RESPONSE-PROTOCOL-UPGRADE": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/rack/SPEC.md#the-rackprotocol-header",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/rack/SPEC.md#the-rackprotocol-header",
       "counts": {
-        "puma": 0,
-        "falcon": 7,
-        "pitchfork": 0,
+        "puma": 1,
+        "falcon": 21,
+        "pitchfork": 1,
         "raptor": 0,
         "node": null,
         "go": null,
@@ -3428,11 +3755,11 @@
       }
     },
     "RACK-URL-SCHEME-LAST-HOP": {
-      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e104519f251f22c1299841dfb7ced066afd9a972/docs/rack/SPEC.md#rackurl_scheme",
+      "doc_url": "https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/rack/SPEC.md#rackurl_scheme",
       "counts": {
         "puma": 1,
-        "falcon": 14,
-        "pitchfork": 7,
+        "falcon": 11,
+        "pitchfork": 4,
         "raptor": 1,
         "node": null,
         "go": null,

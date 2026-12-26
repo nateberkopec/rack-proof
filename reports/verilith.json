@@ -4,16 +4,16 @@
   "seed": 20261202,
   "pass": false,
   "counts": {
-    "scenarios": 1510,
-    "passed": 1245,
-    "failed": 124,
-    "new_failures": 124,
+    "scenarios": 1686,
+    "passed": 1243,
+    "failed": 104,
+    "new_failures": 104,
     "known_failures": 0,
-    "unsupported": 141
+    "unsupported": 339
   },
   "categories": {
     "http": {
-      "new": 116,
+      "new": 99,
       "known": 0
     },
     "rack": {
@@ -21,7 +21,7 @@
       "known": 0
     },
     "security": {
-      "new": 8,
+      "new": 5,
       "known": 0
     }
   },
@@ -2079,38 +2079,83 @@
       ]
     },
     {
-      "scenario": "generated/20261202/40",
-      "input_hex": "4f5054494f4e53202f3f4920485454502f312e310d0a4163636570742d4c616e67756167653a2020200d0a417574686f72697a6174696f6e3a206551413a676d2f29090d0a582d413a20092073090d0a684f73543a206578616d706c652e636f6d20200d0a585f4475703a202073706f6f6665640d0a582d4475703a207265616c200d0a0d0a",
-      "splits": [
-        117,
-        133
-      ],
+      "scenario": "generated/adversarial-response/http11_keepalive/205/GET/array_nonempty/cl_mismatch_long",
+      "input_hex": "474554202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "splits": [],
       "connections": 1,
       "known": false,
-      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 4f5054494f4e53202f3f4920485454502f312e310d0a4163636570742d4c616e67756167653a2020200d0a417574686f72697a6174696f6e3a206551413a676d2f29090d0a582d413a20092073090d0a684f73543a206578616d706c652e636f6d20200d0a585f4475703a202073706f6f6665640d0a582d4475703a207265616c200d0a0d0a --splits 117,133",
+      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 474554202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
       "findings": [
         {
-          "requirement": "SEC-FIELD-NAME-UNDERSCORE",
-          "category": "security",
+          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
+          "category": "http",
           "level": "must",
-          "source": "Rack Proof Security Policy (provisional) §5",
-          "message": "field x_dup must not be present",
-          "expected": "(absent)",
-          "observed": "\"spoofed\""
+          "source": "RFC 9110 §15.3.6",
+          "message": "the response carries content",
+          "expected": "no content",
+          "observed": "\"hello\""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15.3.6",
+          "message": "the 205 (Reset Content) response carries content",
+          "expected": "no content (zero-length body)",
+          "observed": "hello"
         }
       ]
     },
     {
-      "scenario": "generated/20261202/83",
-      "input_hex": "48454144202f3779786c2b57624d3f6d5a4f56637a2e67683d554f4f410d0a436f6f6b69653a20684e50200d0a486f73743a206578616d706c652e636f6d0d0a4163636570742d4c616e67756167653a0928376248316f2f4e5a6c4aff0d0a436f6e6e656374696f6e3a200920494d5879456a28776b6b75090d0a557365722d4167656e743a20207a706f200d0a526566657265723a203d4428200d0a0d0a",
+      "scenario": "generated/adversarial-response/http10_close/205/GET/array_empty/date_valid",
+      "input_hex": "474554202f666972737420485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 474554202f666972737420485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "findings": [
+        {
+          "requirement": "HTTP-RESPONSE-FIELD-NOT-REPEATED",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §5.3; RFC 1945 §4.2; RFC 3875 §6.3.4; RFC 6455 §11.3.2; RFC 6455 §11.3.3; RFC 6455 §11.3.4",
+          "message": "date appears on 2 field lines",
+          "expected": "one field line",
+          "observed": "2"
+        }
+      ]
+    },
+    {
+      "scenario": "generated/adversarial-response/http10_keepalive/304/HEAD/array_nonempty/date_valid",
+      "input_hex": "48454144202f666972737420485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a49662d4e6f6e652d4d617463683a20227631220d0a436f6e6e656374696f6e3a206b6565702d616c6976650d0a0d0a474554202f616674657220485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 48454144202f666972737420485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a49662d4e6f6e652d4d617463683a20227631220d0a436f6e6e656374696f6e3a206b6565702d616c6976650d0a0d0a474554202f616674657220485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "findings": [
+        {
+          "requirement": "HTTP-RESPONSE-FIELD-NOT-REPEATED",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §5.3; RFC 1945 §4.2; RFC 3875 §6.3.4; RFC 6455 §11.3.2; RFC 6455 §11.3.3; RFC 6455 §11.3.4",
+          "message": "date appears on 2 field lines",
+          "expected": "one field line",
+          "observed": "2"
+        }
+      ]
+    },
+    {
+      "scenario": "generated/20261202/34",
+      "input_hex": "48454144202f20485454502f312e310d0a3a206578616d706c652e636f6d0d0a557365722d4167656e743a203938427233482d70566c0d0a582d55505045523a2032786d33376e0d0a0d0a",
       "splits": [
-        58,
-        122,
-        152
+        42,
+        55,
+        72,
+        74
       ],
       "connections": 1,
       "known": false,
-      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 48454144202f3779786c2b57624d3f6d5a4f56637a2e67683d554f4f410d0a436f6f6b69653a20684e50200d0a486f73743a206578616d706c652e636f6d0d0a4163636570742d4c616e67756167653a0928376248316f2f4e5a6c4aff0d0a436f6e6e656374696f6e3a200920494d5879456a28776b6b75090d0a557365722d4167656e743a20207a706f200d0a526566657265723a203d4428200d0a0d0a --splits 58,122,152",
+      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 48454144202f20485454502f312e310d0a3a206578616d706c652e636f6d0d0a557365722d4167656e743a203938427233482d70566c0d0a582d55505045523a2032786d33376e0d0a0d0a --splits 42,55,72,74",
       "findings": [
         {
           "requirement": "HTTP-HEAD-NO-CONTENT",
@@ -2124,68 +2169,79 @@
       ]
     },
     {
-      "scenario": "generated/20261202/107",
-      "input_hex": "504f5354202f50507a7252485a3f6e484e4257276e7720485454502f312e310d0a486f73743a5b3a3a315d3a61626320200d0a782d6c6f7765723a203d094b2c6d73667946333a090d0a582e446f743a20206a5a6e205064424b2fff320d0a582d526571756573742d49643ae952785856200d0a582142616e673a206f566e202c3779617332e9792009200d0a0d0a",
-      "splits": [],
-      "connections": 1,
-      "known": false,
-      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 504f5354202f50507a7252485a3f6e484e4257276e7720485454502f312e310d0a486f73743a5b3a3a315d3a61626320200d0a782d6c6f7765723a203d094b2c6d73667946333a090d0a582e446f743a20206a5a6e205064424b2fff320d0a582d526571756573742d49643ae952785856200d0a582142616e673a206f566e202c3779617332e9792009200d0a0d0a",
-      "findings": [
-        {
-          "requirement": "HTTP-HOST-INVALID",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §3.2; RFC 9110 §7.2; RFC 3986 §3.2.2; RFC 3986 §3.2.3",
-          "message": "the response is not permitted (the Host value is not a host with an optional port)",
-          "expected": "a 400 response",
-          "observed": "response with status 200"
-        }
-      ]
-    },
-    {
-      "scenario": "generated/20261202/149",
-      "input_hex": "474554202f666972737420485454502f312e310d0a486f73743a6578616d706c652e636f6d0d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a6578616d706c652e636f6d0d0a0d0a",
+      "scenario": "generated/20261202/54",
+      "input_hex": "47455420687474703a2f2f3a38302f416976412f2534315a4c482f766d20485454502f312e300d0a49662d4e6f6e652d4d617463683a3a4d755129500d0a486f73743a096578616d706c652e636f6d090d0a782d6c6f7765723a20092070636a654c227138200d0a582d55505045523a093253494d202c416d72ff6e090d0a4163636570742d456e636f64696e673a2048483b3b6c7020200d0a43616368652d436f6e74726f6c3a20206e51496972372d46753d5a4a0d0a0d0a",
       "splits": [
-        20,
-        38,
+        60,
         81
       ],
       "connections": 1,
       "known": false,
-      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 474554202f666972737420485454502f312e310d0a486f73743a6578616d706c652e636f6d0d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a6578616d706c652e636f6d0d0a0d0a --splits 20,38,81",
+      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 47455420687474703a2f2f3a38302f416976412f2534315a4c482f766d20485454502f312e300d0a49662d4e6f6e652d4d617463683a3a4d755129500d0a486f73743a096578616d706c652e636f6d090d0a782d6c6f7765723a20092070636a654c227138200d0a582d55505045523a093253494d202c416d72ff6e090d0a4163636570742d456e636f64696e673a2048483b3b6c7020200d0a43616368652d436f6e74726f6c3a20206e51496972372d46753d5a4a0d0a0d0a --splits 60,81",
       "findings": [
         {
-          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
+          "requirement": "HTTP-URI-EMPTY-HOST",
           "category": "http",
           "level": "must",
-          "source": "RFC 9110 §15.3.6",
-          "message": "the response carries content",
-          "expected": "no content",
-          "observed": "\"hello\""
+          "source": "RFC 9110 §4.2.1; RFC 9110 §4.2.2",
+          "message": "the response is not permitted (an http or https URI with an empty host)",
+          "expected": "a response with status 400",
+          "observed": "response with status 200"
         },
         {
-          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
+          "requirement": "HTTP-URI-EMPTY-HOST",
           "category": "http",
           "level": "must",
-          "source": "RFC 9110 §15.3.6",
-          "message": "the 205 (Reset Content) response carries content",
-          "expected": "no content (zero-length body)",
-          "observed": "hello"
+          "source": "RFC 9110 §4.2.1; RFC 9110 §4.2.2",
+          "message": "the application was invoked",
+          "expected": "no invocation (an http or https URI with an empty host)",
+          "observed": "an invocation"
         }
       ]
     },
     {
-      "scenario": "generated/20261202/162",
-      "input_hex": "48454144202f402f43426320485454502f312e310a4163636570742d4c616e67756167653a2020514770683163704fff0d0a686f73743a2009206578616d706c652e636f6d090d0a582d466f727761726465642d466f723a09734a3d6155200d0a436f6e6e656374696f6e3a20204262e96d61476a552009200d0a582d466f727761726465642d466f723a207a6a6147ff38452d200d0a582d55505045523a20092062484245786e282f48610d0a0d0a",
+      "scenario": "generated/20261202/80",
+      "input_hex": "44454c45544520687474703a2f2f3a38302f6d66434370256333256139362f20485454502f312e300d0a436f6e6e656374696f6e3a5a6b2033646d592f333569200d0a486f73743a20206578616d706c652e636f6d20200d0a4163636570742d4c616e67756167653a200920527a4230422073794e200d0a436f6e74656e742d547970653a09637759090d0a782d6c6f7765723a2009206c2d3a7974665764537662412009200d0a582d526571756573742d49643a202f676a344c0d0a0d0a",
       "splits": [
-        103,
-        150,
-        161,
-        175
+        1,
+        167,
+        188
       ],
       "connections": 1,
       "known": false,
-      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 48454144202f402f43426320485454502f312e310a4163636570742d4c616e67756167653a2020514770683163704fff0d0a686f73743a2009206578616d706c652e636f6d090d0a582d466f727761726465642d466f723a09734a3d6155200d0a436f6e6e656374696f6e3a20204262e96d61476a552009200d0a582d466f727761726465642d466f723a207a6a6147ff38452d200d0a582d55505045523a20092062484245786e282f48610d0a0d0a --splits 103,150,161,175",
+      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 44454c45544520687474703a2f2f3a38302f6d66434370256333256139362f20485454502f312e300d0a436f6e6e656374696f6e3a5a6b2033646d592f333569200d0a486f73743a20206578616d706c652e636f6d20200d0a4163636570742d4c616e67756167653a200920527a4230422073794e200d0a436f6e74656e742d547970653a09637759090d0a782d6c6f7765723a2009206c2d3a7974665764537662412009200d0a582d526571756573742d49643a202f676a344c0d0a0d0a --splits 1,167,188",
+      "findings": [
+        {
+          "requirement": "HTTP-URI-EMPTY-HOST",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §4.2.1; RFC 9110 §4.2.2",
+          "message": "the response is not permitted (an http or https URI with an empty host)",
+          "expected": "a response with status 400",
+          "observed": "response with status 200"
+        },
+        {
+          "requirement": "HTTP-URI-EMPTY-HOST",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §4.2.1; RFC 9110 §4.2.2",
+          "message": "the application was invoked",
+          "expected": "no invocation (an http or https URI with an empty host)",
+          "observed": "an invocation"
+        }
+      ]
+    },
+    {
+      "scenario": "generated/20261202/196",
+      "input_hex": "48454144202f583571672f4c4b636e38622f275473752f20485454502f312e310d0a684f73543a206578616d706c652e636f6d090d0a436f6e74656e742d4c656e6774683a616263090d0a0d0a",
+      "splits": [
+        41,
+        50,
+        61
+      ],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 48454144202f583571672f4c4b636e38622f275473752f20485454502f312e310d0a684f73543a206578616d706c652e636f6d090d0a436f6e74656e742d4c656e6774683a616263090d0a0d0a --splits 41,50,61",
       "findings": [
         {
           "requirement": "HTTP-HEAD-NO-CONTENT",
@@ -2199,108 +2255,7 @@
       ]
     },
     {
-      "scenario": "generated/20261202/163",
-      "input_hex": "48454144202f2e61782563332561392c2f6f2f38643f2c4e657837456a406269795f6474274420485454502f312e310a484f53543a20206578616d706c652e636f6d2009200d0a436f6e74656e742d547970653a09200d0a782d6c6f7765723a38676e410970315931090d0a417574686f72697a6174696f6e3a20092066e96e4c447375792f79200d0a436f6e74656e742d547970653a20092073200d0a0d0a",
-      "splits": [
-        11,
-        154
-      ],
-      "connections": 1,
-      "known": false,
-      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 48454144202f2e61782563332561392c2f6f2f38643f2c4e657837456a406269795f6474274420485454502f312e310a484f53543a20206578616d706c652e636f6d2009200d0a436f6e74656e742d547970653a09200d0a782d6c6f7765723a38676e410970315931090d0a417574686f72697a6174696f6e3a20092066e96e4c447375792f79200d0a436f6e74656e742d547970653a20092073200d0a0d0a --splits 11,154",
-      "findings": [
-        {
-          "requirement": "HTTP-HEAD-NO-CONTENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
-          "message": "the response to a HEAD request carries content",
-          "expected": "no content",
-          "observed": "Bad Request"
-        }
-      ]
-    },
-    {
-      "scenario": "generated/20261202/173",
-      "input_hex": "434f4e4e454354206578616d706c652e636f6d3a34343320485454502f312e310d0a686f73743a096578616d706c652e636f6d20200d0a582d313a202c2951286a31642009200d0a526566657265723a200920444b4b51090d0a436f6e6e656374696f6e3a20205478385320206d200d0a0d0a",
-      "splits": [],
-      "connections": 1,
-      "known": false,
-      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 434f4e4e454354206578616d706c652e636f6d3a34343320485454502f312e310d0a686f73743a096578616d706c652e636f6d20200d0a582d313a202c2951286a31642009200d0a526566657265723a200920444b4b51090d0a436f6e6e656374696f6e3a20205478385320206d200d0a0d0a",
-      "findings": [
-        {
-          "requirement": "HTTP-CONNECT-RESPONSE",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §9.3.6; RFC 9110 §8.6; RFC 9112 §6.1",
-          "message": "the response carries content-length",
-          "expected": "no content-length field",
-          "observed": "267"
-        },
-        {
-          "requirement": "HTTP-CONNECT-RESPONSE",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §9.3.6; RFC 9110 §8.6; RFC 9112 §6.1",
-          "message": "a 200 response to CONNECT carries content-length",
-          "expected": "no content-length",
-          "observed": "present"
-        }
-      ]
-    },
-    {
-      "scenario": "generated/20261202/221",
-      "input_hex": "44454c455445202f424a542f6d282168657a632f49304c27505a79513f564a20485454502f312e310d0a486f73743a20206578616d706c652e636f6d0d0a582d4475703a207265616c200d0a585f4475703a2073706f6f6665642009200d0a0d0a",
-      "splits": [],
-      "connections": 1,
-      "known": false,
-      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 44454c455445202f424a542f6d282168657a632f49304c27505a79513f564a20485454502f312e310d0a486f73743a20206578616d706c652e636f6d0d0a582d4475703a207265616c200d0a585f4475703a2073706f6f6665642009200d0a0d0a",
-      "findings": [
-        {
-          "requirement": "SEC-FIELD-NAME-UNDERSCORE",
-          "category": "security",
-          "level": "must",
-          "source": "Rack Proof Security Policy (provisional) §5",
-          "message": "field x_dup must not be present",
-          "expected": "(absent)",
-          "observed": "\"spoofed\""
-        }
-      ]
-    },
-    {
-      "scenario": "generated/20261202/223",
-      "input_hex": "474554202f666972737420485454502f312e310d0a486f73743a2009206578616d706c652e636f6d0d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a20206578616d706c652e636f6d200d0a0d0a",
-      "splits": [
-        16,
-        61,
-        79
-      ],
-      "connections": 1,
-      "known": false,
-      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 474554202f666972737420485454502f312e310d0a486f73743a2009206578616d706c652e636f6d0d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a20206578616d706c652e636f6d200d0a0d0a --splits 16,61,79",
-      "findings": [
-        {
-          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §15.3.6",
-          "message": "the response carries content",
-          "expected": "no content",
-          "observed": "\"hello\""
-        },
-        {
-          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §15.3.6",
-          "message": "the 205 (Reset Content) response carries content",
-          "expected": "no content (zero-length body)",
-          "observed": "hello"
-        }
-      ]
-    },
-    {
-      "scenario": "generated/20261202/247",
+      "scenario": "generated/20261202/245",
       "input_hex": "504f535420687474703a2f2f6f746865722e6578616d706c6520485454502f312e300d0a436f6e74656e742d547970653a2056336442702009200d0a684f73543a20206578616d706c652e636f6d200d0a49662d4e6f6e652d4d617463683a200920364120624d4fff2c67686f200d0a436f6e6e656374696f6e3a3d32643858090d0a0d0a",
       "splits": [
         55
@@ -2330,63 +2285,14 @@
       ]
     },
     {
-      "scenario": "generated/20261202/249",
-      "input_hex": "474554202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d200d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a6578616d706c652e636f6d20200d0a0d0a",
-      "splits": [],
-      "connections": 1,
-      "known": false,
-      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 474554202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d200d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a6578616d706c652e636f6d20200d0a0d0a",
-      "findings": [
-        {
-          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §15.3.6",
-          "message": "the response carries content",
-          "expected": "no content",
-          "observed": "\"hello\""
-        },
-        {
-          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §15.3.6",
-          "message": "the 205 (Reset Content) response carries content",
-          "expected": "no content (zero-length body)",
-          "observed": "hello"
-        }
-      ]
-    },
-    {
-      "scenario": "generated/20261202/303",
-      "input_hex": "434f4e4e454354206578616d706c652e636f6d3a34343320485454502f312e300d0a436f6e6e656374696f6e3a20722d44e9200d0a526566657265723a4c2f69ff3476730d0a484f53543a6578616d706c652e636f6d0d0a582d55505045523a20204c7a222f3147553d554d28200d0a782d6c6f7765723a4d2a41552f3933490d0a0d0a",
-      "splits": [],
-      "connections": 1,
-      "known": false,
-      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 434f4e4e454354206578616d706c652e636f6d3a34343320485454502f312e300d0a436f6e6e656374696f6e3a20722d44e9200d0a526566657265723a4c2f69ff3476730d0a484f53543a6578616d706c652e636f6d0d0a582d55505045523a20204c7a222f3147553d554d28200d0a782d6c6f7765723a4d2a41552f3933490d0a0d0a",
-      "findings": [
-        {
-          "requirement": "HTTP-CONNECT-RESPONSE",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §9.3.6; RFC 9110 §8.6; RFC 9112 §6.1",
-          "message": "a 200 response to CONNECT carries content-length",
-          "expected": "no content-length",
-          "observed": "present"
-        }
-      ]
-    },
-    {
-      "scenario": "generated/20261202/306",
-      "input_hex": "50555420687474703a2f2f6f746865722e6578616d706c6520485454502f312e310d0a49662d4e6f6e652d4d617463683a2009202c796a556f2ce9ff37453d0d0a484f53543a2009206578616d706c652e636f6d0d0a4163636570742d4c616e67756167653a2078793a50782009200d0a782d6c6f7765723a20482d5020432c4b20200d0a4163636570743a2036e96e39574a7737654679200d0a0d0a",
+      "scenario": "generated/20261202/353",
+      "input_hex": "50555420687474703a2f2f6f746865722e6578616d706c6520485454502f312e310d0a49662d4e6f6e652d4d617463683a2020786463336cff6a200d0a417574686f72697a6174696f6e3a2062765477442242096a5020200d0a486f73743a206578616d706c652e636f6d090d0a436f6e74656e742d4c656e6774683a20313120200d0a0d0a0a30610a0d30300a610d30",
       "splits": [
-        34,
-        64,
-        85
+        37
       ],
       "connections": 1,
       "known": false,
-      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 50555420687474703a2f2f6f746865722e6578616d706c6520485454502f312e310d0a49662d4e6f6e652d4d617463683a2009202c796a556f2ce9ff37453d0d0a484f53543a2009206578616d706c652e636f6d0d0a4163636570742d4c616e67756167653a2078793a50782009200d0a782d6c6f7765723a20482d5020432c4b20200d0a4163636570743a2036e96e39574a7737654679200d0a0d0a --splits 34,64,85",
+      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 50555420687474703a2f2f6f746865722e6578616d706c6520485454502f312e310d0a49662d4e6f6e652d4d617463683a2020786463336cff6a200d0a417574686f72697a6174696f6e3a2062765477442242096a5020200d0a486f73743a206578616d706c652e636f6d090d0a436f6e74656e742d4c656e6774683a20313120200d0a0d0a0a30610a0d30300a610d30 --splits 37",
       "findings": [
         {
           "requirement": "HTTP-TARGET-ABSOLUTE-FORM",
@@ -2409,248 +2315,31 @@
       ]
     },
     {
-      "scenario": "generated/20261202/321",
-      "input_hex": "474554202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d200d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a206578616d706c652e636f6d2009200d0a0d0a",
-      "splits": [
-        40,
-        42,
-        51,
-        87
-      ],
-      "connections": 1,
-      "known": false,
-      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 474554202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d200d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a206578616d706c652e636f6d2009200d0a0d0a --splits 40,42,51,87",
-      "findings": [
-        {
-          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §15.3.6",
-          "message": "the response carries content",
-          "expected": "no content",
-          "observed": "\"hello\""
-        },
-        {
-          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §15.3.6",
-          "message": "the 205 (Reset Content) response carries content",
-          "expected": "no content (zero-length body)",
-          "observed": "hello"
-        }
-      ]
-    },
-    {
-      "scenario": "generated/20261202/327",
-      "input_hex": "474554202f666972737420485454502f312e310d0a486f73743a6578616d706c652e636f6d090d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a2009206578616d706c652e636f6d0d0a0d0a",
-      "splits": [
-        8,
-        25,
-        42,
-        68
-      ],
-      "connections": 1,
-      "known": false,
-      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 474554202f666972737420485454502f312e310d0a486f73743a6578616d706c652e636f6d090d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a2009206578616d706c652e636f6d0d0a0d0a --splits 8,25,42,68",
-      "findings": [
-        {
-          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §15.3.6",
-          "message": "the response carries content",
-          "expected": "no content",
-          "observed": "\"hello\""
-        },
-        {
-          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §15.3.6",
-          "message": "the 205 (Reset Content) response carries content",
-          "expected": "no content (zero-length body)",
-          "observed": "hello"
-        }
-      ]
-    },
-    {
-      "scenario": "generated/20261202/338",
-      "input_hex": "474554202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d20200d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a6578616d706c652e636f6d090d0a0d0a",
-      "splits": [
-        22,
-        38,
-        43,
-        44
-      ],
-      "connections": 1,
-      "known": false,
-      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 474554202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d20200d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a6578616d706c652e636f6d090d0a0d0a --splits 22,38,43,44",
-      "findings": [
-        {
-          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §15.3.6",
-          "message": "the response carries content",
-          "expected": "no content",
-          "observed": "\"hello\""
-        },
-        {
-          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §15.3.6",
-          "message": "the 205 (Reset Content) response carries content",
-          "expected": "no content (zero-length body)",
-          "observed": "hello"
-        }
-      ]
-    },
-    {
-      "scenario": "generated/20261202/360",
-      "input_hex": "48454144202f2c25324625343120485454502f312e310d0a417574686f72697a6174696f6e3a20526c2a59666366692900790d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
-      "splits": [
-        4,
-        41,
-        72
-      ],
-      "connections": 1,
-      "known": false,
-      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 48454144202f2c25324625343120485454502f312e310d0a417574686f72697a6174696f6e3a20526c2a59666366692900790d0a486f73743a206578616d706c652e636f6d0d0a0d0a --splits 4,41,72",
-      "findings": [
-        {
-          "requirement": "HTTP-HEAD-NO-CONTENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
-          "message": "the response to a HEAD request carries content",
-          "expected": "no content",
-          "observed": "Bad Request"
-        }
-      ]
-    },
-    {
-      "scenario": "generated/20261202/363",
-      "input_hex": "474554202f292a6171692f656f6551327e662f682563332561393f2a6129332f746c3034366c2a3a20485454502f312e310d0a436f6f6b69653a20206e356538343b5a492964090d0a486f73743a096578616d706c652e636f6d0d0a582e446f743a5756392962713762486f50200d0a582d4475703a097265616c200d0a585f4475703a2073706f6f666564200d0a0d0a",
-      "splits": [
-        50
-      ],
-      "connections": 1,
-      "known": false,
-      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 474554202f292a6171692f656f6551327e662f682563332561393f2a6129332f746c3034366c2a3a20485454502f312e310d0a436f6f6b69653a20206e356538343b5a492964090d0a486f73743a096578616d706c652e636f6d0d0a582e446f743a5756392962713762486f50200d0a582d4475703a097265616c200d0a585f4475703a2073706f6f666564200d0a0d0a --splits 50",
-      "findings": [
-        {
-          "requirement": "SEC-FIELD-NAME-UNDERSCORE",
-          "category": "security",
-          "level": "must",
-          "source": "Rack Proof Security Policy (provisional) §5",
-          "message": "field x_dup must not be present",
-          "expected": "(absent)",
-          "observed": "\"spoofed\""
-        }
-      ]
-    },
-    {
-      "scenario": "generated/20261202/381",
-      "input_hex": "474554202f666972737420485454502f312e310d0a486f73743a096578616d706c652e636f6d0d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a20206578616d706c652e636f6d090d0a0d0a",
-      "splits": [
-        28
-      ],
-      "connections": 1,
-      "known": false,
-      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 474554202f666972737420485454502f312e310d0a486f73743a096578616d706c652e636f6d0d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a20206578616d706c652e636f6d090d0a0d0a --splits 28",
-      "findings": [
-        {
-          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §15.3.6",
-          "message": "the response carries content",
-          "expected": "no content",
-          "observed": "\"hello\""
-        },
-        {
-          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §15.3.6",
-          "message": "the 205 (Reset Content) response carries content",
-          "expected": "no content (zero-length body)",
-          "observed": "hello"
-        }
-      ]
-    },
-    {
-      "scenario": "generated/20261202/385",
-      "input_hex": "474554202f666972737420485454502f312e310d0a486f73743a6578616d706c652e636f6d090d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a6578616d706c652e636f6d090d0a0d0a",
-      "splits": [
-        5,
-        65
-      ],
-      "connections": 1,
-      "known": false,
-      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 474554202f666972737420485454502f312e310d0a486f73743a6578616d706c652e636f6d090d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a6578616d706c652e636f6d090d0a0d0a --splits 5,65",
-      "findings": [
-        {
-          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §15.3.6",
-          "message": "the response carries content",
-          "expected": "no content",
-          "observed": "\"hello\""
-        },
-        {
-          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §15.3.6",
-          "message": "the 205 (Reset Content) response carries content",
-          "expected": "no content (zero-length body)",
-          "observed": "hello"
-        }
-      ]
-    },
-    {
-      "scenario": "generated/20261202/397",
-      "input_hex": "434f4e4e454354206578616d706c652e636f6d3a34343320485454502f312e310d0a684f73543a6578616d706c652e636f6d2009200d0a0d0a",
-      "splits": [
-        5,
-        33,
-        56
-      ],
-      "connections": 1,
-      "known": false,
-      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 434f4e4e454354206578616d706c652e636f6d3a34343320485454502f312e310d0a684f73543a6578616d706c652e636f6d2009200d0a0d0a --splits 5,33,56",
-      "findings": [
-        {
-          "requirement": "HTTP-CONNECT-RESPONSE",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §9.3.6; RFC 9110 §8.6; RFC 9112 §6.1",
-          "message": "the response carries content-length",
-          "expected": "no content-length field",
-          "observed": "167"
-        },
-        {
-          "requirement": "HTTP-CONNECT-RESPONSE",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §9.3.6; RFC 9110 §8.6; RFC 9112 §6.1",
-          "message": "a 200 response to CONNECT carries content-length",
-          "expected": "no content-length",
-          "observed": "present"
-        }
-      ]
-    },
-    {
-      "scenario": "generated/20261202/400",
-      "input_hex": "504154434820687474703a2f2f3a38302f7829754a2f50444752756f665f2f502154772f3f7278516c525657566d69707050532920485454502f312e300d0a436f6e74656e742d547970653a29492a484b35ff492278652c200d0a43616368652d436f6e74726f6c3a4172674953716a58587720200d0a582d413a2054476a356c29692009200d0a486f73743a2009206578616d706c652e636f6d0d0a436f6e74656e742d4c656e6774683a3231090d0a0d0a850a61990d0d610d0a0a0a0d140d61610d61300d30",
+      "scenario": "generated/20261202/389",
+      "input_hex": "474554202f666972737420485454502f312e310d0a486f73743a6578616d706c652e636f6d2009200d0a436f6e6e656374696f6e3a636c6f73652009200d0a0d0a",
       "splits": [],
       "connections": 1,
       "known": false,
-      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 504154434820687474703a2f2f3a38302f7829754a2f50444752756f665f2f502154772f3f7278516c525657566d69707050532920485454502f312e300d0a436f6e74656e742d547970653a29492a484b35ff492278652c200d0a43616368652d436f6e74726f6c3a4172674953716a58587720200d0a582d413a2054476a356c29692009200d0a486f73743a2009206578616d706c652e636f6d0d0a436f6e74656e742d4c656e6774683a3231090d0a0d0a850a61990d0d610d0a0a0a0d140d61610d61300d30",
+      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 474554202f666972737420485454502f312e310d0a486f73743a6578616d706c652e636f6d2009200d0a436f6e6e656374696f6e3a636c6f73652009200d0a0d0a",
+      "findings": [
+        {
+          "requirement": "HTTP-RESPONSE-FIELD-NOT-REPEATED",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §5.3; RFC 1945 §4.2; RFC 3875 §6.3.4; RFC 6455 §11.3.2; RFC 6455 §11.3.3; RFC 6455 §11.3.4",
+          "message": "date appears on 2 field lines",
+          "expected": "one field line",
+          "observed": "2"
+        }
+      ]
+    },
+    {
+      "scenario": "generated/20261202/403",
+      "input_hex": "50555420687474703a2f2f3a38302f2155486a4420485454502f312e310d0a582d466f727761726465642d466f723a573d5868200d0a484f53543a20206578616d706c652e636f6d20200d0a582d313a207a50300d0a5472616e736665722d456e636f64696e673a096368756e6b6564090d0a0d0a340d0a0a0df7520d0a360d0a615ac1df35610d0a340d0a616546300d0a310d0a0d0d0a313b6578743d310d0a610d0a300d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 50555420687474703a2f2f3a38302f2155486a4420485454502f312e310d0a582d466f727761726465642d466f723a573d5868200d0a484f53543a20206578616d706c652e636f6d20200d0a582d313a207a50300d0a5472616e736665722d456e636f64696e673a096368756e6b6564090d0a0d0a340d0a0a0df7520d0a360d0a615ac1df35610d0a340d0a616546300d0a310d0a0d0d0a313b6578743d310d0a610d0a300d0a0d0a",
       "findings": [
         {
           "requirement": "HTTP-URI-EMPTY-HOST",
@@ -2660,316 +2349,19 @@
           "message": "the response is not permitted (an http or https URI with an empty host)",
           "expected": "a response with status 400",
           "observed": "response with status 200"
-        },
-        {
-          "requirement": "HTTP-URI-EMPTY-HOST",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §4.2.1; RFC 9110 §4.2.2",
-          "message": "the application was invoked",
-          "expected": "no invocation (an http or https URI with an empty host)",
-          "observed": "an invocation"
         }
       ]
     },
     {
-      "scenario": "generated/20261202/404",
-      "input_hex": "434f4e4e454354206578616d706c652e636f6d3a20485454502f312e310d0a684f73543a6578616d706c652e636f6d2009200d0a0d0a",
+      "scenario": "generated/20261202/409",
+      "input_hex": "48454144202f6f74552534317033796a2f63453564597e2534313f42486f484a282a526e6420485454502f31310d0a557365722d4167656e743a2054655a38482c7878662009200d0a582d55505045523a562a4e4f090d0a484f53543a206578616d706c652e636f6d200d0a582142616e673a20472a494138516b5a4e4447200d0a436f6f6b69653a6b7647200d0a0d0a",
       "splits": [
-        53
+        89,
+        117
       ],
       "connections": 1,
       "known": false,
-      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 434f4e4e454354206578616d706c652e636f6d3a20485454502f312e310d0a684f73543a6578616d706c652e636f6d2009200d0a0d0a --splits 53",
-      "findings": [
-        {
-          "requirement": "HTTP-CONNECT-RESPONSE",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §9.3.6; RFC 9110 §8.6; RFC 9112 §6.1",
-          "message": "a 200 response to CONNECT carries content-length",
-          "expected": "no content-length",
-          "observed": "present"
-        },
-        {
-          "requirement": "HTTP-CONNECT-REJECT-CLOSE",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9931 §8",
-          "message": "the connection was not closed",
-          "expected": "the server closes the connection after its response",
-          "observed": "it stayed open"
-        }
-      ]
-    },
-    {
-      "scenario": "generated/20261202/420",
-      "input_hex": "474554202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a6578616d706c652e636f6d0d0a0d0a",
-      "splits": [],
-      "connections": 1,
-      "known": false,
-      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 474554202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a6578616d706c652e636f6d0d0a0d0a",
-      "findings": [
-        {
-          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §15.3.6",
-          "message": "the response carries content",
-          "expected": "no content",
-          "observed": "\"hello\""
-        },
-        {
-          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §15.3.6",
-          "message": "the 205 (Reset Content) response carries content",
-          "expected": "no content (zero-length body)",
-          "observed": "hello"
-        }
-      ]
-    },
-    {
-      "scenario": "generated/20261202/436",
-      "input_hex": "504f5354202f7656452421766c672f394e29582f56586f386d6d2b3f4925633325613920485454502f312e310d0a582142616e673a200920654c2009200d0a4163636570743a7573200d0a582d413a202054472038773952200d0a486f73743a6578616d706c652e636f6d090d0a436f6e74656e742d4c656e6774683a2030200d0a636f6e74656e742d6c656e6774683a202030200d0a0d0a",
-      "splits": [
-        17,
-        62,
-        120,
-        131
-      ],
-      "connections": 1,
-      "known": false,
-      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 504f5354202f7656452421766c672f394e29582f56586f386d6d2b3f4925633325613920485454502f312e310d0a582142616e673a200920654c2009200d0a4163636570743a7573200d0a582d413a202054472038773952200d0a486f73743a6578616d706c652e636f6d090d0a436f6e74656e742d4c656e6774683a2030200d0a636f6e74656e742d6c656e6774683a202030200d0a0d0a --splits 17,62,120,131",
-      "findings": [
-        {
-          "requirement": "HTTP-CONTENT-LENGTH-REPEATED",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §8.6; RFC 9112 §6.3; RFC 9110 §2.4",
-          "message": "content-length is not a permitted value",
-          "expected": "\"0\"",
-          "observed": "\"0, 0\""
-        }
-      ]
-    },
-    {
-      "scenario": "generated/20261202/442",
-      "input_hex": "474554202f666972737420485454502f312e310d0a486f73743a6578616d706c652e636f6d200d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a206578616d706c652e636f6d200d0a0d0a",
-      "splits": [],
-      "connections": 1,
-      "known": false,
-      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 474554202f666972737420485454502f312e310d0a486f73743a6578616d706c652e636f6d200d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a206578616d706c652e636f6d200d0a0d0a",
-      "findings": [
-        {
-          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §15.3.6",
-          "message": "the response carries content",
-          "expected": "no content",
-          "observed": "\"hello\""
-        },
-        {
-          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §15.3.6",
-          "message": "the 205 (Reset Content) response carries content",
-          "expected": "no content (zero-length body)",
-          "observed": "hello"
-        }
-      ]
-    },
-    {
-      "scenario": "generated/20261202/450",
-      "input_hex": "474554202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d20200d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a2009206578616d706c652e636f6d200d0a0d0a",
-      "splits": [
-        41,
-        47,
-        87
-      ],
-      "connections": 1,
-      "known": false,
-      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 474554202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d20200d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a2009206578616d706c652e636f6d200d0a0d0a --splits 41,47,87",
-      "findings": [
-        {
-          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §15.3.6",
-          "message": "the response carries content",
-          "expected": "no content",
-          "observed": "\"hello\""
-        },
-        {
-          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §15.3.6",
-          "message": "the 205 (Reset Content) response carries content",
-          "expected": "no content (zero-length body)",
-          "observed": "hello"
-        }
-      ]
-    },
-    {
-      "scenario": "generated/20261202/463",
-      "input_hex": "474554202f666972737420485454502f312e310d0a486f73743a6578616d706c652e636f6d200d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a6578616d706c652e636f6d090d0a0d0a",
-      "splits": [
-        39,
-        55,
-        69
-      ],
-      "connections": 1,
-      "known": false,
-      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 474554202f666972737420485454502f312e310d0a486f73743a6578616d706c652e636f6d200d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a6578616d706c652e636f6d090d0a0d0a --splits 39,55,69",
-      "findings": [
-        {
-          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §15.3.6",
-          "message": "the response carries content",
-          "expected": "no content",
-          "observed": "\"hello\""
-        },
-        {
-          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §15.3.6",
-          "message": "the 205 (Reset Content) response carries content",
-          "expected": "no content (zero-length body)",
-          "observed": "hello"
-        }
-      ]
-    },
-    {
-      "scenario": "generated/20261202/474",
-      "input_hex": "48454144202f434b25343148362f242532303b723f2c43532829756b5728764d20485454502f312e310d0a486f73743a5b313a323a333a343a353a363a373a383a395d200d0a0d0a",
-      "splits": [
-        69,
-        71
-      ],
-      "connections": 1,
-      "known": false,
-      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 48454144202f434b25343148362f242532303b723f2c43532829756b5728764d20485454502f312e310d0a486f73743a5b313a323a333a343a353a363a373a383a395d200d0a0d0a --splits 69,71",
-      "findings": [
-        {
-          "requirement": "HTTP-HOST-INVALID",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §3.2; RFC 9110 §7.2; RFC 3986 §3.2.2; RFC 3986 §3.2.3",
-          "message": "the response is not permitted (the Host value is not a host with an optional port)",
-          "expected": "a 400 response",
-          "observed": "response with status 200"
-        }
-      ]
-    },
-    {
-      "scenario": "generated/20261202/503",
-      "input_hex": "474554202f2c2532462f6b2563332561394c3f2949613f20485454502f312e300d0a484f53543a20205b313a323a333a343a353a363a373a383a395d200d0a4163636570742d456e636f64696e673a2009203d6378613d784754502939090d0a0d0a",
-      "splits": [
-        10
-      ],
-      "connections": 1,
-      "known": false,
-      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 474554202f2c2532462f6b2563332561394c3f2949613f20485454502f312e300d0a484f53543a20205b313a323a333a343a353a363a373a383a395d200d0a4163636570742d456e636f64696e673a2009203d6378613d784754502939090d0a0d0a --splits 10",
-      "findings": [
-        {
-          "requirement": "HTTP-HOST-INVALID",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §3.2; RFC 9110 §7.2; RFC 3986 §3.2.2; RFC 3986 §3.2.3",
-          "message": "the response is not permitted (the Host value is not a host with an optional port)",
-          "expected": "a 400 response",
-          "observed": "response with status 200"
-        },
-        {
-          "requirement": "HTTP-HOST-INVALID",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §3.2; RFC 9110 §7.2; RFC 3986 §3.2.2; RFC 3986 §3.2.3",
-          "message": "the application was invoked",
-          "expected": "no invocation (the Host value is not a host with an optional port)",
-          "observed": "an invocation"
-        }
-      ]
-    },
-    {
-      "scenario": "generated/20261202/505",
-      "input_hex": "504154434820687474703a2f2f6f746865722e6578616d706c6520485454502f312e300d0a684f73543a6578616d706c652e636f6d200d0a4163636570742d4c616e67756167653a20200d0a0d0a",
-      "splits": [],
-      "connections": 1,
-      "known": false,
-      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 504154434820687474703a2f2f6f746865722e6578616d706c6520485454502f312e300d0a684f73543a6578616d706c652e636f6d200d0a4163636570742d4c616e67756167653a20200d0a0d0a",
-      "findings": [
-        {
-          "requirement": "HTTP-TARGET-ABSOLUTE-FORM",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §3.2.2; RFC 3986 §3.2; RFC 3986 §3",
-          "message": "host is not a permitted value",
-          "expected": "\"other.example\"",
-          "observed": "\"example.com\""
-        },
-        {
-          "requirement": "HTTP-TARGET-ABSOLUTE-FORM",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9112 §3.2.2; RFC 3986 §3.2; RFC 3986 §3",
-          "message": "host is not a permitted value",
-          "expected": "\"other.example\"",
-          "observed": "\"example.com\""
-        }
-      ]
-    },
-    {
-      "scenario": "generated/20261202/531",
-      "input_hex": "474554202f666972737420485454502f312e310d0a486f73743a6578616d706c652e636f6d2009200d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a20206578616d706c652e636f6d0d0a0d0a",
-      "splits": [
-        15,
-        41,
-        43
-      ],
-      "connections": 1,
-      "known": false,
-      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 474554202f666972737420485454502f312e310d0a486f73743a6578616d706c652e636f6d2009200d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a20206578616d706c652e636f6d0d0a0d0a --splits 15,41,43",
-      "findings": [
-        {
-          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §15.3.6",
-          "message": "the response carries content",
-          "expected": "no content",
-          "observed": "\"hello\""
-        },
-        {
-          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
-          "category": "http",
-          "level": "must",
-          "source": "RFC 9110 §15.3.6",
-          "message": "the 205 (Reset Content) response carries content",
-          "expected": "no content (zero-length body)",
-          "observed": "hello"
-        }
-      ]
-    },
-    {
-      "scenario": "generated/20261202/567",
-      "input_hex": "48454144202f42462f72492436652f78747437323f593d6a20485454502f312e310d0a0d0a",
-      "splits": [
-        4,
-        21,
-        25,
-        36
-      ],
-      "connections": 1,
-      "known": false,
-      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 48454144202f42462f72492436652f78747437323f593d6a20485454502f312e310d0a0d0a --splits 4,21,25,36",
+      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 48454144202f6f74552534317033796a2f63453564597e2534313f42486f484a282a526e6420485454502f31310d0a557365722d4167656e743a2054655a38482c7878662009200d0a582d55505045523a562a4e4f090d0a484f53543a206578616d706c652e636f6d200d0a582142616e673a20472a494138516b5a4e4447200d0a436f6f6b69653a6b7647200d0a0d0a --splits 89,117",
       "findings": [
         {
           "requirement": "HTTP-HEAD-NO-CONTENT",
@@ -2983,44 +2375,65 @@
       ]
     },
     {
-      "scenario": "generated/20261202/591",
-      "input_hex": "474554202f666972737420485454502f312e310d0a486f73743a6578616d706c652e636f6d2009200d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a206578616d706c652e636f6d090d0a0d0a",
+      "scenario": "generated/20261202/555",
+      "input_hex": "48454144202f253246617551544d322f25323070417432376f752f704e673f7173753b2d663f7e2534316229282532300d0a4163636570742d4c616e67756167653a514433200d0a557365722d4167656e743a200920376b356e384c20200d0a582d466f727761726465642d466f723a20090d0a582d313a4a09645528584c380d0a486f73743a2009206578616d706c652e636f6d2009200d0a582d526571756573742d49643a20364b2f72622d3b57663b3d20200d0a0d0a",
+      "splits": [
+        49
+      ],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 48454144202f253246617551544d322f25323070417432376f752f704e673f7173753b2d663f7e2534316229282532300d0a4163636570742d4c616e67756167653a514433200d0a557365722d4167656e743a200920376b356e384c20200d0a582d466f727761726465642d466f723a20090d0a582d313a4a09645528584c380d0a486f73743a2009206578616d706c652e636f6d2009200d0a582d526571756573742d49643a20364b2f72622d3b57663b3d20200d0a0d0a --splits 49",
+      "findings": [
+        {
+          "requirement": "HTTP-HEAD-NO-CONTENT",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "Bad Request"
+        }
+      ]
+    },
+    {
+      "scenario": "generated/20261202/556",
+      "input_hex": "434f4e4e454354206578616d706c652e636f6d3a34343320485454502f312e310d0a686f73743a6578616d706c652e636f6d0d0a582d313a4220704a724b0d0a582d313a093b6647352a593b433066620d0a582d55505045523a4666205062570d0a582d526571756573742d49643a74623243200d0a582142616e673a530d0a0d0a",
       "splits": [],
       "connections": 1,
       "known": false,
-      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 474554202f666972737420485454502f312e310d0a486f73743a6578616d706c652e636f6d2009200d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a206578616d706c652e636f6d090d0a0d0a",
+      "reproduce": "bundle exec rack-proof run --server verilith --input-hex 434f4e4e454354206578616d706c652e636f6d3a34343320485454502f312e310d0a686f73743a6578616d706c652e636f6d0d0a582d313a4220704a724b0d0a582d313a093b6647352a593b433066620d0a582d55505045523a4666205062570d0a582d526571756573742d49643a74623243200d0a582142616e673a530d0a0d0a",
       "findings": [
         {
-          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
+          "requirement": "HTTP-CONNECT-RESPONSE",
           "category": "http",
           "level": "must",
-          "source": "RFC 9110 §15.3.6",
-          "message": "the response carries content",
-          "expected": "no content",
-          "observed": "\"hello\""
+          "source": "RFC 9110 §9.3.6; RFC 9110 §8.6; RFC 9112 §6.1",
+          "message": "the response carries content-length",
+          "expected": "no content-length field",
+          "observed": "325"
         },
         {
-          "requirement": "HTTP-RESPONSE-205-NO-CONTENT",
+          "requirement": "HTTP-CONNECT-RESPONSE",
           "category": "http",
           "level": "must",
-          "source": "RFC 9110 §15.3.6",
-          "message": "the 205 (Reset Content) response carries content",
-          "expected": "no content (zero-length body)",
-          "observed": "hello"
+          "source": "RFC 9110 §9.3.6; RFC 9110 §8.6; RFC 9112 §6.1",
+          "message": "a 200 response to CONNECT carries content-length",
+          "expected": "no content-length",
+          "observed": "present"
         }
       ]
     }
   ],
   "recommendations": {
-    "HTTP-RESPONSE-CONTENT-TYPE": 410,
-    "HTTP-LINGERING-CLOSE": 3,
+    "HTTP-RESPONSE-CONTENT-TYPE": 408,
+    "HTTP-LINGERING-CLOSE": 4,
     "HTTP-PERSISTENT-CONNECTIONS": 2,
     "HTTP-1.0-POST-CONTENT-LENGTH": 1,
     "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
     "HTTP-TRANSFER-CODING-UNKNOWN": 1,
     "HTTP-VERSION-MAJOR": 8,
-    "HTTP-REQUEST-TARGET-INVALID": 23,
-    "HTTP-TARGET-USERINFO": 6
+    "HTTP-REQUEST-TARGET-INVALID": 22,
+    "HTTP-TARGET-USERINFO": 5
   },
   "recommendation_scenarios": {
     "HTTP-1.0-BODY-CONTENT-LENGTH": [
@@ -3030,9 +2443,10 @@
       "http10/post-body-without-content-length"
     ],
     "HTTP-LINGERING-CLOSE": [
-      "connection/close-duplicate-sequential",
+      "connection/close-uppercase-sequential",
+      "connection/close-then-sequential",
       "connection/error-with-unread-octets",
-      "generated/20261202/548"
+      "generated/20261202/537"
     ],
     "HTTP-PERSISTENT-CONNECTIONS": [
       "connection/rejected-then-get",
@@ -3058,10 +2472,9 @@
       "grammar/request_target/request_target_origin_pct_h2_empty",
       "grammar/request_target/request_target_origin_pct_h2_wrong_class",
       "grammar/request_target/request_target_origin_query_qval_bad_char_1",
-      "generated/20261202/8",
-      "generated/20261202/13",
-      "generated/20261202/169",
-      "generated/20261202/326"
+      "generated/20261202/221",
+      "generated/20261202/237",
+      "generated/20261202/323"
     ],
     "HTTP-RESPONSE-CONTENT-TYPE": [
       "concurrent/mixed-outcomes",
@@ -3390,93 +2803,90 @@
       "grammar/request_target/request_target_connect_authority_port_bad_char_3",
       "grammar/request_target/request_target_connect_authority_port_bad_char_4",
       "grammar/request_target/request_target_asterisk_empty",
-      "generated/20261202/5",
-      "generated/20261202/18",
-      "generated/20261202/21",
-      "generated/20261202/24",
-      "generated/20261202/28",
-      "generated/20261202/37",
-      "generated/20261202/42",
-      "generated/20261202/45",
-      "generated/20261202/46",
-      "generated/20261202/55",
-      "generated/20261202/64",
-      "generated/20261202/68",
-      "generated/20261202/72",
-      "generated/20261202/87",
-      "generated/20261202/96",
-      "generated/20261202/104",
-      "generated/20261202/106",
+      "generated/20261202/4",
+      "generated/20261202/15",
+      "generated/20261202/22",
+      "generated/20261202/25",
+      "generated/20261202/27",
+      "generated/20261202/32",
+      "generated/20261202/43",
+      "generated/20261202/44",
+      "generated/20261202/48",
+      "generated/20261202/62",
+      "generated/20261202/66",
+      "generated/20261202/70",
+      "generated/20261202/94",
+      "generated/20261202/107",
+      "generated/20261202/109",
       "generated/20261202/111",
-      "generated/20261202/114",
-      "generated/20261202/115",
-      "generated/20261202/116",
-      "generated/20261202/124",
-      "generated/20261202/125",
-      "generated/20261202/130",
-      "generated/20261202/135",
-      "generated/20261202/142",
-      "generated/20261202/151",
+      "generated/20261202/121",
+      "generated/20261202/126",
+      "generated/20261202/127",
+      "generated/20261202/132",
+      "generated/20261202/137",
+      "generated/20261202/144",
+      "generated/20261202/155",
       "generated/20261202/166",
-      "generated/20261202/177",
-      "generated/20261202/186",
-      "generated/20261202/190",
-      "generated/20261202/198",
-      "generated/20261202/203",
-      "generated/20261202/214",
-      "generated/20261202/225",
-      "generated/20261202/237",
-      "generated/20261202/242",
-      "generated/20261202/255",
-      "generated/20261202/257",
-      "generated/20261202/267",
-      "generated/20261202/269",
-      "generated/20261202/286",
-      "generated/20261202/287",
-      "generated/20261202/302",
-      "generated/20261202/313",
-      "generated/20261202/317",
-      "generated/20261202/339",
-      "generated/20261202/347",
-      "generated/20261202/361",
-      "generated/20261202/366",
+      "generated/20261202/197",
+      "generated/20261202/201",
+      "generated/20261202/206",
+      "generated/20261202/219",
+      "generated/20261202/224",
+      "generated/20261202/232",
+      "generated/20261202/235",
+      "generated/20261202/240",
+      "generated/20261202/266",
+      "generated/20261202/272",
+      "generated/20261202/274",
+      "generated/20261202/291",
+      "generated/20261202/292",
+      "generated/20261202/326",
+      "generated/20261202/329",
+      "generated/20261202/350",
+      "generated/20261202/352",
+      "generated/20261202/355",
+      "generated/20261202/356",
+      "generated/20261202/357",
+      "generated/20261202/369",
+      "generated/20261202/372",
       "generated/20261202/377",
       "generated/20261202/380",
-      "generated/20261202/382",
-      "generated/20261202/384",
-      "generated/20261202/386",
-      "generated/20261202/395",
-      "generated/20261202/408",
-      "generated/20261202/438",
-      "generated/20261202/455",
-      "generated/20261202/456",
+      "generated/20261202/404",
+      "generated/20261202/405",
+      "generated/20261202/410",
+      "generated/20261202/419",
+      "generated/20261202/420",
+      "generated/20261202/421",
+      "generated/20261202/429",
+      "generated/20261202/434",
+      "generated/20261202/454",
+      "generated/20261202/457",
+      "generated/20261202/458",
+      "generated/20261202/464",
       "generated/20261202/465",
-      "generated/20261202/466",
-      "generated/20261202/467",
-      "generated/20261202/473",
-      "generated/20261202/479",
-      "generated/20261202/483",
-      "generated/20261202/486",
+      "generated/20261202/472",
+      "generated/20261202/478",
       "generated/20261202/490",
-      "generated/20261202/504",
+      "generated/20261202/496",
       "generated/20261202/506",
-      "generated/20261202/532",
-      "generated/20261202/535",
-      "generated/20261202/537",
-      "generated/20261202/541",
+      "generated/20261202/529",
+      "generated/20261202/530",
+      "generated/20261202/531",
       "generated/20261202/542",
-      "generated/20261202/557",
-      "generated/20261202/565",
-      "generated/20261202/582",
-      "generated/20261202/597"
+      "generated/20261202/544",
+      "generated/20261202/546",
+      "generated/20261202/554",
+      "generated/20261202/567",
+      "generated/20261202/579",
+      "generated/20261202/585",
+      "generated/20261202/591"
     ],
     "HTTP-TARGET-USERINFO": [
       "http11/absolute-form-userinfo",
       "grammar/request_target/request_target_absolute_userinfo_present",
       "grammar/request_target/request_target_absolute_userinfo_user_upper",
       "grammar/request_target/request_target_absolute_userinfo_user_empty",
-      "grammar/request_target/request_target_absolute_userinfo_user_trailing_garbage",
-      "generated/20261202/368"
+      "grammar/request_target/request_target_absolute_userinfo_user_trailing_garbage"
     ],
     "HTTP-TRANSFER-CODING-UNKNOWN": [
       "http11/transfer-encoding-unknown-no-body"
@@ -3488,13 +2898,13 @@
       "security/version-major-2",
       "grammar/http_version/http_version_major_boundary_0",
       "grammar/http_version/http_version_major_boundary_1",
-      "generated/20261202/214",
-      "generated/20261202/557"
+      "generated/20261202/410",
+      "generated/20261202/454"
     ]
   },
   "unsupported": {
-    "": 137,
-    "a known compression transfer coding with non-empty content": 4
+    "": 333,
+    "a known compression transfer coding with non-empty content": 6
   },
   "unsupported_scenarios": [
     "abort/reset-after-post",
@@ -3512,59 +2922,257 @@
     "connection/upgrade-connection-duplicate",
     "connection/upgrade-connection-list",
     "connection/upgrade-connection-uppercase",
-    "generated/20261202/103",
-    "generated/20261202/128",
-    "generated/20261202/131",
-    "generated/20261202/153",
-    "generated/20261202/164",
-    "generated/20261202/168",
-    "generated/20261202/213",
-    "generated/20261202/215",
-    "generated/20261202/234",
-    "generated/20261202/238",
-    "generated/20261202/256",
-    "generated/20261202/272",
+    "generated/20261202/0",
+    "generated/20261202/101",
+    "generated/20261202/104",
+    "generated/20261202/115",
+    "generated/20261202/117",
+    "generated/20261202/130",
+    "generated/20261202/133",
+    "generated/20261202/157",
+    "generated/20261202/165",
+    "generated/20261202/169",
+    "generated/20261202/174",
+    "generated/20261202/179",
+    "generated/20261202/183",
+    "generated/20261202/186",
+    "generated/20261202/188",
+    "generated/20261202/193",
+    "generated/20261202/199",
+    "generated/20261202/208",
+    "generated/20261202/209",
+    "generated/20261202/220",
+    "generated/20261202/236",
+    "generated/20261202/239",
+    "generated/20261202/247",
+    "generated/20261202/248",
+    "generated/20261202/249",
+    "generated/20261202/258",
+    "generated/20261202/260",
+    "generated/20261202/263",
+    "generated/20261202/267",
     "generated/20261202/277",
-    "generated/20261202/284",
-    "generated/20261202/292",
-    "generated/20261202/310",
+    "generated/20261202/28",
+    "generated/20261202/282",
+    "generated/20261202/289",
+    "generated/20261202/29",
+    "generated/20261202/297",
+    "generated/20261202/300",
+    "generated/20261202/301",
+    "generated/20261202/303",
+    "generated/20261202/307",
+    "generated/20261202/309",
+    "generated/20261202/31",
+    "generated/20261202/311",
     "generated/20261202/314",
-    "generated/20261202/325",
+    "generated/20261202/322",
     "generated/20261202/330",
+    "generated/20261202/331",
+    "generated/20261202/333",
+    "generated/20261202/335",
     "generated/20261202/336",
-    "generated/20261202/352",
-    "generated/20261202/354",
-    "generated/20261202/364",
-    "generated/20261202/369",
-    "generated/20261202/373",
-    "generated/20261202/393",
-    "generated/20261202/403",
-    "generated/20261202/416",
-    "generated/20261202/418",
-    "generated/20261202/424",
-    "generated/20261202/437",
-    "generated/20261202/439",
-    "generated/20261202/475",
-    "generated/20261202/480",
-    "generated/20261202/482",
+    "generated/20261202/346",
+    "generated/20261202/365",
+    "generated/20261202/368",
+    "generated/20261202/38",
+    "generated/20261202/381",
+    "generated/20261202/383",
+    "generated/20261202/386",
+    "generated/20261202/387",
+    "generated/20261202/390",
+    "generated/20261202/395",
+    "generated/20261202/406",
+    "generated/20261202/411",
+    "generated/20261202/414",
+    "generated/20261202/415",
+    "generated/20261202/417",
+    "generated/20261202/432",
+    "generated/20261202/444",
+    "generated/20261202/45",
+    "generated/20261202/452",
+    "generated/20261202/459",
+    "generated/20261202/46",
+    "generated/20261202/460",
+    "generated/20261202/463",
+    "generated/20261202/470",
+    "generated/20261202/483",
+    "generated/20261202/484",
+    "generated/20261202/485",
+    "generated/20261202/487",
     "generated/20261202/489",
-    "generated/20261202/50",
-    "generated/20261202/500",
-    "generated/20261202/511",
-    "generated/20261202/52",
-    "generated/20261202/53",
-    "generated/20261202/54",
-    "generated/20261202/540",
-    "generated/20261202/543",
-    "generated/20261202/560",
-    "generated/20261202/58",
+    "generated/20261202/497",
+    "generated/20261202/505",
+    "generated/20261202/512",
+    "generated/20261202/513",
+    "generated/20261202/524",
+    "generated/20261202/532",
+    "generated/20261202/541",
+    "generated/20261202/548",
+    "generated/20261202/549",
+    "generated/20261202/559",
+    "generated/20261202/57",
+    "generated/20261202/574",
+    "generated/20261202/576",
+    "generated/20261202/578",
     "generated/20261202/589",
-    "generated/20261202/59",
-    "generated/20261202/6",
-    "generated/20261202/60",
-    "generated/20261202/7",
-    "generated/20261202/76",
-    "generated/20261202/95",
+    "generated/20261202/595",
+    "generated/20261202/598",
+    "generated/20261202/69",
+    "generated/20261202/73",
+    "generated/20261202/8",
+    "generated/20261202/87",
+    "generated/20261202/92",
+    "generated/20261202/93",
+    "generated/adversarial-response/http10_close/100/GET/close_raises/te_then_cl",
+    "generated/adversarial-response/http10_close/100/GET/each_raises/cl_malformed",
+    "generated/adversarial-response/http10_close/100/GET/enumerable/te_chunked",
+    "generated/adversarial-response/http10_close/100/GET/protocol_upgrade/conn_keep_alive",
+    "generated/adversarial-response/http10_close/100/GET/protocol_upgrade/te_gzip",
+    "generated/adversarial-response/http10_close/100/HEAD/enumerable_no_close/none",
+    "generated/adversarial-response/http10_close/101/GET/array_nonempty/cl_array_single",
+    "generated/adversarial-response/http10_close/101/GET/close_raises/cl_mismatch_short",
+    "generated/adversarial-response/http10_close/101/GET/each_raises/cl_then_te",
+    "generated/adversarial-response/http10_close/101/GET/enumerable_no_close/te_gzip",
+    "generated/adversarial-response/http10_close/101/GET/to_path/date_valid",
+    "generated/adversarial-response/http10_close/101/HEAD/streaming/cl_valid",
+    "generated/adversarial-response/http10_close/200/GET/array_nonempty/early_hints",
+    "generated/adversarial-response/http10_close/200/GET/array_nonempty/early_hints_array",
+    "generated/adversarial-response/http10_close/200/GET/each_raises/te_empty",
+    "generated/adversarial-response/http10_close/200/GET/streaming/conn_close",
+    "generated/adversarial-response/http10_close/204/GET/call_raises/cl_valid",
+    "generated/adversarial-response/http10_close/204/GET/call_raises/early_hints",
+    "generated/adversarial-response/http10_close/204/GET/close_raises/te_chunked",
+    "generated/adversarial-response/http10_close/204/GET/protocol_upgrade/cl_mismatch_long",
+    "generated/adversarial-response/http10_close/205/GET/enumerable/conn_keep_alive",
+    "generated/adversarial-response/http10_close/205/GET/hijack_partial/te_then_cl",
+    "generated/adversarial-response/http10_close/205/GET/protocol_upgrade/early_hints_array",
+    "generated/adversarial-response/http10_close/205/GET/streaming/cl_array_single",
+    "generated/adversarial-response/http10_close/205/HEAD/enumerable/cl_valid",
+    "generated/adversarial-response/http10_close/205/HEAD/enumerable_no_close/cl_then_te",
+    "generated/adversarial-response/http10_close/304/GET/call_raises/cl_array_single",
+    "generated/adversarial-response/http10_close/304/GET/each_raises/date_valid",
+    "generated/adversarial-response/http10_close/304/GET/hijack_partial/cl_mismatch_short",
+    "generated/adversarial-response/http10_close/304/GET/to_path/cl_then_te",
+    "generated/adversarial-response/http10_close/304/GET/to_path/te_empty",
+    "generated/adversarial-response/http10_close/500/GET/call_raises/conn_close",
+    "generated/adversarial-response/http10_close/500/GET/enumerable/te_then_cl",
+    "generated/adversarial-response/http10_close/500/GET/enumerable_no_close/cl_mismatch_long",
+    "generated/adversarial-response/http10_close/500/GET/hijack_partial/te_chunked",
+    "generated/adversarial-response/http10_close/500/GET/streaming/early_hints",
+    "generated/adversarial-response/http10_close/500/GET/to_path/cl_valid",
+    "generated/adversarial-response/http10_keepalive/100/GET/enumerable_no_close/early_hints_array",
+    "generated/adversarial-response/http10_keepalive/100/HEAD/call_raises/cl_mismatch_short",
+    "generated/adversarial-response/http10_keepalive/100/HEAD/close_raises/cl_array_single",
+    "generated/adversarial-response/http10_keepalive/100/HEAD/close_raises/conn_close",
+    "generated/adversarial-response/http10_keepalive/100/HEAD/enumerable_no_close/te_then_cl",
+    "generated/adversarial-response/http10_keepalive/100/HEAD/hijack_partial/early_hints",
+    "generated/adversarial-response/http10_keepalive/100/HEAD/protocol_upgrade/te_chunked",
+    "generated/adversarial-response/http10_keepalive/100/HEAD/to_path/cl_mismatch_long",
+    "generated/adversarial-response/http10_keepalive/101/HEAD/each_raises/cl_mismatch_long",
+    "generated/adversarial-response/http10_keepalive/101/HEAD/each_raises/conn_keep_alive",
+    "generated/adversarial-response/http10_keepalive/101/HEAD/to_path/early_hints_array",
+    "generated/adversarial-response/http10_keepalive/101/HEAD/to_path/te_gzip",
+    "generated/adversarial-response/http10_keepalive/200/GET/enumerable/none",
+    "generated/adversarial-response/http10_keepalive/200/GET/streaming/conn_keep_alive",
+    "generated/adversarial-response/http10_keepalive/200/GET/streaming/none",
+    "generated/adversarial-response/http10_keepalive/200/HEAD/call_raises/cl_then_te",
+    "generated/adversarial-response/http10_keepalive/200/HEAD/enumerable_no_close/cl_mismatch_short",
+    "generated/adversarial-response/http10_keepalive/200/HEAD/hijack_partial/cl_array_single",
+    "generated/adversarial-response/http10_keepalive/200/HEAD/streaming/date_valid",
+    "generated/adversarial-response/http10_keepalive/204/HEAD/call_raises/te_empty",
+    "generated/adversarial-response/http10_keepalive/204/HEAD/enumerable/early_hints",
+    "generated/adversarial-response/http10_keepalive/204/HEAD/enumerable_no_close/te_chunked",
+    "generated/adversarial-response/http10_keepalive/204/HEAD/hijack_partial/cl_mismatch_long",
+    "generated/adversarial-response/http10_keepalive/204/HEAD/hijack_partial/conn_close",
+    "generated/adversarial-response/http10_keepalive/205/GET/to_path/cl_mismatch_short",
+    "generated/adversarial-response/http10_keepalive/205/HEAD/close_raises/early_hints",
+    "generated/adversarial-response/http10_keepalive/205/HEAD/protocol_upgrade/te_then_cl",
+    "generated/adversarial-response/http10_keepalive/304/HEAD/close_raises/cl_valid",
+    "generated/adversarial-response/http10_keepalive/304/HEAD/each_raises/early_hints_array",
+    "generated/adversarial-response/http10_keepalive/304/HEAD/each_raises/te_gzip",
+    "generated/adversarial-response/http10_keepalive/304/HEAD/enumerable_no_close/conn_keep_alive",
+    "generated/adversarial-response/http10_keepalive/304/HEAD/protocol_upgrade/cl_mismatch_short",
+    "generated/adversarial-response/http10_keepalive/500/HEAD/call_raises/date_valid",
+    "generated/adversarial-response/http10_keepalive/500/HEAD/enumerable/cl_array_single",
+    "generated/adversarial-response/http10_keepalive/500/HEAD/enumerable/conn_close",
+    "generated/adversarial-response/http10_keepalive/500/HEAD/streaming/cl_malformed",
+    "generated/adversarial-response/http10_keepalive/500/HEAD/streaming/cl_then_te",
+    "generated/adversarial-response/http10_keepalive/500/HEAD/streaming/te_empty",
+    "generated/adversarial-response/http11_close/100/HEAD/close_raises/early_hints_array",
+    "generated/adversarial-response/http11_close/100/HEAD/close_raises/te_gzip",
+    "generated/adversarial-response/http11_close/100/HEAD/enumerable_no_close/date_valid",
+    "generated/adversarial-response/http11_close/100/HEAD/hijack_partial/conn_keep_alive",
+    "generated/adversarial-response/http11_close/100/HEAD/protocol_upgrade/cl_then_te",
+    "generated/adversarial-response/http11_close/101/HEAD/array_empty/early_hints",
+    "generated/adversarial-response/http11_close/101/HEAD/call_raises/cl_malformed",
+    "generated/adversarial-response/http11_close/101/HEAD/protocol_upgrade/te_empty",
+    "generated/adversarial-response/http11_close/101/HEAD/to_path/conn_close",
+    "generated/adversarial-response/http11_close/200/GET/to_path/cl_malformed",
+    "generated/adversarial-response/http11_close/200/HEAD/each_raises/early_hints",
+    "generated/adversarial-response/http11_close/200/HEAD/hijack_partial/cl_valid",
+    "generated/adversarial-response/http11_close/200/HEAD/protocol_upgrade/cl_valid",
+    "generated/adversarial-response/http11_close/204/GET/enumerable/cl_then_te",
+    "generated/adversarial-response/http11_close/204/HEAD/array_empty/cl_array_single",
+    "generated/adversarial-response/http11_close/204/HEAD/close_raises/conn_keep_alive",
+    "generated/adversarial-response/http11_close/204/HEAD/each_raises/cl_valid",
+    "generated/adversarial-response/http11_close/204/HEAD/hijack_partial/te_gzip",
+    "generated/adversarial-response/http11_close/204/HEAD/streaming/cl_mismatch_short",
+    "generated/adversarial-response/http11_close/204/HEAD/streaming/te_then_cl",
+    "generated/adversarial-response/http11_close/205/GET/call_raises/cl_mismatch_long",
+    "generated/adversarial-response/http11_close/205/GET/close_raises/none",
+    "generated/adversarial-response/http11_close/205/HEAD/each_raises/cl_array_single",
+    "generated/adversarial-response/http11_close/205/HEAD/enumerable_no_close/cl_malformed",
+    "generated/adversarial-response/http11_close/205/HEAD/enumerable_no_close/te_empty",
+    "generated/adversarial-response/http11_close/205/HEAD/hijack_partial/early_hints_array",
+    "generated/adversarial-response/http11_close/205/HEAD/protocol_upgrade/date_valid",
+    "generated/adversarial-response/http11_close/304/GET/enumerable_no_close/cl_valid",
+    "generated/adversarial-response/http11_close/304/HEAD/each_raises/conn_close",
+    "generated/adversarial-response/http11_close/304/HEAD/enumerable/cl_mismatch_long",
+    "generated/adversarial-response/http11_close/304/HEAD/streaming/te_chunked",
+    "generated/adversarial-response/http11_close/304/HEAD/to_path/cl_array_single",
+    "generated/adversarial-response/http11_close/304/HEAD/to_path/early_hints",
+    "generated/adversarial-response/http11_close/500/HEAD/call_raises/te_chunked",
+    "generated/adversarial-response/http11_close/500/HEAD/call_raises/te_then_cl",
+    "generated/adversarial-response/http11_close/500/HEAD/enumerable/early_hints_array",
+    "generated/adversarial-response/http11_close/500/HEAD/enumerable/te_gzip",
+    "generated/adversarial-response/http11_close/500/HEAD/protocol_upgrade/cl_malformed",
+    "generated/adversarial-response/http11_keepalive/100/GET/close_raises/date_valid",
+    "generated/adversarial-response/http11_keepalive/100/GET/enumerable_no_close/cl_array_single",
+    "generated/adversarial-response/http11_keepalive/100/GET/enumerable_no_close/conn_close",
+    "generated/adversarial-response/http11_keepalive/100/GET/hijack_partial/cl_malformed",
+    "generated/adversarial-response/http11_keepalive/100/GET/hijack_partial/cl_then_te",
+    "generated/adversarial-response/http11_keepalive/100/GET/hijack_partial/te_empty",
+    "generated/adversarial-response/http11_keepalive/100/GET/streaming/cl_mismatch_long",
+    "generated/adversarial-response/http11_keepalive/101/GET/enumerable/cl_mismatch_short",
+    "generated/adversarial-response/http11_keepalive/101/GET/hijack_partial/none",
+    "generated/adversarial-response/http11_keepalive/101/GET/protocol_upgrade/early_hints",
+    "generated/adversarial-response/http11_keepalive/101/GET/protocol_upgrade/none",
+    "generated/adversarial-response/http11_keepalive/101/GET/to_path/te_then_cl",
+    "generated/adversarial-response/http11_keepalive/200/GET/call_raises/conn_keep_alive",
+    "generated/adversarial-response/http11_keepalive/200/GET/call_raises/none",
+    "generated/adversarial-response/http11_keepalive/200/GET/close_raises/cl_malformed",
+    "generated/adversarial-response/http11_keepalive/200/GET/each_raises/none",
+    "generated/adversarial-response/http11_keepalive/200/GET/each_raises/te_chunked",
+    "generated/adversarial-response/http11_keepalive/200/GET/streaming/te_gzip",
+    "generated/adversarial-response/http11_keepalive/204/GET/close_raises/cl_then_te",
+    "generated/adversarial-response/http11_keepalive/204/GET/enumerable/cl_malformed",
+    "generated/adversarial-response/http11_keepalive/204/GET/enumerable/te_empty",
+    "generated/adversarial-response/http11_keepalive/204/GET/hijack_partial/date_valid",
+    "generated/adversarial-response/http11_keepalive/204/GET/streaming/early_hints_array",
+    "generated/adversarial-response/http11_keepalive/204/HEAD/to_path/none",
+    "generated/adversarial-response/http11_keepalive/205/GET/close_raises/te_empty",
+    "generated/adversarial-response/http11_keepalive/205/GET/enumerable_no_close/early_hints",
+    "generated/adversarial-response/http11_keepalive/205/GET/protocol_upgrade/cl_array_single",
+    "generated/adversarial-response/http11_keepalive/205/GET/protocol_upgrade/conn_close",
+    "generated/adversarial-response/http11_keepalive/304/GET/each_raises/te_then_cl",
+    "generated/adversarial-response/http11_keepalive/304/GET/to_path/te_chunked",
+    "generated/adversarial-response/http11_keepalive/304/HEAD/array_empty/early_hints_array",
+    "generated/adversarial-response/http11_keepalive/500/GET/call_raises/early_hints_array",
+    "generated/adversarial-response/http11_keepalive/500/GET/call_raises/te_gzip",
+    "generated/adversarial-response/http11_keepalive/500/GET/each_raises/cl_mismatch_short",
+    "generated/adversarial-response/http11_keepalive/500/GET/enumerable/date_valid",
+    "generated/adversarial-response/http11_keepalive/500/GET/to_path/conn_keep_alive",
+    "generated/adversarial-response/http11_keepalive/500/HEAD/close_raises/cl_mismatch_long",
     "http11/transfer-encoding-gzip-then-chunked",
     "http11/transfer-encoding-multi-line-gzip-chunked",
     "length-mismatch/long-body-enumerable",
@@ -3643,19 +3251,19 @@
     "server": "verilith",
     "server_version": "0.1.0 (verilith-http 0.1.0)",
     "scope": "http",
-    "scenarios": 1510,
-    "passed": 1245,
-    "failed": 124,
-    "unsupported": 141,
+    "scenarios": 1686,
+    "passed": 1243,
+    "failed": 104,
+    "unsupported": 339,
     "requirements": {
-      "total": 106,
+      "total": 107,
       "passed": 95,
-      "violated": 11,
+      "violated": 12,
       "categories": {
         "http": {
-          "total": 87,
+          "total": 88,
           "passed": 77,
-          "violated": 10
+          "violated": 11
         },
         "rack": {
           "total": null,
@@ -3670,21 +3278,21 @@
       }
     },
     "category_failures": {
-      "http": 116,
+      "http": 99,
       "rack": 0,
-      "security": 8
+      "security": 5
     },
     "violated": {
       "HTTP-CONNECT-REJECT-CLOSE": {
-        "count": 24,
+        "count": 23,
         "category": "http"
       },
       "HTTP-CONNECT-RESPONSE": {
-        "count": 32,
+        "count": 29,
         "category": "http"
       },
       "HTTP-CONTENT-LENGTH-REPEATED": {
-        "count": 2,
+        "count": 1,
         "category": "http"
       },
       "HTTP-EXPECT-CONTINUE": {
@@ -3692,11 +3300,11 @@
         "category": "http"
       },
       "HTTP-HEAD-NO-CONTENT": {
-        "count": 5,
+        "count": 4,
         "category": "http"
       },
       "HTTP-HOST-INVALID": {
-        "count": 42,
+        "count": 39,
         "category": "http"
       },
       "HTTP-METHOD-SPECIFIC-TARGET-FORMS": {
@@ -3704,30 +3312,34 @@
         "category": "http"
       },
       "HTTP-RESPONSE-205-NO-CONTENT": {
-        "count": 15,
+        "count": 2,
+        "category": "http"
+      },
+      "HTTP-RESPONSE-FIELD-NOT-REPEATED": {
+        "count": 3,
         "category": "http"
       },
       "HTTP-TARGET-ABSOLUTE-FORM": {
-        "count": 10,
+        "count": 9,
         "category": "http"
       },
       "HTTP-URI-EMPTY-HOST": {
-        "count": 5,
+        "count": 7,
         "category": "http"
       },
       "SEC-FIELD-NAME-UNDERSCORE": {
-        "count": 8,
+        "count": 5,
         "category": "security"
       }
     },
     "recommended": {
       "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
       "HTTP-1.0-POST-CONTENT-LENGTH": 1,
-      "HTTP-LINGERING-CLOSE": 3,
+      "HTTP-LINGERING-CLOSE": 4,
       "HTTP-PERSISTENT-CONNECTIONS": 2,
-      "HTTP-REQUEST-TARGET-INVALID": 23,
-      "HTTP-RESPONSE-CONTENT-TYPE": 405,
-      "HTTP-TARGET-USERINFO": 6,
+      "HTTP-REQUEST-TARGET-INVALID": 22,
+      "HTTP-RESPONSE-CONTENT-TYPE": 403,
+      "HTTP-TARGET-USERINFO": 5,
       "HTTP-TRANSFER-CODING-UNKNOWN": 1,
       "HTTP-VERSION-MAJOR": 8
     }

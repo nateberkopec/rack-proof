@@ -4,20 +4,20 @@
   "seed": 20261202,
   "pass": false,
   "counts": {
-    "scenarios": 1510,
-    "passed": 1493,
-    "failed": 13,
-    "new_failures": 13,
+    "scenarios": 1686,
+    "passed": 1627,
+    "failed": 53,
+    "new_failures": 53,
     "known_failures": 0,
-    "unsupported": 4
+    "unsupported": 6
   },
   "categories": {
     "http": {
-      "new": 3,
+      "new": 43,
       "known": 0
     },
     "rack": {
-      "new": 0,
+      "new": 1,
       "known": 0
     },
     "security": {
@@ -272,19 +272,1854 @@
           "observed": "nothing"
         }
       ]
+    },
+    {
+      "scenario": "generated/adversarial-response/http11_keepalive/100/GET/array_empty/cl_valid",
+      "input_hex": "474554202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server raptor --input-hex 474554202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "findings": [
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "the response status is not a 5xx server error",
+          "expected": "5xx",
+          "observed": "200"
+        },
+        {
+          "requirement": "HTTP-PIPELINE-ORDER",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9112 §9.3.2; RFC 9112 §9.5; RFC 2119 §5",
+          "message": "no complete response arrived",
+          "expected": "a response with status 200",
+          "observed": "no response within the time limit"
+        }
+      ]
+    },
+    {
+      "scenario": "generated/adversarial-response/http10_close/100/HEAD/enumerable_no_close/none",
+      "input_hex": "48454144202f666972737420485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server raptor --input-hex 48454144202f666972737420485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "findings": [
+        {
+          "requirement": "HTTP-NO-1XX-TO-1.0",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15.2; RFC 9110 §10.1.1; RFC 9110 §7.8",
+          "message": "no complete response arrived",
+          "expected": "a response with status 500",
+          "observed": "an incomplete response"
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response head is incomplete",
+          "expected": "a complete head",
+          "observed": ""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "an interim 1xx response was not followed by a final response",
+          "expected": "a final response (200..599)",
+          "observed": "no final response"
+        },
+        {
+          "requirement": "HTTP-1.0-FULL-MESSAGE-FORMAT",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 1945 §4.1",
+          "message": "the HTTP/1.0 response has no null line separating headers from the entity body",
+          "expected": "headers terminated by an empty CRLF line",
+          "observed": ""
+        }
+      ]
+    },
+    {
+      "scenario": "generated/adversarial-response/http11_close/100/GET/array_nonempty/cl_mismatch_short",
+      "input_hex": "474554202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a20636c6f73650d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server raptor --input-hex 474554202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a20636c6f73650d0a0d0a",
+      "findings": [
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "no complete response arrived",
+          "expected": "a response with status 500",
+          "observed": "an incomplete response"
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response head is incomplete",
+          "expected": "a complete head",
+          "observed": ""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "an interim 1xx response was not followed by a final response",
+          "expected": "a final response (200..599)",
+          "observed": "no final response"
+        }
+      ]
+    },
+    {
+      "scenario": "generated/adversarial-response/http10_keepalive/100/HEAD/call_raises/cl_mismatch_short",
+      "input_hex": "48454144202f666972737420485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a206b6565702d616c6976650d0a0d0a474554202f616674657220485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server raptor --input-hex 48454144202f666972737420485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a206b6565702d616c6976650d0a0d0a474554202f616674657220485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "findings": [
+        {
+          "requirement": "HTTP-NO-1XX-TO-1.0",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15.2; RFC 9110 §10.1.1; RFC 9110 §7.8",
+          "message": "no complete response arrived",
+          "expected": "a response with status 500",
+          "observed": "an incomplete response"
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response head is incomplete",
+          "expected": "a complete head",
+          "observed": ""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "an interim 1xx response was not followed by a final response",
+          "expected": "a final response (200..599)",
+          "observed": "no final response"
+        },
+        {
+          "requirement": "HTTP-1.0-FULL-MESSAGE-FORMAT",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 1945 §4.1",
+          "message": "the HTTP/1.0 response has no null line separating headers from the entity body",
+          "expected": "headers terminated by an empty CRLF line",
+          "observed": ""
+        }
+      ]
+    },
+    {
+      "scenario": "generated/adversarial-response/http10_keepalive/100/HEAD/to_path/cl_mismatch_long",
+      "input_hex": "48454144202f666972737420485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a206b6565702d616c6976650d0a0d0a474554202f616674657220485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server raptor --input-hex 48454144202f666972737420485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a206b6565702d616c6976650d0a0d0a474554202f616674657220485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "findings": [
+        {
+          "requirement": "HTTP-NO-1XX-TO-1.0",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15.2; RFC 9110 §10.1.1; RFC 9110 §7.8",
+          "message": "the response status is not a 5xx server error",
+          "expected": "5xx",
+          "observed": "200"
+        },
+        {
+          "requirement": "HTTP-NO-1XX-TO-1.0",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15.2; RFC 9110 §10.1.1; RFC 9110 §7.8",
+          "message": "a 1xx response was sent",
+          "expected": "no 1xx response",
+          "observed": "100"
+        },
+        {
+          "requirement": "HTTP-HEAD-NO-CONTENT",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "after"
+        },
+        {
+          "requirement": "HTTP-NO-1XX-TO-1.0",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15.2; RFC 9110 §10.1.1; RFC 9110 §7.8",
+          "message": "a 1xx response was sent to an HTTP/1.0 request",
+          "expected": "no 1xx response",
+          "observed": "100"
+        },
+        {
+          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9112 §9.6",
+          "message": "the server went on after a response with the close option",
+          "expected": "nothing more on the connection",
+          "observed": "a further invocation or response"
+        },
+        {
+          "requirement": "HTTP-PIPELINE-ORDER",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9112 §9.3.2; RFC 9112 §9.5; RFC 2119 §5",
+          "message": "no complete response arrived",
+          "expected": "a response with status 200",
+          "observed": "an incomplete response"
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response head is incomplete",
+          "expected": "a complete head",
+          "observed": "after"
+        },
+        {
+          "requirement": "HTTP-1.0-FULL-MESSAGE-FORMAT",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 1945 §4.1",
+          "message": "the HTTP/1.0 response has no null line separating headers from the entity body",
+          "expected": "headers terminated by an empty CRLF line",
+          "observed": "after"
+        }
+      ]
+    },
+    {
+      "scenario": "generated/adversarial-response/http11_keepalive/100/GET/streaming/cl_mismatch_long",
+      "input_hex": "474554202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server raptor --input-hex 474554202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "findings": [
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "no complete response arrived",
+          "expected": "a response with status 500",
+          "observed": "an incomplete response"
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response head is incomplete",
+          "expected": "a complete head",
+          "observed": ""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "an interim 1xx response was not followed by a final response",
+          "expected": "a final response (200..599)",
+          "observed": "no final response"
+        }
+      ]
+    },
+    {
+      "scenario": "generated/adversarial-response/http11_keepalive/100/GET/hijack_partial/cl_malformed",
+      "input_hex": "474554202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server raptor --input-hex 474554202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "findings": [
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "no complete response arrived",
+          "expected": "a response with status 500",
+          "observed": "an incomplete response"
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response head is incomplete",
+          "expected": "a complete head",
+          "observed": "hello"
+        },
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "an interim 1xx response was not followed by a final response",
+          "expected": "a final response (200..599)",
+          "observed": "no final response"
+        }
+      ]
+    },
+    {
+      "scenario": "generated/adversarial-response/http10_close/100/GET/each_raises/cl_malformed",
+      "input_hex": "474554202f666972737420485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server raptor --input-hex 474554202f666972737420485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "findings": [
+        {
+          "requirement": "HTTP-NO-1XX-TO-1.0",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15.2; RFC 9110 §10.1.1; RFC 9110 §7.8",
+          "message": "no complete response arrived",
+          "expected": "a response with status 500",
+          "observed": "an incomplete response"
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response head is incomplete",
+          "expected": "a complete head",
+          "observed": ""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "an interim 1xx response was not followed by a final response",
+          "expected": "a final response (200..599)",
+          "observed": "no final response"
+        },
+        {
+          "requirement": "HTTP-1.0-FULL-MESSAGE-FORMAT",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 1945 §4.1",
+          "message": "the HTTP/1.0 response has no null line separating headers from the entity body",
+          "expected": "headers terminated by an empty CRLF line",
+          "observed": ""
+        }
+      ]
+    },
+    {
+      "scenario": "generated/adversarial-response/http11_keepalive/100/GET/enumerable_no_close/cl_array_single",
+      "input_hex": "474554202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server raptor --input-hex 474554202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "findings": [
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "the response status is not a 5xx server error",
+          "expected": "5xx",
+          "observed": "200"
+        },
+        {
+          "requirement": "HTTP-PIPELINE-ORDER",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9112 §9.3.2; RFC 9112 §9.5; RFC 2119 §5",
+          "message": "no complete response arrived",
+          "expected": "a response with status 200",
+          "observed": "no response within the time limit"
+        }
+      ]
+    },
+    {
+      "scenario": "generated/adversarial-response/http10_keepalive/100/HEAD/close_raises/cl_array_single",
+      "input_hex": "48454144202f666972737420485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a206b6565702d616c6976650d0a0d0a474554202f616674657220485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server raptor --input-hex 48454144202f666972737420485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a206b6565702d616c6976650d0a0d0a474554202f616674657220485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "findings": [
+        {
+          "requirement": "HTTP-NO-1XX-TO-1.0",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15.2; RFC 9110 §10.1.1; RFC 9110 §7.8",
+          "message": "no complete response arrived",
+          "expected": "a response with status 500",
+          "observed": "an incomplete response"
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response head is incomplete",
+          "expected": "a complete head",
+          "observed": ""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "an interim 1xx response was not followed by a final response",
+          "expected": "a final response (200..599)",
+          "observed": "no final response"
+        },
+        {
+          "requirement": "HTTP-1.0-FULL-MESSAGE-FORMAT",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 1945 §4.1",
+          "message": "the HTTP/1.0 response has no null line separating headers from the entity body",
+          "expected": "headers terminated by an empty CRLF line",
+          "observed": ""
+        }
+      ]
+    },
+    {
+      "scenario": "generated/adversarial-response/http10_close/100/GET/enumerable/te_chunked",
+      "input_hex": "474554202f666972737420485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server raptor --input-hex 474554202f666972737420485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "findings": [
+        {
+          "requirement": "HTTP-NO-1XX-TO-1.0",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15.2; RFC 9110 §10.1.1; RFC 9110 §7.8",
+          "message": "no complete response arrived",
+          "expected": "a response with status 500",
+          "observed": "an incomplete response"
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response head is incomplete",
+          "expected": "a complete head",
+          "observed": ""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "an interim 1xx response was not followed by a final response",
+          "expected": "a final response (200..599)",
+          "observed": "no final response"
+        },
+        {
+          "requirement": "HTTP-1.0-FULL-MESSAGE-FORMAT",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 1945 §4.1",
+          "message": "the HTTP/1.0 response has no null line separating headers from the entity body",
+          "expected": "headers terminated by an empty CRLF line",
+          "observed": ""
+        }
+      ]
+    },
+    {
+      "scenario": "generated/adversarial-response/http10_keepalive/100/HEAD/protocol_upgrade/te_chunked",
+      "input_hex": "48454144202f666972737420485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a206b6565702d616c6976652c20757067726164650d0a557067726164653a20637573746f6d0d0a0d0a474554202f616674657220485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server raptor --input-hex 48454144202f666972737420485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a206b6565702d616c6976652c20757067726164650d0a557067726164653a20637573746f6d0d0a0d0a474554202f616674657220485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "findings": [
+        {
+          "requirement": "HTTP-NO-1XX-TO-1.0",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15.2; RFC 9110 §10.1.1; RFC 9110 §7.8",
+          "message": "the response status is not a 5xx server error",
+          "expected": "5xx",
+          "observed": "200"
+        },
+        {
+          "requirement": "HTTP-NO-1XX-TO-1.0",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15.2; RFC 9110 §10.1.1; RFC 9110 §7.8",
+          "message": "a 1xx response was sent",
+          "expected": "no 1xx response",
+          "observed": "100"
+        },
+        {
+          "requirement": "HTTP-HEAD-NO-CONTENT",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "after"
+        },
+        {
+          "requirement": "HTTP-NO-1XX-TO-1.0",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15.2; RFC 9110 §10.1.1; RFC 9110 §7.8",
+          "message": "a 1xx response was sent to an HTTP/1.0 request",
+          "expected": "no 1xx response",
+          "observed": "100"
+        },
+        {
+          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9112 §9.6",
+          "message": "the server went on after a response with the close option",
+          "expected": "nothing more on the connection",
+          "observed": "a further invocation or response"
+        },
+        {
+          "requirement": "HTTP-PIPELINE-ORDER",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9112 §9.3.2; RFC 9112 §9.5; RFC 2119 §5",
+          "message": "no complete response arrived",
+          "expected": "a response with status 200",
+          "observed": "an incomplete response"
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response head is incomplete",
+          "expected": "a complete head",
+          "observed": "after"
+        },
+        {
+          "requirement": "HTTP-1.0-FULL-MESSAGE-FORMAT",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 1945 §4.1",
+          "message": "the HTTP/1.0 response has no null line separating headers from the entity body",
+          "expected": "headers terminated by an empty CRLF line",
+          "observed": "after"
+        }
+      ]
+    },
+    {
+      "scenario": "generated/adversarial-response/http10_close/100/GET/protocol_upgrade/te_gzip",
+      "input_hex": "474554202f666972737420485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a20757067726164650d0a557067726164653a20637573746f6d0d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server raptor --input-hex 474554202f666972737420485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a20757067726164650d0a557067726164653a20637573746f6d0d0a0d0a",
+      "findings": [
+        {
+          "requirement": "HTTP-NO-1XX-TO-1.0",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15.2; RFC 9110 §10.1.1; RFC 9110 §7.8",
+          "message": "no complete response arrived",
+          "expected": "a response with status 500",
+          "observed": "an incomplete response"
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response head is incomplete",
+          "expected": "a complete head",
+          "observed": ""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "an interim 1xx response was not followed by a final response",
+          "expected": "a final response (200..599)",
+          "observed": "no final response"
+        },
+        {
+          "requirement": "HTTP-1.0-FULL-MESSAGE-FORMAT",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 1945 §4.1",
+          "message": "the HTTP/1.0 response has no null line separating headers from the entity body",
+          "expected": "headers terminated by an empty CRLF line",
+          "observed": ""
+        }
+      ]
+    },
+    {
+      "scenario": "generated/adversarial-response/http11_close/100/HEAD/close_raises/te_gzip",
+      "input_hex": "48454144202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a20636c6f73650d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server raptor --input-hex 48454144202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a20636c6f73650d0a0d0a",
+      "findings": [
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "no complete response arrived",
+          "expected": "a response with status 500",
+          "observed": "an incomplete response"
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response head is incomplete",
+          "expected": "a complete head",
+          "observed": ""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "an interim 1xx response was not followed by a final response",
+          "expected": "a final response (200..599)",
+          "observed": "no final response"
+        }
+      ]
+    },
+    {
+      "scenario": "generated/adversarial-response/http11_keepalive/100/GET/hijack_partial/te_empty",
+      "input_hex": "474554202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server raptor --input-hex 474554202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "findings": [
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "no complete response arrived",
+          "expected": "a response with status 500",
+          "observed": "an incomplete response"
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response head is incomplete",
+          "expected": "a complete head",
+          "observed": "hello"
+        },
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "an interim 1xx response was not followed by a final response",
+          "expected": "a final response (200..599)",
+          "observed": "no final response"
+        }
+      ]
+    },
+    {
+      "scenario": "generated/adversarial-response/http10_keepalive/100/HEAD/enumerable_no_close/te_then_cl",
+      "input_hex": "48454144202f666972737420485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a206b6565702d616c6976650d0a0d0a474554202f616674657220485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server raptor --input-hex 48454144202f666972737420485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a206b6565702d616c6976650d0a0d0a474554202f616674657220485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "findings": [
+        {
+          "requirement": "HTTP-NO-1XX-TO-1.0",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15.2; RFC 9110 §10.1.1; RFC 9110 §7.8",
+          "message": "the response status is not a 5xx server error",
+          "expected": "5xx",
+          "observed": "200"
+        },
+        {
+          "requirement": "HTTP-NO-1XX-TO-1.0",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15.2; RFC 9110 §10.1.1; RFC 9110 §7.8",
+          "message": "a 1xx response was sent",
+          "expected": "no 1xx response",
+          "observed": "100"
+        },
+        {
+          "requirement": "HTTP-HEAD-NO-CONTENT",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "after"
+        },
+        {
+          "requirement": "HTTP-NO-1XX-TO-1.0",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15.2; RFC 9110 §10.1.1; RFC 9110 §7.8",
+          "message": "a 1xx response was sent to an HTTP/1.0 request",
+          "expected": "no 1xx response",
+          "observed": "100"
+        },
+        {
+          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9112 §9.6",
+          "message": "the server went on after a response with the close option",
+          "expected": "nothing more on the connection",
+          "observed": "a further invocation or response"
+        },
+        {
+          "requirement": "HTTP-PIPELINE-ORDER",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9112 §9.3.2; RFC 9112 §9.5; RFC 2119 §5",
+          "message": "no complete response arrived",
+          "expected": "a response with status 200",
+          "observed": "an incomplete response"
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response head is incomplete",
+          "expected": "a complete head",
+          "observed": "after"
+        },
+        {
+          "requirement": "HTTP-1.0-FULL-MESSAGE-FORMAT",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 1945 §4.1",
+          "message": "the HTTP/1.0 response has no null line separating headers from the entity body",
+          "expected": "headers terminated by an empty CRLF line",
+          "observed": "after"
+        }
+      ]
+    },
+    {
+      "scenario": "generated/adversarial-response/http10_close/100/GET/close_raises/te_then_cl",
+      "input_hex": "474554202f666972737420485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server raptor --input-hex 474554202f666972737420485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "findings": [
+        {
+          "requirement": "HTTP-NO-1XX-TO-1.0",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15.2; RFC 9110 §10.1.1; RFC 9110 §7.8",
+          "message": "no complete response arrived",
+          "expected": "a response with status 500",
+          "observed": "an incomplete response"
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response head is incomplete",
+          "expected": "a complete head",
+          "observed": ""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "an interim 1xx response was not followed by a final response",
+          "expected": "a final response (200..599)",
+          "observed": "no final response"
+        },
+        {
+          "requirement": "HTTP-1.0-FULL-MESSAGE-FORMAT",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 1945 §4.1",
+          "message": "the HTTP/1.0 response has no null line separating headers from the entity body",
+          "expected": "headers terminated by an empty CRLF line",
+          "observed": ""
+        }
+      ]
+    },
+    {
+      "scenario": "generated/adversarial-response/http11_keepalive/100/GET/hijack_partial/cl_then_te",
+      "input_hex": "474554202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server raptor --input-hex 474554202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "findings": [
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "no complete response arrived",
+          "expected": "a response with status 500",
+          "observed": "an incomplete response"
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response head is incomplete",
+          "expected": "a complete head",
+          "observed": "hello"
+        },
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "an interim 1xx response was not followed by a final response",
+          "expected": "a final response (200..599)",
+          "observed": "no final response"
+        }
+      ]
+    },
+    {
+      "scenario": "generated/adversarial-response/http11_close/100/HEAD/protocol_upgrade/cl_then_te",
+      "input_hex": "48454144202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a20636c6f73652c20757067726164650d0a557067726164653a20637573746f6d0d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server raptor --input-hex 48454144202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a20636c6f73652c20757067726164650d0a557067726164653a20637573746f6d0d0a0d0a",
+      "findings": [
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "no complete response arrived",
+          "expected": "a response with status 500",
+          "observed": "an incomplete response"
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response head is incomplete",
+          "expected": "a complete head",
+          "observed": ""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "an interim 1xx response was not followed by a final response",
+          "expected": "a final response (200..599)",
+          "observed": "no final response"
+        }
+      ]
+    },
+    {
+      "scenario": "generated/adversarial-response/http11_keepalive/100/GET/enumerable_no_close/conn_close",
+      "input_hex": "474554202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server raptor --input-hex 474554202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "findings": [
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "the response status is not a 5xx server error",
+          "expected": "5xx",
+          "observed": "200"
+        },
+        {
+          "requirement": "HTTP-PIPELINE-ORDER",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9112 §9.3.2; RFC 9112 §9.5; RFC 2119 §5",
+          "message": "no complete response arrived",
+          "expected": "a response with status 200",
+          "observed": "no response within the time limit"
+        }
+      ]
+    },
+    {
+      "scenario": "generated/adversarial-response/http10_keepalive/100/HEAD/close_raises/conn_close",
+      "input_hex": "48454144202f666972737420485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a206b6565702d616c6976650d0a0d0a474554202f616674657220485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server raptor --input-hex 48454144202f666972737420485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a206b6565702d616c6976650d0a0d0a474554202f616674657220485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "findings": [
+        {
+          "requirement": "HTTP-NO-1XX-TO-1.0",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15.2; RFC 9110 §10.1.1; RFC 9110 §7.8",
+          "message": "no complete response arrived",
+          "expected": "a response with status 500",
+          "observed": "an incomplete response"
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response head is incomplete",
+          "expected": "a complete head",
+          "observed": ""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "an interim 1xx response was not followed by a final response",
+          "expected": "a final response (200..599)",
+          "observed": "no final response"
+        },
+        {
+          "requirement": "HTTP-1.0-FULL-MESSAGE-FORMAT",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 1945 §4.1",
+          "message": "the HTTP/1.0 response has no null line separating headers from the entity body",
+          "expected": "headers terminated by an empty CRLF line",
+          "observed": ""
+        }
+      ]
+    },
+    {
+      "scenario": "generated/adversarial-response/http11_close/100/HEAD/hijack_partial/conn_keep_alive",
+      "input_hex": "48454144202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a20636c6f73650d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server raptor --input-hex 48454144202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a20636c6f73650d0a0d0a",
+      "findings": [
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "no complete response arrived",
+          "expected": "a response with status 500",
+          "observed": "an incomplete response"
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response head is incomplete",
+          "expected": "a complete head",
+          "observed": ""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "an interim 1xx response was not followed by a final response",
+          "expected": "a final response (200..599)",
+          "observed": "no final response"
+        }
+      ]
+    },
+    {
+      "scenario": "generated/adversarial-response/http10_close/100/GET/protocol_upgrade/conn_keep_alive",
+      "input_hex": "474554202f666972737420485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a20757067726164650d0a557067726164653a20637573746f6d0d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server raptor --input-hex 474554202f666972737420485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a20757067726164650d0a557067726164653a20637573746f6d0d0a0d0a",
+      "findings": [
+        {
+          "requirement": "HTTP-NO-1XX-TO-1.0",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15.2; RFC 9110 §10.1.1; RFC 9110 §7.8",
+          "message": "no complete response arrived",
+          "expected": "a response with status 500",
+          "observed": "an incomplete response"
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response head is incomplete",
+          "expected": "a complete head",
+          "observed": ""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "an interim 1xx response was not followed by a final response",
+          "expected": "a final response (200..599)",
+          "observed": "no final response"
+        },
+        {
+          "requirement": "HTTP-1.0-FULL-MESSAGE-FORMAT",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 1945 §4.1",
+          "message": "the HTTP/1.0 response has no null line separating headers from the entity body",
+          "expected": "headers terminated by an empty CRLF line",
+          "observed": ""
+        }
+      ]
+    },
+    {
+      "scenario": "generated/adversarial-response/http11_close/100/HEAD/enumerable_no_close/date_valid",
+      "input_hex": "48454144202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a20636c6f73650d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server raptor --input-hex 48454144202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a20636c6f73650d0a0d0a",
+      "findings": [
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "no complete response arrived",
+          "expected": "a response with status 500",
+          "observed": "an incomplete response"
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response head is incomplete",
+          "expected": "a complete head",
+          "observed": ""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "an interim 1xx response was not followed by a final response",
+          "expected": "a final response (200..599)",
+          "observed": "no final response"
+        }
+      ]
+    },
+    {
+      "scenario": "generated/adversarial-response/http11_keepalive/100/GET/close_raises/date_valid",
+      "input_hex": "474554202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server raptor --input-hex 474554202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "findings": [
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "no complete response arrived",
+          "expected": "a response with status 500",
+          "observed": "an incomplete response"
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response head is incomplete",
+          "expected": "a complete head",
+          "observed": ""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "an interim 1xx response was not followed by a final response",
+          "expected": "a final response (200..599)",
+          "observed": "no final response"
+        }
+      ]
+    },
+    {
+      "scenario": "generated/adversarial-response/http10_keepalive/100/HEAD/hijack_partial/early_hints",
+      "input_hex": "48454144202f666972737420485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a206b6565702d616c6976650d0a0d0a474554202f616674657220485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server raptor --input-hex 48454144202f666972737420485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a206b6565702d616c6976650d0a0d0a474554202f616674657220485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "findings": [
+        {
+          "requirement": "HTTP-NO-1XX-TO-1.0",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15.2; RFC 9110 §10.1.1; RFC 9110 §7.8",
+          "message": "no complete response arrived",
+          "expected": "a response with status 500",
+          "observed": "an incomplete response"
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response head is incomplete",
+          "expected": "a complete head",
+          "observed": ""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "an interim 1xx response was not followed by a final response",
+          "expected": "a final response (200..599)",
+          "observed": "no final response"
+        },
+        {
+          "requirement": "HTTP-1.0-FULL-MESSAGE-FORMAT",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 1945 §4.1",
+          "message": "the HTTP/1.0 response has no null line separating headers from the entity body",
+          "expected": "headers terminated by an empty CRLF line",
+          "observed": ""
+        }
+      ]
+    },
+    {
+      "scenario": "generated/adversarial-response/http10_keepalive/100/GET/enumerable_no_close/early_hints_array",
+      "input_hex": "474554202f666972737420485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a206b6565702d616c6976650d0a0d0a474554202f616674657220485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server raptor --input-hex 474554202f666972737420485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a206b6565702d616c6976650d0a0d0a474554202f616674657220485454502f312e300d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "findings": [
+        {
+          "requirement": "HTTP-NO-1XX-TO-1.0",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15.2; RFC 9110 §10.1.1; RFC 9110 §7.8",
+          "message": "the response status is not a 5xx server error",
+          "expected": "5xx",
+          "observed": "200"
+        },
+        {
+          "requirement": "HTTP-NO-1XX-TO-1.0",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15.2; RFC 9110 §10.1.1; RFC 9110 §7.8",
+          "message": "a 1xx response was sent",
+          "expected": "no 1xx response",
+          "observed": "100"
+        },
+        {
+          "requirement": "HTTP-NO-1XX-TO-1.0",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15.2; RFC 9110 §10.1.1; RFC 9110 §7.8",
+          "message": "a 1xx response was sent to an HTTP/1.0 request",
+          "expected": "no 1xx response",
+          "observed": "100"
+        },
+        {
+          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9112 §9.6",
+          "message": "the server went on after a response with the close option",
+          "expected": "nothing more on the connection",
+          "observed": "a further invocation or response"
+        },
+        {
+          "requirement": "HTTP-PIPELINE-ORDER",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9112 §9.3.2; RFC 9112 §9.5; RFC 2119 §5",
+          "message": "no complete response arrived",
+          "expected": "a response with status 200",
+          "observed": "connection closed without a response"
+        }
+      ]
+    },
+    {
+      "scenario": "generated/adversarial-response/http11_close/100/HEAD/close_raises/early_hints_array",
+      "input_hex": "48454144202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a20636c6f73650d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server raptor --input-hex 48454144202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a20636c6f73650d0a0d0a",
+      "findings": [
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "no complete response arrived",
+          "expected": "a response with status 500",
+          "observed": "an incomplete response"
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response head is incomplete",
+          "expected": "a complete head",
+          "observed": ""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "an interim 1xx response was not followed by a final response",
+          "expected": "a final response (200..599)",
+          "observed": "no final response"
+        }
+      ]
+    },
+    {
+      "scenario": "generated/20261202/69",
+      "input_hex": "474554202f666972737420485454502f312e310d0a486f73743a6578616d706c652e636f6d0d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server raptor --input-hex 474554202f666972737420485454502f312e310d0a486f73743a6578616d706c652e636f6d0d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a0d0a",
+      "findings": [
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "no complete response arrived",
+          "expected": "a response with status 500",
+          "observed": "an incomplete response"
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response head is incomplete",
+          "expected": "a complete head",
+          "observed": ""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "an interim 1xx response was not followed by a final response",
+          "expected": "a final response (200..599)",
+          "observed": "no final response"
+        }
+      ]
+    },
+    {
+      "scenario": "generated/20261202/101",
+      "input_hex": "48454144202f666972737420485454502f312e310d0a486f73743a6578616d706c652e636f6d2009200d0a436f6e6e656374696f6e3a636c6f73652009200d0a0d0a",
+      "splits": [
+        2,
+        16
+      ],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server raptor --input-hex 48454144202f666972737420485454502f312e310d0a486f73743a6578616d706c652e636f6d2009200d0a436f6e6e656374696f6e3a636c6f73652009200d0a0d0a --splits 2,16",
+      "findings": [
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "no complete response arrived",
+          "expected": "a response with status 500",
+          "observed": "an incomplete response"
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response head is incomplete",
+          "expected": "a complete head",
+          "observed": ""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "an interim 1xx response was not followed by a final response",
+          "expected": "a final response (200..599)",
+          "observed": "no final response"
+        }
+      ]
+    },
+    {
+      "scenario": "generated/20261202/112",
+      "input_hex": "474554202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a636c6f73650d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server raptor --input-hex 474554202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a636c6f73650d0a0d0a",
+      "findings": [
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "no complete response arrived",
+          "expected": "a response with status 500",
+          "observed": "an incomplete response"
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response head is incomplete",
+          "expected": "a complete head",
+          "observed": ""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "an interim 1xx response was not followed by a final response",
+          "expected": "a final response (200..599)",
+          "observed": "no final response"
+        }
+      ]
+    },
+    {
+      "scenario": "generated/20261202/186",
+      "input_hex": "48454144202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d090d0a436f6e6e656374696f6e3a2020636c6f73650d0a0d0a",
+      "splits": [
+        21,
+        41,
+        61
+      ],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server raptor --input-hex 48454144202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d090d0a436f6e6e656374696f6e3a2020636c6f73650d0a0d0a --splits 21,41,61",
+      "findings": [
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "no complete response arrived",
+          "expected": "a response with status 500",
+          "observed": "an incomplete response"
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response head is incomplete",
+          "expected": "a complete head",
+          "observed": ""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "an interim 1xx response was not followed by a final response",
+          "expected": "a final response (200..599)",
+          "observed": "no final response"
+        }
+      ]
+    },
+    {
+      "scenario": "generated/20261202/250",
+      "input_hex": "474554202f666972737420485454502f312e310d0a486f73743a096578616d706c652e636f6d0d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a20206578616d706c652e636f6d0d0a0d0a",
+      "splits": [
+        17,
+        62
+      ],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server raptor --input-hex 474554202f666972737420485454502f312e310d0a486f73743a096578616d706c652e636f6d0d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a20206578616d706c652e636f6d0d0a0d0a --splits 17,62",
+      "findings": [
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "the response status is not a 5xx server error",
+          "expected": "5xx",
+          "observed": "200"
+        },
+        {
+          "requirement": "HTTP-PIPELINE-ORDER",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9112 §9.3.2; RFC 9112 §9.5; RFC 2119 §5",
+          "message": "no complete response arrived",
+          "expected": "a response with status 200",
+          "observed": "no response within the time limit"
+        }
+      ]
+    },
+    {
+      "scenario": "generated/20261202/258",
+      "input_hex": "48454144202f666972737420485454502f312e310d0a486f73743a20206578616d706c652e636f6d090d0a436f6e6e656374696f6e3a757067726164652009200d0a557067726164653a2020637573746f6d200d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a6578616d706c652e636f6d0d0a0d0a",
+      "splits": [],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server raptor --input-hex 48454144202f666972737420485454502f312e310d0a486f73743a20206578616d706c652e636f6d090d0a436f6e6e656374696f6e3a757067726164652009200d0a557067726164653a2020637573746f6d200d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a6578616d706c652e636f6d0d0a0d0a",
+      "findings": [
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "the response status is not a 5xx server error",
+          "expected": "5xx",
+          "observed": "200"
+        },
+        {
+          "requirement": "HTTP-HEAD-NO-CONTENT",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "after"
+        },
+        {
+          "requirement": "HTTP-PIPELINE-ORDER",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9112 §9.3.2; RFC 9112 §9.5; RFC 2119 §5",
+          "message": "no complete response arrived",
+          "expected": "a response with status 200",
+          "observed": "an incomplete response"
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response head is incomplete",
+          "expected": "a complete head",
+          "observed": "after"
+        },
+        {
+          "requirement": "RACK-APP-INVOKED-ONCE",
+          "category": "rack",
+          "level": "must",
+          "source": "Rack SPEC (rack 3.2.9), The Application",
+          "message": "an unsolicited response arrived when no further request was sent",
+          "expected": "no further response",
+          "observed": "an incomplete response"
+        }
+      ]
+    },
+    {
+      "scenario": "generated/20261202/260",
+      "input_hex": "48454144202f666972737420485454502f312e300d0a486f73743a20206578616d706c652e636f6d200d0a436f6e6e656374696f6e3a206b6565702d616c697665200d0a0d0a474554202f616674657220485454502f312e300d0a486f73743a20206578616d706c652e636f6d2009200d0a0d0a",
+      "splits": [
+        109
+      ],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server raptor --input-hex 48454144202f666972737420485454502f312e300d0a486f73743a20206578616d706c652e636f6d200d0a436f6e6e656374696f6e3a206b6565702d616c697665200d0a0d0a474554202f616674657220485454502f312e300d0a486f73743a20206578616d706c652e636f6d2009200d0a0d0a --splits 109",
+      "findings": [
+        {
+          "requirement": "HTTP-NO-1XX-TO-1.0",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15.2; RFC 9110 §10.1.1; RFC 9110 §7.8",
+          "message": "no complete response arrived",
+          "expected": "a response with status 500",
+          "observed": "an incomplete response"
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response head is incomplete",
+          "expected": "a complete head",
+          "observed": ""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "an interim 1xx response was not followed by a final response",
+          "expected": "a final response (200..599)",
+          "observed": "no final response"
+        },
+        {
+          "requirement": "HTTP-1.0-FULL-MESSAGE-FORMAT",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 1945 §4.1",
+          "message": "the HTTP/1.0 response has no null line separating headers from the entity body",
+          "expected": "headers terminated by an empty CRLF line",
+          "observed": ""
+        }
+      ]
+    },
+    {
+      "scenario": "generated/20261202/322",
+      "input_hex": "48454144202f666972737420485454502f312e300d0a486f73743a2009206578616d706c652e636f6d20200d0a436f6e6e656374696f6e3a6b6565702d616c6976650d0a0d0a474554202f616674657220485454502f312e300d0a486f73743a206578616d706c652e636f6d2009200d0a0d0a",
+      "splits": [
+        67,
+        71,
+        99,
+        114
+      ],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server raptor --input-hex 48454144202f666972737420485454502f312e300d0a486f73743a2009206578616d706c652e636f6d20200d0a436f6e6e656374696f6e3a6b6565702d616c6976650d0a0d0a474554202f616674657220485454502f312e300d0a486f73743a206578616d706c652e636f6d2009200d0a0d0a --splits 67,71,99,114",
+      "findings": [
+        {
+          "requirement": "HTTP-NO-1XX-TO-1.0",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15.2; RFC 9110 §10.1.1; RFC 9110 §7.8",
+          "message": "the response status is not a 5xx server error",
+          "expected": "5xx",
+          "observed": "200"
+        },
+        {
+          "requirement": "HTTP-NO-1XX-TO-1.0",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15.2; RFC 9110 §10.1.1; RFC 9110 §7.8",
+          "message": "a 1xx response was sent",
+          "expected": "no 1xx response",
+          "observed": "100"
+        },
+        {
+          "requirement": "HTTP-HEAD-NO-CONTENT",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "after"
+        },
+        {
+          "requirement": "HTTP-NO-1XX-TO-1.0",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15.2; RFC 9110 §10.1.1; RFC 9110 §7.8",
+          "message": "a 1xx response was sent to an HTTP/1.0 request",
+          "expected": "no 1xx response",
+          "observed": "100"
+        },
+        {
+          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9112 §9.6",
+          "message": "the server went on after a response with the close option",
+          "expected": "nothing more on the connection",
+          "observed": "a further invocation or response"
+        },
+        {
+          "requirement": "HTTP-PIPELINE-ORDER",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9112 §9.3.2; RFC 9112 §9.5; RFC 2119 §5",
+          "message": "no complete response arrived",
+          "expected": "a response with status 200",
+          "observed": "an incomplete response"
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response head is incomplete",
+          "expected": "a complete head",
+          "observed": "after"
+        },
+        {
+          "requirement": "HTTP-1.0-FULL-MESSAGE-FORMAT",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 1945 §4.1",
+          "message": "the HTTP/1.0 response has no null line separating headers from the entity body",
+          "expected": "headers terminated by an empty CRLF line",
+          "observed": "after"
+        }
+      ]
+    },
+    {
+      "scenario": "generated/20261202/331",
+      "input_hex": "48454144202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a636c6f73652c2075706772616465200d0a557067726164653a20637573746f6d20200d0a0d0a",
+      "splits": [
+        40,
+        84,
+        87,
+        89
+      ],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server raptor --input-hex 48454144202f666972737420485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a436f6e6e656374696f6e3a636c6f73652c2075706772616465200d0a557067726164653a20637573746f6d20200d0a0d0a --splits 40,84,87,89",
+      "findings": [
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "no complete response arrived",
+          "expected": "a response with status 500",
+          "observed": "an incomplete response"
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response head is incomplete",
+          "expected": "a complete head",
+          "observed": ""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "an interim 1xx response was not followed by a final response",
+          "expected": "a final response (200..599)",
+          "observed": "no final response"
+        }
+      ]
+    },
+    {
+      "scenario": "generated/20261202/406",
+      "input_hex": "48454144202f666972737420485454502f312e300d0a486f73743a20206578616d706c652e636f6d2009200d0a0d0a",
+      "splits": [
+        6,
+        21,
+        38,
+        44
+      ],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server raptor --input-hex 48454144202f666972737420485454502f312e300d0a486f73743a20206578616d706c652e636f6d2009200d0a0d0a --splits 6,21,38,44",
+      "findings": [
+        {
+          "requirement": "HTTP-NO-1XX-TO-1.0",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15.2; RFC 9110 §10.1.1; RFC 9110 §7.8",
+          "message": "no complete response arrived",
+          "expected": "a response with status 500",
+          "observed": "an incomplete response"
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response head is incomplete",
+          "expected": "a complete head",
+          "observed": ""
+        },
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "an interim 1xx response was not followed by a final response",
+          "expected": "a final response (200..599)",
+          "observed": "no final response"
+        },
+        {
+          "requirement": "HTTP-1.0-FULL-MESSAGE-FORMAT",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 1945 §4.1",
+          "message": "the HTTP/1.0 response has no null line separating headers from the entity body",
+          "expected": "headers terminated by an empty CRLF line",
+          "observed": ""
+        }
+      ]
+    },
+    {
+      "scenario": "generated/20261202/459",
+      "input_hex": "48454144202f666972737420485454502f312e300d0a486f73743a6578616d706c652e636f6d2009200d0a436f6e6e656374696f6e3a206b6565702d616c697665200d0a0d0a474554202f616674657220485454502f312e300d0a486f73743a096578616d706c652e636f6d0d0a0d0a",
+      "splits": [
+        102
+      ],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server raptor --input-hex 48454144202f666972737420485454502f312e300d0a486f73743a6578616d706c652e636f6d2009200d0a436f6e6e656374696f6e3a206b6565702d616c697665200d0a0d0a474554202f616674657220485454502f312e300d0a486f73743a096578616d706c652e636f6d0d0a0d0a --splits 102",
+      "findings": [
+        {
+          "requirement": "HTTP-NO-1XX-TO-1.0",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15.2; RFC 9110 §10.1.1; RFC 9110 §7.8",
+          "message": "the response status is not a 5xx server error",
+          "expected": "5xx",
+          "observed": "200"
+        },
+        {
+          "requirement": "HTTP-NO-1XX-TO-1.0",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15.2; RFC 9110 §10.1.1; RFC 9110 §7.8",
+          "message": "a 1xx response was sent",
+          "expected": "no 1xx response",
+          "observed": "100"
+        },
+        {
+          "requirement": "HTTP-HEAD-NO-CONTENT",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
+          "message": "the response to a HEAD request carries content",
+          "expected": "no content",
+          "observed": "after"
+        },
+        {
+          "requirement": "HTTP-NO-1XX-TO-1.0",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15.2; RFC 9110 §10.1.1; RFC 9110 §7.8",
+          "message": "a 1xx response was sent to an HTTP/1.0 request",
+          "expected": "no 1xx response",
+          "observed": "100"
+        },
+        {
+          "requirement": "HTTP-CLOSE-AFTER-CLOSE-SENT",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9112 §9.6",
+          "message": "the server went on after a response with the close option",
+          "expected": "nothing more on the connection",
+          "observed": "a further invocation or response"
+        },
+        {
+          "requirement": "HTTP-PIPELINE-ORDER",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9112 §9.3.2; RFC 9112 §9.5; RFC 2119 §5",
+          "message": "no complete response arrived",
+          "expected": "a response with status 200",
+          "observed": "an incomplete response"
+        },
+        {
+          "requirement": "HTTP-RESPONSE-SYNTAX",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
+          "message": "the response head is incomplete",
+          "expected": "a complete head",
+          "observed": "after"
+        },
+        {
+          "requirement": "HTTP-1.0-FULL-MESSAGE-FORMAT",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 1945 §4.1",
+          "message": "the HTTP/1.0 response has no null line separating headers from the entity body",
+          "expected": "headers terminated by an empty CRLF line",
+          "observed": "after"
+        }
+      ]
+    },
+    {
+      "scenario": "generated/20261202/541",
+      "input_hex": "474554202f666972737420485454502f312e310d0a486f73743a2009206578616d706c652e636f6d200d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a20206578616d706c652e636f6d20200d0a0d0a",
+      "splits": [
+        45
+      ],
+      "connections": 1,
+      "known": false,
+      "reproduce": "bundle exec rack-proof run --server raptor --input-hex 474554202f666972737420485454502f312e310d0a486f73743a2009206578616d706c652e636f6d200d0a0d0a474554202f616674657220485454502f312e310d0a486f73743a20206578616d706c652e636f6d20200d0a0d0a --splits 45",
+      "findings": [
+        {
+          "requirement": "HTTP-RESPONSE-STATUS-RANGE",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9110 §15",
+          "message": "the response status is not a 5xx server error",
+          "expected": "5xx",
+          "observed": "200"
+        },
+        {
+          "requirement": "HTTP-PIPELINE-ORDER",
+          "category": "http",
+          "level": "must",
+          "source": "RFC 9112 §9.3.2; RFC 9112 §9.5; RFC 2119 §5",
+          "message": "no complete response arrived",
+          "expected": "a response with status 200",
+          "observed": "no response within the time limit"
+        }
+      ]
     }
   ],
   "recommendations": {
-    "HTTP-RESPONSE-LENGTH-DELIMITED": 19,
-    "HTTP-ERROR-RESPONSE-EXPLANATION": 568,
-    "HTTP-RESPONSE-VERSION": 129,
-    "HTTP-PERSISTENT-CONNECTIONS": 17,
+    "HTTP-RESPONSE-LENGTH-DELIMITED": 25,
+    "HTTP-ERROR-RESPONSE-EXPLANATION": 562,
+    "HTTP-RESPONSE-VERSION": 266,
+    "HTTP-PERSISTENT-CONNECTIONS": 50,
     "HTTP-LINGERING-CLOSE": 1,
     "HTTP-1.0-REQUEST-LINE-TOLERANT": 1,
     "HTTP-1.0-POST-CONTENT-LENGTH": 1,
     "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
-    "HTTP-LEADING-EMPTY-LINE": 3,
-    "HTTP-REQUEST-TARGET-INVALID": 6,
+    "HTTP-LEADING-EMPTY-LINE": 2,
+    "HTTP-REQUEST-TARGET-INVALID": 7,
     "HTTP-METHOD-NOT-IMPLEMENTED": 1,
     "RACK-URL-SCHEME-LAST-HOP": 1
   },
@@ -757,116 +2592,109 @@
       "grammar/request_target/request_target_asterisk_canonical",
       "grammar/request_target/request_target_asterisk_empty",
       "grammar/request_target/request_target_asterisk_trailing_garbage",
-      "generated/20261202/5",
-      "generated/20261202/9",
-      "generated/20261202/18",
-      "generated/20261202/24",
-      "generated/20261202/28",
-      "generated/20261202/37",
+      "generated/adversarial-response/http11_keepalive/101/GET/protocol_upgrade/none",
+      "generated/adversarial-response/http11_keepalive/101/GET/enumerable/cl_mismatch_short",
+      "generated/adversarial-response/http10_close/101/GET/close_raises/cl_mismatch_short",
+      "generated/adversarial-response/http10_close/101/GET/array_empty/cl_malformed",
+      "generated/adversarial-response/http11_close/200/GET/to_path/cl_malformed",
+      "generated/adversarial-response/http11_keepalive/200/GET/close_raises/cl_malformed",
+      "generated/adversarial-response/http10_close/101/GET/array_nonempty/cl_array_single",
+      "generated/adversarial-response/http10_close/101/GET/enumerable_no_close/te_gzip",
+      "generated/adversarial-response/http10_close/101/GET/array_empty/te_empty",
+      "generated/adversarial-response/http11_keepalive/101/GET/to_path/te_then_cl",
+      "generated/adversarial-response/http10_close/101/GET/each_raises/cl_then_te",
+      "generated/adversarial-response/http10_close/101/GET/to_path/date_valid",
+      "generated/adversarial-response/http11_keepalive/101/GET/protocol_upgrade/early_hints",
+      "generated/20261202/4",
+      "generated/20261202/15",
+      "generated/20261202/19",
+      "generated/20261202/22",
+      "generated/20261202/25",
+      "generated/20261202/27",
+      "generated/20261202/32",
+      "generated/20261202/36",
       "generated/20261202/42",
-      "generated/20261202/45",
-      "generated/20261202/46",
-      "generated/20261202/55",
-      "generated/20261202/64",
-      "generated/20261202/68",
-      "generated/20261202/71",
-      "generated/20261202/72",
-      "generated/20261202/87",
-      "generated/20261202/96",
-      "generated/20261202/104",
-      "generated/20261202/106",
+      "generated/20261202/43",
+      "generated/20261202/44",
+      "generated/20261202/48",
+      "generated/20261202/54",
+      "generated/20261202/62",
+      "generated/20261202/66",
+      "generated/20261202/70",
+      "generated/20261202/80",
+      "generated/20261202/92",
+      "generated/20261202/94",
       "generated/20261202/107",
-      "generated/20261202/114",
-      "generated/20261202/115",
-      "generated/20261202/116",
-      "generated/20261202/124",
-      "generated/20261202/125",
-      "generated/20261202/130",
-      "generated/20261202/135",
-      "generated/20261202/142",
-      "generated/20261202/151",
+      "generated/20261202/109",
+      "generated/20261202/111",
+      "generated/20261202/121",
+      "generated/20261202/126",
+      "generated/20261202/127",
+      "generated/20261202/132",
+      "generated/20261202/137",
+      "generated/20261202/144",
+      "generated/20261202/155",
       "generated/20261202/166",
-      "generated/20261202/167",
-      "generated/20261202/169",
-      "generated/20261202/177",
-      "generated/20261202/186",
-      "generated/20261202/190",
-      "generated/20261202/198",
-      "generated/20261202/200",
-      "generated/20261202/203",
-      "generated/20261202/214",
-      "generated/20261202/222",
-      "generated/20261202/225",
-      "generated/20261202/237",
-      "generated/20261202/239",
-      "generated/20261202/242",
+      "generated/20261202/170",
+      "generated/20261202/197",
+      "generated/20261202/201",
+      "generated/20261202/206",
+      "generated/20261202/219",
+      "generated/20261202/224",
+      "generated/20261202/231",
+      "generated/20261202/232",
+      "generated/20261202/235",
+      "generated/20261202/240",
       "generated/20261202/255",
-      "generated/20261202/257",
-      "generated/20261202/260",
-      "generated/20261202/263",
-      "generated/20261202/267",
-      "generated/20261202/286",
-      "generated/20261202/287",
-      "generated/20261202/297",
-      "generated/20261202/302",
-      "generated/20261202/313",
-      "generated/20261202/317",
-      "generated/20261202/320",
+      "generated/20261202/266",
+      "generated/20261202/272",
+      "generated/20261202/291",
+      "generated/20261202/292",
       "generated/20261202/326",
-      "generated/20261202/339",
-      "generated/20261202/343",
-      "generated/20261202/347",
-      "generated/20261202/361",
-      "generated/20261202/366",
-      "generated/20261202/368",
+      "generated/20261202/329",
+      "generated/20261202/350",
+      "generated/20261202/352",
+      "generated/20261202/355",
+      "generated/20261202/356",
+      "generated/20261202/357",
+      "generated/20261202/369",
+      "generated/20261202/372",
       "generated/20261202/377",
       "generated/20261202/380",
-      "generated/20261202/382",
       "generated/20261202/384",
-      "generated/20261202/386",
-      "generated/20261202/389",
-      "generated/20261202/395",
-      "generated/20261202/400",
-      "generated/20261202/401",
+      "generated/20261202/403",
       "generated/20261202/404",
-      "generated/20261202/408",
-      "generated/20261202/436",
-      "generated/20261202/438",
-      "generated/20261202/440",
-      "generated/20261202/455",
-      "generated/20261202/456",
+      "generated/20261202/405",
+      "generated/20261202/410",
+      "generated/20261202/419",
+      "generated/20261202/420",
+      "generated/20261202/421",
+      "generated/20261202/423",
+      "generated/20261202/429",
+      "generated/20261202/434",
+      "generated/20261202/454",
+      "generated/20261202/457",
       "generated/20261202/464",
-      "generated/20261202/465",
-      "generated/20261202/466",
-      "generated/20261202/467",
       "generated/20261202/472",
-      "generated/20261202/473",
-      "generated/20261202/475",
-      "generated/20261202/479",
-      "generated/20261202/483",
-      "generated/20261202/486",
+      "generated/20261202/478",
       "generated/20261202/490",
-      "generated/20261202/492",
-      "generated/20261202/503",
-      "generated/20261202/504",
+      "generated/20261202/496",
       "generated/20261202/506",
-      "generated/20261202/523",
-      "generated/20261202/532",
-      "generated/20261202/535",
-      "generated/20261202/537",
-      "generated/20261202/541",
+      "generated/20261202/529",
+      "generated/20261202/530",
+      "generated/20261202/531",
       "generated/20261202/542",
-      "generated/20261202/552",
-      "generated/20261202/557",
-      "generated/20261202/565",
-      "generated/20261202/582",
-      "generated/20261202/597",
-      "generated/20261202/598"
+      "generated/20261202/544",
+      "generated/20261202/546",
+      "generated/20261202/554",
+      "generated/20261202/567",
+      "generated/20261202/579",
+      "generated/20261202/585",
+      "generated/20261202/591"
     ],
     "HTTP-LEADING-EMPTY-LINE": [
       "http11/leading-empty-line",
-      "http11/one-leading-empty-line",
-      "generated/20261202/492"
+      "http11/one-leading-empty-line"
     ],
     "HTTP-LINGERING-CLOSE": [
       "connection/error-with-unread-octets"
@@ -879,27 +2707,61 @@
       "connection/rejected-then-get",
       "responses/101-app-body-no-hijack",
       "responses/app-malformed-content-length-keepalive",
-      "generated/20261202/9",
-      "generated/20261202/71",
-      "generated/20261202/200",
-      "generated/20261202/239",
+      "generated/adversarial-response/http10_keepalive/200/GET/streaming/none",
+      "generated/adversarial-response/http10_keepalive/200/GET/streaming/conn_keep_alive",
+      "generated/adversarial-response/http10_keepalive/200/GET/enumerable/none",
+      "generated/adversarial-response/http11_keepalive/101/GET/protocol_upgrade/none",
+      "generated/adversarial-response/http11_keepalive/101/GET/enumerable/cl_mismatch_short",
+      "generated/adversarial-response/http10_keepalive/100/HEAD/call_raises/cl_mismatch_short",
+      "generated/adversarial-response/http11_keepalive/100/GET/streaming/cl_mismatch_long",
+      "generated/adversarial-response/http10_keepalive/101/HEAD/each_raises/cl_mismatch_long",
+      "generated/adversarial-response/http10_keepalive/304/HEAD/array_nonempty/cl_malformed",
+      "generated/adversarial-response/http10_keepalive/500/HEAD/streaming/cl_malformed",
+      "generated/adversarial-response/http11_keepalive/100/GET/hijack_partial/cl_malformed",
+      "generated/adversarial-response/http11_keepalive/200/GET/close_raises/cl_malformed",
+      "generated/adversarial-response/http10_keepalive/100/HEAD/close_raises/cl_array_single",
+      "generated/adversarial-response/http10_keepalive/101/HEAD/to_path/te_gzip",
+      "generated/adversarial-response/http11_keepalive/200/GET/streaming/te_gzip",
+      "generated/adversarial-response/http10_keepalive/500/HEAD/streaming/te_empty",
+      "generated/adversarial-response/http11_keepalive/100/GET/hijack_partial/te_empty",
+      "generated/adversarial-response/http10_keepalive/204/HEAD/call_raises/te_empty",
+      "generated/adversarial-response/http11_keepalive/101/GET/to_path/te_then_cl",
+      "generated/adversarial-response/http10_keepalive/101/HEAD/array_empty/cl_then_te",
+      "generated/adversarial-response/http10_keepalive/500/HEAD/streaming/cl_then_te",
+      "generated/adversarial-response/http11_keepalive/100/GET/hijack_partial/cl_then_te",
+      "generated/adversarial-response/http10_keepalive/200/HEAD/call_raises/cl_then_te",
+      "generated/adversarial-response/http10_keepalive/100/HEAD/close_raises/conn_close",
+      "generated/adversarial-response/http11_keepalive/101/HEAD/array_empty/conn_keep_alive",
+      "generated/adversarial-response/http10_keepalive/101/HEAD/each_raises/conn_keep_alive",
+      "generated/adversarial-response/http10_keepalive/200/HEAD/streaming/date_valid",
+      "generated/adversarial-response/http10_keepalive/500/HEAD/call_raises/date_valid",
+      "generated/adversarial-response/http11_keepalive/100/GET/close_raises/date_valid",
+      "generated/adversarial-response/http10_keepalive/100/HEAD/hijack_partial/early_hints",
+      "generated/adversarial-response/http11_keepalive/101/GET/protocol_upgrade/early_hints",
+      "generated/adversarial-response/http10_keepalive/101/HEAD/to_path/early_hints_array",
+      "generated/adversarial-response/http11_keepalive/204/GET/streaming/early_hints_array",
+      "generated/20261202/36",
+      "generated/20261202/69",
+      "generated/20261202/188",
       "generated/20261202/260",
-      "generated/20261202/320",
-      "generated/20261202/389",
-      "generated/20261202/401",
-      "generated/20261202/440",
-      "generated/20261202/475",
-      "generated/20261202/523",
-      "generated/20261202/552",
-      "generated/20261202/598"
+      "generated/20261202/263",
+      "generated/20261202/267",
+      "generated/20261202/334",
+      "generated/20261202/346",
+      "generated/20261202/381",
+      "generated/20261202/390",
+      "generated/20261202/484",
+      "generated/20261202/559",
+      "generated/20261202/595"
     ],
     "HTTP-REQUEST-TARGET-INVALID": [
       "http11/fragment-in-target",
       "http11/absolute-form-fragment",
       "grammar/request_target/request_target_origin_seg_bad_char_1",
       "grammar/request_target/request_target_origin_query_qval_bad_char_1",
-      "generated/20261202/8",
-      "generated/20261202/13"
+      "generated/20261202/221",
+      "generated/20261202/237",
+      "generated/20261202/323"
     ],
     "HTTP-RESPONSE-LENGTH-DELIMITED": [
       "concurrent/streamed-bodies",
@@ -909,13 +2771,19 @@
       "rack/body-call-raises-close",
       "rack/body-call-raises-response-finished",
       "streaming/stream-write-flushed",
-      "generated/20261202/52",
-      "generated/20261202/128",
-      "generated/20261202/213",
-      "generated/20261202/314",
-      "generated/20261202/325",
-      "generated/20261202/336",
-      "generated/20261202/416"
+      "generated/adversarial-response/http11_keepalive/200/GET/call_raises/none",
+      "generated/adversarial-response/http11_keepalive/200/GET/streaming/te_gzip",
+      "generated/adversarial-response/http11_keepalive/500/GET/call_raises/te_gzip",
+      "generated/adversarial-response/http11_keepalive/200/GET/call_raises/conn_keep_alive",
+      "generated/adversarial-response/http11_keepalive/500/GET/call_raises/early_hints_array",
+      "generated/20261202/104",
+      "generated/20261202/130",
+      "generated/20261202/199",
+      "generated/20261202/208",
+      "generated/20261202/301",
+      "generated/20261202/303",
+      "generated/20261202/365",
+      "generated/20261202/487"
     ],
     "HTTP-RESPONSE-VERSION": [
       "connection/http10-default-close",
@@ -944,131 +2812,245 @@
       "streaming/http10-may-collect",
       "grammar/http_version/http_version_minor_boundary_0",
       "grammar/http_version/http_version_minor_boundary_1",
-      "generated/20261202/4",
-      "generated/20261202/11",
-      "generated/20261202/14",
-      "generated/20261202/15",
-      "generated/20261202/41",
+      "generated/adversarial-response/http10_keepalive/200/GET/streaming/none",
+      "generated/adversarial-response/http10_keepalive/200/GET/streaming/conn_keep_alive",
+      "generated/adversarial-response/http10_keepalive/200/GET/enumerable/none",
+      "generated/adversarial-response/http10_close/200/GET/array_nonempty/early_hints_array",
+      "generated/adversarial-response/http10_keepalive/204/HEAD/array_nonempty/cl_valid",
+      "generated/adversarial-response/http10_close/205/HEAD/enumerable/cl_valid",
+      "generated/adversarial-response/http10_close/500/GET/to_path/cl_valid",
+      "generated/adversarial-response/http10_close/101/HEAD/streaming/cl_valid",
+      "generated/adversarial-response/http10_close/204/GET/call_raises/cl_valid",
+      "generated/adversarial-response/http10_keepalive/304/HEAD/close_raises/cl_valid",
+      "generated/adversarial-response/http10_keepalive/500/HEAD/array_empty/cl_mismatch_short",
+      "generated/adversarial-response/http10_keepalive/200/HEAD/enumerable_no_close/cl_mismatch_short",
+      "generated/adversarial-response/http10_keepalive/205/GET/to_path/cl_mismatch_short",
+      "generated/adversarial-response/http10_close/304/GET/hijack_partial/cl_mismatch_short",
+      "generated/adversarial-response/http10_keepalive/304/HEAD/protocol_upgrade/cl_mismatch_short",
+      "generated/adversarial-response/http10_close/101/GET/close_raises/cl_mismatch_short",
+      "generated/adversarial-response/http10_close/500/GET/enumerable_no_close/cl_mismatch_long",
+      "generated/adversarial-response/http10_keepalive/100/HEAD/to_path/cl_mismatch_long",
+      "generated/adversarial-response/http10_keepalive/204/HEAD/hijack_partial/cl_mismatch_long",
+      "generated/adversarial-response/http10_close/204/GET/protocol_upgrade/cl_mismatch_long",
+      "generated/adversarial-response/http10_keepalive/101/HEAD/each_raises/cl_mismatch_long",
+      "generated/adversarial-response/http10_close/101/GET/array_empty/cl_malformed",
+      "generated/adversarial-response/http10_keepalive/304/HEAD/array_nonempty/cl_malformed",
+      "generated/adversarial-response/http10_keepalive/500/HEAD/streaming/cl_malformed",
+      "generated/adversarial-response/http10_close/101/GET/array_nonempty/cl_array_single",
+      "generated/adversarial-response/http10_keepalive/500/HEAD/enumerable/cl_array_single",
+      "generated/adversarial-response/http10_close/205/GET/streaming/cl_array_single",
+      "generated/adversarial-response/http10_keepalive/200/HEAD/hijack_partial/cl_array_single",
+      "generated/adversarial-response/http10_close/304/GET/call_raises/cl_array_single",
+      "generated/adversarial-response/http10_keepalive/204/HEAD/enumerable_no_close/te_chunked",
+      "generated/adversarial-response/http10_close/500/GET/hijack_partial/te_chunked",
+      "generated/adversarial-response/http10_keepalive/100/HEAD/protocol_upgrade/te_chunked",
+      "generated/adversarial-response/http10_close/204/GET/close_raises/te_chunked",
+      "generated/adversarial-response/http10_keepalive/205/HEAD/array_empty/te_gzip",
+      "generated/adversarial-response/http10_close/101/GET/enumerable_no_close/te_gzip",
+      "generated/adversarial-response/http10_keepalive/101/HEAD/to_path/te_gzip",
+      "generated/adversarial-response/http10_keepalive/304/HEAD/each_raises/te_gzip",
+      "generated/adversarial-response/http10_close/101/GET/array_empty/te_empty",
+      "generated/adversarial-response/http10_keepalive/200/HEAD/array_nonempty/te_empty",
+      "generated/adversarial-response/http10_close/304/GET/to_path/te_empty",
+      "generated/adversarial-response/http10_keepalive/500/HEAD/streaming/te_empty",
+      "generated/adversarial-response/http10_close/200/GET/each_raises/te_empty",
+      "generated/adversarial-response/http10_keepalive/204/HEAD/call_raises/te_empty",
+      "generated/adversarial-response/http10_close/500/GET/enumerable/te_then_cl",
+      "generated/adversarial-response/http10_keepalive/100/HEAD/enumerable_no_close/te_then_cl",
+      "generated/adversarial-response/http10_close/205/GET/hijack_partial/te_then_cl",
+      "generated/adversarial-response/http10_keepalive/205/HEAD/protocol_upgrade/te_then_cl",
+      "generated/adversarial-response/http10_keepalive/101/HEAD/array_empty/cl_then_te",
+      "generated/adversarial-response/http10_close/205/HEAD/enumerable_no_close/cl_then_te",
+      "generated/adversarial-response/http10_close/304/GET/to_path/cl_then_te",
+      "generated/adversarial-response/http10_keepalive/500/HEAD/streaming/cl_then_te",
+      "generated/adversarial-response/http10_close/101/GET/each_raises/cl_then_te",
+      "generated/adversarial-response/http10_keepalive/200/HEAD/call_raises/cl_then_te",
+      "generated/adversarial-response/http10_close/304/GET/array_nonempty/conn_close",
+      "generated/adversarial-response/http10_keepalive/500/HEAD/enumerable/conn_close",
+      "generated/adversarial-response/http10_close/200/GET/streaming/conn_close",
+      "generated/adversarial-response/http10_keepalive/204/HEAD/hijack_partial/conn_close",
+      "generated/adversarial-response/http10_close/500/GET/call_raises/conn_close",
+      "generated/adversarial-response/http10_close/205/GET/enumerable/conn_keep_alive",
+      "generated/adversarial-response/http10_keepalive/304/HEAD/enumerable_no_close/conn_keep_alive",
+      "generated/adversarial-response/http10_keepalive/101/HEAD/each_raises/conn_keep_alive",
+      "generated/adversarial-response/http10_close/205/GET/array_empty/date_valid",
+      "generated/adversarial-response/http10_keepalive/304/HEAD/array_nonempty/date_valid",
+      "generated/adversarial-response/http10_close/101/GET/to_path/date_valid",
+      "generated/adversarial-response/http10_keepalive/200/HEAD/streaming/date_valid",
+      "generated/adversarial-response/http10_close/304/GET/each_raises/date_valid",
+      "generated/adversarial-response/http10_keepalive/500/HEAD/call_raises/date_valid",
+      "generated/adversarial-response/http10_close/200/GET/array_nonempty/early_hints",
+      "generated/adversarial-response/http10_keepalive/204/HEAD/enumerable/early_hints",
+      "generated/adversarial-response/http10_close/500/GET/streaming/early_hints",
+      "generated/adversarial-response/http10_close/204/GET/call_raises/early_hints",
+      "generated/adversarial-response/http10_keepalive/205/HEAD/close_raises/early_hints",
+      "generated/adversarial-response/http10_keepalive/100/GET/enumerable_no_close/early_hints_array",
+      "generated/adversarial-response/http10_keepalive/101/HEAD/to_path/early_hints_array",
+      "generated/adversarial-response/http10_close/205/GET/protocol_upgrade/early_hints_array",
+      "generated/adversarial-response/http10_keepalive/304/HEAD/each_raises/early_hints_array",
+      "generated/20261202/0",
+      "generated/20261202/2",
+      "generated/20261202/5",
+      "generated/20261202/13",
+      "generated/20261202/29",
+      "generated/20261202/38",
+      "generated/20261202/45",
       "generated/20261202/50",
-      "generated/20261202/54",
+      "generated/20261202/51",
+      "generated/20261202/52",
+      "generated/20261202/53",
+      "generated/20261202/57",
+      "generated/20261202/63",
       "generated/20261202/65",
-      "generated/20261202/67",
+      "generated/20261202/71",
       "generated/20261202/73",
-      "generated/20261202/74",
       "generated/20261202/81",
-      "generated/20261202/89",
+      "generated/20261202/83",
+      "generated/20261202/84",
+      "generated/20261202/85",
       "generated/20261202/90",
       "generated/20261202/92",
-      "generated/20261202/122",
-      "generated/20261202/126",
-      "generated/20261202/132",
-      "generated/20261202/144",
-      "generated/20261202/145",
+      "generated/20261202/98",
+      "generated/20261202/103",
+      "generated/20261202/114",
+      "generated/20261202/118",
+      "generated/20261202/124",
+      "generated/20261202/128",
+      "generated/20261202/134",
+      "generated/20261202/146",
       "generated/20261202/147",
-      "generated/20261202/150",
-      "generated/20261202/159",
-      "generated/20261202/160",
+      "generated/20261202/149",
+      "generated/20261202/163",
       "generated/20261202/164",
-      "generated/20261202/175",
+      "generated/20261202/165",
+      "generated/20261202/168",
+      "generated/20261202/177",
+      "generated/20261202/179",
       "generated/20261202/183",
-      "generated/20261202/184",
-      "generated/20261202/193",
-      "generated/20261202/201",
-      "generated/20261202/209",
-      "generated/20261202/212",
-      "generated/20261202/217",
-      "generated/20261202/219",
+      "generated/20261202/187",
+      "generated/20261202/188",
+      "generated/20261202/192",
+      "generated/20261202/202",
+      "generated/20261202/203",
+      "generated/20261202/210",
+      "generated/20261202/218",
+      "generated/20261202/220",
+      "generated/20261202/226",
       "generated/20261202/227",
-      "generated/20261202/228",
-      "generated/20261202/241",
-      "generated/20261202/247",
-      "generated/20261202/271",
-      "generated/20261202/298",
-      "generated/20261202/300",
-      "generated/20261202/303",
-      "generated/20261202/316",
+      "generated/20261202/236",
+      "generated/20261202/237",
+      "generated/20261202/238",
+      "generated/20261202/239",
+      "generated/20261202/242",
+      "generated/20261202/245",
+      "generated/20261202/248",
+      "generated/20261202/265",
+      "generated/20261202/276",
+      "generated/20261202/299",
+      "generated/20261202/307",
+      "generated/20261202/308",
+      "generated/20261202/309",
+      "generated/20261202/311",
+      "generated/20261202/314",
+      "generated/20261202/320",
       "generated/20261202/322",
-      "generated/20261202/323",
+      "generated/20261202/328",
       "generated/20261202/332",
-      "generated/20261202/337",
-      "generated/20261202/340",
-      "generated/20261202/349",
-      "generated/20261202/351",
+      "generated/20261202/334",
+      "generated/20261202/335",
+      "generated/20261202/339",
+      "generated/20261202/343",
+      "generated/20261202/344",
       "generated/20261202/362",
+      "generated/20261202/363",
       "generated/20261202/364",
-      "generated/20261202/372",
+      "generated/20261202/368",
+      "generated/20261202/370",
+      "generated/20261202/382",
       "generated/20261202/383",
-      "generated/20261202/399",
-      "generated/20261202/406",
+      "generated/20261202/392",
+      "generated/20261202/394",
+      "generated/20261202/397",
       "generated/20261202/407",
-      "generated/20261202/409",
-      "generated/20261202/415",
-      "generated/20261202/421",
-      "generated/20261202/423",
-      "generated/20261202/424",
-      "generated/20261202/425",
-      "generated/20261202/428",
+      "generated/20261202/422",
+      "generated/20261202/431",
+      "generated/20261202/435",
       "generated/20261202/437",
-      "generated/20261202/447",
-      "generated/20261202/452",
-      "generated/20261202/457",
-      "generated/20261202/461",
-      "generated/20261202/477",
-      "generated/20261202/488",
-      "generated/20261202/493",
-      "generated/20261202/505",
-      "generated/20261202/510",
+      "generated/20261202/441",
+      "generated/20261202/446",
+      "generated/20261202/448",
+      "generated/20261202/450",
+      "generated/20261202/453",
+      "generated/20261202/455",
+      "generated/20261202/459",
+      "generated/20261202/470",
+      "generated/20261202/474",
+      "generated/20261202/475",
+      "generated/20261202/480",
+      "generated/20261202/483",
+      "generated/20261202/484",
+      "generated/20261202/486",
+      "generated/20261202/494",
+      "generated/20261202/497",
+      "generated/20261202/500",
+      "generated/20261202/511",
+      "generated/20261202/512",
       "generated/20261202/514",
+      "generated/20261202/517",
       "generated/20261202/522",
       "generated/20261202/525",
-      "generated/20261202/526",
-      "generated/20261202/527",
-      "generated/20261202/547",
-      "generated/20261202/553",
+      "generated/20261202/536",
+      "generated/20261202/543",
+      "generated/20261202/548",
+      "generated/20261202/549",
+      "generated/20261202/550",
+      "generated/20261202/552",
       "generated/20261202/559",
-      "generated/20261202/564",
-      "generated/20261202/573",
-      "generated/20261202/574",
-      "generated/20261202/580",
+      "generated/20261202/565",
+      "generated/20261202/572",
+      "generated/20261202/576",
+      "generated/20261202/578",
       "generated/20261202/587",
-      "generated/20261202/592",
+      "generated/20261202/588",
       "generated/20261202/594",
-      "generated/20261202/599"
+      "generated/20261202/595"
     ],
     "RACK-URL-SCHEME-LAST-HOP": [
       "rack/hyphen-becomes-underscore"
     ]
   },
   "unsupported": {
-    "a known compression transfer coding with non-empty content": 4
+    "a known compression transfer coding with non-empty content": 6
   },
   "unsupported_scenarios": [
-    "generated/20261202/131",
-    "generated/20261202/418",
+    "generated/20261202/133",
+    "generated/20261202/333",
+    "generated/20261202/387",
+    "generated/20261202/415",
     "http11/transfer-encoding-gzip-then-chunked",
     "http11/transfer-encoding-multi-line-gzip-chunked"
   ],
   "summary": {
     "server": "raptor",
     "server_version": "0.29.4",
-    "scenarios": 1510,
-    "passed": 1493,
-    "failed": 13,
-    "unsupported": 4,
+    "scenarios": 1686,
+    "passed": 1627,
+    "failed": 53,
+    "unsupported": 6,
     "requirements": {
-      "total": 163,
-      "passed": 160,
-      "violated": 3,
+      "total": 164,
+      "passed": 153,
+      "violated": 11,
       "categories": {
         "http": {
-          "total": 87,
-          "passed": 86,
-          "violated": 1
+          "total": 88,
+          "passed": 80,
+          "violated": 8
         },
         "rack": {
           "total": 57,
-          "passed": 57,
-          "violated": 0
+          "passed": 56,
+          "violated": 1
         },
         "security": {
           "total": 19,
@@ -1078,14 +3060,46 @@
       }
     },
     "category_failures": {
-      "http": 3,
-      "rack": 0,
+      "http": 43,
+      "rack": 1,
       "security": 10
     },
     "violated": {
+      "HTTP-1.0-FULL-MESSAGE-FORMAT": {
+        "count": 17,
+        "category": "http"
+      },
+      "HTTP-CLOSE-AFTER-CLOSE-SENT": {
+        "count": 6,
+        "category": "http"
+      },
       "HTTP-EXPECT-CONTINUE": {
         "count": 3,
         "category": "http"
+      },
+      "HTTP-HEAD-NO-CONTENT": {
+        "count": 6,
+        "category": "http"
+      },
+      "HTTP-NO-1XX-TO-1.0": {
+        "count": 18,
+        "category": "http"
+      },
+      "HTTP-PIPELINE-ORDER": {
+        "count": 12,
+        "category": "http"
+      },
+      "HTTP-RESPONSE-STATUS-RANGE": {
+        "count": 34,
+        "category": "http"
+      },
+      "HTTP-RESPONSE-SYNTAX": {
+        "count": 34,
+        "category": "http"
+      },
+      "RACK-APP-INVOKED-ONCE": {
+        "count": 1,
+        "category": "rack"
       },
       "SEC-BODY-ERROR-NOT-COMPLETED": {
         "count": 3,
@@ -1100,14 +3114,14 @@
       "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
       "HTTP-1.0-POST-CONTENT-LENGTH": 1,
       "HTTP-1.0-REQUEST-LINE-TOLERANT": 1,
-      "HTTP-ERROR-RESPONSE-EXPLANATION": 563,
-      "HTTP-LEADING-EMPTY-LINE": 3,
+      "HTTP-ERROR-RESPONSE-EXPLANATION": 557,
+      "HTTP-LEADING-EMPTY-LINE": 2,
       "HTTP-LINGERING-CLOSE": 1,
       "HTTP-METHOD-NOT-IMPLEMENTED": 1,
-      "HTTP-PERSISTENT-CONNECTIONS": 17,
-      "HTTP-REQUEST-TARGET-INVALID": 6,
-      "HTTP-RESPONSE-LENGTH-DELIMITED": 14,
-      "HTTP-RESPONSE-VERSION": 116,
+      "HTTP-PERSISTENT-CONNECTIONS": 50,
+      "HTTP-REQUEST-TARGET-INVALID": 7,
+      "HTTP-RESPONSE-LENGTH-DELIMITED": 20,
+      "HTTP-RESPONSE-VERSION": 228,
       "RACK-URL-SCHEME-LAST-HOP": 1
     }
   },
