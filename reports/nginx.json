@@ -3634,7 +3634,7 @@
           "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
           "message": "trailing octets follow the end of the chunked response",
           "expected": "no octets after the terminating empty line",
-          "observed": "HTTP/1.1 200 OK\r\nServer: nginx/1.31.11\r\nDate: Sun, 27 Dec 20"
+          "observed": "HTTP/1.1 200 OK\r\nServer: nginx/1.31.11\r\nDate: Mon, 28 Dec 20"
         },
         {
           "requirement": "HTTP-RESPONSE-CHUNKED-ONCE",
