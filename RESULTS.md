@@ -144,7 +144,7 @@ These are "should"-level requirements. They do not affect a server's result.
 | [`HTTP-ERROR-RESPONSE-EXPLANATION`](https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9110.md#155-client-error-4xx) | 528 | 0 | 374 | 557 | 405 | 10 | 282 | 0 | 0 |
 | [`HTTP-HEAD-SAME-FIELDS`](https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9110.md#932-head) | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | [`HTTP-LEADING-EMPTY-LINE`](https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9112.md#22-message-parsing) | 2 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 |
-| [`HTTP-LINGERING-CLOSE`](https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc1945.md#94-client-error-4xx) | 1 | 1 | 0 | 1 | 1 | 2 | 0 | 0 | 2 |
+| [`HTTP-LINGERING-CLOSE`](https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc1945.md#94-client-error-4xx) | 1 | 1 | 0 | 1 | 1 | 2 | 0 | 0 | 1 |
 | [`HTTP-MALFORMED-CLOSE`](https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9112.md#22-message-parsing) | 93 | 29 | 4 | 0 | 0 | 36 | 37 | 27 | 0 |
 | [`HTTP-METHOD-NOT-IMPLEMENTED`](https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9110.md#91-overview) | 9 | 9 | 8 | 1 | 0 | 0 | 0 | 0 | 0 |
 | [`HTTP-PERSISTENT-CONNECTIONS`](https://github.com/nateberkopec/rack-proof/blob/e676d500a6571b759aa7ff3e8b7bc8b016b50aa2/docs/http/rfc9112.md#93-persistence) | 29 | 30 | 133 | 50 | 7 | 5 | 15 | 2 | 2 |

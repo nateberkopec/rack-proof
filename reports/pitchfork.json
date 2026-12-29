@@ -3088,7 +3088,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"9095793442722c00\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"a7e22d4f2080a199\",\"env\":{\"REMOTE_\""
         },
         {
           "requirement": "HTTP-HEAD-NO-CONTENT",
@@ -3097,7 +3097,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response to a HEAD request carries content",
           "expected": "no content",
-          "observed": "{\"id\":\"9095793442722c00\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
+          "observed": "{\"id\":\"a7e22d4f2080a199\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         }
       ]
     },
@@ -3386,7 +3386,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"bb40522b3a155805\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"d9501edfa9f53d48\",\"env\":{\"REMOTE_\""
         },
         {
           "requirement": "HTTP-HEAD-NO-CONTENT",
@@ -3395,7 +3395,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response to a HEAD request carries content",
           "expected": "no content",
-          "observed": "{\"id\":\"bb40522b3a155805\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
+          "observed": "{\"id\":\"d9501edfa9f53d48\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         }
       ]
     },
@@ -7821,7 +7821,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"d1b89a0f03b86036\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"1178a885f0bc50e8\",\"env\":{\"REMOTE_\""
         },
         {
           "requirement": "HTTP-HEAD-NO-CONTENT",
@@ -7830,7 +7830,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response to a HEAD request carries content",
           "expected": "no content",
-          "observed": "{\"id\":\"d1b89a0f03b86036\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
+          "observed": "{\"id\":\"1178a885f0bc50e8\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -8082,7 +8082,7 @@
           "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
           "message": "the response head is incomplete",
           "expected": "a complete head",
-          "observed": "{\"id\":\"058619f005d412f9\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
+          "observed": "{\"id\":\"d0250ae01e900aab\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         },
         {
           "requirement": "SEC-REQUEST-LINE-SYNTAX",
@@ -33213,7 +33213,7 @@
           "source": "Rack SPEC (rack 3.2.9), The Response; RFC 3875 §6.4",
           "message": "the response lacks the application's date field",
           "expected": "date: Wed, 21 Oct 2015 07:28:00 GMT",
-          "observed": "Mon, 28 Dec 2026 16:33:42 GMT"
+          "observed": "Tue, 29 Dec 2026 14:59:44 GMT"
         }
       ]
     },
@@ -33259,7 +33259,7 @@
           "source": "RFC 9110 §15.4.5",
           "message": "the response lacks the application's date field",
           "expected": "date: Wed, 21 Oct 2015 07:28:00 GMT",
-          "observed": "Mon, 28 Dec 2026 16:33:42 GMT"
+          "observed": "Tue, 29 Dec 2026 14:59:44 GMT"
         },
         {
           "requirement": "HTTP-HEAD-NO-CONTENT",
@@ -33332,7 +33332,7 @@
           "source": "Rack SPEC (rack 3.2.9), The Response; RFC 3875 §6.4",
           "message": "the response lacks the application's date field",
           "expected": "date: Wed, 21 Oct 2015 07:28:00 GMT",
-          "observed": "Mon, 28 Dec 2026 16:33:42 GMT"
+          "observed": "Tue, 29 Dec 2026 14:59:44 GMT"
         }
       ]
     },
@@ -33497,7 +33497,7 @@
           "source": "Rack SPEC (rack 3.2.9), The Response; RFC 3875 §6.4",
           "message": "the response lacks the application's date field",
           "expected": "date: Wed, 21 Oct 2015 07:28:00 GMT",
-          "observed": "Mon, 28 Dec 2026 16:33:42 GMT"
+          "observed": "Tue, 29 Dec 2026 14:59:44 GMT"
         },
         {
           "requirement": "HTTP-HEAD-NO-CONTENT",
@@ -33570,7 +33570,7 @@
           "source": "Rack SPEC (rack 3.2.9), The Response; RFC 3875 §6.4",
           "message": "the response lacks the application's date field",
           "expected": "date: Wed, 21 Oct 2015 07:28:00 GMT",
-          "observed": "Mon, 28 Dec 2026 16:33:42 GMT"
+          "observed": "Tue, 29 Dec 2026 14:59:44 GMT"
         }
       ]
     },
@@ -35514,7 +35514,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"a5689f9b36a61bd6\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"1937427fe76b3057\",\"env\":{\"REMOTE_\""
         },
         {
           "requirement": "HTTP-HEAD-NO-CONTENT",
@@ -35523,7 +35523,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response to a HEAD request carries content",
           "expected": "no content",
-          "observed": "{\"id\":\"a5689f9b36a61bd6\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
+          "observed": "{\"id\":\"1937427fe76b3057\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         },
         {
           "requirement": "HTTP-RESPONSE-SYNTAX",
@@ -35532,7 +35532,7 @@
           "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
           "message": "the response head is incomplete",
           "expected": "a complete head",
-          "observed": "{\"id\":\"a5689f9b36a61bd6\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
+          "observed": "{\"id\":\"1937427fe76b3057\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         }
       ]
     },
@@ -36946,7 +36946,7 @@
           "source": "Rack SPEC (rack 3.2.9), The Response; RFC 3875 §6.4",
           "message": "the response lacks the application's date field",
           "expected": "date: Wed, 21 Oct 2015 07:28:00 GMT",
-          "observed": "Mon, 28 Dec 2026 16:33:43 GMT"
+          "observed": "Tue, 29 Dec 2026 14:59:45 GMT"
         },
         {
           "requirement": "HTTP-NO-CONTENT-STATUS",
@@ -38465,7 +38465,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"f97c01e5b5fe5938\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"cbba2c30f0da7efc\",\"env\":{\"REMOTE_\""
         },
         {
           "requirement": "HTTP-HEAD-NO-CONTENT",
@@ -38474,7 +38474,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response to a HEAD request carries content",
           "expected": "no content",
-          "observed": "{\"id\":\"f97c01e5b5fe5938\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
+          "observed": "{\"id\":\"cbba2c30f0da7efc\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -38492,7 +38492,7 @@
           "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
           "message": "the response head is incomplete",
           "expected": "a complete head",
-          "observed": "{\"id\":\"f97c01e5b5fe5938\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
+          "observed": "{\"id\":\"cbba2c30f0da7efc\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         }
       ]
     },
@@ -38720,7 +38720,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"c51b778365f30c5a\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"14828ff131c6b779\",\"env\":{\"REMOTE_\""
         },
         {
           "requirement": "HTTP-HEAD-NO-CONTENT",
@@ -38729,7 +38729,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response to a HEAD request carries content",
           "expected": "no content",
-          "observed": "{\"id\":\"c51b778365f30c5a\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
+          "observed": "{\"id\":\"14828ff131c6b779\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -38996,7 +38996,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"19d98bdd9304141b\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"d797caab0ceb0547\",\"env\":{\"REMOTE_\""
         },
         {
           "requirement": "HTTP-HEAD-NO-CONTENT",
@@ -39005,7 +39005,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response to a HEAD request carries content",
           "expected": "no content",
-          "observed": "{\"id\":\"19d98bdd9304141b\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
+          "observed": "{\"id\":\"d797caab0ceb0547\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -39344,7 +39344,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"f361057c5ee11c82\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"e6f9cac39932c39c\",\"env\":{\"REMOTE_\""
         },
         {
           "requirement": "HTTP-HEAD-NO-CONTENT",
@@ -39353,7 +39353,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response to a HEAD request carries content",
           "expected": "no content",
-          "observed": "{\"id\":\"f361057c5ee11c82\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
+          "observed": "{\"id\":\"e6f9cac39932c39c\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -39371,7 +39371,7 @@
           "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
           "message": "the response head is incomplete",
           "expected": "a complete head",
-          "observed": "{\"id\":\"f361057c5ee11c82\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
+          "observed": "{\"id\":\"e6f9cac39932c39c\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         }
       ]
     },
@@ -39408,7 +39408,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"e53f839030eeb6c8\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"8b58784e70d3a6f0\",\"env\":{\"REMOTE_\""
         },
         {
           "requirement": "HTTP-HEAD-NO-CONTENT",
@@ -39417,7 +39417,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response to a HEAD request carries content",
           "expected": "no content",
-          "observed": "{\"id\":\"e53f839030eeb6c8\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
+          "observed": "{\"id\":\"8b58784e70d3a6f0\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -40124,7 +40124,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"d6a5e40fcdcd8bd7\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"4b1c320c8951714f\",\"env\":{\"REMOTE_\""
         },
         {
           "requirement": "HTTP-HEAD-NO-CONTENT",
@@ -40133,7 +40133,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response to a HEAD request carries content",
           "expected": "no content",
-          "observed": "{\"id\":\"d6a5e40fcdcd8bd7\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
+          "observed": "{\"id\":\"4b1c320c8951714f\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         }
       ]
     },
@@ -40577,7 +40577,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"fdae4fc4ea6a025a\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"c4e8630529cd7a4d\",\"env\":{\"REMOTE_\""
         },
         {
           "requirement": "HTTP-HEAD-NO-CONTENT",
@@ -40586,7 +40586,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response to a HEAD request carries content",
           "expected": "no content",
-          "observed": "{\"id\":\"fdae4fc4ea6a025a\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
+          "observed": "{\"id\":\"c4e8630529cd7a4d\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -40604,7 +40604,7 @@
           "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
           "message": "the response head is incomplete",
           "expected": "a complete head",
-          "observed": "{\"id\":\"fdae4fc4ea6a025a\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
+          "observed": "{\"id\":\"c4e8630529cd7a4d\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         }
       ]
     },
@@ -43644,7 +43644,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"ae27816832ca3bfa\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"e69dff57fb31267a\",\"env\":{\"REMOTE_\""
         },
         {
           "requirement": "HTTP-HEAD-NO-CONTENT",
@@ -43653,7 +43653,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response to a HEAD request carries content",
           "expected": "no content",
-          "observed": "{\"id\":\"ae27816832ca3bfa\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
+          "observed": "{\"id\":\"e69dff57fb31267a\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -45978,7 +45978,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"79dc9cbeba42ee4e\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"50d26954e718f1ca\",\"env\":{\"REMOTE_\""
         },
         {
           "requirement": "HTTP-HEAD-NO-CONTENT",
@@ -45987,7 +45987,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response to a HEAD request carries content",
           "expected": "no content",
-          "observed": "{\"id\":\"79dc9cbeba42ee4e\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
+          "observed": "{\"id\":\"50d26954e718f1ca\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         }
       ]
     },
@@ -46841,7 +46841,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"b3ea60131a4d0cf4\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"e9549710c57f6e91\",\"env\":{\"REMOTE_\""
         },
         {
           "requirement": "HTTP-HEAD-NO-CONTENT",
@@ -46850,7 +46850,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response to a HEAD request carries content",
           "expected": "no content",
-          "observed": "{\"id\":\"b3ea60131a4d0cf4\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
+          "observed": "{\"id\":\"e9549710c57f6e91\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -46868,7 +46868,7 @@
           "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
           "message": "the response head is incomplete",
           "expected": "a complete head",
-          "observed": "{\"id\":\"b3ea60131a4d0cf4\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
+          "observed": "{\"id\":\"e9549710c57f6e91\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         }
       ]
     },
@@ -47671,7 +47671,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"617a4fee659c6101\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"a6d46cd72bbaa2a7\",\"env\":{\"REMOTE_\""
         },
         {
           "requirement": "HTTP-HEAD-NO-CONTENT",
@@ -47680,7 +47680,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response to a HEAD request carries content",
           "expected": "no content",
-          "observed": "{\"id\":\"617a4fee659c6101\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
+          "observed": "{\"id\":\"a6d46cd72bbaa2a7\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -47698,7 +47698,7 @@
           "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
           "message": "the response head is incomplete",
           "expected": "a complete head",
-          "observed": "{\"id\":\"617a4fee659c6101\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
+          "observed": "{\"id\":\"a6d46cd72bbaa2a7\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         }
       ]
     },
@@ -48054,7 +48054,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"74c258330d50ea5d\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"54832d498105806c\",\"env\":{\"REMOTE_\""
         },
         {
           "requirement": "HTTP-HEAD-NO-CONTENT",
@@ -48063,7 +48063,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response to a HEAD request carries content",
           "expected": "no content",
-          "observed": "{\"id\":\"74c258330d50ea5d\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
+          "observed": "{\"id\":\"54832d498105806c\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -48494,7 +48494,7 @@
           "source": "Rack SPEC (rack 3.2.9), The Response; RFC 3875 §6.4",
           "message": "the response lacks the application's date field",
           "expected": "date: Wed, 21 Oct 2015 07:28:00 GMT",
-          "observed": "Mon, 28 Dec 2026 16:33:45 GMT"
+          "observed": "Tue, 29 Dec 2026 14:59:47 GMT"
         }
       ]
     },
@@ -48670,7 +48670,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"168a0f0bb704ff77\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"2c05bd2d85470a38\",\"env\":{\"REMOTE_\""
         },
         {
           "requirement": "HTTP-HEAD-NO-CONTENT",
@@ -48679,7 +48679,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response to a HEAD request carries content",
           "expected": "no content",
-          "observed": "{\"id\":\"168a0f0bb704ff77\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
+          "observed": "{\"id\":\"2c05bd2d85470a38\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -48697,7 +48697,7 @@
           "source": "RFC 9110 §2.2; RFC 9110 §5.6.3; RFC 9112 §2.2; RFC 9112 §4; RFC 9112 §5.2; RFC 1945 §2.2; RFC 1945 §3.6; RFC 1945 §3.6.1",
           "message": "the response head is incomplete",
           "expected": "a complete head",
-          "observed": "{\"id\":\"168a0f0bb704ff77\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
+          "observed": "{\"id\":\"2c05bd2d85470a38\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         }
       ]
     },
@@ -49977,7 +49977,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"3a190191b46c6a77\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"49b9c632622bc9d4\",\"env\":{\"REMOTE_\""
         },
         {
           "requirement": "HTTP-HEAD-NO-CONTENT",
@@ -49986,7 +49986,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response to a HEAD request carries content",
           "expected": "no content",
-          "observed": "{\"id\":\"3a190191b46c6a77\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
+          "observed": "{\"id\":\"49b9c632622bc9d4\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -50087,7 +50087,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"de9ba4ac9e1fb3e1\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"95e06c3cfabf5d84\",\"env\":{\"REMOTE_\""
         },
         {
           "requirement": "HTTP-HEAD-NO-CONTENT",
@@ -50096,7 +50096,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response to a HEAD request carries content",
           "expected": "no content",
-          "observed": "{\"id\":\"de9ba4ac9e1fb3e1\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
+          "observed": "{\"id\":\"95e06c3cfabf5d84\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -50354,7 +50354,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"0f382dabaa69c87a\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"0fe259f37cc7a504\",\"env\":{\"REMOTE_\""
         },
         {
           "requirement": "HTTP-HEAD-NO-CONTENT",
@@ -50363,7 +50363,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response to a HEAD request carries content",
           "expected": "no content",
-          "observed": "{\"id\":\"0f382dabaa69c87a\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
+          "observed": "{\"id\":\"0fe259f37cc7a504\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -50541,7 +50541,7 @@
           "source": "Rack SPEC (rack 3.2.9), The Response; RFC 3875 §6.4",
           "message": "the response lacks the application's date field",
           "expected": "date: Wed, 21 Oct 2015 07:28:00 GMT",
-          "observed": "Mon, 28 Dec 2026 16:33:46 GMT"
+          "observed": "Tue, 29 Dec 2026 14:59:47 GMT"
         },
         {
           "requirement": "HTTP-HEAD-NO-CONTENT",
@@ -52467,7 +52467,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"d63f654b6f751c64\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"48d10f7bda1dc99b\",\"env\":{\"REMOTE_\""
         },
         {
           "requirement": "HTTP-HEAD-NO-CONTENT",
@@ -52476,7 +52476,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response to a HEAD request carries content",
           "expected": "no content",
-          "observed": "{\"id\":\"d63f654b6f751c64\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
+          "observed": "{\"id\":\"48d10f7bda1dc99b\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -52905,7 +52905,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"e98bd7b4bfea6227\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"4c2d493c8f8f22ac\",\"env\":{\"REMOTE_\""
         },
         {
           "requirement": "HTTP-HEAD-NO-CONTENT",
@@ -52914,7 +52914,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response to a HEAD request carries content",
           "expected": "no content",
-          "observed": "{\"id\":\"e98bd7b4bfea6227\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
+          "observed": "{\"id\":\"4c2d493c8f8f22ac\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",
@@ -53077,7 +53077,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response carries content",
           "expected": "no content",
-          "observed": "\"{\"id\":\"2bc2c9eba8cc79f6\",\"env\":{\"REMOTE_\""
+          "observed": "\"{\"id\":\"b1288a256025ac31\",\"env\":{\"REMOTE_\""
         },
         {
           "requirement": "HTTP-HEAD-NO-CONTENT",
@@ -53086,7 +53086,7 @@
           "source": "RFC 9110 §9.3.2; RFC 9112 §6.3; RFC 1945 §8.2; RFC 3875 §4.3.3",
           "message": "the response to a HEAD request carries content",
           "expected": "no content",
-          "observed": "{\"id\":\"2bc2c9eba8cc79f6\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
+          "observed": "{\"id\":\"b1288a256025ac31\",\"env\":{\"REMOTE_ADDR\":\"3132372e302e3"
         },
         {
           "requirement": "RACK-APP-INVOKED-ONCE",

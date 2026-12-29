@@ -1,7 +1,7 @@
 {
   "rack_proof_version": "1.0.0",
   "commit": "e676d500a6571b759aa7ff3e8b7bc8b016b50aa2",
-  "generated_at": "2026-12-28T16:37:57Z",
+  "generated_at": "2026-12-29T15:04:11Z",
   "seed": 20261202,
   "servers": [
     {
@@ -1791,7 +1791,7 @@
       "recommended": {
         "HTTP-1.0-BODY-CONTENT-LENGTH": 1,
         "HTTP-1.0-POST-CONTENT-LENGTH": 1,
-        "HTTP-LINGERING-CLOSE": 2,
+        "HTTP-LINGERING-CLOSE": 1,
         "HTTP-PERSISTENT-CONNECTIONS": 2,
         "HTTP-REQUEST-TARGET-INVALID": 22,
         "HTTP-RESPONSE-CONTENT-TYPE": 403,
@@ -3513,7 +3513,7 @@
         "go": 2,
         "hyper": 0,
         "nginx": 0,
-        "verilith": 2
+        "verilith": 1
       }
     },
     "HTTP-MALFORMED-CLOSE": {
